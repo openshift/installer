@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math/rand"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -294,6 +295,21 @@ func (p *Provider) InfraReady(ctx context.Context, in clusterapi.InfraReadyInput
 		storageAccountKeys = createStorageAccountOutput.StorageAccountKeys
 
 		logrus.Debugf("StorageAccount.ID=%s", *storageAccount.ID)
+
+		switch platform.CloudName {
+		case aztypes.USSecCloud, aztypes.USNatCloud:
+			// These clouds have no well-known storage endpoint suffix, so use
+			// the storage account's own blob endpoint when Azure returns one.
+			if props := storageAccount.Properties; props != nil && props.PrimaryEndpoints != nil && props.PrimaryEndpoints.Blob != nil {
+				storageURL = strings.TrimSuffix(*props.PrimaryEndpoints.Blob, "/")
+				blobURL, err = url.JoinPath(storageURL, containerName, blobName)
+				if err != nil {
+					return err
+				}
+			}
+		}
+
+		logrus.Debugf("blobURL=%s", blobURL)
 	}
 
 	// Create a managed image, which is used for OKD or confidential VMs on OCP.
@@ -982,7 +998,7 @@ func isNotFoundError(err error) bool {
 
 // Ignition provisions the Azure container that holds the bootstrap ignition
 // file.
-func (p Provider) Ignition(ctx context.Context, in clusterapi.IgnitionInput) ([]*corev1.Secret, error) {
+func (p *Provider) Ignition(ctx context.Context, in clusterapi.IgnitionInput) ([]*corev1.Secret, error) {
 	session, err := in.InstallConfig.Azure.Session()
 	if err != nil {
 		return nil, fmt.Errorf("failed to get session: %w", err)
@@ -992,7 +1008,11 @@ func (p Provider) Ignition(ctx context.Context, in clusterapi.IgnitionInput) ([]
 
 	ignitionContainerName := "ignition"
 	blobName := "bootstrap.ign"
-	blobURL := fmt.Sprintf("%s/%s/%s", p.StorageURL, ignitionContainerName, blobName)
+	blobURL, err := url.JoinPath(p.StorageURL, ignitionContainerName, blobName)
+	if err != nil {
+		return nil, err
+	}
+
 	publicAccess := armstorage.PublicAccessNone
 	// Create ignition blob storage container
 	var blobIgnitionContainer *armstorage.BlobContainer
@@ -1027,7 +1047,8 @@ func (p Provider) Ignition(ctx context.Context, in clusterapi.IgnitionInput) ([]
 		Expiry: to.Ptr(expiry.UTC().Format(sas.TimeFormat)),
 	}
 
-	serviceClient, err := service.NewClient(fmt.Sprintf("https://%s.blob.%s/", p.StorageAccountName, session.Environment.StorageEndpointSuffix),
+	serviceClient, err := service.NewClient(
+		p.StorageURL,
 		session.TokenCreds,
 		&service.ClientOptions{
 			ClientOptions: azcore.ClientOptions{
@@ -1109,7 +1130,7 @@ func (p Provider) Ignition(ctx context.Context, in clusterapi.IgnitionInput) ([]
 		if err != nil {
 			return nil, fmt.Errorf("failed to sign blob %s: %w", blobURL, err)
 		}
-		sasURL = fmt.Sprintf("https://%s.blob.%s/ignition/%s?%s", p.StorageAccountName, session.Environment.StorageEndpointSuffix, blobName, sasQueryParams.Encode())
+		sasURL = fmt.Sprintf("%s?%s", blobURL, sasQueryParams.Encode())
 	}
 	ignShim, err := bootstrap.GenerateIgnitionShimWithCertBundleAndProxy(sasURL, in.InstallConfig.Config.AdditionalTrustBundle, in.InstallConfig.Config.Proxy)
 	if err != nil {
