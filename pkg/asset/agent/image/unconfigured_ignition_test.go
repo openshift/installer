@@ -16,6 +16,7 @@ import (
 	"github.com/openshift/installer/pkg/asset/agent/common"
 	"github.com/openshift/installer/pkg/asset/agent/manifests"
 	"github.com/openshift/installer/pkg/asset/agent/workflow"
+	"github.com/openshift/installer/pkg/asset/tls"
 	agenttypes "github.com/openshift/installer/pkg/types/agent"
 )
 
@@ -166,6 +167,7 @@ func buildUnconfiguredIgnitionAssetDefaultDependencies(t *testing.T) []asset.Ass
 		&manifests.NMStateConfigFile{},
 		&common.InfraEnvID{},
 		&agentconfig.AgentConfig{},
+		&tls.AgentServiceCASignerCertKey{},
 	}
 }
 
