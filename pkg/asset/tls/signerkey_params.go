@@ -49,15 +49,27 @@ func (*SignerKeyParams) Dependencies() []asset.Asset {
 }
 
 // Generate is the fallback when Load() finds no install-config on disk
-// (e.g. agent flow). It leaves ConfigurablePKIEnabled false so all cert
-// assets take the legacy RSA-2048 path.
+// (e.g. agent flow). It resolves the profile the same way Load() does for a
+// nil InstallConfig, leaving ConfigurablePKIEnabled false so other cert
+// assets take the legacy RSA-2048 path, while still populating Profile so
+// SignerCertificates.Key reflects that same legacy default.
 func (s *SignerKeyParams) Generate(_ context.Context, _ asset.Parents) error {
+	s.Profile, s.ConfigurablePKIEnabled = pkidefaults.EffectiveProfile(nil)
 	return nil
 }
 
 // Files returns nil — this asset has no on-disk representation.
 func (*SignerKeyParams) Files() []*asset.File {
 	return nil
+}
+
+// KeyConfig returns the resolved key generation parameters for signer
+// certificates, for runtime scripts that need to pick a matching algorithm
+// without parsing a certificate. SignerCertificates.Key is already fully
+// resolved by EffectiveProfile — called by both Load and Generate — so it
+// can be returned directly.
+func (s *SignerKeyParams) KeyConfig() configv1alpha1.PKIKeyConfig {
+	return s.Profile.SignerCertificates.Key //nolint:staticcheck // deprecated PKIProfile shape, see Profile field above
 }
 
 // Load reads install-config.yaml through the standard LoadFromFile pipeline

@@ -2,6 +2,7 @@ package image
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path"
@@ -22,6 +23,7 @@ import (
 	"github.com/openshift/installer/pkg/asset/agent/workflow"
 	"github.com/openshift/installer/pkg/asset/ignition"
 	"github.com/openshift/installer/pkg/asset/ignition/bootstrap"
+	"github.com/openshift/installer/pkg/asset/tls"
 	"github.com/openshift/installer/pkg/rhcos"
 	"github.com/openshift/installer/pkg/types"
 	agenttypes "github.com/openshift/installer/pkg/types/agent"
@@ -60,6 +62,7 @@ func GetConfigImageFiles() []string {
 		"/opt/agent/tls/kube-apiserver-localhost-signer.crt",
 		"/opt/agent/tls/kube-apiserver-service-network-signer.key",
 		"/opt/agent/tls/kube-apiserver-service-network-signer.crt",
+		"/opt/agent/pki-config.json",
 		rendezvousHostEnvPath, // This file must be last in the list
 	}
 }
@@ -88,6 +91,7 @@ func (a *UnconfiguredIgnition) Dependencies() []asset.Asset {
 		&manifests.NMStateConfigFile{},
 		&gencrypto.AuthConfig{},
 		&common.InfraEnvID{},
+		&tls.SignerKeyParams{},
 	}
 }
 
@@ -103,7 +107,8 @@ func (a *UnconfiguredIgnition) Generate(ctx context.Context, dependencies asset.
 	nmStateConfigFile := &manifests.NMStateConfigFile{}
 	agentConfig := &agentconfig.AgentConfig{}
 	authConfig := &gencrypto.AuthConfig{}
-	dependencies.Get(agentWorkflow, infraEnvAsset, clusterImageSetAsset, pullSecretAsset, nmStateConfigFile, infraEnvIDAsset, agentConfig, authConfig)
+	signerKeyParams := &tls.SignerKeyParams{}
+	dependencies.Get(agentWorkflow, infraEnvAsset, clusterImageSetAsset, pullSecretAsset, nmStateConfigFile, infraEnvIDAsset, agentConfig, authConfig, signerKeyParams)
 
 	if agentWorkflow.Workflow != workflow.AgentWorkflowTypeInstall {
 		return fmt.Errorf("AgentWorkflowType value not supported: %s", agentWorkflow.Workflow)
@@ -203,6 +208,13 @@ func (a *UnconfiguredIgnition) Generate(ctx context.Context, dependencies asset.
 
 	// Required by assisted-service.
 	a.ignAddFolders(&config, "/opt/agent/tls")
+
+	pkiJSON, err := json.Marshal(signerKeyParams.KeyConfig())
+	if err != nil {
+		return err
+	}
+	config.Storage.Files = append(config.Storage.Files,
+		ignition.FileFromBytes("/opt/agent/pki-config.json", "root", 0644, pkiJSON))
 
 	// Configure static networking if required.
 	if len(nmStateConfigFile.StaticNetworkConfig) > 0 {
