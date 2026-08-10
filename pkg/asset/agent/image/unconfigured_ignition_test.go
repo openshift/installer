@@ -201,6 +201,7 @@ func buildUnconfiguredIgnitionAssetDefaultDependencies(t *testing.T) []asset.Ass
 		&agentconfig.AgentConfig{},
 		&gencrypto.AuthConfig{},
 		&tls.SignerKeyParams{},
+		&tls.AgentServiceCASignerCertKey{},
 	}
 }
 

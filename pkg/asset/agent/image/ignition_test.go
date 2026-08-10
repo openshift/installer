@@ -809,6 +809,7 @@ func buildIgnitionAssetDefaultDependencies(t *testing.T) []asset.Asset {
 		&tls.KubeAPIServerServiceNetworkSignerCertKey{},
 		&tls.AdminKubeConfigSignerCertKey{},
 		&tls.SignerKeyParams{},
+		&tls.AgentServiceCASignerCertKey{},
 		&tls.AdminKubeConfigClientCertKey{},
 		&gencrypto.AuthConfig{},
 		&common.InfraEnvID{},
