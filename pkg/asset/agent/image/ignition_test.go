@@ -592,6 +592,7 @@ func buildIgnitionAssetDefaultDependencies() []asset.Asset {
 		&tls.KubeAPIServerServiceNetworkSignerCertKey{},
 		&tls.AdminKubeConfigSignerCertKey{},
 		&tls.AdminKubeConfigClientCertKey{},
+		&tls.AgentServiceCASignerCertKey{},
 	}
 }
 
