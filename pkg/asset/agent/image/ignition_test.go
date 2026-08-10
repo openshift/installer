@@ -519,6 +519,7 @@ func commonFiles() []string {
 		"/usr/local/bin/agent-auth-token-status.sh",
 		"/usr/local/bin/common.sh",
 		"/usr/local/bin/configure-assisted-hw-requirements.sh",
+		"/usr/local/bin/generate-service-tls.sh",
 	}
 }
 
