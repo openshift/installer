@@ -113,6 +113,7 @@ func (a *Ignition) Dependencies() []asset.Asset {
 		&tls.KubeAPIServerLocalhostSignerCertKey{},
 		&tls.KubeAPIServerServiceNetworkSignerCertKey{},
 		&tls.AdminKubeConfigSignerCertKey{},
+		&tls.SignerKeyParams{},
 		&password.KubeadminPassword{},
 		&agentconfig.AgentConfig{},
 		&agentconfig.AgentHosts{},
@@ -354,7 +355,10 @@ func (a *Ignition) Generate(ctx context.Context, dependencies asset.Parents) err
 		return err
 	}
 
-	addTLSData(&config, dependencies)
+	err = addTLSData(&config, dependencies)
+	if err != nil {
+		return err
+	}
 
 	addMirrorData(&config, registriesConfig, registryCABundle)
 
@@ -577,14 +581,15 @@ func addStaticNetworkConfig(config *igntypes.Config, staticNetworkConfig []*mode
 	return nil
 }
 
-func addTLSData(config *igntypes.Config, dependencies asset.Parents) {
+func addTLSData(config *igntypes.Config, dependencies asset.Parents) error {
 	certKeys := []asset.Asset{
 		&tls.KubeAPIServerLBSignerCertKey{},
 		&tls.KubeAPIServerLocalhostSignerCertKey{},
 		&tls.KubeAPIServerServiceNetworkSignerCertKey{},
 		&tls.AdminKubeConfigSignerCertKey{},
 	}
-	dependencies.Get(certKeys...)
+	signerKeyParams := &tls.SignerKeyParams{}
+	dependencies.Get(append(certKeys, signerKeyParams)...)
 
 	for _, ck := range certKeys {
 		for _, d := range ck.(asset.WritableAsset).Files() {
@@ -593,10 +598,18 @@ func addTLSData(config *igntypes.Config, dependencies asset.Parents) {
 		}
 	}
 
+	pkiJSON, err := json.Marshal(signerKeyParams.KeyConfig())
+	if err != nil {
+		return err
+	}
+	config.Storage.Files = append(config.Storage.Files,
+		ignition.FileFromBytes("/opt/agent/pki-config.json", "root", 0644, pkiJSON))
+
 	pwd := &password.KubeadminPassword{}
 	dependencies.Get(pwd)
 	config.Storage.Files = append(config.Storage.Files,
 		ignition.FileFromBytes("/opt/agent/tls/kubeadmin-password.hash", "root", 0600, pwd.PasswordHash))
+	return nil
 }
 
 func addMirrorData(config *igntypes.Config, registriesConfig *mirror.RegistriesConf, registryCABundle *mirror.CaBundle) {

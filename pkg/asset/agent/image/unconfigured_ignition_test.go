@@ -17,6 +17,7 @@ import (
 	"github.com/openshift/installer/pkg/asset/agent/gencrypto"
 	"github.com/openshift/installer/pkg/asset/agent/manifests"
 	"github.com/openshift/installer/pkg/asset/agent/workflow"
+	"github.com/openshift/installer/pkg/asset/tls"
 	agenttypes "github.com/openshift/installer/pkg/types/agent"
 )
 
@@ -199,6 +200,7 @@ func buildUnconfiguredIgnitionAssetDefaultDependencies(t *testing.T) []asset.Ass
 		&common.InfraEnvID{},
 		&agentconfig.AgentConfig{},
 		&gencrypto.AuthConfig{},
+		&tls.SignerKeyParams{},
 	}
 }
 
@@ -282,6 +284,7 @@ func generatedFilesUnconfiguredIgnition(otherFiles ...string) []string {
 		"/etc/assisted/manifests/cluster-image-set.yaml",
 		"/etc/assisted/manifests/infraenv.yaml",
 		"/etc/assisted/rendezvous-host.env.template",
+		"/opt/agent/pki-config.json",
 	}
 	unconfiguredIgnitionFiles = append(unconfiguredIgnitionFiles, otherFiles...)
 	return append(unconfiguredIgnitionFiles, commonFiles()...)
