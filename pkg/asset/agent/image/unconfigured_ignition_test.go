@@ -17,6 +17,7 @@ import (
 	"github.com/openshift/installer/pkg/asset/agent/manifests"
 	"github.com/openshift/installer/pkg/asset/agent/mirror"
 	"github.com/openshift/installer/pkg/asset/agent/workflow"
+	"github.com/openshift/installer/pkg/asset/tls"
 )
 
 func TestUnconfiguredIgnition_Generate(t *testing.T) {
@@ -136,6 +137,7 @@ func buildUnconfiguredIgnitionAssetDefaultDependencies(t *testing.T) []asset.Ass
 		&mirror.CaBundle{},
 		&common.InfraEnvID{},
 		&agentconfig.AgentConfig{},
+		&tls.AgentServiceCASignerCertKey{},
 	}
 }
 
