@@ -360,6 +360,7 @@ func defaultGeneratedFiles() []string {
 		"/etc/assisted/network/host0/mac_interface.ini",
 		"/usr/local/bin/pre-network-manager-config.sh",
 		"/opt/agent/tls/kubeadmin-password.hash",
+		"/usr/local/bin/generate-service-tls.sh",
 	}
 }
 
