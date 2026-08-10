@@ -477,7 +477,8 @@ func generatedFiles(otherFiles ...string) []string {
 		"/etc/assisted/network/host0/mac_interface.ini",
 		"/usr/local/bin/oci-eval-user-data.sh",
 		"/usr/local/bin/pre-network-manager-config.sh",
-		"/opt/agent/tls/kubeadmin-password.hash"}
+		"/opt/agent/tls/kubeadmin-password.hash",
+		"/opt/agent/pki-config.json"}
 	files = append(files, otherFiles...)
 	return append(files, commonFiles()...)
 }
@@ -806,6 +807,7 @@ func buildIgnitionAssetDefaultDependencies(t *testing.T) []asset.Asset {
 		&tls.KubeAPIServerLocalhostSignerCertKey{},
 		&tls.KubeAPIServerServiceNetworkSignerCertKey{},
 		&tls.AdminKubeConfigSignerCertKey{},
+		&tls.SignerKeyParams{},
 		&tls.AdminKubeConfigClientCertKey{},
 		&gencrypto.AuthConfig{},
 		&common.InfraEnvID{},
