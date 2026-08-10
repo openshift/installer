@@ -383,6 +383,7 @@ func commonFiles() []string {
 		"/usr/local/bin/issue_status.sh",
 		"/usr/local/bin/load-config-iso.sh",
 		"/etc/udev/rules.d/80-agent-config-image.rules",
+		"/usr/local/bin/generate-service-tls.sh",
 	}
 }
 
