@@ -22,6 +22,7 @@ import (
 	"github.com/openshift/installer/pkg/asset/agent/workflow"
 	"github.com/openshift/installer/pkg/asset/ignition"
 	"github.com/openshift/installer/pkg/asset/ignition/bootstrap"
+	"github.com/openshift/installer/pkg/asset/tls"
 	"github.com/openshift/installer/pkg/types"
 	agenttypes "github.com/openshift/installer/pkg/types/agent"
 	"github.com/openshift/installer/pkg/version"
@@ -59,6 +60,8 @@ func GetConfigImageFiles() []string {
 		"/opt/agent/tls/kube-apiserver-localhost-signer.crt",
 		"/opt/agent/tls/kube-apiserver-service-network-signer.key",
 		"/opt/agent/tls/kube-apiserver-service-network-signer.crt",
+		"/etc/assisted-service/agent-service-ca.key",
+		"/etc/assisted-service/service-ca-cert.crt",
 		rendezvousHostEnvPath, // This file must be last in the list
 	}
 }
@@ -87,6 +90,7 @@ func (a *UnconfiguredIgnition) Dependencies() []asset.Asset {
 		&manifests.NMStateConfigFile{},
 		&gencrypto.AuthConfig{},
 		&common.InfraEnvID{},
+		&tls.AgentServiceCASignerCertKey{},
 	}
 }
 
@@ -102,7 +106,8 @@ func (a *UnconfiguredIgnition) Generate(ctx context.Context, dependencies asset.
 	nmStateConfigFile := &manifests.NMStateConfigFile{}
 	agentConfig := &agentconfig.AgentConfig{}
 	authConfig := &gencrypto.AuthConfig{}
-	dependencies.Get(agentWorkflow, infraEnvAsset, clusterImageSetAsset, pullSecretAsset, nmStateConfigFile, infraEnvIDAsset, agentConfig, authConfig)
+	agentServiceCA := &tls.AgentServiceCASignerCertKey{}
+	dependencies.Get(agentWorkflow, infraEnvAsset, clusterImageSetAsset, pullSecretAsset, nmStateConfigFile, infraEnvIDAsset, agentConfig, authConfig, agentServiceCA)
 
 	if agentWorkflow.Workflow != workflow.AgentWorkflowTypeInstall {
 		return fmt.Errorf("AgentWorkflowType value not supported: %s", agentWorkflow.Workflow)
@@ -201,6 +206,9 @@ func (a *UnconfiguredIgnition) Generate(ctx context.Context, dependencies asset.
 
 	// Required by assisted-service.
 	a.ignAddFolders(&config, "/opt/agent/tls")
+	a.ignAddFolders(&config, agentServiceCADir)
+
+	addAgentServiceCAFiles(&config, agentServiceCA)
 
 	// Configure static networking if required.
 	if len(nmStateConfigFile.StaticNetworkConfig) > 0 {

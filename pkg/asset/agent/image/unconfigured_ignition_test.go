@@ -17,6 +17,7 @@ import (
 	"github.com/openshift/installer/pkg/asset/agent/gencrypto"
 	"github.com/openshift/installer/pkg/asset/agent/manifests"
 	"github.com/openshift/installer/pkg/asset/agent/workflow"
+	"github.com/openshift/installer/pkg/asset/tls"
 	agenttypes "github.com/openshift/installer/pkg/types/agent"
 )
 
@@ -199,6 +200,7 @@ func buildUnconfiguredIgnitionAssetDefaultDependencies(t *testing.T) []asset.Ass
 		&common.InfraEnvID{},
 		&agentconfig.AgentConfig{},
 		&gencrypto.AuthConfig{},
+		&tls.AgentServiceCASignerCertKey{},
 	}
 }
 
