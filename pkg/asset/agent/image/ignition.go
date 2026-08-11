@@ -267,7 +267,7 @@ func getTemplateData(name, pullSecret, nodeZeroIP, releaseImageList, releaseImag
 	osImage *models.OsImage,
 	proxy *v1beta1.Proxy) *agentTemplateData {
 	serviceBaseURL := url.URL{
-		Scheme: "http",
+		Scheme: "https",
 		Host:   net.JoinHostPort(nodeZeroIP, "8090"),
 		Path:   "/",
 	}
