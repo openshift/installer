@@ -2,7 +2,11 @@ package agent
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
+	"fmt"
 	"net"
+	"net/http"
 	"net/url"
 
 	"github.com/go-openapi/strfmt"
@@ -19,6 +23,7 @@ import (
 	"github.com/openshift/installer/pkg/asset/agent/manifests"
 	"github.com/openshift/installer/pkg/asset/installconfig"
 	assetstore "github.com/openshift/installer/pkg/asset/store"
+	assettls "github.com/openshift/installer/pkg/asset/tls"
 	"github.com/openshift/installer/pkg/types/agent"
 )
 
@@ -32,7 +37,7 @@ type NodeZeroRestClient struct {
 }
 
 // NewNodeZeroRestClient Initialize a new rest client to interact with the Agent Rest API on node zero.
-func NewNodeZeroRestClient(ctx context.Context, rendezvousIP string, sshKey string) (*NodeZeroRestClient, error) {
+func NewNodeZeroRestClient(ctx context.Context, rendezvousIP string, sshKey string, rootCAs *x509.CertPool) (*NodeZeroRestClient, error) {
 	restClient := &NodeZeroRestClient{}
 
 	// Get SSH Keys which can be used to determine if Rest API failures are due to network connectivity issues
@@ -42,10 +47,20 @@ func NewNodeZeroRestClient(ctx context.Context, rendezvousIP string, sshKey stri
 
 	config := client.Config{}
 	config.URL = &url.URL{
-		Scheme: "http",
+		Scheme: "https",
 		Host:   net.JoinHostPort(rendezvousIP, "8090"),
 		Path:   client.DefaultBasePath,
 	}
+
+	if rootCAs != nil {
+		config.Transport = &http.Transport{
+			TLSClientConfig: &tls.Config{
+				RootCAs:    rootCAs,
+				MinVersion: tls.VersionTLS12,
+			},
+		}
+	}
+
 	client := client.New(config)
 
 	restClient.Client = client
@@ -113,6 +128,29 @@ func FindRendezvouIPAndSSHKeyFromAssetStore(assetDir string) (string, string, er
 	}
 
 	return rendezvousIP, sshKey, nil
+}
+
+// FindAgentServiceCACertPoolFromAssetStore returns a CertPool containing the agent service CA
+// certificate, for use as a TLS root CA when connecting to assisted-service.
+func FindAgentServiceCACertPoolFromAssetStore(assetDir string) (*x509.CertPool, error) {
+	assetStore, err := assetstore.NewStore(assetDir)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to create asset store")
+	}
+
+	caAsset := &assettls.AgentServiceCASignerCertKey{}
+	ca, err := assetStore.Load(caAsset)
+	if err != nil {
+		return nil, fmt.Errorf("failed to load %s: %w", caAsset.Name(), err)
+	}
+	if ca == nil {
+		return nil, nil
+	}
+	certPool := x509.NewCertPool()
+	if !certPool.AppendCertsFromPEM(ca.(*assettls.AgentServiceCASignerCertKey).Cert()) {
+		return nil, fmt.Errorf("failed to parse agent service CA certificate")
+	}
+	return certPool, nil
 }
 
 // IsRestAPILive Determine if the Agent Rest API on node zero has initialized

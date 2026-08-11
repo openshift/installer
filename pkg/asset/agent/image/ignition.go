@@ -393,7 +393,7 @@ func getTemplateData(name, pullSecret, releaseImageList, releaseImage,
 	publicKey string,
 	caBundleMount string) *agentTemplateData {
 	return &agentTemplateData{
-		ServiceProtocol:           "http",
+		ServiceProtocol:           "https",
 		PullSecret:                pullSecret,
 		ControlPlaneAgents:        numMasters,
 		WorkerAgents:              numWorkers,

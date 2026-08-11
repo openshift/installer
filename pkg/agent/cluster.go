@@ -70,7 +70,12 @@ func NewCluster(ctx context.Context, assetDir, rendezvousIP, kubeconfigPath, ssh
 	czero := &Cluster{}
 	capi := &clientSet{}
 
-	restclient, err := NewNodeZeroRestClient(ctx, rendezvousIP, sshKey)
+	rootCAs, err := FindAgentServiceCACertPoolFromAssetStore(assetDir)
+	if err != nil {
+		logrus.Warnf("Failed to load agent service CA cert: %v", err)
+	}
+
+	restclient, err := NewNodeZeroRestClient(ctx, rendezvousIP, sshKey, rootCAs)
 	if err != nil {
 		logrus.Fatal(err)
 	}
