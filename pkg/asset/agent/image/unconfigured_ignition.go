@@ -183,7 +183,7 @@ func (a *UnconfiguredIgnition) Generate(_ context.Context, dependencies asset.Pa
 			rendezvousIP = agentConfig.Config.RendezvousIP
 		}
 		// Avoids escaping in case the template parameter was used.
-		rendezvousHostData, err := url.QueryUnescape(getRendezvousHostEnv("http", rendezvousIP, "", "", agentWorkflow.Workflow))
+		rendezvousHostData, err := url.QueryUnescape(getRendezvousHostEnv("https", rendezvousIP, "", "", agentWorkflow.Workflow))
 		if err != nil {
 			return err
 		}

@@ -90,10 +90,10 @@ status:
     eventsURL: ""
 -- expected/rendezvous-host.env --
 NODE_ZERO_IP={{.RendezvousIP}}
-SERVICE_BASE_URL=http://{{.RendezvousIP}}:8090/
-IMAGE_SERVICE_BASE_URL=http://{{.RendezvousIP}}:8888/
+SERVICE_BASE_URL=https://{{.RendezvousIP}}:8090/
+IMAGE_SERVICE_BASE_URL=https://{{.RendezvousIP}}:8888/
 PULL_SECRET_TOKEN=
 USER_AUTH_TOKEN=
 WORKFLOW_TYPE=install-interactive-disconnected
-AIUI_APP_API_URL=http://{{.RendezvousIP}}:8090/
-AIUI_URL=http://{{.RendezvousIP}}:3001/
+AIUI_APP_API_URL=https://{{.RendezvousIP}}:8090/
+AIUI_URL=https://{{.RendezvousIP}}:3001/
