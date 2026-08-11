@@ -8,13 +8,13 @@ curl_assisted_service() {
 
     case "${method}" in
         "POST")
-            curl -s -S -X POST "${additional_options[@]}" "${baseURL}${endpoint}" \
+            curl -s -S --cacert /etc/assisted-service/service-ca-cert.crt -X POST "${additional_options[@]}" "${baseURL}${endpoint}" \
             -H "Authorization: ${AGENT_AUTH_TOKEN}" \
             -H "accept: application/json" \
             -H "Content-Type: application/json" \
             ;;
         "GET")
-            curl -s -S -X GET "${additional_options[@]}" "${baseURL}${endpoint}" \
+            curl -s -S --cacert /etc/assisted-service/service-ca-cert.crt -X GET "${additional_options[@]}" "${baseURL}${endpoint}" \
             -H "Authorization: ${AGENT_AUTH_TOKEN}" \
             -H "Accept: application/json"
             ;;

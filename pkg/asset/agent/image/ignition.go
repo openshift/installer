@@ -411,7 +411,7 @@ func getTemplateData(name, pullSecret, releaseImageList, releaseImage, releaseIm
 	osImage *models.OsImage,
 	proxy *v1beta1.Proxy) *agentTemplateData {
 	return &agentTemplateData{
-		ServiceProtocol:           "http",
+		ServiceProtocol:           "https",
 		PullSecret:                pullSecret,
 		ControlPlaneAgents:        numMasters,
 		WorkerAgents:              numWorkers,
