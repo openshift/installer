@@ -78,4 +78,9 @@ cp "${tmpdir}/server.key" "${SERVER_KEY}"
 cp "${tmpdir}/server.crt" "${SERVER_CRT}"
 chmod 0600 "${SERVER_KEY}" "${SERVER_CRT}"
 
+# Create a combined CA bundle (system trust + service CA) for client
+# containers to mount as their system trust store.
+cat /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem "${CA_CRT}" \
+    > "${CA_DIR}/tls-ca-bundle.pem"
+
 echo "Server TLS certificate generated successfully"
