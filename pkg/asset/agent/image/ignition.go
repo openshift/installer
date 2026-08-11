@@ -469,7 +469,7 @@ func getTemplateData(name, pullSecret, releaseImageList, releaseImage, releaseIm
 	osImage *models.OsImage,
 	proxy *v1beta1.Proxy) *agentTemplateData {
 	return &agentTemplateData{
-		ServiceProtocol:           "http",
+		ServiceProtocol:           "https",
 		PullSecret:                pullSecret,
 		ControlPlaneAgents:        numMasters,
 		ArbiterAgents:             numArbiters,
@@ -498,7 +498,7 @@ func getRendezvousHostEnvTemplate(data *agentTemplateData, workflowType workflow
 	host := "{{ if $isIPv6 }}{{ printf \"[%s]\" .RendezvousIP }}{{ else }}{{ .RendezvousIP }}{{ end }}"
 	serviceBaseURL := fmt.Sprintf("%s://%s:8090/", data.ServiceProtocol, host)
 	imageServiceBaseURL := fmt.Sprintf("%s://%s:8888/", data.ServiceProtocol, host)
-	uiBaseURL := fmt.Sprintf("%s://%s:3001/", data.ServiceProtocol, host)
+	uiBaseURL := fmt.Sprintf("http://%s:3001/", host)
 
 	// USER_AUTH_TOKEN is required to authenticate API requests against agent-installer-local auth type
 	// and for the endpoints marked with userAuth security definition in assisted-service swagger.yaml.
