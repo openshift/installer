@@ -99,7 +99,7 @@ func TestIgnition_getTemplateData(t *testing.T) {
 	watcherAuthToken := "watcherAuthToken"
 	templateData := getTemplateData(clusterName, pullSecret, releaseImageList, releaseImage, releaseImageMirror, publicContainerRegistries, "minimal-iso", infraEnvID, publicKey, gencrypto.AuthType, agentAuthToken, userAuthToken, watcherAuthToken, "", "", haveMirrorConfig, agentClusterInstall.Spec.ProvisionRequirements.ControlPlaneAgents, agentClusterInstall.Spec.ProvisionRequirements.ArbiterAgents, agentClusterInstall.Spec.ProvisionRequirements.WorkerAgents, osImage, proxy)
 	assert.Equal(t, clusterName, templateData.ClusterName)
-	assert.Equal(t, "http", templateData.ServiceProtocol)
+	assert.Equal(t, "https", templateData.ServiceProtocol)
 	assert.Equal(t, pullSecret, templateData.PullSecret)
 	assert.Equal(t, agentClusterInstall.Spec.ProvisionRequirements.ControlPlaneAgents, templateData.ControlPlaneAgents)
 	assert.Equal(t, agentClusterInstall.Spec.ProvisionRequirements.ArbiterAgents, templateData.ArbiterAgents)
@@ -125,12 +125,12 @@ func TestIgnition_getRendezvousHostEnv(t *testing.T) {
 	agentAuthtoken := "agentAuthtoken"
 	userAuthToken := "userAuthToken"
 	rendezvousHostEnv := getRendezvousHostEnv(&agentTemplateData{
-		ServiceProtocol: "http",
+		ServiceProtocol: "https",
 		AgentAuthToken:  agentAuthtoken,
 		UserAuthToken:   userAuthToken,
 	}, nodeZeroIP, workflow.AgentWorkflowTypeInstall)
 	assert.Equal(t,
-		"#\nNODE_ZERO_IP="+nodeZeroIP+"\nSERVICE_BASE_URL=http://["+nodeZeroIP+"]:8090/\nIMAGE_SERVICE_BASE_URL=http://["+nodeZeroIP+"]:8888/\nPULL_SECRET_TOKEN="+agentAuthtoken+"\nUSER_AUTH_TOKEN="+userAuthToken+"\nWORKFLOW_TYPE=install\nAIUI_APP_API_URL=http://["+nodeZeroIP+"]:8090/\nAIUI_URL=http://["+nodeZeroIP+"]:3001/\n",
+		"#\nNODE_ZERO_IP="+nodeZeroIP+"\nSERVICE_BASE_URL=https://["+nodeZeroIP+"]:8090/\nIMAGE_SERVICE_BASE_URL=https://["+nodeZeroIP+"]:8888/\nPULL_SECRET_TOKEN="+agentAuthtoken+"\nUSER_AUTH_TOKEN="+userAuthToken+"\nWORKFLOW_TYPE=install\nAIUI_APP_API_URL=https://["+nodeZeroIP+"]:8090/\nAIUI_URL=http://["+nodeZeroIP+"]:3001/\n",
 		rendezvousHostEnv)
 }
 
