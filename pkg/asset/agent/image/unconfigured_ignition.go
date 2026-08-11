@@ -173,7 +173,7 @@ func (a *UnconfiguredIgnition) Generate(ctx context.Context, dependencies asset.
 	a.CPUArch = *osImage.CPUArchitecture
 
 	agentTemplateData := &agentTemplateData{
-		ServiceProtocol:           "http",
+		ServiceProtocol:           "https",
 		PullSecret:                pullSecretAsset.GetPullSecretData(),
 		ReleaseImages:             releaseImageList,
 		ReleaseImage:              clusterImageSet.Spec.ReleaseImage,
