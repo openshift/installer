@@ -314,7 +314,7 @@ func (p *Provider) InfraReady(ctx context.Context, in clusterapi.InfraReadyInput
 
 	// Create a managed image, which is used for OKD or confidential VMs on OCP.
 	hasConfidentialVM := getMachinePoolSecurityType(installConfig) != ""
-	if (hasConfidentialVM || installConfig.IsOKD()) && platform.CloudName != aztypes.StackCloud {
+	if (hasConfidentialVM || installConfig.IsOKD()) && platform.CloudName != aztypes.StackCloud && platform.CloudName != aztypes.USSecCloud && platform.CloudName != aztypes.USNatCloud {
 		// Create vhd blob storage container
 		publicAccess := armstorage.PublicAccessNone
 		createBlobContainerOutput, err := CreateBlobContainer(ctx, &CreateBlobContainerInput{
@@ -445,13 +445,22 @@ func (p *Provider) InfraReady(ctx context.Context, in clusterapi.InfraReadyInput
 		}
 	}
 
-	if installConfig.Azure.CloudName == aztypes.StackCloud {
+	switch installConfig.Azure.CloudName {
+	case aztypes.StackCloud, aztypes.USSecCloud, aztypes.USNatCloud:
 		client, err := armcompute.NewImagesClient(subscriptionID, p.TokenCredential, p.computeClientOptions)
 		if err != nil {
 			return fmt.Errorf("error creating stack managed images client: %w", err)
 		}
+
+		hyperVGeneration := armcompute.HyperVGenerationTypesV1
+		switch installConfig.Azure.CloudName {
+		case aztypes.USSecCloud, aztypes.USNatCloud:
+			hyperVGeneration = armcompute.HyperVGenerationTypesV2
+		}
+
 		createManagedImageInput := CreateManagedImageInput{
 			VHDBlobURL:        platform.ClusterOSImage,
+			HyperVGeneration:  hyperVGeneration,
 			ResourceGroupName: resourceGroupName,
 			Region:            platform.Region,
 			InfraID:           in.InfraID,
