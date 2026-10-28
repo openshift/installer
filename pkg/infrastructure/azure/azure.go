@@ -252,9 +252,16 @@ func (p *Provider) InfraReady(ctx context.Context, in clusterapi.InfraReadyInput
 	}
 
 	// Get information regarding the RHCOS Image Stream
-	imageInfo, err := getRHCOSImageInfo(ctx, installConfig, in.InfraID)
-	if err != nil {
-		return err
+	var imageInfo *rhcosImageInfo
+	switch platform.CloudName {
+	case aztypes.USSecCloud, aztypes.USNatCloud:
+		// These clouds have no public RHCOS image stream. Machines boot from
+		// a managed image created from platform.azure.clusterOSImage.
+	default:
+		imageInfo, err = getRHCOSImageInfo(ctx, installConfig, in.InfraID)
+		if err != nil {
+			return err
+		}
 	}
 	resourceGroupName := p.ResourceGroupName
 	storageAccountName := aztypes.GetStorageAccountName(in.InfraID)
