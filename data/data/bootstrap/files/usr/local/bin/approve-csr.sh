@@ -52,6 +52,42 @@ san_field() {
         paste -sd, -
 }
 
+# ip_address_class prints the class of an address that a kubelet cannot be
+# serving on, or nothing at all when the address is an ordinary unicast one.
+# openssl prints IPv6 expanded, in upper case and never using the compressed
+# :: form, so 2600:1f14::a3 arrives as 2600:1F14:0:0:0:0:0:A3 and ::1 arrives
+# as 0:0:0:0:0:0:0:1. Each group is padded and lowered before it is examined.
+#   1 - address as openssl prints it
+ip_address_class() {
+    local address="${1}" normalized
+
+    case "${address}" in
+        *:*) ;;
+        *)
+            case "${address}" in
+                0.0.0.0) printf 'unspecified' ;;
+                127.*) printf 'loopback' ;;
+                169.254.*) printf 'link-local' ;;
+                22[4-9].*|23[0-9].*) printf 'multicast' ;;
+                *) ;;
+            esac
+            return 0
+            ;;
+    esac
+
+    normalized="$(printf '%s' "${address}" |
+        awk -F: '{ s = ""; for (i = 1; i <= NF; i++) { s = s sprintf("%04s", tolower($i)) }
+                   gsub(/ /, "0", s); print s }')"
+
+    case "${normalized}" in
+        00000000000000000000000000000000) printf 'unspecified' ;;
+        00000000000000000000000000000001) printf 'loopback' ;;
+        fe8*|fe9*|fea*|feb*) printf 'link-local' ;;  # fe80::/10
+        ff*) printf 'multicast' ;;                   # ff00::/8
+        *) ;;
+    esac
+}
+
 # node_common_name validates the parts of the subject that both kinds of
 # kubelet request must carry and prints the common name. It fails when the
 # request does not parse, carries anything but system:nodes on its own as the
@@ -92,8 +128,9 @@ is_node_client_request() {
 # carries exactly the subject a kubelet serving certificate is allowed to have,
 # for the node that asked for it.
 #   1 - PEM encoded certificate request   2 - requesting username
+#   3 - CSR name, used only to report an address worth looking at
 is_node_serving_request() {
-    local pem="${1}" requester="${2}" common_name
+    local pem="${1}" requester="${2}" name="${3}" common_name address class
 
     common_name="$(node_common_name "${pem}")" || return 1
 
@@ -103,6 +140,22 @@ is_node_serving_request() {
     # A serving certificate legitimately names hosts and addresses. The other
     # kinds of subject alternative name carry identities a kubelet never needs.
     [ -z "$(san_field email "${pem}")$(san_field URI "${pem}")" ] || return 1
+
+    # A kubelet serves on the addresses of the node it runs on, so an address
+    # that cannot be one of those names something other than that node.
+    for address in $(san_field 'IP Address' "${pem}" | tr ',' ' '); do
+        class="$(ip_address_class "${address}")"
+        case "${class}" in
+            '') ;;
+            link-local)
+                # Reported rather than refused: the cluster network itself uses
+                # addresses out of 169.254.0.0/16, and it is not yet confirmed
+                # that none of them can reach a node's address list.
+                echo "CSR ${name} carries a ${class} address ${address}"
+                ;;
+            *) return 1 ;;
+        esac
+    done
 }
 
 echo "Approving kubelet CSR requests until bootstrapping is complete..."
@@ -129,7 +182,7 @@ do
                 fi
                 ;;
             serving)
-                if is_node_serving_request "${pem}" "${requester}"; then
+                if is_node_serving_request "${pem}" "${requester}" "${name}"; then
                     echo "Approving node serving CSR ${name}"
                     oc --kubeconfig="$KUBECONFIG" adm certificate approve "${name}"
                     continue
