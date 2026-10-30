@@ -87,6 +87,9 @@ ip_address_class() {
             case "${address}" in
                 0.0.0.0) printf 'unspecified' ;;
                 127.*) printf 'loopback' ;;
+                # Every cloud serves its instance metadata here, so naming it
+                # is an attempt to be trusted as the metadata service.
+                169.254.169.254) printf 'metadata' ;;
                 169.254.*) printf 'link-local' ;;
                 22[4-9].*|23[0-9].*) printf 'multicast' ;;
                 *) ;;
@@ -102,6 +105,9 @@ ip_address_class() {
     case "${normalized}" in
         00000000000000000000000000000000) printf 'unspecified' ;;
         00000000000000000000000000000001) printf 'loopback' ;;
+        # fd00:ec2::254, the metadata service over IPv6. It is a unique local
+        # address rather than a link-local one, so nothing else catches it.
+        fd000ec2000000000000000000000254) printf 'metadata' ;;
         fe8*|fe9*|fea*|feb*) printf 'link-local' ;;  # fe80::/10
         ff*) printf 'multicast' ;;                   # ff00::/8
         *) ;;
@@ -267,7 +273,7 @@ is_node_client_request() {
 #   1 - PEM encoded certificate request   2 - requesting username
 #   3 - CSR name, used only to report the address that was refused
 is_node_serving_request() {
-    local pem="${1}" requester="${2}" name="${3}" common_name host address
+    local pem="${1}" requester="${2}" name="${3}" common_name host address class
 
     common_name="$(node_common_name "${pem}")" || return 1
 
@@ -292,10 +298,11 @@ is_node_serving_request() {
     # node can hold whatever the install looks like names something other than
     # that node.
     for address in $(san_field 'IP Address' "${pem}" | tr ',' ' '); do
-        case "$(ip_address_class "${address}")" in
-            ''|link-local) ;;
-            *) return 1 ;;
-        esac
+        class="$(ip_address_class "${address}")"
+        if [ -n "${class}" ]; then
+            echo "CSR ${name} names ${address}, which is a ${class} address"
+            return 1
+        fi
 
         # An address outside the networks the machines are placed on is only
         # reported. The networks are not cross checked against the nodes on
