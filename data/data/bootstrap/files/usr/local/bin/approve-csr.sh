@@ -13,6 +13,12 @@ KUBECONFIG="${1}"
 # workers, and zero on platform none, where nothing else would approve them.
 MAX_NODES="${2:-0}"
 
+# Networks the machines are placed on, passed by the installer through the
+# unit. A kubelet serves on an address of the node it runs on, so a serving
+# request may only name addresses out of these. An empty list leaves the
+# addresses unchecked.
+MACHINE_NETWORKS="${APPROVE_CSR_MACHINE_NETWORKS:-}"
+
 # Attributes shared by every kubelet client CSR that the machine-config-operator
 # bootstrapper issues on behalf of a node joining the cluster.
 readonly CLIENT_SIGNER="kubernetes.io/kube-apiserver-client-kubelet"
@@ -117,6 +123,94 @@ node_common_name() {
     esac
 }
 
+# ip_in_cidr reports whether an address falls inside a CIDR. Both addresses
+# are turned into bit strings and compared over the length of the prefix, so a
+# prefix that does not land on a nibble boundary behaves like one that does,
+# and an address of one family never matches a prefix of the other. openssl
+# prints IPv6 expanded while the installer writes it compressed, so the ::
+# form is expanded here rather than assumed away.
+#   1 - address   2 - CIDR
+ip_in_cidr() {
+    awk -v address="${1}" -v cidr="${2}" '
+    function pad4(group) {
+        while (length(group) < 4) { group = "0" group }
+        return tolower(group)
+    }
+    function v6hex(value,   at, left, right, ln, rn, lp, rp, i, out) {
+        at = index(value, "::")
+        if (at > 0) {
+            left = substr(value, 1, at - 1)
+            right = substr(value, at + 2)
+            ln = (left == "") ? 0 : split(left, lp, ":")
+            rn = (right == "") ? 0 : split(right, rp, ":")
+            if (ln + rn > 8) { return "" }
+            out = ""
+            for (i = 1; i <= ln; i++) { out = out pad4(lp[i]) }
+            for (i = ln + rn; i < 8; i++) { out = out "0000" }
+            for (i = 1; i <= rn; i++) { out = out pad4(rp[i]) }
+            return out
+        }
+        if (split(value, lp, ":") != 8) { return "" }
+        out = ""
+        for (i = 1; i <= 8; i++) { out = out pad4(lp[i]) }
+        return out
+    }
+    function hexbits(hex,   i, c, out) {
+        out = ""
+        for (i = 1; i <= length(hex); i++) {
+            c = substr(hex, i, 1)
+            if (!(c in bits)) { return "" }
+            out = out bits[c]
+        }
+        return out
+    }
+    function v4bits(value,   parts, i, j, octet, out) {
+        if (split(value, parts, ".") != 4) { return "" }
+        out = ""
+        for (i = 1; i <= 4; i++) {
+            if (parts[i] !~ /^[0-9]+$/) { return "" }
+            octet = parts[i] + 0
+            if (octet > 255) { return "" }
+            for (j = 7; j >= 0; j--) { out = out (int(octet / (2 ^ j)) % 2) }
+        }
+        return out
+    }
+    function tobits(value,   hex) {
+        if (index(value, ":") > 0) {
+            hex = v6hex(value)
+            return (hex == "") ? "" : hexbits(hex)
+        }
+        return v4bits(value)
+    }
+    BEGIN {
+        split("0000 0001 0010 0011 0100 0101 0110 0111 1000 1001 1010 1011 1100 1101 1110 1111", nibble, " ")
+        digits = "0123456789abcdef"
+        for (i = 0; i < 16; i++) { bits[substr(digits, i + 1, 1)] = nibble[i + 1] }
+
+        if (split(cidr, parts, "/") != 2) { exit 1 }
+        prefix = parts[2] + 0
+        addressbits = tobits(address)
+        basebits = tobits(parts[1])
+        if (addressbits == "" || basebits == "") { exit 1 }
+        if (length(addressbits) != length(basebits)) { exit 1 }
+        if (prefix < 0 || prefix > length(addressbits)) { exit 1 }
+        exit (substr(addressbits, 1, prefix) == substr(basebits, 1, prefix)) ? 0 : 1
+    }'
+}
+
+# is_machine_address reports whether an address falls inside one of the
+# networks the machines are placed on.
+#   1 - address
+is_machine_address() {
+    local network
+    for network in ${MACHINE_NETWORKS}; do
+        if ip_in_cidr "${1}" "${network}"; then
+            return 0
+        fi
+    done
+    return 1
+}
+
 # node_is_listed reports whether a space delimited list of node names holds
 # one name. Node names are DNS names, so they never contain a space.
 #   1 - space delimited list   2 - name
@@ -152,9 +246,9 @@ is_node_client_request() {
 # carries exactly the subject a kubelet serving certificate is allowed to have,
 # for the node that asked for it.
 #   1 - PEM encoded certificate request   2 - requesting username
-#   3 - CSR name, used only to report an address worth looking at
+#   3 - CSR name, used only to report the address that was refused
 is_node_serving_request() {
-    local pem="${1}" requester="${2}" name="${3}" common_name address class
+    local pem="${1}" requester="${2}" name="${3}" common_name address
 
     common_name="$(node_common_name "${pem}")" || return 1
 
@@ -165,20 +259,22 @@ is_node_serving_request() {
     # kinds of subject alternative name carry identities a kubelet never needs.
     [ -z "$(san_field email "${pem}")$(san_field URI "${pem}")" ] || return 1
 
-    # A kubelet serves on the addresses of the node it runs on, so an address
-    # that cannot be one of those names something other than that node.
+    # A kubelet serves on an address of the node it runs on, so an address no
+    # node can hold whatever the install looks like names something other than
+    # that node.
     for address in $(san_field 'IP Address' "${pem}" | tr ',' ' '); do
-        class="$(ip_address_class "${address}")"
-        case "${class}" in
-            '') ;;
-            link-local)
-                # Reported rather than refused: the cluster network itself uses
-                # addresses out of 169.254.0.0/16, and it is not yet confirmed
-                # that none of them can reach a node's address list.
-                echo "CSR ${name} carries a ${class} address ${address}"
-                ;;
+        case "$(ip_address_class "${address}")" in
+            ''|link-local) ;;
             *) return 1 ;;
         esac
+
+        # An address outside the networks the machines are placed on is only
+        # reported. The networks are not cross checked against the nodes on
+        # every platform, so an address outside them is not yet proof that the
+        # request is wrong, and refusing it would leave a node unable to serve.
+        if [ -n "${MACHINE_NETWORKS}" ] && ! is_machine_address "${address}"; then
+            echo "CSR ${name} names ${address}, which is outside the machine networks"
+        fi
     done
 }
 
