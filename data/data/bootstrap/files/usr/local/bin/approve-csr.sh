@@ -19,6 +19,12 @@ MAX_NODES="${2:-0}"
 # addresses unchecked.
 MACHINE_NETWORKS="${APPROVE_CSR_MACHINE_NETWORKS:-}"
 
+# The domain the cluster answers on, passed by the installer through the unit.
+# A node is never reachable under one of the names the cluster serves under
+# that domain, so a serving request naming one is asking to stand in for the
+# cluster. An empty domain leaves the names unchecked.
+CLUSTER_DOMAIN="${APPROVE_CSR_CLUSTER_DOMAIN:-}"
+
 # Attributes shared by every kubelet client CSR that the machine-config-operator
 # bootstrapper issues on behalf of a node joining the cluster.
 readonly CLIENT_SIGNER="kubernetes.io/kube-apiserver-client-kubelet"
@@ -211,6 +217,19 @@ is_machine_address() {
     return 1
 }
 
+# is_cluster_name reports whether a DNS name is one the cluster answers on
+# rather than the name of a node. The API is reached under api and api-int,
+# and every route under apps, so nothing beneath those is ever a node.
+#   1 - DNS name
+is_cluster_name() {
+    [ -n "${CLUSTER_DOMAIN}" ] || return 1
+    case "${1}" in
+        "api.${CLUSTER_DOMAIN}"|"api-int.${CLUSTER_DOMAIN}") return 0 ;;
+        "apps.${CLUSTER_DOMAIN}"|*".apps.${CLUSTER_DOMAIN}") return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 # node_is_listed reports whether a space delimited list of node names holds
 # one name. Node names are DNS names, so they never contain a space.
 #   1 - space delimited list   2 - name
@@ -248,7 +267,7 @@ is_node_client_request() {
 #   1 - PEM encoded certificate request   2 - requesting username
 #   3 - CSR name, used only to report the address that was refused
 is_node_serving_request() {
-    local pem="${1}" requester="${2}" name="${3}" common_name address
+    local pem="${1}" requester="${2}" name="${3}" common_name host address
 
     common_name="$(node_common_name "${pem}")" || return 1
 
@@ -258,6 +277,16 @@ is_node_serving_request() {
     # A serving certificate legitimately names hosts and addresses. The other
     # kinds of subject alternative name carry identities a kubelet never needs.
     [ -z "$(san_field email "${pem}")$(san_field URI "${pem}")" ] || return 1
+
+    # A node is never reachable under one of the names the cluster answers on,
+    # whatever the platform calls its nodes, so a request naming one is asking
+    # to stand in for the cluster itself.
+    for host in $(san_field DNS "${pem}" | tr ',' ' '); do
+        if is_cluster_name "${host}"; then
+            echo "CSR ${name} names ${host}, which the cluster answers on"
+            return 1
+        fi
+    done
 
     # A kubelet serves on an address of the node it runs on, so an address no
     # node can hold whatever the install looks like names something other than
