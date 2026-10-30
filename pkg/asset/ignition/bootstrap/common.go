@@ -39,6 +39,7 @@ import (
 	"github.com/openshift/installer/pkg/asset/tls"
 	"github.com/openshift/installer/pkg/types"
 	baremetaltypes "github.com/openshift/installer/pkg/types/baremetal"
+	nonetypes "github.com/openshift/installer/pkg/types/none"
 	vspheretypes "github.com/openshift/installer/pkg/types/vsphere"
 )
 
@@ -85,6 +86,9 @@ type bootstrapTemplateData struct {
 	APIServerURL          string
 	APIIntServerURL       string
 	FeatureSet            configv1.FeatureSet
+	// ApproveCSRMaxNodes bounds how many kubelet client CSRs approve-csr.sh
+	// approves. Zero means no bound.
+	ApproveCSRMaxNodes int64
 }
 
 // platformTemplateData is the data to use to replace values in bootstrap
@@ -265,6 +269,18 @@ func (a *Common) getTemplateData(dependencies asset.Parents, bootstrapInPlace bo
 	// Generate platform-specific bootstrap data
 	var platformData platformTemplateData
 
+	controlPlaneReplicas := *installConfig.Config.ControlPlane.Replicas
+
+	// A CSR says nothing about the role of the node that asked for it, so the
+	// bootstrap approver is held to a count rather than to a role. On platform
+	// none there is no machine-api, so cluster-machine-approver never takes
+	// over and the workers have to be approved here too; everywhere else it
+	// picks up the workers once it is running, and this service only has to
+	// cover the control plane.
+	approveCSRMaxNodes := int64(0)
+	if installConfig.Config.Platform.Name() != nonetypes.Name {
+		approveCSRMaxNodes = controlPlaneReplicas
+	}
 	switch installConfig.Config.Platform.Name() {
 	case baremetaltypes.Name:
 		platformData.BareMetal = baremetal.GetTemplateData(installConfig.Config.Platform.BareMetal, installConfig.Config.MachineNetwork, ironicCreds.Username, ironicCreds.Password)
@@ -325,6 +341,7 @@ func (a *Common) getTemplateData(dependencies asset.Parents, bootstrapInPlace bo
 		APIServerURL:          apiURL,
 		APIIntServerURL:       apiIntURL,
 		FeatureSet:            installConfig.Config.FeatureSet,
+		ApproveCSRMaxNodes:    approveCSRMaxNodes,
 	}
 }
 
