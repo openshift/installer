@@ -237,7 +237,7 @@ func (c *system) Run(ctx context.Context) error { //nolint:gocyclo
 			if err != nil {
 				return fmt.Errorf("could not serialize %s endpoints: %w", cloudName, err)
 			}
-			envFP = filepath.Join(c.componentDir, "azurestackcloud.json")
+			envFP = filepath.Join(c.componentDir, fmt.Sprintf("%s.json", strings.ToLower(string(cloudName))))
 			if err = os.WriteFile(envFP, b, 0600); err != nil {
 				return fmt.Errorf("failed to write %s environment file: %w", cloudName, err)
 			}
@@ -300,6 +300,7 @@ func (c *system) Run(ctx context.Context) error { //nolint:gocyclo
 					"AZURE_SUBSCRIPTION_ID":             session.Credentials.SubscriptionID,
 					"AZURE_RESOURCE_MANAGER_ENDPOINT":   session.Environment.ResourceManagerEndpoint,
 					"AZURE_RESOURCE_MANAGER_AUDIENCE":   session.Environment.TokenAudience,
+					"AZURE_AUTHORITY_HOST":              session.Environment.ActiveDirectoryEndpoint,
 					"AZURE_ENVIRONMENT_FILEPATH":        envFP,
 				},
 			),
