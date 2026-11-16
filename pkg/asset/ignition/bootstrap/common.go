@@ -86,7 +86,6 @@ type bootstrapTemplateData struct {
 	APIServerURL          string
 	APIIntServerURL       string
 	FeatureSet            configv1.FeatureSet
-	ClusterDomain         string
 	// ApproveCSRMaxNodes bounds how many kubelet client CSRs approve-csr.sh
 	// approves. Zero means no bound.
 	ApproveCSRMaxNodes int64
@@ -96,6 +95,7 @@ type bootstrapTemplateData struct {
 	// to. It holds an entry per IP family, so a dual stack install needs no
 	// special handling.
 	MachineNetworks string
+	ClusterDomain   string
 }
 
 // platformTemplateData is the data to use to replace values in bootstrap
@@ -350,9 +350,9 @@ func (a *Common) getTemplateData(dependencies asset.Parents, bootstrapInPlace bo
 		APIServerURL:          apiURL,
 		APIIntServerURL:       apiIntURL,
 		FeatureSet:            installConfig.Config.FeatureSet,
-		ClusterDomain:         installConfig.Config.ClusterDomain(),
 		ApproveCSRMaxNodes:    approveCSRMaxNodes,
 		MachineNetworks:       strings.Join(machineNetworks, " "),
+		ClusterDomain:         installConfig.Config.ClusterDomain(),
 	}
 }
 
