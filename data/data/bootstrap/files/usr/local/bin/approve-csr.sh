@@ -26,158 +26,39 @@ MACHINE_NETWORKS="${APPROVE_CSR_MACHINE_NETWORKS:-}"
 CLUSTER_DOMAIN="${APPROVE_CSR_CLUSTER_DOMAIN:-}"
 
 # Attributes shared by every kubelet client CSR that the machine-config-operator
-# bootstrapper issues on behalf of a node joining the cluster. A request for
-# an RSA key carries the key encipherment usage alongside the other two,
-# since such a key is able to encipher, so both usage sets are accepted.
+# bootstrapper issues on behalf of a node joining the cluster.
 readonly CLIENT_SIGNER="kubernetes.io/kube-apiserver-client-kubelet"
 readonly CLIENT_REQUESTER="system:serviceaccount:openshift-machine-config-operator:node-bootstrapper"
 readonly CLIENT_GROUPS="system:authenticated,system:serviceaccounts,system:serviceaccounts:openshift-machine-config-operator"
 readonly CLIENT_USAGES="client auth,digital signature"
-readonly CLIENT_USAGES_RSA="client auth,digital signature,key encipherment"
 
 # Attributes shared by every kubelet serving CSR, which a node requests for
-# itself once it holds the client certificate issued above. The key
-# encipherment usage arrives for the same reason as in the client sets.
+# itself once it holds the client certificate issued above.
 readonly SERVING_SIGNER="kubernetes.io/kubelet-serving"
 readonly SERVING_GROUPS="system:authenticated,system:nodes"
 readonly SERVING_USAGES="digital signature,server auth"
-readonly SERVING_USAGES_RSA="digital signature,key encipherment,server auth"
 
 readonly NODE_ORG="system:nodes"
-
-# Networks a kubelet cannot be serving on, and what to call each one in the
-# report. Written as CIDRs so that ipcalc decides membership and nothing here
-# has to parse an address. Read in order, so the metadata service is
-# recognised before the wider link-local range that contains it.
-readonly REFUSED_NETWORKS="
-0.0.0.0/32 unspecified
-::/128 unspecified
-127.0.0.0/8 loopback
-::1/128 loopback
-169.254.169.254/32 metadata
-fd00:ec2::254/128 metadata
-169.254.0.0/16 link-local
-fe80::/10 link-local
-224.0.0.0/4 multicast
-ff00::/8 multicast
-"
-
-# ip_in_cidr reports whether an address falls inside a CIDR. The address is
-# masked to the prefix the CIDR carries and compared with the network the CIDR
-# itself describes, so a prefix that does not land on a nibble boundary
-# behaves like one that does, and an address openssl printed expanded matches
-# a CIDR the installer wrote compressed. ipcalc refuses a prefix the family
-# cannot hold, so an address never matches a CIDR of the other family.
-#   1 - address   2 - CIDR
-ip_in_cidr() {
-    local cidr="${2}" prefix masked network
-    case "${cidr}" in */*) ;; *) return 1 ;; esac
-    prefix="${cidr#*/}"
-    masked="$(ipcalc --network "${1}/${prefix}" 2>/dev/null)" || return 1
-    network="$(ipcalc --network "${cidr}" 2>/dev/null)" || return 1
-    [ -n "${masked}" ] && [ "${masked}" = "${network}" ]
-}
-
-# subnet_check_works reports whether ip_in_cidr answers correctly, for an
-# address inside the network and one outside it, in both families. That is not
-# the same question as whether ipcalc is installed: more than one program goes
-# by that name, and they do not agree on which options exist. Every refusal
-# below rests on a call that failed, so a check that always fails is a check
-# that always approves.
-subnet_check_works() {
-    ip_in_cidr 10.1.2.3 10.0.0.0/8 &&
-        ! ip_in_cidr 192.168.1.1 10.0.0.0/8 &&
-        ip_in_cidr fd00::1 fd00::/8 &&
-        ! ip_in_cidr 2600:1f14::a3 fd00::/8
-}
-
-# Every address check below is the subnet check deciding whether an address
-# falls in a network, so without a working one nothing could be judged and an
-# address a node cannot hold would read like one it can. Stop rather than
-# approve on a guess.
-if ! subnet_check_works; then
-    echo "approve-csr: no working subnet check, refusing to approve any CSR" >&2
-    exit 1
-fi
 
 # subject_field prints the values a PEM encoded certificate request carries for
 # one subject field, comma joined. Joining means a second value of the same
 # field cannot hide behind the first, which matters for the organization: every
 # organization becomes a group once the certificate is used.
-# esc_ctrl makes sure one field holding a newline is not read as two fields.
 #   1 - field name, e.g. CN or O   2 - PEM encoded certificate request
 subject_field() {
     printf '%s' "${2}" |
-        openssl req -noout -subject -nameopt sep_multiline,esc_ctrl,utf8 2>/dev/null |
+        openssl req -noout -subject -nameopt sep_multiline,utf8 2>/dev/null |
         sed -n "s/^ *${1}=//p" |
         paste -sd, -
 }
 
-# request_sans prints the lines openssl prints the subject alternative names
-# on, or nothing at all when the request carries none. Every name openssl
-# knows is matched, not only the line that follows the extension header: a
-# name holding a newline prints as a further line, and reading only the first
-# would hide every name after it. Matching them wherever they land means such
-# a request shows up as more than one line, which sans_are_unambiguous
-# refuses.
+# request_sans prints the subject alternative names a PEM encoded certificate
+# request carries, or nothing at all when it carries none.
 #   1 - PEM encoded certificate request
 request_sans() {
     printf '%s' "${1}" |
         openssl req -noout -text 2>/dev/null |
-        sed -n '/^[[:space:]]*\(DNS\|IP Address\|email\|URI\|othername\|DirName\|Registered ID\):/p'
-}
-
-# san_count_printed prints how many subject alternative names the printed form
-# shows, counting every name on every line it was matched on.
-#   1 - PEM encoded certificate request
-san_count_printed() {
-    request_sans "${1}" |
-        tr ',' '\n' |
-        sed -n '/^[[:space:]]*\(DNS\|IP Address\|email\|URI\|othername\|DirName\|Registered ID\):/p' |
-        wc -l
-}
-
-# san_count_encoded prints how many subject alternative names the request
-# actually carries, read from the encoding rather than from the printed form.
-# asn1parse prints one line per name and never prints the names themselves, so
-# a name holding a newline cannot change the count.
-#   1 - PEM encoded certificate request
-san_count_encoded() {
-    local pem="${1}" offset
-    offset="$(printf '%s' "${pem}" | openssl asn1parse 2>/dev/null |
-        sed -n '/X509v3 Subject Alternative Name/{n;s/^ *\([0-9][0-9]*\):.*/\1/p}')"
-    if [ -z "${offset}" ]; then
-        printf '0'
-        return 0
-    fi
-    printf '%s' "$(printf '%s' "${pem}" |
-        openssl asn1parse -strparse "${offset}" 2>/dev/null |
-        sed -n '/^ *[0-9][0-9]*:d=1 /p' |
-        wc -l)"
-}
-
-# sans_are_unambiguous reports whether the printed form shows every subject
-# alternative name the request carries. It does unless a name holds a newline:
-# the names after it then print as further lines, where they are read as names
-# of their own or not read at all, and either way the count no longer agrees
-# with the encoding. No name a kubelet asks for holds one.
-#   1 - PEM encoded certificate request
-sans_are_unambiguous() {
-    [ "$(san_count_printed "${1}")" -eq "$(san_count_encoded "${1}")" ]
-}
-
-# request_carries_san reports whether a PEM encoded certificate request
-# carries a subject alternative name extension, read from the encoding
-# rather than from the printed form. The form only shows the names of the
-# kinds request_sans matches, and openssl prints some kinds, X400Name and
-# EdiPartyName among them, with no prefix to match at all, so a request
-# whose names are all of such a kind would read as carrying none. Every
-# kind of name counts, whatever openssl would print for it.
-#   1 - PEM encoded certificate request
-request_carries_san() {
-    printf '%s' "${1}" |
-        openssl asn1parse 2>/dev/null |
-        grep -q 'OBJECT *:X509v3 Subject Alternative Name'
+        sed -n '/X509v3 Subject Alternative Name/{n;p}'
 }
 
 # san_field prints the subject alternative names of one type carried by a PEM
@@ -193,40 +74,50 @@ san_field() {
 
 # ip_address_class prints the class of an address that a kubelet cannot be
 # serving on, or nothing at all when the address is an ordinary unicast one.
-# An address ipcalc cannot read is called malformed rather than left to pass
-# as unicast, since nothing can be said about it.
+# openssl prints IPv6 expanded, in upper case and never using the compressed
+# :: form, so 2600:1f14::a3 arrives as 2600:1F14:0:0:0:0:0:A3 and ::1 arrives
+# as 0:0:0:0:0:0:0:1. Each group is padded and lowered before it is examined.
 #   1 - address as openssl prints it
 ip_address_class() {
-    local address="${1}" canonical network class
+    local address="${1}" normalized
 
-    # openssl prints IPv6 expanded and in upper case, so ::1 arrives as
-    # 0:0:0:0:0:0:0:1. ipcalc reads that and prints the canonical form, which
-    # for an IPv4-mapped address is ::ffff:a.b.c.d. Unwrapping that leaves the
-    # IPv4 address it carries, so a loopback or metadata address cannot pass
-    # merely for being written in the 16 byte form.
-    canonical="$(ipcalc --address "${address}" 2>/dev/null)"
-    canonical="${canonical#ADDRESS=}"
-    if [ -z "${canonical}" ]; then
-        printf 'malformed'
-        return 0
-    fi
-    case "${canonical}" in
-        ::ffff:*.*.*.*) canonical="${canonical#::ffff:}" ;;
+    case "${address}" in
+        *:*) ;;
+        *)
+            case "${address}" in
+                0.0.0.0) printf 'unspecified' ;;
+                127.*) printf 'loopback' ;;
+                # Every cloud serves its instance metadata here, so naming it
+                # is an attempt to be trusted as the metadata service.
+                169.254.169.254) printf 'metadata' ;;
+                169.254.*) printf 'link-local' ;;
+                22[4-9].*|23[0-9].*) printf 'multicast' ;;
+                *) ;;
+            esac
+            return 0
+            ;;
     esac
 
-    while read -r network class; do
-        [ -n "${network}" ] || continue
-        if ip_in_cidr "${canonical}" "${network}"; then
-            printf '%s' "${class}"
-            return 0
-        fi
-    done <<< "${REFUSED_NETWORKS}"
+    normalized="$(printf '%s' "${address}" |
+        awk -F: '{ s = ""; for (i = 1; i <= NF; i++) { s = s sprintf("%04s", tolower($i)) }
+                   gsub(/ /, "0", s); print s }')"
+
+    case "${normalized}" in
+        00000000000000000000000000000000) printf 'unspecified' ;;
+        00000000000000000000000000000001) printf 'loopback' ;;
+        # fd00:ec2::254, the metadata service over IPv6. It is a unique local
+        # address rather than a link-local one, so nothing else catches it.
+        fd000ec2000000000000000000000254) printf 'metadata' ;;
+        fe8*|fe9*|fea*|feb*) printf 'link-local' ;;  # fe80::/10
+        ff*) printf 'multicast' ;;                   # ff00::/8
+        *) ;;
+    esac
 }
 
 # node_common_name validates the parts of the subject that both kinds of
 # kubelet request must carry and prints the common name. It fails when the
 # request does not parse, carries anything but system:nodes on its own as the
-# organization, names more than one node, or does not name a node.
+# organization, or does not name a node.
 #   1 - PEM encoded certificate request
 node_common_name() {
     local pem="${1}" common_name
@@ -239,19 +130,84 @@ node_common_name() {
 
     common_name="$(subject_field CN "${pem}")"
     case "${common_name}" in
-        # subject_field joins repeated values with a comma, so a comma here
-        # means the subject carries more than one common name and there is no
-        # single name to act on. A node name never contains one, so the value
-        # is refused rather than guessed at: the prefix below would otherwise
-        # pass on the first name while a second travelled alongside it.
-        *,*) return 1 ;;
-        # esc_ctrl turns a control character into a backslash escape. A node
-        # name is a DNS name and never holds one, and the prefix test alone
-        # would pass a name whose tail is a newline.
-        *\\*) return 1 ;;
         "system:node:"?*) printf '%s' "${common_name}" ;;
         *) return 1 ;;
     esac
+}
+
+# ip_in_cidr reports whether an address falls inside a CIDR. Both addresses
+# are turned into bit strings and compared over the length of the prefix, so a
+# prefix that does not land on a nibble boundary behaves like one that does,
+# and an address of one family never matches a prefix of the other. openssl
+# prints IPv6 expanded while the installer writes it compressed, so the ::
+# form is expanded here rather than assumed away.
+#   1 - address   2 - CIDR
+ip_in_cidr() {
+    awk -v address="${1}" -v cidr="${2}" '
+    function pad4(group) {
+        while (length(group) < 4) { group = "0" group }
+        return tolower(group)
+    }
+    function v6hex(value,   at, left, right, ln, rn, lp, rp, i, out) {
+        at = index(value, "::")
+        if (at > 0) {
+            left = substr(value, 1, at - 1)
+            right = substr(value, at + 2)
+            ln = (left == "") ? 0 : split(left, lp, ":")
+            rn = (right == "") ? 0 : split(right, rp, ":")
+            if (ln + rn > 8) { return "" }
+            out = ""
+            for (i = 1; i <= ln; i++) { out = out pad4(lp[i]) }
+            for (i = ln + rn; i < 8; i++) { out = out "0000" }
+            for (i = 1; i <= rn; i++) { out = out pad4(rp[i]) }
+            return out
+        }
+        if (split(value, lp, ":") != 8) { return "" }
+        out = ""
+        for (i = 1; i <= 8; i++) { out = out pad4(lp[i]) }
+        return out
+    }
+    function hexbits(hex,   i, c, out) {
+        out = ""
+        for (i = 1; i <= length(hex); i++) {
+            c = substr(hex, i, 1)
+            if (!(c in bits)) { return "" }
+            out = out bits[c]
+        }
+        return out
+    }
+    function v4bits(value,   parts, i, j, octet, out) {
+        if (split(value, parts, ".") != 4) { return "" }
+        out = ""
+        for (i = 1; i <= 4; i++) {
+            if (parts[i] !~ /^[0-9]+$/) { return "" }
+            octet = parts[i] + 0
+            if (octet > 255) { return "" }
+            for (j = 7; j >= 0; j--) { out = out (int(octet / (2 ^ j)) % 2) }
+        }
+        return out
+    }
+    function tobits(value,   hex) {
+        if (index(value, ":") > 0) {
+            hex = v6hex(value)
+            return (hex == "") ? "" : hexbits(hex)
+        }
+        return v4bits(value)
+    }
+    BEGIN {
+        split("0000 0001 0010 0011 0100 0101 0110 0111 1000 1001 1010 1011 1100 1101 1110 1111", nibble, " ")
+        digits = "0123456789abcdef"
+        for (i = 0; i < 16; i++) { bits[substr(digits, i + 1, 1)] = nibble[i + 1] }
+
+        if (split(cidr, parts, "/") != 2) { exit 1 }
+        prefix = parts[2] + 0
+        addressbits = tobits(address)
+        basebits = tobits(parts[1])
+        if (addressbits == "" || basebits == "") { exit 1 }
+        if (length(addressbits) != length(basebits)) { exit 1 }
+        if (prefix < 0 || prefix > length(addressbits)) { exit 1 }
+        exit (substr(addressbits, 1, prefix) == substr(basebits, 1, prefix)) ? 0 : 1
+    }'
 }
 
 # is_machine_address reports whether an address falls inside one of the
@@ -269,20 +225,13 @@ is_machine_address() {
 
 # is_cluster_name reports whether a DNS name is one the cluster answers on
 # rather than the name of a node. The API is reached under api and api-int,
-# and every route under apps, so nothing beneath those is ever a node. A
-# wildcard for the domain itself is refused too. DNS names are case
-# insensitive and may carry a trailing root dot, so both are normalized
-# away before matching.
+# and every route under apps, so nothing beneath those is ever a node.
 #   1 - DNS name
 is_cluster_name() {
     [ -n "${CLUSTER_DOMAIN}" ] || return 1
-    local name="${1,,}" domain="${CLUSTER_DOMAIN,,}"
-    name="${name%.}"
-    domain="${domain%.}"
-    case "${name}" in
-        "api.${domain}"|"api-int.${domain}") return 0 ;;
-        "apps.${domain}"|*".apps.${domain}") return 0 ;;
-        "*.${domain}") return 0 ;;
+    case "${1}" in
+        "api.${CLUSTER_DOMAIN}"|"api-int.${CLUSTER_DOMAIN}") return 0 ;;
+        "apps.${CLUSTER_DOMAIN}"|*".apps.${CLUSTER_DOMAIN}") return 0 ;;
         *) return 1 ;;
     esac
 }
@@ -303,20 +252,6 @@ node_count() {
     printf '%s' "${1}" | wc -w
 }
 
-# csr_token prints a short token standing in for the name of a CSR in the
-# reports below. They refuse and approve requests without carrying any
-# value read off one, the name of the request included, so that nothing
-# about the machines joining the cluster lands in the journal of the
-# bootstrap machine. The token is the head of the name's digest, so a
-# report can still be traced to the request it is about by anyone who can
-# list the requests and digest their names.
-#   1 - CSR name
-csr_token() {
-    local digest
-    digest="$(printf '%s' "${1}" | sha256sum)"
-    printf '%s' "${digest:0:8}"
-}
-
 # is_node_client_request reports whether a PEM encoded certificate request
 # carries exactly the subject a kubelet client certificate is allowed to have.
 #   1 - PEM encoded certificate request
@@ -328,39 +263,22 @@ is_node_client_request() {
     common_name="$(node_common_name "${pem}")" || return 1
 
     # A client certificate authenticates the kubelet, it never names a host,
-    # so it has no use for subject alternative names of any kind. The
-    # extension is looked for in the encoding rather than in the printed
-    # form, so that a name of a kind the form does not show, X400Name and
-    # EdiPartyName, which openssl prints with no prefix request_sans could
-    # match, cannot pass as no name at all. This runs before the approval
-    # and the MAX_NODES accounting below, so such a request is neither
-    # approved nor counted against the budget.
-    if request_carries_san "${pem}"; then
-        return 1
-    fi
+    # so it has no use for subject alternative names of any kind.
+    [ -z "$(request_sans "${pem}")" ] || return 1
 }
 
 # is_node_serving_request reports whether a PEM encoded certificate request
 # carries exactly the subject a kubelet serving certificate is allowed to have,
 # for the node that asked for it.
 #   1 - PEM encoded certificate request   2 - requesting username
-#   3 - CSR token, printed with the refusals
+#   3 - CSR name, used only to report the address that was refused
 is_node_serving_request() {
-    local pem="${1}" requester="${2}" token="${3}" common_name host address class
+    local pem="${1}" requester="${2}" name="${3}" common_name host address class
 
     common_name="$(node_common_name "${pem}")" || return 1
 
     # A node may only ask for a serving certificate that names itself.
     [ "${common_name}" = "${requester}" ] || return 1
-
-    # Every check below reads the names openssl printed. If they do not all
-    # sit on one line then one of them holds a newline, and what follows it
-    # cannot be told from a name of its own, so nothing below can be trusted
-    # to have seen them all.
-    if ! sans_are_unambiguous "${pem}"; then
-        echo "serving CSR ${token} refused: subject alternative name holding a newline"
-        return 1
-    fi
 
     # A serving certificate legitimately names hosts and addresses. The other
     # kinds of subject alternative name carry identities a kubelet never needs.
@@ -371,7 +289,7 @@ is_node_serving_request() {
     # to stand in for the cluster itself.
     for host in $(san_field DNS "${pem}" | tr ',' ' '); do
         if is_cluster_name "${host}"; then
-            echo "serving CSR ${token} refused: cluster name"
+            echo "CSR ${name} names ${host}, which the cluster answers on"
             return 1
         fi
     done
@@ -382,7 +300,7 @@ is_node_serving_request() {
     for address in $(san_field 'IP Address' "${pem}" | tr ',' ' '); do
         class="$(ip_address_class "${address}")"
         if [ -n "${class}" ]; then
-            echo "serving CSR ${token} refused: ${class} address"
+            echo "CSR ${name} names ${address}, which is a ${class} address"
             return 1
         fi
 
@@ -391,7 +309,7 @@ is_node_serving_request() {
         # every platform, so an address outside them is not yet proof that the
         # request is wrong, and refusing it would leave a node unable to serve.
         if [ -n "${MACHINE_NETWORKS}" ] && ! is_machine_address "${address}"; then
-            echo "serving CSR ${token} names an address outside the machine networks"
+            echo "CSR ${name} names ${address}, which is outside the machine networks"
         fi
     done
 }
@@ -426,56 +344,53 @@ do
         | select(((.status.conditions // []) | map(.type) | index("Approved")) != null)
         | .spec.request // empty')"
 
-    while IFS=$'\t' read -r name attributes requester request
+    while IFS=$'\t' read -r name attributes signer requester request
     do
         [ -n "${name}" ] || continue
         [ "${request}" = "<none>" ] && request=""
         pem="$(printf '%s' "${request}" | base64 --decode 2>/dev/null)"
-        token="$(csr_token "${name}")"
+        reason=""
 
         case "${attributes}" in
             client)
                 client_name="$(node_common_name "${pem}")" || client_name=""
                 if ! is_node_client_request "${pem}"; then
-                    reason="client request refused"
+                    : # subject is unacceptable; reported below
                 elif node_is_listed "${approved_nodes}" "${client_name}" ||
                     [ "${MAX_NODES}" -eq 0 ] ||
                     [ "$(node_count "${approved_nodes}")" -lt "${MAX_NODES}" ]; then
-                    echo "Approving node client CSR ${token}"
+                    echo "Approving node client CSR ${name}"
                     oc --kubeconfig="$KUBECONFIG" adm certificate approve "${name}"
                     node_is_listed "${approved_nodes}" "${client_name}" ||
                         approved_nodes="${approved_nodes}${client_name} "
                     continue
                 else
-                    reason="client certificate budget reached"
+                    reason="client certificates already issued to ${MAX_NODES} nodes"
                 fi
                 ;;
             serving)
-                if is_node_serving_request "${pem}" "${requester}" "${token}"; then
-                    echo "Approving node serving CSR ${token}"
+                if is_node_serving_request "${pem}" "${requester}" "${name}"; then
+                    echo "Approving node serving CSR ${name}"
                     oc --kubeconfig="$KUBECONFIG" adm certificate approve "${name}"
                     continue
                 fi
-                reason="serving request refused"
                 ;;
-            *) reason="not a node request" ;;
+            *) ;;
         esac
 
         case "${logged}" in
             *" ${name} "*) continue ;;
             *) logged="${logged}${name} " ;;
         esac
-        echo "Leaving CSR ${token} pending: ${reason}"
+        echo "Leaving CSR ${name} pending: signer=${signer} requester=${requester}${reason:+ (${reason})}"
     done <<< "$(printf '%s' "${csrs}" | jq -r \
         --arg client_signer "${CLIENT_SIGNER}" \
         --arg client_requester "${CLIENT_REQUESTER}" \
         --arg client_groups "${CLIENT_GROUPS}" \
         --arg client_usages "${CLIENT_USAGES}" \
-        --arg client_usages_rsa "${CLIENT_USAGES_RSA}" \
         --arg serving_signer "${SERVING_SIGNER}" \
         --arg serving_groups "${SERVING_GROUPS}" \
-        --arg serving_usages "${SERVING_USAGES}" \
-        --arg serving_usages_rsa "${SERVING_USAGES_RSA}" '
+        --arg serving_usages "${SERVING_USAGES}" '
         # Tab is an IFS whitespace character, so an empty field would be
         # swallowed by read and shift every field after it. Never emit one.
         def or_none: if . == null or . == "" then "<none>" else . end;
@@ -487,26 +402,20 @@ do
             ((.status.conditions // []) | map(.type)) as $types
             | ($types | index("Approved")) == null and ($types | index("Denied")) == null
           )
-        # The usages are sorted and joined once, then compared against both
-        # sets each kind of request may carry: the key encipherment usage
-        # rides along only on a request for an RSA key, which is able to
-        # encipher, so a valid request carries either the set with it or the
-        # set without. No usage set is shared between the client and serving
-        # kinds, so a request never matches the kind it is not.
-        | ((.spec.usages // []) | sort | join(",")) as $usages
         | [
             .metadata.name,
             (if .spec.signerName == $client_signer
                 and .spec.username == $client_requester
                 and (((.spec.groups // []) | sort | join(",")) == $client_groups)
-                and ($usages == $client_usages or $usages == $client_usages_rsa)
+                and (((.spec.usages // []) | sort | join(",")) == $client_usages)
              then "client"
              elif .spec.signerName == $serving_signer
                 and ((.spec.username // "") | startswith("system:node:"))
                 and (((.spec.groups // []) | sort | join(",")) == $serving_groups)
-                and ($usages == $serving_usages or $usages == $serving_usages_rsa)
+                and (((.spec.usages // []) | sort | join(",")) == $serving_usages)
              then "serving"
              else "other" end),
+            (.spec.signerName | or_none),
             (.spec.username | or_none),
             (.spec.request | or_none)
           ]
