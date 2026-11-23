@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 
+	"cloud.google.com/go/compute/metadata"
 	"github.com/AlecAivazis/survey/v2"
 	"github.com/pkg/errors"
 	"github.com/sirupsen/logrus"
@@ -87,7 +88,7 @@ func loadCredentials(ctx context.Context) (*googleoauth.Credentials, string, err
 			continue
 		}
 		onceLoggers[loader].Do(func() {
-			logrus.Infof("Credentials loaded from %s", loader)
+			logCredsSource(loader, creds)
 		})
 		return creds, loader.Content(), nil
 	}
@@ -328,4 +329,27 @@ func validateCredSourceFile(file string) error {
 		return fmt.Errorf("credential_source.file must not contain path traversal")
 	}
 	return nil
+}
+
+func logCredsSource(loader credLoader, creds *googleoauth.Credentials) {
+	if creds == nil {
+		logrus.Warn("No GCP credentials loaded")
+		return
+	}
+
+	switch loader.(type) {
+	case *envLoader, *fileLoader:
+		logrus.Infof("GCP credentials loaded from %s", loader)
+		return
+	case *cliLoader:
+		if len(creds.JSON) > 0 {
+			logrus.Info("GCP credentials loaded from a gcloud ADC file")
+			return
+		}
+		if metadata.OnGCE() {
+			logrus.Info("GCP credentials loaded from the GCE metadata server")
+			return
+		}
+	}
+	logrus.Infof("Credentials loaded from unknown/custom token source")
 }
