@@ -30,6 +30,7 @@ import (
 	"github.com/openshift/installer/pkg/types"
 	awstypes "github.com/openshift/installer/pkg/types/aws"
 	azuretypes "github.com/openshift/installer/pkg/types/azure"
+	azuredefaults "github.com/openshift/installer/pkg/types/azure/defaults"
 	baremetaltypes "github.com/openshift/installer/pkg/types/baremetal"
 	externaltypes "github.com/openshift/installer/pkg/types/external"
 	gcptypes "github.com/openshift/installer/pkg/types/gcp"
@@ -168,19 +169,41 @@ NodeIPFamilies=ipv4
 				break
 			}
 		}
+		var primaryAvailabilitySetName string
+		cpInstanceType := azuredefaults.ControlPlaneInstanceType(
+			installConfig.Config.Platform.Azure.CloudName,
+			installConfig.Config.Platform.Azure.Region,
+			installConfig.Config.ControlPlane.Architecture,
+		)
+		if installConfig.Config.Platform.Azure.DefaultMachinePlatform != nil &&
+			installConfig.Config.Platform.Azure.DefaultMachinePlatform.InstanceType != "" {
+			cpInstanceType = installConfig.Config.Platform.Azure.DefaultMachinePlatform.InstanceType
+		}
+		if installConfig.Config.ControlPlane.Platform.Azure != nil &&
+			installConfig.Config.ControlPlane.Platform.Azure.InstanceType != "" {
+			cpInstanceType = installConfig.Config.ControlPlane.Platform.Azure.InstanceType
+		}
+		azs, err := installConfig.Azure.VMAvailabilityZones(ctx, cpInstanceType)
+		if err != nil {
+			return fmt.Errorf("failed to fetch control plane VM availability zones: %w", err)
+		}
+		if len(azs) == 0 {
+			primaryAvailabilitySetName = fmt.Sprintf("%s_control-plane-as", clusterID.InfraID)
+		}
 		azureConfig, err := azure.CloudProviderConfig{
-			CloudName:                installConfig.Config.Azure.CloudName,
-			ResourceGroupName:        installConfig.Config.Azure.ClusterResourceGroupName(clusterID.InfraID),
-			GroupLocation:            installConfig.Config.Azure.Region,
-			ResourcePrefix:           clusterID.InfraID,
-			SubscriptionID:           session.Credentials.SubscriptionID,
-			TenantID:                 session.Credentials.TenantID,
-			NetworkResourceGroupName: nrg,
-			NetworkSecurityGroupName: nsg,
-			VirtualNetworkName:       vnet,
-			SubnetName:               subnet,
-			ResourceManagerEndpoint:  installConfig.Config.Azure.ARMEndpoint,
-			UseManagedIdentity:       installConfig.Config.CreateAzureIdentity(),
+			CloudName:                  installConfig.Config.Azure.CloudName,
+			ResourceGroupName:          installConfig.Config.Azure.ClusterResourceGroupName(clusterID.InfraID),
+			GroupLocation:              installConfig.Config.Azure.Region,
+			ResourcePrefix:             clusterID.InfraID,
+			SubscriptionID:             session.Credentials.SubscriptionID,
+			TenantID:                   session.Credentials.TenantID,
+			NetworkResourceGroupName:   nrg,
+			NetworkSecurityGroupName:   nsg,
+			VirtualNetworkName:         vnet,
+			SubnetName:                 subnet,
+			ResourceManagerEndpoint:    installConfig.Config.Azure.ARMEndpoint,
+			UseManagedIdentity:         installConfig.Config.CreateAzureIdentity(),
+			PrimaryAvailabilitySetName: primaryAvailabilitySetName,
 		}.JSON()
 		if err != nil {
 			return errors.Wrap(err, "could not create cloud provider config")
