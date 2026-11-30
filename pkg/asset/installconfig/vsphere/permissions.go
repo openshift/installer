@@ -36,6 +36,7 @@ type permissionGroup string
 type credentialComponent string
 
 const (
+	componentInstaller              credentialComponent = "installer"
 	componentMachineManagement      credentialComponent = "machineManagement"
 	componentStorage                credentialComponent = "storage"
 	componentCloudControllerManager credentialComponent = "cloudControllerManager"
@@ -192,6 +193,157 @@ var permissions = map[permissionGroup]PermissionGroupDefinition{
 // The machine-management component is not registered here because its matrix
 // is conditional on the failure domain topology; see machineManagementPermissions.
 var componentPermissions = map[credentialComponent]map[permissionGroup]PermissionGroupDefinition{
+	// The installer account performs validation, inventory discovery,
+	// scaffolding (tags, folder, OVF template import, HostGroup VM groups), and
+	// destroy. VM provisioning stays on the machine management account.
+	componentInstaller: {
+		permissionVcenter: {
+			Permissions: []string{
+				"Cns.Searchable",
+				"InventoryService.Tagging.AttachTag",
+				"InventoryService.Tagging.CreateCategory",
+				"InventoryService.Tagging.CreateTag",
+				"InventoryService.Tagging.DeleteCategory",
+				"InventoryService.Tagging.DeleteTag",
+				"Sessions.ValidateSession",
+				"StorageProfile.Update",
+				"StorageProfile.View",
+			},
+			Description: "Installer vCenter tagging, inventory, and policy access",
+		},
+		permissionCluster: {
+			Permissions: []string{
+				"Host.Config.Storage",
+				"Resource.AssignVMToPool",
+				"VApp.AssignResourcePool",
+				"VApp.Import",
+				"VirtualMachine.Config.AddNewDisk",
+			},
+			Description: "Installer VM placement and HostGroup reconfiguration",
+		},
+		permissionPortgroup: {
+			Permissions: []string{
+				"Network.Assign",
+			},
+			Description: "Installer network placement",
+		},
+		permissionDatacenter: {
+			Permissions: []string{
+				"Folder.Create",
+				"Folder.Delete",
+				"InventoryService.Tagging.ObjectAttachable",
+				"Resource.AssignVMToPool",
+				"VApp.Import",
+				"VirtualMachine.Config.AddNewDisk",
+				"VirtualMachine.Interact.PowerOff",
+				"VirtualMachine.Inventory.Create",
+				"VirtualMachine.Inventory.Delete",
+				"VirtualMachine.Provisioning.MarkAsTemplate",
+			},
+			Description: "Installer-created Virtual Machine Folder",
+		},
+		permissionFolder: {
+			Permissions: []string{
+				"InventoryService.Tagging.ObjectAttachable",
+				"Resource.AssignVMToPool",
+				"VApp.Import",
+				"VirtualMachine.Config.AddNewDisk",
+				"VirtualMachine.Interact.PowerOff",
+				"VirtualMachine.Inventory.Create",
+				"VirtualMachine.Inventory.Delete",
+				"VirtualMachine.Provisioning.MarkAsTemplate",
+			},
+			Description: "Pre-existing Virtual Machine Folder used by the installer",
+		},
+		permissionDatastore: {
+			Permissions: []string{
+				"Datastore.AllocateSpace",
+				"Datastore.Browse",
+				"Datastore.FileManagement",
+				"InventoryService.Tagging.ObjectAttachable",
+			},
+			Description: "Installer datastore access",
+		},
+		permissionResourcePool: {
+			Permissions: []string{
+				"Resource.AssignVMToPool",
+				"VApp.AssignResourcePool",
+				"VApp.Import",
+				"VirtualMachine.Config.AddNewDisk",
+			},
+			Description: "Installer VM placement",
+		},
+	},
+	// The machine management account is used by CAPV, the Machine API, and the
+	// Machine Config Operator, including install-time VM cloning through the CAPV
+	// identity Secret. The matrix follows 5.0's Machine API minimums plus the
+	// reconfiguration and disk-detach calls made by CAPV and the Machine API.
+	componentMachineManagement: {
+		permissionVcenter: {
+			Permissions: []string{
+				"InventoryService.Tagging.AttachTag",
+				"InventoryService.Tagging.CreateCategory",
+				"InventoryService.Tagging.CreateTag",
+				"InventoryService.Tagging.DeleteCategory",
+				"InventoryService.Tagging.DeleteTag",
+				"InventoryService.Tagging.EditCategory",
+				"InventoryService.Tagging.EditTag",
+				"Sessions.ValidateSession",
+				"StorageProfile.Update",
+				"StorageProfile.View",
+			},
+			Description: "Machine API and CAPV vCenter access",
+		},
+		permissionCluster: {
+			Permissions: []string{
+				"Resource.AssignVMToPool",
+			},
+			Description: "Machine API and CAPV VM placement",
+		},
+		permissionPortgroup: {
+			Permissions: []string{
+				"Network.Assign",
+			},
+			Description: "Machine API and CAPV network placement",
+		},
+		permissionDatastore: {
+			Permissions: []string{
+				"Datastore.AllocateSpace",
+				"Datastore.Browse",
+			},
+			Description: "Machine API and CAPV datastore access",
+		},
+		permissionFolder: {
+			Permissions: []string{
+				"VirtualMachine.Config.AddNewDisk",
+				"VirtualMachine.Config.AddRemoveDevice",
+				"VirtualMachine.Config.AdvancedConfig",
+				"VirtualMachine.Config.Annotation",
+				"VirtualMachine.Config.CPUCount",
+				"VirtualMachine.Config.DiskExtend",
+				"VirtualMachine.Config.EditDevice",
+				"VirtualMachine.Config.Memory",
+				"VirtualMachine.Config.RemoveDisk",
+				"VirtualMachine.Config.Settings",
+				"VirtualMachine.Interact.PowerOff",
+				"VirtualMachine.Interact.PowerOn",
+				"VirtualMachine.Inventory.CreateFromExisting",
+				"VirtualMachine.Inventory.Delete",
+				"VirtualMachine.Provisioning.Clone",
+				"VirtualMachine.Provisioning.DeployTemplate",
+			},
+			Description: "Machine API and CAPV Virtual Machine access",
+		},
+		permissionDatacenter: {
+			Permissions: []string{
+				"Resource.AssignVMToPool",
+				"VirtualMachine.Interact.PowerOff",
+				"VirtualMachine.Interact.PowerOn",
+				"VirtualMachine.Provisioning.DeployTemplate",
+			},
+			Description: "Machine API and CAPV datacenter access",
+		},
+	},
 	componentStorage: {
 		permissionVcenter: {
 			Permissions: []string{"Cns.Searchable", "StorageProfile.View"},
@@ -228,23 +380,35 @@ var componentPermissions = map[credentialComponent]map[permissionGroup]Permissio
 	},
 }
 
-// machineManagementPermissions returns the privilege matrix for the
-// machine-management credentials: the legacy combined installer matrix also
-// used for global credentials, extended with Host.Inventory.EditCluster when
-// hostGroupTopology is true, because HostGroup failure domains require the
-// installer and CAPV to reconfigure cluster VM groups.
-func machineManagementPermissions(hostGroupTopology bool) map[permissionGroup]PermissionGroupDefinition {
-	component := make(map[permissionGroup]PermissionGroupDefinition, len(permissions))
-	for group, definition := range permissions {
+// componentPermissionMatrix returns a copy of the registered matrix for
+// component, extended with Host.Inventory.EditCluster when hostGroupTopology is
+// true because HostGroup failure domains require VM group reconfiguration.
+func componentPermissionMatrix(component credentialComponent, hostGroupTopology bool) map[permissionGroup]PermissionGroupDefinition {
+	matrix := make(map[permissionGroup]PermissionGroupDefinition, len(componentPermissions[component]))
+	for group, definition := range componentPermissions[component] {
 		definition.Permissions = append([]string(nil), definition.Permissions...)
-		component[group] = definition
+		matrix[group] = definition
 	}
 	if hostGroupTopology {
-		cluster := component[permissionCluster]
+		cluster := matrix[permissionCluster]
 		cluster.Permissions = append(cluster.Permissions, "Host.Inventory.EditCluster")
-		component[permissionCluster] = cluster
+		matrix[permissionCluster] = cluster
 	}
-	return component
+	return matrix
+}
+
+// machineManagementPermissions returns the privilege matrix for the machine
+// management credentials, used by CAPV, the Machine API, and the Machine
+// Config Operator.
+func machineManagementPermissions(hostGroupTopology bool) map[permissionGroup]PermissionGroupDefinition {
+	return componentPermissionMatrix(componentMachineManagement, hostGroupTopology)
+}
+
+// installerPermissions returns the privilege matrix for the installer
+// credentials: validation, inventory discovery, scaffolding, OVF template
+// import, and destroy.
+func installerPermissions(hostGroupTopology bool) map[permissionGroup]PermissionGroupDefinition {
+	return componentPermissionMatrix(componentInstaller, hostGroupTopology)
 }
 
 // componentPermissionGroup returns a copy of the candidate requirements for a

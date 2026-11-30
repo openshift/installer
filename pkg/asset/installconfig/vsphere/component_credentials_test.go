@@ -8,6 +8,7 @@ import (
 	vim25types "github.com/vmware/govmomi/vim25/types"
 	"go.uber.org/mock/gomock"
 
+	configv1 "github.com/openshift/api/config/v1"
 	"github.com/openshift/installer/pkg/asset/installconfig/vsphere/mock"
 	"github.com/openshift/installer/pkg/types"
 	"github.com/openshift/installer/pkg/types/vsphere"
@@ -17,7 +18,8 @@ func componentScopedInstallConfig(vcenters ...vsphere.VCenter) *types.InstallCon
 	return &types.InstallConfig{
 		Platform: types.Platform{
 			VSphere: &vsphere.Platform{
-				VCenters: vcenters,
+				CredentialType: vsphere.CredentialTypeComponentScoped,
+				VCenters:       vcenters,
 			},
 		},
 	}
@@ -26,6 +28,7 @@ func componentScopedInstallConfig(vcenters ...vsphere.VCenter) *types.InstallCon
 func fullComponentCredentials() *vsphere.ComponentCredentials {
 	return &vsphere.ComponentCredentials{
 		MachineManagement:      vsphere.Credential{User: "machine", Password: "machine-pass"},
+		Installer:              &vsphere.Credential{User: "installer", Password: "installer-pass"},
 		Storage:                vsphere.Credential{User: "csi", Password: "csi-pass"},
 		CloudControllerManager: vsphere.Credential{User: "ccm", Password: "ccm-pass"},
 		VSphereProblemDetector: vsphere.Credential{User: "diag", Password: "diag-pass"},
@@ -66,8 +69,8 @@ func TestGetComponentVCenterClientErrors(t *testing.T) {
 				ComponentCredentials: fullComponentCredentials(),
 			}),
 			failureDomain: vsphere.FailureDomain{Server: "test-vcenter"},
-			component:     componentMachineManagement,
-			expectErr:     `unsupported component credential "machineManagement"`,
+			component:     credentialComponent("unknown"),
+			expectErr:     `unsupported component credential "unknown"`,
 		},
 	}
 
@@ -98,6 +101,39 @@ func TestGetComponentVCenterClientLoginErrorNamesComponent(t *testing.T) {
 	}
 	assert.ErrorContains(t, err, "storage")
 	assert.ErrorContains(t, err, unreachableServer)
+}
+
+// TestValidateForProvisioningRequiresInstaller verifies that
+// installer-provisioned infrastructure rejects a component-scoped install
+// config without a complete installer credential before connecting to vCenter.
+func TestValidateForProvisioningRequiresInstaller(t *testing.T) {
+	tests := []struct {
+		name      string
+		installer *vsphere.Credential
+	}{
+		{
+			name: "installer credential is required",
+		},
+		{
+			name:      "partial installer credential is rejected",
+			installer: &vsphere.Credential{User: "installer"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			credentials := fullComponentCredentials()
+			credentials.Installer = tt.installer
+			ic := componentScopedInstallConfig(vsphere.VCenter{
+				Server: "test-vcenter", Datacenters: []string{"DC0"},
+				ComponentCredentials: credentials,
+			})
+			ic.FeatureSet = configv1.DevPreviewNoUpgrade
+
+			err := ValidateForProvisioning(ic)
+			assert.ErrorContains(t, err, "componentCredentials.installer")
+		})
+	}
 }
 
 func TestValidateComponentPrivileges(t *testing.T) {

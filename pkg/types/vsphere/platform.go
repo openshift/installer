@@ -37,9 +37,19 @@ type Credential struct {
 
 // ComponentCredentials contains credentials for vSphere components.
 type ComponentCredentials struct {
-	// MachineManagement is used by the Machine API, Cluster API, and installer-side
-	// operations to provision, configure, and remove virtual machines in vCenter.
+	// MachineManagement is used by the Machine API, Cluster API, and Machine
+	// Config Operator to provision, configure, and remove virtual machines in
+	// vCenter. It is also the fallback for installer-side operations when
+	// Installer is not set.
 	MachineManagement Credential `json:"machineManagement"`
+	// Installer is used by openshift-install for install-config validation,
+	// vSphere inventory discovery, install-time scaffolding (tags, folders, OVF
+	// templates, HostGroup VM groups), installer-side sessions and network
+	// lookups, and destroy cluster. It is optional in the schema; installer-
+	// provisioned installations require it, while user-provisioned
+	// installations fall back to MachineManagement.
+	// +optional
+	Installer *Credential `json:"installer,omitempty"`
 	// Storage is used by the vSphere CSI driver to provision and manage storage
 	// volumes and related vSphere storage resources.
 	Storage Credential `json:"storage"`
@@ -209,9 +219,11 @@ type Platform struct {
 	Hosts []*Host `json:"hosts,omitempty"`
 }
 
-// CredentialsForVCenter returns the credentials the installer should use for a vCenter.
-// Component-scoped mode deliberately uses the machine API credential for installer-side
-// operations because the installer provisions and configures virtual machines.
+// CredentialsForVCenter returns the machine management credentials for a
+// vCenter. Component-scoped mode uses the machine management credential because
+// CAPV, the Machine API, and the Machine Config Operator provision and manage
+// virtual machines with it. Installer-side operations use
+// InstallerCredentialsForVCenter.
 func (p *Platform) CredentialsForVCenter(server string) (Credential, error) {
 	for i := range p.VCenters {
 		vcenter := &p.VCenters[i]
@@ -228,6 +240,37 @@ func (p *Platform) CredentialsForVCenter(server string) (Credential, error) {
 				return Credential{}, fmt.Errorf("vcenter %s is missing machineManagement credentials", server)
 			}
 			return credential, nil
+		}
+
+		return Credential{User: vcenter.Username, Password: vcenter.Password}, nil
+	}
+	return Credential{}, fmt.Errorf("vcenter %s not found", server)
+}
+
+// InstallerCredentialsForVCenter returns the credentials openshift-install
+// should use for its own vCenter operations. In component-scoped mode this is
+// the installer credential when configured; otherwise it falls back to the
+// machine management credential so user-provisioned installations, which do not
+// run the installer's provisioning checks, keep working.
+func (p *Platform) InstallerCredentialsForVCenter(server string) (Credential, error) {
+	for i := range p.VCenters {
+		vcenter := &p.VCenters[i]
+		if vcenter.Server != server {
+			continue
+		}
+
+		if p.CredentialType == CredentialTypeComponentScoped {
+			if vcenter.ComponentCredentials == nil {
+				return Credential{}, fmt.Errorf("vcenter %s is missing componentCredentials", server)
+			}
+			if vcenter.ComponentCredentials.Installer != nil {
+				credential := *vcenter.ComponentCredentials.Installer
+				if credential.User == "" || credential.Password == "" {
+					return Credential{}, fmt.Errorf("vcenter %s is missing installer credentials", server)
+				}
+				return credential, nil
+			}
+			return p.CredentialsForVCenter(server)
 		}
 
 		return Credential{User: vcenter.Username, Password: vcenter.Password}, nil

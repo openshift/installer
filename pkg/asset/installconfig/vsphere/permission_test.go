@@ -182,6 +182,12 @@ func TestComponentPermissionMatrix(t *testing.T) {
 			mustContain:    []string{"Datastore.Browse"},
 			mustNotContain: []string{"Datastore.FileManagement", "VirtualMachine.Inventory.Delete"},
 		},
+		{
+			component:      componentInstaller,
+			group:          permissionVcenter,
+			mustContain:    []string{"InventoryService.Tagging.CreateTag", "Cns.Searchable"},
+			mustNotContain: []string{"VirtualMachine.Provisioning.Clone"},
+		},
 	}
 
 	for _, test := range tests {
@@ -201,20 +207,39 @@ func TestComponentPermissionMatrix(t *testing.T) {
 }
 
 func TestMachineManagementPermissions(t *testing.T) {
-	legacyCluster := permissions[permissionCluster]
-
 	withoutHostGroups := machineManagementPermissions(false)
 	assert.NotContains(t, withoutHostGroups[permissionCluster].Permissions, "Host.Inventory.EditCluster")
-	assert.ElementsMatch(t, withoutHostGroups[permissionCluster].Permissions, legacyCluster.Permissions)
+	assert.Contains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Config.Annotation")
+	assert.Contains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Provisioning.Clone")
+	// The installer scaffolding and legacy-only privileges are no longer part
+	// of the machine management matrix.
+	assert.NotContains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Config.DiskLease")
+	assert.NotContains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Config.Rename")
+	assert.NotContains(t, withoutHostGroups[permissionDatacenter].Permissions, "Folder.Create")
+	assert.NotContains(t, withoutHostGroups[permissionDatacenter].Permissions, "VApp.Import")
+	_, hasResourcePool := withoutHostGroups[permissionResourcePool]
+	assert.False(t, hasResourcePool, "resource pool is read-only for the machine API and is not validated")
 
 	withHostGroups := machineManagementPermissions(true)
 	assert.Contains(t, withHostGroups[permissionCluster].Permissions, "Host.Inventory.EditCluster")
-	for group, definition := range permissions {
-		if group == permissionCluster {
-			continue
-		}
-		assert.ElementsMatch(t, withHostGroups[group].Permissions, definition.Permissions, string(group))
-	}
+	assert.ElementsMatch(t, withHostGroups[permissionFolder].Permissions, withoutHostGroups[permissionFolder].Permissions)
+}
+
+func TestInstallerPermissions(t *testing.T) {
+	withoutHostGroups := installerPermissions(false)
+	assert.NotContains(t, withoutHostGroups[permissionCluster].Permissions, "Host.Inventory.EditCluster")
+	assert.Contains(t, withoutHostGroups[permissionVcenter].Permissions, "InventoryService.Tagging.CreateTag")
+	assert.Contains(t, withoutHostGroups[permissionVcenter].Permissions, "InventoryService.Tagging.DeleteTag")
+	assert.Contains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Provisioning.MarkAsTemplate")
+	assert.Contains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Inventory.Create")
+	assert.Contains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Interact.PowerOff")
+	// VM provisioning stays on the machine management account.
+	assert.NotContains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Provisioning.Clone")
+	assert.NotContains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Inventory.CreateFromExisting")
+	assert.NotContains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Config.Annotation")
+
+	withHostGroups := installerPermissions(true)
+	assert.Contains(t, withHostGroups[permissionCluster].Permissions, "Host.Inventory.EditCluster")
 }
 
 func TestHostGroupTopologyUsed(t *testing.T) {
@@ -366,9 +391,21 @@ func TestValidationContextPermissionGroup(t *testing.T) {
 			wantFound: false,
 		},
 		{
-			name:      "machine-management matrix covers every group",
+			name:      "machine-management matrix covers its groups",
 			ctx:       &validationContext{Component: componentMachineManagement, componentGroups: machineManagementPermissions(false)},
 			group:     permissionPortgroup,
+			wantFound: true,
+		},
+		{
+			name:      "machine-management matrix omits the read-only resource pool group",
+			ctx:       &validationContext{Component: componentMachineManagement, componentGroups: machineManagementPermissions(false)},
+			group:     permissionResourcePool,
+			wantFound: false,
+		},
+		{
+			name:      "installer matrix covers vCenter",
+			ctx:       &validationContext{Component: componentInstaller, componentGroups: installerPermissions(false)},
+			group:     permissionVcenter,
 			wantFound: true,
 		},
 		{

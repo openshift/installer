@@ -13,6 +13,11 @@ import (
 func (in *ComponentCredentials) DeepCopyInto(out *ComponentCredentials) {
 	*out = *in
 	out.MachineManagement = in.MachineManagement
+	if in.Installer != nil {
+		in, out := &in.Installer, &out.Installer
+		*out = new(Credential)
+		**out = **in
+	}
 	out.Storage = in.Storage
 	out.CloudControllerManager = in.CloudControllerManager
 	out.VSphereProblemDetector = in.VSphereProblemDetector
@@ -292,7 +297,7 @@ func (in *VCenter) DeepCopyInto(out *VCenter) {
 	if in.ComponentCredentials != nil {
 		in, out := &in.ComponentCredentials, &out.ComponentCredentials
 		*out = new(ComponentCredentials)
-		**out = **in
+		(*in).DeepCopyInto(*out)
 	}
 	return
 }

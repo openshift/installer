@@ -219,6 +219,9 @@ func (o *Openshift) Generate(ctx context.Context, dependencies asset.Parents) er
 		vsphereCredList := make([]*VSphereCredsSecretData, 0)
 
 		for _, vCenter := range installConfig.Config.VSphere.VCenters {
+			// This Secret is consumed in-cluster, so it stays on the machine
+			// management credential. Component-scoped installs are Manual-only
+			// and do not reach this path.
 			credentials, err := installConfig.Config.VSphere.CredentialsForVCenter(vCenter.Server)
 			if err != nil {
 				return err

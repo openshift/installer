@@ -73,6 +73,8 @@ Replace each component's Secret with data from its component account. The Secret
 
 Each Secret holds one `<vcenter-server>.username` and `<vcenter-server>.password` key pair per configured vCenter, with the values of that component's account. The Machine API and Machine Config Operator Secrets both use the `machineManagement` account.
 
+The `installer` component credential is install-time only: it is used by `openshift-install` for validation, scaffolding, and destroy, is never delivered to the cluster, and therefore has no Secret to convert in this day-2 procedure. The four in-cluster accounts above remain the complete set to provision.
+
 For example, to replace the Machine API Secret:
 
 ```console

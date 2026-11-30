@@ -46,6 +46,33 @@ func TestValidateVCentersCredentialTypes(t *testing.T) {
 			}}},
 		},
 		{
+			name: "component scoped accepts installer credentials",
+			platform: vsphere.Platform{CredentialType: vsphere.CredentialTypeComponentScoped, VCenters: []vsphere.VCenter{{
+				Server: "vcenter.example.com", Datacenters: []string{"DC1"},
+				ComponentCredentials: &vsphere.ComponentCredentials{
+					MachineManagement:      vsphere.Credential{User: "machine", Password: "machine-pass"},
+					Installer:              &vsphere.Credential{User: "installer", Password: "installer-pass"},
+					Storage:                vsphere.Credential{User: "csi", Password: "csi-pass"},
+					CloudControllerManager: vsphere.Credential{User: "ccm", Password: "ccm-pass"},
+					VSphereProblemDetector: vsphere.Credential{User: "diag", Password: "diag-pass"},
+				},
+			}}},
+		},
+		{
+			name: "component scoped rejects partial installer credentials",
+			platform: vsphere.Platform{CredentialType: vsphere.CredentialTypeComponentScoped, VCenters: []vsphere.VCenter{{
+				Server: "vcenter.example.com", Datacenters: []string{"DC1"},
+				ComponentCredentials: &vsphere.ComponentCredentials{
+					MachineManagement:      vsphere.Credential{User: "machine", Password: "machine-pass"},
+					Installer:              &vsphere.Credential{User: "installer"},
+					Storage:                vsphere.Credential{User: "csi", Password: "csi-pass"},
+					CloudControllerManager: vsphere.Credential{User: "ccm", Password: "ccm-pass"},
+					VSphereProblemDetector: vsphere.Credential{User: "diag", Password: "diag-pass"},
+				},
+			}}},
+			wantError: true,
+		},
+		{
 			name: "component scoped rejects legacy credentials",
 			platform: vsphere.Platform{CredentialType: vsphere.CredentialTypeComponentScoped, VCenters: []vsphere.VCenter{{
 				Server: "vcenter.example.com", Username: "legacy", Datacenters: []string{"DC1"},
@@ -92,6 +119,7 @@ func componentScopedPlatform() *vsphere.Platform {
 			Datacenters: []string{"DC1"},
 			ComponentCredentials: &vsphere.ComponentCredentials{
 				MachineManagement:      vsphere.Credential{User: "machine", Password: "machine-pass"},
+				Installer:              &vsphere.Credential{User: "installer", Password: "installer-pass"},
 				Storage:                vsphere.Credential{User: "csi", Password: "csi-pass"},
 				CloudControllerManager: vsphere.Credential{User: "ccm", Password: "ccm-pass"},
 				VSphereProblemDetector: vsphere.Credential{User: "diag", Password: "diag-pass"},

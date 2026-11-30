@@ -93,7 +93,7 @@ sshKey: ssh-ed25519 AAAA...
 
 With `global`, each `vcenters` entry must contain `user` and `password`; `componentCredentials` must not be set. These credentials are used by the installer and by the generated vSphere credential Secret.
 
-With `component-scoped`, `user` and `password` must be omitted from every `vcenters` entry. Each entry must contain complete credentials for `machineManagement`, `storage`, `cloudControllerManager`, and `vsphereProblemDetector`:
+With `component-scoped`, `user` and `password` must be omitted from every `vcenters` entry. Each entry must contain complete credentials for `machineManagement`, `storage`, `cloudControllerManager`, and `vsphereProblemDetector`, plus an optional `installer` credential:
 
 ```yaml
 platform:
@@ -107,6 +107,9 @@ platform:
         machineManagement:
           user: ocp-machine-api@vsphere.local
           password: machine-api-password
+        installer:
+          user: ocp-installer@vsphere.local
+          password: installer-password
         storage:
           user: ocp-csi@vsphere.local
           password: csi-password
@@ -118,7 +121,9 @@ platform:
           password: diagnostics-password
 ```
 
-The `machineManagement` credential is used for installer-side vCenter operations, including VM provisioning and cleanup. Its privileges must therefore include the installer provisioning privileges described in [Privileges](privileges.md). Each component credential must have the privileges required by its corresponding OpenShift component; see the [candidate component privilege matrix](component-privileges.md) for a review and human-test checklist. Credentials are stored in the install configuration and generated Secrets; protect the install-config directory accordingly.
+The `machineManagement` credential is used by CAPV, the Machine API, and the Machine Config Operator, including install-time VM provisioning through the CAPV identity Secret. The `installer` credential is used only by the `openshift-install` process: validation and inventory discovery, folder/tag/template scaffolding, installer-side sessions and network lookups, and cleanup during `destroy cluster`. It is optional in the schema; installer-provisioned installations require it, while user-provisioned installations fall back to `machineManagement`. Each component credential must have the privileges required by its corresponding OpenShift component; see the [candidate component privilege matrix](component-privileges.md) for a review and human-test checklist. Credentials are stored in the install configuration and generated Secrets; protect the install-config directory accordingly.
+
+The `installer` credential is never delivered to the cluster: it has no corresponding Secret, and the CAPV identity Secret continues to use `machineManagement`.
 
 The installer creates these five Secrets for component-scoped manual installations:
 

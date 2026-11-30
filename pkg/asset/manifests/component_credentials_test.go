@@ -19,6 +19,7 @@ func TestRedactedInstallConfigRemovesComponentCredentials(t *testing.T) {
 				Password: "must-not-leak-either",
 				ComponentCredentials: &vspheretypes.ComponentCredentials{
 					MachineManagement:      vspheretypes.Credential{User: "machine-user", Password: "machine-pass"},
+					Installer:              &vspheretypes.Credential{User: "installer-user", Password: "installer-pass"},
 					Storage:                vspheretypes.Credential{User: "csi-user", Password: "csi-pass"},
 					CloudControllerManager: vspheretypes.Credential{User: "ccm-user", Password: "ccm-pass"},
 					VSphereProblemDetector: vspheretypes.Credential{User: "diag-user", Password: "diag-pass"},
@@ -33,6 +34,7 @@ func TestRedactedInstallConfigRemovesComponentCredentials(t *testing.T) {
 	}
 	for _, secret := range []string{
 		"must-not-leak", "must-not-leak-either", "machine-user", "machine-pass",
+		"installer-user", "installer-pass",
 		"csi-user", "csi-pass", "ccm-user", "ccm-pass", "diag-user", "diag-pass",
 	} {
 		assert.NotContains(t, string(redacted), secret)

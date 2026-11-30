@@ -9228,10 +9228,33 @@ spec:
                               - password
                               - user
                               type: object
+                            installer:
+                              description: |-
+                                Installer is used by openshift-install for install-config validation,
+                                vSphere inventory discovery, install-time scaffolding (tags, folders, OVF
+                                templates, HostGroup VM groups), installer-side sessions and network
+                                lookups, and destroy cluster. It is optional in the schema; installer-
+                                provisioned installations require it, while user-provisioned
+                                installations fall back to MachineManagement.
+                              properties:
+                                password:
+                                  description: Password is the password used to authenticate
+                                    to vCenter.
+                                  type: string
+                                user:
+                                  description: User is the username used to authenticate
+                                    to vCenter.
+                                  type: string
+                              required:
+                              - password
+                              - user
+                              type: object
                             machineManagement:
                               description: |-
-                                MachineManagement is used by the Machine API, Cluster API, and installer-side
-                                operations to provision, configure, and remove virtual machines in vCenter.
+                                MachineManagement is used by the Machine API, Cluster API, and Machine
+                                Config Operator to provision, configure, and remove virtual machines in
+                                vCenter. It is also the fallback for installer-side operations when
+                                Installer is not set.
                               properties:
                                 password:
                                   description: Password is the password used to authenticate

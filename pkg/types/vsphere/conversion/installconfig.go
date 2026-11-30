@@ -195,7 +195,7 @@ func ConvertInstallConfig(config *types.InstallConfig) error {
 	fixNoVCentersScenario(platform)
 	finders := make(map[string]*find.Finder)
 	for _, vcenter := range platform.VCenters {
-		credentials, err := platform.CredentialsForVCenter(vcenter.Server)
+		credentials, err := platform.InstallerCredentialsForVCenter(vcenter.Server)
 		if err != nil {
 			return fmt.Errorf("unable to select credentials for vCenter %s: %w", vcenter.Server, err)
 		}
