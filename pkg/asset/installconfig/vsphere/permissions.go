@@ -386,6 +386,9 @@ var componentPermissions = map[credentialComponent]map[permissionGroup]Permissio
 				"InventoryService.Tagging.ObjectAttachable",
 				"Resource.AssignVMToPool",
 				"VApp.Import",
+				// ImportVApp defers to CreateVM_Task, which requires
+				// Config.AddNewDisk when the import creates new virtual disks.
+				"VirtualMachine.Config.AddNewDisk",
 				"VirtualMachine.Config.Rename",
 				"VirtualMachine.Config.Settings",
 				"VirtualMachine.Inventory.Create",
@@ -399,6 +402,7 @@ var componentPermissions = map[credentialComponent]map[permissionGroup]Permissio
 				"InventoryService.Tagging.ObjectAttachable",
 				"Resource.AssignVMToPool",
 				"VApp.Import",
+				"VirtualMachine.Config.AddNewDisk",
 				"VirtualMachine.Config.Rename",
 				"VirtualMachine.Config.Settings",
 				"VirtualMachine.Inventory.Create",
@@ -411,6 +415,7 @@ var componentPermissions = map[credentialComponent]map[permissionGroup]Permissio
 			Permissions: []string{
 				"Resource.AssignVMToPool",
 				"VApp.Import",
+				"VirtualMachine.Config.AddNewDisk",
 			},
 			Description: "Machine Config Operator template import placement",
 		},

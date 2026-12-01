@@ -191,7 +191,7 @@ func TestComponentPermissionMatrix(t *testing.T) {
 		{
 			component:   componentMachineConfigOperator,
 			group:       permissionFolder,
-			mustContain: []string{"VApp.Import", "VirtualMachine.Inventory.Create", "VirtualMachine.Provisioning.MarkAsTemplate", "VirtualMachine.Config.Rename", "VirtualMachine.Config.Settings", "VirtualMachine.Inventory.Delete"},
+			mustContain: []string{"VApp.Import", "VirtualMachine.Inventory.Create", "VirtualMachine.Config.AddNewDisk", "VirtualMachine.Provisioning.MarkAsTemplate", "VirtualMachine.Config.Rename", "VirtualMachine.Config.Settings", "VirtualMachine.Inventory.Delete"},
 			mustNotContain: []string{
 				"VirtualMachine.Provisioning.Clone",
 				"VirtualMachine.Interact.PowerOn",
