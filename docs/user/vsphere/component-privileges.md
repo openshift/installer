@@ -50,7 +50,7 @@ This role intentionally omits the VM provisioning privileges (`Provisioning.Depl
 
 ## Machine management (`machineManagement`)
 
-This account is used by CAPV, the Machine API, and the Machine Config Operator, including install-time VM cloning through the CAPV identity Secret. Installer-side operations (validation, scaffolding, import, destroy) use the `installer` account. The installer validates this matrix from `pkg/asset/installconfig/vsphere/permissions.go`; that check does not prove the account covers every later CAPV, Machine API, or Machine Config Operator operation.
+This account is used by CAPV and the Machine API, including install-time VM cloning through the CAPV identity Secret. Installer-side operations (validation, scaffolding, import, destroy) use the `installer` account, and boot image templates are managed by the `machineConfigOperator` account. The installer validates this matrix from `pkg/asset/installconfig/vsphere/permissions.go`; that check does not prove the account covers every later CAPV, Machine API, or Machine Config Operator operation.
 
 | Scope (vSphere object) | Candidate privileges | Operation and condition |
 | --- | --- | --- |
@@ -65,6 +65,20 @@ This account is used by CAPV, the Machine API, and the Machine Config Operator, 
 | Virtual Machine Folder, vSphere Datastore, and vSphere vCenter data center | `InventoryService.Tagging.ObjectAttachable` | Attach or detach the tags created above on the VM folder, datastores, or data center. 5.0 lists this privilege at those three scopes and not at vSphere vCenter. |
 | vSphere vCenter Cluster (propagated) — **not listed in 5.0** | `Host.Inventory.EditCluster` | **Conditional: HostGroup/VM-group topology.** `Reconfigure` updates VM-group membership or affinity rules. The installer requires this ID on the machine management account when a failure domain uses HostGroup topology, because CAPV and the Machine API update VM groups; the installer account carries the corresponding create/delete privileges in its own table. [CAPV VM-group updates](https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/blob/v1.14.0/pkg/services/govmomi/cluster/vmgroup.go#L54-L69). |
 | vSphere vCenter (non-propagating) | `StorageProfile.View` | **Conditional:** look up policies for configured VM/disk placement. Policy cleanup during destroy belongs to the installer account. Do not attribute the CSI operator's policy creation to CAPV. [CAPV policy lookup](https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/blob/v1.14.0/pkg/services/govmomi/vcenter/clone.go#L230-L295). |
+
+## Machine Config Operator (`machineConfigOperator`)
+
+The MCO boot image controller reconciles the vSphere templates used by Machine API `MachineSet` objects. On vSphere this is enabled by default and is opt-out; control-plane MachineSet boot image reconciliation is not supported. The controller imports the release OVA, adjusts EFI secure boot settings, marks the VM as a template, renames it into place with an atomic swap, attaches the cluster and MachineSet tags, and destroys the previous template. It reads inventory and never creates or deletes folders or tags. See [MCO vSphere boot image credentials](https://github.com/openshift/machine-config-operator/blob/main/docs/VSphereBootImageCredentials.md).
+
+| Scope (vSphere object) | Candidate privileges | Operation and condition |
+| --- | --- | --- |
+| vSphere vCenter (ReadOnly, propagated to children) and vSphere vCenter (non-propagating) | Read visibility (`System.View`/`System.Read` candidates); `Sessions.ValidateSession`, `InventoryService.Tagging.AttachTag` | Find the workspace folder, resource pool, network, datastore, and existing template, and attach the cluster and MachineSet tags to the template. Tag creation and deletion are not used. [Tag attachment](https://github.com/openshift/machine-config-operator/blob/main/pkg/controller/bootimage/vsphere_helpers.go#L141-L155). |
+| Virtual Machine Folder (propagated); vSphere vCenter data center when the installer creates the folder | `VApp.Import`, `VirtualMachine.Inventory.Create`, `VirtualMachine.Config.Settings`, `VirtualMachine.Provisioning.MarkAsTemplate`, `VirtualMachine.Config.Rename`, `VirtualMachine.Inventory.Delete`, `InventoryService.Tagging.ObjectAttachable` | Import the OVA into the workspace folder, disable EFI secure boot when the OVA enables it (`Config.Settings` covers boot options), mark the VM as a template, rename it for the atomic swap, destroy the superseded template, and attach tags on the folder/template. [Import and template creation](https://github.com/openshift/machine-config-operator/blob/main/pkg/controller/bootimage/vsphere_helpers.go#L526-L675); [atomic swap](https://github.com/openshift/machine-config-operator/blob/main/pkg/controller/bootimage/vsphere_helpers.go#L446-L490). |
+| vSphere vCenter Resource Pool (propagated) | `Resource.AssignVMToPool`, `VApp.Import` | `ImportVApp` places the template VM in the MachineSet workspace resource pool. [Import](https://github.com/openshift/machine-config-operator/blob/main/pkg/controller/bootimage/vsphere_helpers.go#L601-L605). |
+| vSphere Datastore (non-propagating) | `Datastore.AllocateSpace`, `Datastore.Browse`, `Datastore.FileManagement` | Allocation for the template VM and upload of the OVA files over the NFC lease. [Upload](https://github.com/openshift/machine-config-operator/blob/main/pkg/controller/bootimage/vsphere_helpers.go#L157-L176). |
+| vSphere Port Group (non-propagating) | `Network.Assign` | Network mapping in the import spec for the template VM. [Import spec](https://github.com/openshift/machine-config-operator/blob/main/pkg/controller/bootimage/vsphere_helpers.go#L497-L525). |
+
+The `Config.Settings` assignment is the candidate privilege for `SetBootOptions`; verify it against the vCenter version in use. The controller reads `providerSpec.TagIDs` and attaches those tags, so `AttachTag` and the object-level `ObjectAttachable` grant are sufficient; it never needs tag category or tag management.
 
 ## Storage (`storage`)
 
@@ -107,7 +121,7 @@ This section covers what the detector **uses to run diagnostics**. Its current `
 
 ## Review and human-test checklist
 
-- Use **different accounts** for each component on each vCenter: machine management, storage, Cloud Controller Manager, Problem Detector, and the proposed installer account. Test wrong-password and wrong-scope cases as well as missing privilege IDs; do not log credentials or include them in error text.
+- Use **different accounts** for each component on each vCenter: machine management, Machine Config Operator, storage, Cloud Controller Manager, Problem Detector, and the installer account. Test wrong-password and wrong-scope cases as well as missing privilege IDs; do not log credentials or include them in error text.
 - Check the identities *delivered* to CAPV, Machine API, CSI driver/operator, CCM, and Problem Detector. CAPV has its own `identityRef` Secret in addition to the five component Secrets in `pkg/asset/manifests/openshift.go`.
 - Check each configured failure domain's actual template, VM folder or parent, resource pool (including default/root pool), compute cluster, network, datastore, and vCenter root. Cover multiple vCenters, inherited versus non-propagating roles, and unreadable objects; distinguish “not found” from “not visible.”
 - Verify the **scope** column against the vCenter inventory, not only the privilege ID. A privilege granted at the wrong object (for example `Datastore.Browse` on the data center rather than the datastore) does not satisfy the requirement, and a grant on a parent covers a child only when propagation is enabled.

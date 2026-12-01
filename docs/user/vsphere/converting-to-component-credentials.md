@@ -1,6 +1,6 @@
 # Converting a vSphere cluster to component-scoped credentials
 
-Clusters installed with `global` vCenter credentials use a single vCenter account for every OpenShift component: the installer stores that account in the `vsphere-creds` Secret in the `kube-system` namespace, and the Cloud Credential Operator (CCO) copies it into each component's credential Secret and keeps the copies synchronized. This procedure converts such a cluster to `component-scoped` credentials, where machine management, storage, the cloud controller manager, and the vSphere problem detector each use a dedicated, least-privilege vCenter account.
+Clusters installed with `global` vCenter credentials use a single vCenter account for every OpenShift component: the installer stores that account in the `vsphere-creds` Secret in the `kube-system` namespace, and the Cloud Credential Operator (CCO) copies it into each component's credential Secret and keeps the copies synchronized. This procedure converts such a cluster to `component-scoped` credentials, where machine management, the Machine Config Operator, storage, the cloud controller manager, and the vSphere problem detector each use a dedicated, least-privilege vCenter account.
 
 See [vCenter credential types](customization.md#vcenter-credential-types) for the credential model and the [candidate component privilege matrix](component-privileges.md) for the privileges each component account requires.
 
@@ -66,12 +66,12 @@ Replace each component's Secret with data from its component account. The Secret
 | Component | Secret | Namespace | Component account |
 |---|---|---|---|
 | Machine API | `vsphere-cloud-credentials` | `openshift-machine-api` | `machineManagement` |
-| Machine Config Operator | `vsphere-cloud-credentials` | `openshift-machine-config-operator` | `machineManagement` |
+| Machine Config Operator | `vsphere-cloud-credentials` | `openshift-machine-config-operator` | `machineConfigOperator` |
 | vSphere CSI driver | `vmware-vsphere-cloud-credentials` | `openshift-cluster-csi-drivers` | `storage` |
 | Cloud Controller Manager | `vsphere-cloud-credentials` | `openshift-cloud-controller-manager` | `cloudControllerManager` |
 | vSphere Problem Detector | `vsphere-cloud-credentials` | `openshift-cluster-storage-operator` | `vsphereProblemDetector` |
 
-Each Secret holds one `<vcenter-server>.username` and `<vcenter-server>.password` key pair per configured vCenter, with the values of that component's account. The Machine API and Machine Config Operator Secrets both use the `machineManagement` account.
+Each Secret holds one `<vcenter-server>.username` and `<vcenter-server>.password` key pair per configured vCenter, with the values of that component's account. The Machine API Secret uses the `machineManagement` account; the Machine Config Operator Secret uses the `machineConfigOperator` account, which backs the MCO boot image controller.
 
 The `installer` component credential is install-time only: it is used by `openshift-install` for validation, scaffolding, and destroy, is never delivered to the cluster, and therefore has no Secret to convert in this day-2 procedure. The four in-cluster accounts above remain the complete set to provision.
 

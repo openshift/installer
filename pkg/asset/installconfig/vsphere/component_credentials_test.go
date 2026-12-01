@@ -29,6 +29,7 @@ func fullComponentCredentials() *vsphere.ComponentCredentials {
 	return &vsphere.ComponentCredentials{
 		MachineManagement:      vsphere.Credential{User: "machine", Password: "machine-pass"},
 		Installer:              &vsphere.Credential{User: "installer", Password: "installer-pass"},
+		MachineConfigOperator:  vsphere.Credential{User: "mco", Password: "mco-pass"},
 		Storage:                vsphere.Credential{User: "csi", Password: "csi-pass"},
 		CloudControllerManager: vsphere.Credential{User: "ccm", Password: "ccm-pass"},
 		VSphereProblemDetector: vsphere.Credential{User: "diag", Password: "diag-pass"},

@@ -38,6 +38,7 @@ type credentialComponent string
 const (
 	componentInstaller              credentialComponent = "installer"
 	componentMachineManagement      credentialComponent = "machineManagement"
+	componentMachineConfigOperator  credentialComponent = "machineConfigOperator"
 	componentStorage                credentialComponent = "storage"
 	componentCloudControllerManager credentialComponent = "cloudControllerManager"
 	componentVSphereProblemDetector credentialComponent = "vsphereProblemDetector"
@@ -342,6 +343,66 @@ var componentPermissions = map[credentialComponent]map[permissionGroup]Permissio
 				"VirtualMachine.Provisioning.DeployTemplate",
 			},
 			Description: "Machine API and CAPV datacenter access",
+		},
+	},
+	// The Machine Config Operator's boot image controller imports and swaps
+	// vSphere templates for Machine API MachineSets: it reads inventory,
+	// imports an OVA, sets boot options, marks the VM as a template, renames
+	// it, attaches tags, and destroys the previous template.
+	componentMachineConfigOperator: {
+		permissionVcenter: {
+			Permissions: []string{
+				"InventoryService.Tagging.AttachTag",
+				"Sessions.ValidateSession",
+			},
+			Description: "Machine Config Operator vCenter tagging access",
+		},
+		permissionFolder: {
+			Permissions: []string{
+				"InventoryService.Tagging.ObjectAttachable",
+				"Resource.AssignVMToPool",
+				"VApp.Import",
+				"VirtualMachine.Config.Rename",
+				"VirtualMachine.Config.Settings",
+				"VirtualMachine.Inventory.Create",
+				"VirtualMachine.Inventory.Delete",
+				"VirtualMachine.Provisioning.MarkAsTemplate",
+			},
+			Description: "Machine Config Operator boot image template access",
+		},
+		permissionDatacenter: {
+			Permissions: []string{
+				"InventoryService.Tagging.ObjectAttachable",
+				"Resource.AssignVMToPool",
+				"VApp.Import",
+				"VirtualMachine.Config.Rename",
+				"VirtualMachine.Config.Settings",
+				"VirtualMachine.Inventory.Create",
+				"VirtualMachine.Inventory.Delete",
+				"VirtualMachine.Provisioning.MarkAsTemplate",
+			},
+			Description: "Machine Config Operator boot image template access",
+		},
+		permissionResourcePool: {
+			Permissions: []string{
+				"Resource.AssignVMToPool",
+				"VApp.Import",
+			},
+			Description: "Machine Config Operator template import placement",
+		},
+		permissionDatastore: {
+			Permissions: []string{
+				"Datastore.AllocateSpace",
+				"Datastore.Browse",
+				"Datastore.FileManagement",
+			},
+			Description: "Machine Config Operator OVA upload access",
+		},
+		permissionPortgroup: {
+			Permissions: []string{
+				"Network.Assign",
+			},
+			Description: "Machine Config Operator network mapping",
 		},
 	},
 	componentStorage: {

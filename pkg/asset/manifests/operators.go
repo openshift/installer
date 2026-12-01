@@ -373,6 +373,7 @@ func redactedInstallConfig(config types.InstallConfig) ([]byte, error) {
 			if credentials := newConfig.Platform.VSphere.VCenters[i].ComponentCredentials; credentials != nil {
 				credentials.MachineManagement = vspheretypes.Credential{}
 				credentials.Installer = nil
+				credentials.MachineConfigOperator = vspheretypes.Credential{}
 				credentials.Storage = vspheretypes.Credential{}
 				credentials.CloudControllerManager = vspheretypes.Credential{}
 				credentials.VSphereProblemDetector = vspheretypes.Credential{}

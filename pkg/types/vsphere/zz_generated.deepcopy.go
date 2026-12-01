@@ -18,6 +18,7 @@ func (in *ComponentCredentials) DeepCopyInto(out *ComponentCredentials) {
 		*out = new(Credential)
 		**out = **in
 	}
+	out.MachineConfigOperator = in.MachineConfigOperator
 	out.Storage = in.Storage
 	out.CloudControllerManager = in.CloudControllerManager
 	out.VSphereProblemDetector = in.VSphereProblemDetector

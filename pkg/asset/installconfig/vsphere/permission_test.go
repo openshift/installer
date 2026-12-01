@@ -188,6 +188,15 @@ func TestComponentPermissionMatrix(t *testing.T) {
 			mustContain:    []string{"InventoryService.Tagging.CreateTag", "Cns.Searchable"},
 			mustNotContain: []string{"VirtualMachine.Provisioning.Clone"},
 		},
+		{
+			component:   componentMachineConfigOperator,
+			group:       permissionFolder,
+			mustContain: []string{"VApp.Import", "VirtualMachine.Inventory.Create", "VirtualMachine.Provisioning.MarkAsTemplate", "VirtualMachine.Config.Rename", "VirtualMachine.Config.Settings", "VirtualMachine.Inventory.Delete"},
+			mustNotContain: []string{
+				"VirtualMachine.Provisioning.Clone",
+				"VirtualMachine.Interact.PowerOn",
+			},
+		},
 	}
 
 	for _, test := range tests {

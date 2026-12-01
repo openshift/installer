@@ -37,9 +37,9 @@ type Credential struct {
 
 // ComponentCredentials contains credentials for vSphere components.
 type ComponentCredentials struct {
-	// MachineManagement is used by the Machine API, Cluster API, and Machine
-	// Config Operator to provision, configure, and remove virtual machines in
-	// vCenter. It is also the fallback for installer-side operations when
+	// MachineManagement is used by the Machine API and Cluster API to provision,
+	// configure, and remove virtual machines in vCenter. It also backs the CAPV
+	// identity Secret and is the fallback for installer-side operations when
 	// Installer is not set.
 	MachineManagement Credential `json:"machineManagement"`
 	// Installer is used by openshift-install for install-config validation,
@@ -50,6 +50,10 @@ type ComponentCredentials struct {
 	// installations fall back to MachineManagement.
 	// +optional
 	Installer *Credential `json:"installer,omitempty"`
+	// MachineConfigOperator is used by the Machine Config Operator's boot image
+	// controller to import, replace, and remove the vSphere templates used by
+	// Machine API MachineSets.
+	MachineConfigOperator Credential `json:"machineConfigOperator"`
 	// Storage is used by the vSphere CSI driver to provision and manage storage
 	// volumes and related vSphere storage resources.
 	Storage Credential `json:"storage"`

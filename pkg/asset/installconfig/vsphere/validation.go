@@ -205,6 +205,8 @@ func getComponentVCenterClient(failureDomain vsphere.FailureDomain, ic *types.In
 		switch component {
 		case componentMachineManagement:
 			credentials = vcenter.ComponentCredentials.MachineManagement
+		case componentMachineConfigOperator:
+			credentials = vcenter.ComponentCredentials.MachineConfigOperator
 		case componentStorage:
 			credentials = vcenter.ComponentCredentials.Storage
 		case componentCloudControllerManager:
@@ -329,6 +331,7 @@ func ValidateForProvisioning(ic *types.InstallConfig) error {
 			machineContext := clients[failureDomain.Server]
 			for _, component := range []credentialComponent{
 				componentMachineManagement,
+				componentMachineConfigOperator,
 				componentStorage,
 				componentCloudControllerManager,
 				componentVSphereProblemDetector,

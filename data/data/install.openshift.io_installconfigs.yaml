@@ -9249,11 +9249,29 @@ spec:
                               - password
                               - user
                               type: object
+                            machineConfigOperator:
+                              description: |-
+                                MachineConfigOperator is used by the Machine Config Operator's boot image
+                                controller to import, replace, and remove the vSphere templates used by
+                                Machine API MachineSets.
+                              properties:
+                                password:
+                                  description: Password is the password used to authenticate
+                                    to vCenter.
+                                  type: string
+                                user:
+                                  description: User is the username used to authenticate
+                                    to vCenter.
+                                  type: string
+                              required:
+                              - password
+                              - user
+                              type: object
                             machineManagement:
                               description: |-
-                                MachineManagement is used by the Machine API, Cluster API, and Machine
-                                Config Operator to provision, configure, and remove virtual machines in
-                                vCenter. It is also the fallback for installer-side operations when
+                                MachineManagement is used by the Machine API and Cluster API to provision,
+                                configure, and remove virtual machines in vCenter. It also backs the CAPV
+                                identity Secret and is the fallback for installer-side operations when
                                 Installer is not set.
                               properties:
                                 password:
@@ -9304,6 +9322,7 @@ spec:
                               type: object
                           required:
                           - cloudControllerManager
+                          - machineConfigOperator
                           - machineManagement
                           - storage
                           - vsphereProblemDetector

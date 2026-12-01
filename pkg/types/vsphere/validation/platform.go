@@ -198,6 +198,7 @@ func validateVCenters(p *vsphere.Platform, fldPath *field.Path) field.ErrorList 
 func componentCredentials(credentials *vsphere.ComponentCredentials) map[string]vsphere.Credential {
 	componentCredentials := map[string]vsphere.Credential{
 		"machineManagement":      credentials.MachineManagement,
+		"machineConfigOperator":  credentials.MachineConfigOperator,
 		"storage":                credentials.Storage,
 		"cloudControllerManager": credentials.CloudControllerManager,
 		"vsphereProblemDetector": credentials.VSphereProblemDetector,

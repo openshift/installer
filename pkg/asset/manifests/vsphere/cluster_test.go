@@ -22,6 +22,7 @@ func TestGenerateClusterAssetsUsesMachineManagementCredentials(t *testing.T) {
 				ComponentCredentials: &vspheretypes.ComponentCredentials{
 					MachineManagement:      vspheretypes.Credential{User: "machine-user", Password: "machine-pass"},
 					Installer:              &vspheretypes.Credential{User: "installer-user", Password: "installer-pass"},
+					MachineConfigOperator:  vspheretypes.Credential{User: "mco-user", Password: "mco-pass"},
 					Storage:                vspheretypes.Credential{User: "storage-user", Password: "storage-pass"},
 					CloudControllerManager: vspheretypes.Credential{User: "ccm-user", Password: "ccm-pass"},
 					VSphereProblemDetector: vspheretypes.Credential{User: "problem-detector-user", Password: "problem-detector-pass"},

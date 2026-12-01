@@ -363,7 +363,7 @@ func manualVSphereCredentialSecrets(platform *vspheretypes.Platform) (map[string
 		}
 		credentials := map[string]vspheretypes.Credential{
 			"99_vsphere-machine-api-credentials.yaml":             vcenter.ComponentCredentials.MachineManagement,
-			"99_vsphere-machine-config-operator-credentials.yaml": vcenter.ComponentCredentials.MachineManagement,
+			"99_vsphere-machine-config-operator-credentials.yaml": vcenter.ComponentCredentials.MachineConfigOperator,
 			"99_vsphere-csi-credentials.yaml":                     vcenter.ComponentCredentials.Storage,
 			"99_vsphere-cloud-controller-credentials.yaml":        vcenter.ComponentCredentials.CloudControllerManager,
 			"99_vsphere-problem-detector-credentials.yaml":        vcenter.ComponentCredentials.VSphereProblemDetector,

@@ -39,6 +39,7 @@ func TestValidateVCentersCredentialTypes(t *testing.T) {
 				Server: "vcenter.example.com", Datacenters: []string{"DC1"},
 				ComponentCredentials: &vsphere.ComponentCredentials{
 					MachineManagement:      vsphere.Credential{User: "machine", Password: "machine-pass"},
+					MachineConfigOperator:  vsphere.Credential{User: "mco", Password: "mco-pass"},
 					Storage:                vsphere.Credential{User: "csi", Password: "csi-pass"},
 					CloudControllerManager: vsphere.Credential{User: "ccm", Password: "ccm-pass"},
 					VSphereProblemDetector: vsphere.Credential{User: "diag", Password: "diag-pass"},
@@ -51,6 +52,7 @@ func TestValidateVCentersCredentialTypes(t *testing.T) {
 				Server: "vcenter.example.com", Datacenters: []string{"DC1"},
 				ComponentCredentials: &vsphere.ComponentCredentials{
 					MachineManagement:      vsphere.Credential{User: "machine", Password: "machine-pass"},
+					MachineConfigOperator:  vsphere.Credential{User: "mco", Password: "mco-pass"},
 					Installer:              &vsphere.Credential{User: "installer", Password: "installer-pass"},
 					Storage:                vsphere.Credential{User: "csi", Password: "csi-pass"},
 					CloudControllerManager: vsphere.Credential{User: "ccm", Password: "ccm-pass"},
@@ -64,6 +66,7 @@ func TestValidateVCentersCredentialTypes(t *testing.T) {
 				Server: "vcenter.example.com", Datacenters: []string{"DC1"},
 				ComponentCredentials: &vsphere.ComponentCredentials{
 					MachineManagement:      vsphere.Credential{User: "machine", Password: "machine-pass"},
+					MachineConfigOperator:  vsphere.Credential{User: "mco", Password: "mco-pass"},
 					Installer:              &vsphere.Credential{User: "installer"},
 					Storage:                vsphere.Credential{User: "csi", Password: "csi-pass"},
 					CloudControllerManager: vsphere.Credential{User: "ccm", Password: "ccm-pass"},
@@ -78,6 +81,7 @@ func TestValidateVCentersCredentialTypes(t *testing.T) {
 				Server: "vcenter.example.com", Username: "legacy", Datacenters: []string{"DC1"},
 				ComponentCredentials: &vsphere.ComponentCredentials{
 					MachineManagement:      vsphere.Credential{User: "machine", Password: "machine-pass"},
+					MachineConfigOperator:  vsphere.Credential{User: "mco", Password: "mco-pass"},
 					Storage:                vsphere.Credential{User: "csi", Password: "csi-pass"},
 					CloudControllerManager: vsphere.Credential{User: "ccm", Password: "ccm-pass"},
 					VSphereProblemDetector: vsphere.Credential{User: "diag", Password: "diag-pass"},
@@ -119,6 +123,7 @@ func componentScopedPlatform() *vsphere.Platform {
 			Datacenters: []string{"DC1"},
 			ComponentCredentials: &vsphere.ComponentCredentials{
 				MachineManagement:      vsphere.Credential{User: "machine", Password: "machine-pass"},
+				MachineConfigOperator:  vsphere.Credential{User: "mco", Password: "mco-pass"},
 				Installer:              &vsphere.Credential{User: "installer", Password: "installer-pass"},
 				Storage:                vsphere.Credential{User: "csi", Password: "csi-pass"},
 				CloudControllerManager: vsphere.Credential{User: "ccm", Password: "ccm-pass"},
