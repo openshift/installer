@@ -1,6 +1,7 @@
 package clusterapi
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"strings"
@@ -10,9 +11,11 @@ import (
 	capg "sigs.k8s.io/cluster-api-provider-gcp/api/v1beta1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
+	bootstrapign "github.com/openshift/installer/pkg/asset/ignition/bootstrap"
 	gcpconfig "github.com/openshift/installer/pkg/asset/installconfig/gcp"
 	"github.com/openshift/installer/pkg/asset/manifests/capiutils"
 	"github.com/openshift/installer/pkg/infrastructure/clusterapi"
+	"github.com/openshift/installer/pkg/types"
 	"github.com/openshift/installer/pkg/types/dns"
 	"github.com/openshift/installer/pkg/types/gcp"
 )
@@ -76,4 +79,22 @@ func editIgnition(ctx context.Context, in clusterapi.IgnitionInput) (*clusterapi
 
 	logrus.Debugf("GCP: Editing Ignition files to start in-cluster DNS when UserProvisionedDNS is enabled")
 	return clusterapi.EditIgnitionForCustomDNS(in, gcp.Name, []string{computeAddress}, []string{computeIntAddress})
+}
+
+// bootstrapIgnitionUserData returns the ignition document stored in the bootstrap instance's
+// user-data metadata. It points Ignition at the signed URL of the full bootstrap config and
+// preserves proxy and additional trust bundle settings, which have to travel with the shim
+// because the instance cannot fetch the bucket object without them.
+func bootstrapIgnitionUserData(signedURL, userCA string, proxy *types.Proxy) ([]byte, error) {
+	if strings.TrimSpace(signedURL) == "" {
+		return nil, fmt.Errorf("bootstrap ignition URL is empty")
+	}
+	shim, err := bootstrapign.GenerateIgnitionShimWithCertBundleAndProxy(signedURL, userCA, proxy)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create bootstrap ignition shim: %w", err)
+	}
+	if len(bytes.TrimSpace(shim)) == 0 {
+		return nil, fmt.Errorf("bootstrap ignition shim is empty")
+	}
+	return shim, nil
 }

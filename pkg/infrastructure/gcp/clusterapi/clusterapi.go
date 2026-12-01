@@ -2,7 +2,6 @@ package clusterapi
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"path"
 	"strings"
@@ -13,7 +12,6 @@ import (
 	capg "sigs.k8s.io/cluster-api-provider-gcp/api/v1beta1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/openshift/installer/pkg/asset/cluster/tfvars"
 	"github.com/openshift/installer/pkg/asset/ignition/bootstrap/gcp"
 	icgcp "github.com/openshift/installer/pkg/asset/installconfig/gcp"
 	"github.com/openshift/installer/pkg/asset/manifests/capiutils"
@@ -105,13 +103,13 @@ func (p Provider) PreProvision(ctx context.Context, in clusterapi.PreProvisionIn
 	return nil
 }
 
-// Ignition provisions the GCP bucket and url that points to the bucket. Bootstrap ignition data cannot
-// populate the metadata field of the bootstrap instance as the data can be too large. Instead, the data is
-// added to a bucket. A signed url is generated to point to the bucket and the ignition data will be
-// updated to point to the url. This is also allows for bootstrap data to be edited after its initial creation.
+// Ignition provisions the GCP bucket and the signed URL that points at the bootstrap ignition object.
+// Bootstrap ignition cannot populate instance metadata directly because it can exceed the metadata
+// size limit. The object is uploaded to the bucket, and instance user-data receives a small ignition
+// shim that replaces itself with that object. The shim is built here, after the object exists, so the
+// bootstrap secret cannot be empty when Cluster API creates the instance.
 func (p Provider) Ignition(ctx context.Context, in clusterapi.IgnitionInput) ([]*corev1.Secret, error) {
-	// Create the bucket and presigned url. The url is generated using a known/expected name so that the
-	// url can be retrieved from the api by this name.
+	// The object name is fixed so the signed URL and the uploaded object refer to the same path.
 	bucketName := gcp.GetBootstrapStorageName(in.InfraID)
 	storageOpts := []option.ClientOption{}
 	endpoint := in.InstallConfig.Config.GCP.Endpoint
@@ -137,27 +135,27 @@ func (p Provider) Ignition(ctx context.Context, in clusterapi.IgnitionInput) ([]
 		return nil, fmt.Errorf("ignition failed to fill bucket: %w", err)
 	}
 
-	var ignShim string
-	for _, file := range in.TFVarsAsset.Files() {
-		if file.Filename == tfvars.TfPlatformVarsFileName {
-			var found bool
-			tfvarsData := make(map[string]interface{})
-			err = json.Unmarshal(file.Data, &tfvarsData)
-			if err != nil {
-				return nil, fmt.Errorf("failed to unmarshal %s to json: %w", tfvars.TfPlatformVarsFileName, err)
-			}
-
-			ignShim, found = tfvarsData["gcp_ignition_shim"].(string)
-			if !found {
-				return nil, fmt.Errorf("failed to find ignition shim")
-			}
-		}
+	// Sign after the object is uploaded. A URL signed earlier, while terraform variables are
+	// generated, is not used: that file can be absent, and reading it used to produce an empty
+	// bootstrap secret. Cluster API then created the instance with empty user-data.
+	signedURL, err := gcp.CreateSignedURL(storageClient, in.InfraID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to sign bootstrap ignition URL: %w", err)
+	}
+	shim, err := bootstrapIgnitionUserData(signedURL, in.InstallConfig.Config.AdditionalTrustBundle, in.InstallConfig.Config.Proxy)
+	if err != nil {
+		return nil, err
 	}
 
 	ignSecrets := []*corev1.Secret{
-		clusterapi.IgnitionSecret([]byte(ignShim), in.InfraID, "bootstrap"),
+		clusterapi.IgnitionSecret(shim, in.InfraID, "bootstrap"),
 		clusterapi.IgnitionSecret(ignOutput.UpdatedMasterIgn, in.InfraID, "master"),
 		clusterapi.IgnitionSecret(ignOutput.UpdatedWorkerIgn, in.InfraID, "worker"),
+	}
+	for _, secret := range ignSecrets {
+		if err := clusterapi.ValidateIgnitionSecret(secret); err != nil {
+			return nil, err
+		}
 	}
 
 	return ignSecrets, nil

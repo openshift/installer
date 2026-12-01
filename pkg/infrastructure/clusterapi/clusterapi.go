@@ -1,6 +1,7 @@
 package clusterapi
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -313,8 +314,15 @@ func (i *InfraProvider) Provision(ctx context.Context, dir string, parents asset
 	}
 
 	for _, secret := range ignitionSecrets {
-		machineManifests = append(machineManifests, secret)
+		if err := ValidateIgnitionSecret(secret); err != nil {
+			return fileList, fmt.Errorf("failed preparing ignition data: %w", err)
+		}
 	}
+	// Secrets are applied before Machine objects. The infrastructure provider copies
+	// bootstrap secret data into instance user-data when it creates the instance, and
+	// it does not update that metadata later. The secret must already contain its
+	// payload when the Machine is reconciled.
+	machineManifests = prependIgnitionSecrets(machineManifests, ignitionSecrets)
 
 	// Create the machine manifests.
 	timer.StartTimer(machineStage)
@@ -590,6 +598,30 @@ func (i *InfraProvider) getBootstrapAddress(config *types.InstallConfig, manifes
 	}
 	logrus.Debugf("found bootstrap address: %s", addrs)
 	return prioritizeIPv4(config, addrs), nil
+}
+
+// prependIgnitionSecrets returns manifests with ignition secrets ahead of every
+// other object so bootstrap data is stored before a Machine can be reconciled.
+func prependIgnitionSecrets(manifests []client.Object, secrets []*corev1.Secret) []client.Object {
+	ordered := make([]client.Object, 0, len(secrets)+len(manifests))
+	for _, secret := range secrets {
+		ordered = append(ordered, secret)
+	}
+	return append(ordered, manifests...)
+}
+
+// ValidateIgnitionSecret reports an error when the secret copied into instance user-data
+// has no payload. Cluster API reports BootstrapConfigReady with reason DataSecretProvided
+// for a Machine that sets dataSecretName directly, without reading the secret bytes. The
+// GCP provider copies those bytes into metadata and creates the instance when the value is empty.
+func ValidateIgnitionSecret(secret *corev1.Secret) error {
+	if secret == nil {
+		return fmt.Errorf("ignition secret is nil")
+	}
+	if len(bytes.TrimSpace(secret.Data["value"])) == 0 {
+		return fmt.Errorf("ignition secret %s has an empty value", secret.Name)
+	}
+	return nil
 }
 
 // IgnitionSecret provides the basic formatting for creating the
