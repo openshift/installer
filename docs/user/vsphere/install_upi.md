@@ -322,7 +322,7 @@ The rest of this document applies unchanged: the same load balancers, DNS record
 
 ### Prerequisites
 
-* The four component accounts (`machineManagement`, `storage`, `cloudControllerManager`, `vsphereProblemDetector`) created in vCenter for every configured vCenter server, with the privileges described in the [candidate component privilege matrix](component-privileges.md). The accounts must exist before you run the installer: the installer connects to each vCenter with the machine-management account when it generates the manifests, and it checks the privileges of all four component accounts during installer-provisioned installations, reporting a wrong password as a connection failure attributed to that component and server. In a UPI installation the `storage`, `cloudControllerManager`, and `vsphereProblemDetector` accounts are first used by the cluster components themselves; verify them after the installation as described in [Verifying the installation](#verifying-the-installation).
+* The component accounts (`machineManagement`, `machineConfigOperator`, `storage`, `cloudControllerManager`, `vsphereProblemDetector`) created in vCenter for every configured vCenter server, with the privileges described in the [candidate component privilege matrix](component-privileges.md). The accounts must exist before you run the installer: the installer connects to each vCenter with the `installer` account when it is configured, otherwise with `machineManagement`, when it generates the manifests, and it checks the privileges of all component accounts during installer-provisioned installations, reporting a wrong password as a connection failure attributed to that component and server. In a UPI installation the `machineManagement`, `machineConfigOperator`, `storage`, `cloudControllerManager`, and `vsphereProblemDetector` accounts are first used by the cluster components themselves; verify them after the installation as described in [Verifying the installation](#verifying-the-installation).
 * An installer release that includes the `VSpherePerComponentScopedCreds` feature gate.
 
 ### Setting up the install config
@@ -398,7 +398,7 @@ Create the manifests as usual:
 $ openshift-install --dir test-vsphere create manifests
 ```
 
-The installer connects to each configured vCenter with the machine-management account to generate the manifests: an unreachable vCenter, or a wrong password for that account, is reported at this step. The privileges of all four component accounts are validated only by `create cluster`, which a UPI installation does not run; the `storage`, `cloudControllerManager`, and `vsphereProblemDetector` accounts are first used by the cluster components themselves. Verify them after the installation as described in [Verifying the installation](#verifying-the-installation).
+The installer connects to each configured vCenter with the `installer` account when it is configured, otherwise with the `machineManagement` account, to generate the manifests: an unreachable vCenter, or a wrong password for that account, is reported at this step. The privileges of the component accounts are validated only by `create cluster`, which a UPI installation does not run; the `machineManagement`, `machineConfigOperator`, `storage`, `cloudControllerManager`, and `vsphereProblemDetector` accounts are first used by the cluster components themselves. Verify them after the installation as described in [Verifying the installation](#verifying-the-installation).
 
 Confirm that the component credential Secrets were generated:
 

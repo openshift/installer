@@ -335,14 +335,38 @@ var componentPermissions = map[credentialComponent]map[permissionGroup]Permissio
 			},
 			Description: "Machine API and CAPV Virtual Machine access",
 		},
+		// The data center role is applied with propagation so the folder the
+		// installer creates inherits it. It must therefore contain the same VM
+		// privileges as the folder role, or clone and lifecycle operations
+		// fail on the new folder.
 		permissionDatacenter: {
 			Permissions: []string{
 				"Resource.AssignVMToPool",
+				"VirtualMachine.Config.AddNewDisk",
+				"VirtualMachine.Config.AddRemoveDevice",
+				"VirtualMachine.Config.AdvancedConfig",
+				"VirtualMachine.Config.Annotation",
+				"VirtualMachine.Config.CPUCount",
+				"VirtualMachine.Config.DiskExtend",
+				"VirtualMachine.Config.EditDevice",
+				"VirtualMachine.Config.Memory",
+				"VirtualMachine.Config.RemoveDisk",
+				"VirtualMachine.Config.Settings",
 				"VirtualMachine.Interact.PowerOff",
 				"VirtualMachine.Interact.PowerOn",
+				"VirtualMachine.Inventory.CreateFromExisting",
+				"VirtualMachine.Inventory.Delete",
+				"VirtualMachine.Provisioning.Clone",
 				"VirtualMachine.Provisioning.DeployTemplate",
 			},
 			Description: "Machine API and CAPV datacenter access",
+		},
+		permissionResourcePool: {
+			Permissions: []string{
+				"Resource.AssignVMToPool",
+				"VirtualMachine.Config.AddNewDisk",
+			},
+			Description: "Machine API and CAPV resource pool placement",
 		},
 	},
 	// The Machine Config Operator's boot image controller imports and swaps

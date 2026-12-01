@@ -226,8 +226,13 @@ func TestMachineManagementPermissions(t *testing.T) {
 	assert.NotContains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Config.Rename")
 	assert.NotContains(t, withoutHostGroups[permissionDatacenter].Permissions, "Folder.Create")
 	assert.NotContains(t, withoutHostGroups[permissionDatacenter].Permissions, "VApp.Import")
-	_, hasResourcePool := withoutHostGroups[permissionResourcePool]
-	assert.False(t, hasResourcePool, "resource pool is read-only for the machine API and is not validated")
+	// The data center role propagates to the folder the installer creates, so
+	// it must include the destination creation and clone privileges.
+	assert.Contains(t, withoutHostGroups[permissionDatacenter].Permissions, "VirtualMachine.Inventory.CreateFromExisting")
+	assert.Contains(t, withoutHostGroups[permissionDatacenter].Permissions, "VirtualMachine.Provisioning.Clone")
+	// A custom resource pool is validated for placement privileges.
+	assert.Contains(t, withoutHostGroups[permissionResourcePool].Permissions, "Resource.AssignVMToPool")
+	assert.Contains(t, withoutHostGroups[permissionResourcePool].Permissions, "VirtualMachine.Config.AddNewDisk")
 
 	withHostGroups := machineManagementPermissions(true)
 	assert.Contains(t, withHostGroups[permissionCluster].Permissions, "Host.Inventory.EditCluster")
@@ -406,10 +411,10 @@ func TestValidationContextPermissionGroup(t *testing.T) {
 			wantFound: true,
 		},
 		{
-			name:      "machine-management matrix omits the read-only resource pool group",
+			name:      "machine-management matrix defines the custom resource pool group",
 			ctx:       &validationContext{Component: componentMachineManagement, componentGroups: machineManagementPermissions(false)},
 			group:     permissionResourcePool,
-			wantFound: false,
+			wantFound: true,
 		},
 		{
 			name:      "installer matrix covers vCenter",

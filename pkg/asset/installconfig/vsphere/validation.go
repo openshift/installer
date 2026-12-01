@@ -456,9 +456,10 @@ func validateComponentPrivileges(validationCtx *validationContext, failureDomain
 	// data center only needs its own role when the installer creates the folder.
 	if failureDomain.Topology.Folder != "" {
 		folder, err := validationCtx.Finder.Folder(ctx, failureDomain.Topology.Folder)
-		if err == nil {
-			check(folder.Reference(), permissionFolder, path.Child("topology", "folder"))
+		if err != nil {
+			return append(allErrs, field.InternalError(path.Child("topology", "folder"), err))
 		}
+		check(folder.Reference(), permissionFolder, path.Child("topology", "folder"))
 	} else {
 		check(datacenter.Reference(), permissionDatacenter, path.Child("topology", "datacenter"))
 	}
