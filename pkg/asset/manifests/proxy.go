@@ -30,6 +30,7 @@ func BuildNoProxySet(installConfig *types.InstallConfig) sets.Set[string] {
 		"localhost",
 		".svc",
 		".cluster.local",
+		".cluster.local.",
 	)
 
 	for _, network := range installConfig.Networking.ServiceNetwork {
