@@ -134,7 +134,7 @@ func (a *AgentHosts) validateAgentHosts() field.ErrorList {
 	allErrs := field.ErrorList{}
 
 	macs := make(map[string]bool)
-	seenIPs := make(map[string]struct{})
+	hostsIPs := make(map[string]struct{})
 	for i, host := range a.Hosts {
 		hostPath := field.NewPath("hosts").Index(i)
 
