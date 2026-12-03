@@ -29,6 +29,7 @@ import (
 	"github.com/openshift/installer/pkg/types"
 	customDNS "github.com/openshift/installer/pkg/types/dns"
 	"github.com/openshift/installer/pkg/types/gcp"
+	"github.com/openshift/installer/pkg/types/network"
 )
 
 type editFunctions []func(ic *types.InstallConfig)
@@ -70,6 +71,10 @@ var (
 	validPublicDNSZone = dns.ManagedZone{
 		Name:    validPublicZone,
 		DnsName: validBaseDomain,
+	}
+
+	dualStackIPFamily = func(ic *types.InstallConfig) {
+		ic.GCP.IPFamily = network.DualStackIPv4Primary
 	}
 
 	invalidateMachineCIDR = func(ic *types.InstallConfig) {
@@ -336,6 +341,13 @@ func TestGCPInstallConfigValidation(t *testing.T) {
 			records:        []*dns.ResourceRecordSet{{Name: "api.another-cluster-name.example.installer.domain."}},
 			expectedError:  true,
 			expectedErrMsg: "controlPlaneSubnet: Invalid value",
+		},
+		{
+			name:           "Dual-stack ipFamily with IPv4-only subnets",
+			edits:          editFunctions{dualStackIPFamily},
+			records:        []*dns.ResourceRecordSet{{Name: "api.another-cluster-name.example.installer.domain."}},
+			expectedError:  true,
+			expectedErrMsg: "computeSubnet: Invalid value.*stack type IPV4_ONLY.*controlPlaneSubnet: Invalid value.*stack type IPV4_ONLY",
 		},
 		{
 			name:           "Invalid both subnets",
@@ -671,6 +683,211 @@ func TestGCPInstallConfigValidation(t *testing.T) {
 				assert.Regexp(t, tc.expectedErrMsg, errs)
 			} else {
 				assert.Empty(t, errs)
+			}
+		})
+	}
+}
+
+func TestValidateSubnetStackType(t *testing.T) {
+	cases := []struct {
+		name           string
+		ipFamily       network.IPFamily
+		stackType      string
+		expectedErrMsg string
+	}{
+		{
+			name:      "unset ipFamily ignores the subnet stack type",
+			ipFamily:  "",
+			stackType: subnetStackTypeIPv4Only,
+		},
+		{
+			name:      "ipv4 cluster with an ipv4-only subnet",
+			ipFamily:  network.IPv4,
+			stackType: subnetStackTypeIPv4Only,
+		},
+		{
+			name:      "ipv4 cluster with a dual-stack subnet",
+			ipFamily:  network.IPv4,
+			stackType: subnetStackTypeDualStack,
+		},
+		{
+			name:      "unset ipFamily accepts a dual-stack subnet",
+			ipFamily:  "",
+			stackType: subnetStackTypeDualStack,
+		},
+		{
+			name:      "ipv4-primary dual-stack cluster with a dual-stack subnet",
+			ipFamily:  network.DualStackIPv4Primary,
+			stackType: subnetStackTypeDualStack,
+		},
+		{
+			name:      "ipv6-primary dual-stack cluster with a dual-stack subnet",
+			ipFamily:  network.DualStackIPv6Primary,
+			stackType: subnetStackTypeDualStack,
+		},
+		{
+			name:           "ipv4-primary dual-stack cluster with an ipv4-only subnet",
+			ipFamily:       network.DualStackIPv4Primary,
+			stackType:      subnetStackTypeIPv4Only,
+			expectedErrMsg: `^test-path: Invalid value: "test-subnet": subnet has stack type IPV4_ONLY, but ipFamily DualStackIPv4Primary requires a subnet with stack type IPV4_IPV6$`,
+		},
+		{
+			name:           "ipv6-primary dual-stack cluster with an ipv4-only subnet",
+			ipFamily:       network.DualStackIPv6Primary,
+			stackType:      subnetStackTypeIPv4Only,
+			expectedErrMsg: `^test-path: Invalid value: "test-subnet": subnet has stack type IPV4_ONLY, but ipFamily DualStackIPv6Primary requires a subnet with stack type IPV4_IPV6$`,
+		},
+		{
+			name:           "an unset subnet stack type is treated as ipv4-only",
+			ipFamily:       network.DualStackIPv4Primary,
+			stackType:      "",
+			expectedErrMsg: `^test-path: Invalid value: "test-subnet": subnet has stack type IPV4_ONLY, but ipFamily DualStackIPv4Primary requires a subnet with stack type IPV4_IPV6$`,
+		},
+		{
+			name:           "dual-stack cluster with an ipv6-only subnet",
+			ipFamily:       network.DualStackIPv4Primary,
+			stackType:      "IPV6_ONLY",
+			expectedErrMsg: `^test-path: Invalid value: "test-subnet": subnet has stack type IPV6_ONLY, but ipFamily DualStackIPv4Primary requires a subnet with stack type IPV4_IPV6$`,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			subnet := &compute.Subnetwork{Name: "test-subnet", StackType: tc.stackType}
+			err := validateSubnetStackType(tc.ipFamily, field.NewPath("test-path"), subnet).ToAggregate()
+			if tc.expectedErrMsg == "" {
+				assert.NoError(t, err)
+			} else {
+				assert.Regexp(t, tc.expectedErrMsg, err)
+			}
+		})
+	}
+}
+
+func TestValidateSubnetIPv6CIDR(t *testing.T) {
+	machineNetworks := func(cidrs ...string) []types.MachineNetworkEntry {
+		entries := make([]types.MachineNetworkEntry, 0, len(cidrs))
+		for _, cidr := range cidrs {
+			entries = append(entries, types.MachineNetworkEntry{CIDR: *ipnet.MustParseCIDR(cidr)})
+		}
+		return entries
+	}
+
+	cases := []struct {
+		name            string
+		ipFamily        network.IPFamily
+		subnet          *compute.Subnetwork
+		machineNetworks []types.MachineNetworkEntry
+		expectedErrMsg  string
+	}{
+		{
+			name:            "non dual-stack cluster skips the ipv6 check",
+			ipFamily:        network.IPv4,
+			subnet:          &compute.Subnetwork{Name: "test-subnet"},
+			machineNetworks: machineNetworks("10.0.0.0/16"),
+		},
+		{
+			name:     "ipv4 cluster ignores the ipv6 range of a dual-stack subnet",
+			ipFamily: network.IPv4,
+			subnet: &compute.Subnetwork{
+				Name:               "test-subnet",
+				StackType:          subnetStackTypeDualStack,
+				Ipv6AccessType:     "INTERNAL",
+				InternalIpv6Prefix: "fd20:1db8:dead:beef::/64",
+			},
+			machineNetworks: machineNetworks("10.0.0.0/16"),
+		},
+		{
+			name:     "unset ipFamily ignores the ipv6 range of a dual-stack subnet",
+			ipFamily: "",
+			subnet: &compute.Subnetwork{
+				Name:               "test-subnet",
+				StackType:          subnetStackTypeDualStack,
+				Ipv6AccessType:     "INTERNAL",
+				InternalIpv6Prefix: "fd20:1db8:dead:beef::/64",
+			},
+			machineNetworks: machineNetworks("10.0.0.0/16"),
+		},
+		{
+			name:     "internal ipv6 range inside the machine network",
+			ipFamily: network.DualStackIPv4Primary,
+			subnet: &compute.Subnetwork{
+				Name:               "test-subnet",
+				Ipv6AccessType:     "INTERNAL",
+				InternalIpv6Prefix: "fd20:1db8:dead:beef::/64",
+			},
+			machineNetworks: machineNetworks("10.0.0.0/16", "fd20:1db8:dead::/48"),
+		},
+		{
+			name:     "external ipv6 range inside the machine network",
+			ipFamily: network.DualStackIPv6Primary,
+			subnet: &compute.Subnetwork{
+				Name:               "test-subnet",
+				Ipv6AccessType:     subnetIPv6AccessTypeExternal,
+				ExternalIpv6Prefix: "2600:1900:4000:1234::/64",
+			},
+			machineNetworks: machineNetworks("2600:1900:4000::/48", "10.0.0.0/16"),
+		},
+		{
+			name:     "external access type prefers the external prefix",
+			ipFamily: network.DualStackIPv4Primary,
+			subnet: &compute.Subnetwork{
+				Name:               "test-subnet",
+				Ipv6AccessType:     subnetIPv6AccessTypeExternal,
+				ExternalIpv6Prefix: "2600:1900:4000:1234::/64",
+				InternalIpv6Prefix: "fd20:1db8:dead:beef::/64",
+			},
+			machineNetworks: machineNetworks("fd20:1db8:dead::/48"),
+			expectedErrMsg:  `subnet IPv6 CIDR range start 2600:1900:4000:1234:: is outside of the specified machine networks`,
+		},
+		{
+			name:     "ipv6 range outside the machine networks",
+			ipFamily: network.DualStackIPv4Primary,
+			subnet: &compute.Subnetwork{
+				Name:               "test-subnet",
+				Ipv6AccessType:     "INTERNAL",
+				InternalIpv6Prefix: "fd20:1db8:dead:beef::/64",
+			},
+			machineNetworks: machineNetworks("10.0.0.0/16", "fd00:1234::/48"),
+			expectedErrMsg:  `test-path: Invalid value: "test-subnet": subnet IPv6 CIDR range start fd20:1db8:dead:beef:: is outside of the specified machine networks; GCP assigns the subnet IPv6 range, so networking.machineNetwork must include the range fd20:1db8:dead:beef::/64 already assigned to this subnet`,
+		},
+		{
+			name:            "no ipv6 machine network at all",
+			ipFamily:        network.DualStackIPv4Primary,
+			subnet:          &compute.Subnetwork{Name: "test-subnet", InternalIpv6Prefix: "fd20:1db8:dead:beef::/64"},
+			machineNetworks: machineNetworks("10.0.0.0/16"),
+			expectedErrMsg:  `subnet IPv6 CIDR range start fd20:1db8:dead:beef:: is outside of the specified machine networks`,
+		},
+		{
+			name:            "ipv4-mapped ipv6 prefix is not matched by an ipv4 machine network",
+			ipFamily:        network.DualStackIPv4Primary,
+			subnet:          &compute.Subnetwork{Name: "test-subnet", InternalIpv6Prefix: "::ffff:10.0.0.0/120"},
+			machineNetworks: machineNetworks("10.0.0.0/16"),
+			expectedErrMsg:  `is outside of the specified machine networks`,
+		},
+		{
+			name:            "dual-stack subnet with no ipv6 range assigned",
+			ipFamily:        network.DualStackIPv4Primary,
+			subnet:          &compute.Subnetwork{Name: "test-subnet"},
+			machineNetworks: machineNetworks("10.0.0.0/16", "fd20:1db8:dead::/48"),
+			expectedErrMsg:  `test-path: Invalid value: "test-subnet": subnet has stack type IPV4_IPV6 but no IPv6 range assigned, which is required for ipFamily DualStackIPv4Primary`,
+		},
+		{
+			name:            "unparseable ipv6 range",
+			ipFamily:        network.DualStackIPv4Primary,
+			subnet:          &compute.Subnetwork{Name: "test-subnet", InternalIpv6Prefix: "not-a-cidr"},
+			machineNetworks: machineNetworks("fd20:1db8:dead::/48"),
+			expectedErrMsg:  `unable to parse subnet IPv6 CIDR "not-a-cidr"`,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := validateSubnetIPv6CIDR(tc.ipFamily, field.NewPath("test-path"), tc.machineNetworks, tc.subnet).ToAggregate()
+			if tc.expectedErrMsg == "" {
+				assert.NoError(t, err)
+			} else {
+				assert.Regexp(t, regexp.QuoteMeta(tc.expectedErrMsg), err)
 			}
 		})
 	}
