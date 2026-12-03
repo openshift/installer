@@ -370,7 +370,7 @@ func GenerateClusterAssets(installConfig *installconfig.InstallConfig, clusterID
 		if err := deepCopy(azureCluster, &ashCluster); err != nil {
 			return nil, fmt.Errorf("failed to convert azureCluster to azure-stack cluster: %w", err)
 		}
-		ashCluster.Spec.ARMEndpoint = session.Environment.ServiceManagementEndpoint
+		ashCluster.Spec.ARMEndpoint = installConfig.Config.Azure.ARMEndpoint
 		ashCluster.SetGroupVersionKind(capzash.GroupVersion.WithKind("AzureCluster"))
 		cluster = &ashCluster
 	}
