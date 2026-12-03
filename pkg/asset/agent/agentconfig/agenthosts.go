@@ -3,6 +3,7 @@ package agentconfig
 import (
 	"context"
 	"fmt"
+	"net"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -194,6 +195,9 @@ func (a *AgentHosts) validateHostInterfaces(hostPath *field.Path, host agent.Hos
 // validateHostIPs rejects the same static address on more than one host.
 // Empty networkConfig is valid for DHCP hosts. Unparsable networkConfig is
 // ignored here so host generation keeps its existing non-fatal behavior.
+// Addresses that parse are compared in canonical form, so equivalent IPv6
+// spellings are treated as the same address. Values that do not parse are
+// compared as written.
 func (a *AgentHosts) validateHostIPs(hostPath *field.Path, host agent.Host, seen map[string]struct{}) field.ErrorList {
 	if len(host.NetworkConfig.Raw) == 0 {
 		return nil
@@ -212,13 +216,23 @@ func (a *AgentHosts) validateHostIPs(hostPath *field.Path, host agent.Host, seen
 
 	var allErrs field.ErrorList
 	for _, ip := range addrs {
-		if _, ok := seen[ip]; ok {
+		key := canonicalHostIP(ip)
+		if _, ok := seen[key]; ok {
 			allErrs = append(allErrs, field.Invalid(hostPath.Child("networkConfig"), ip, "duplicate IP address found"))
 			continue
 		}
-		seen[ip] = struct{}{}
+		seen[key] = struct{}{}
 	}
 	return allErrs
+}
+
+// canonicalHostIP returns the canonical form of a parseable address.
+// An address that does not parse is returned unchanged.
+func canonicalHostIP(addr string) string {
+	if ip := net.ParseIP(addr); ip != nil {
+		return ip.String()
+	}
+	return addr
 }
 
 func warnInterfaceNamesNotInNetworkConfig(host agent.Host, hostIdx int) {

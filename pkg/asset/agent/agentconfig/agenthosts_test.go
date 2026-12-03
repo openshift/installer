@@ -158,6 +158,17 @@ routes:
   state: up
   type: ethernet
 `
+	addNodesNetworkConfigIPv6Expanded = `interfaces:
+- ipv6:
+    address:
+    - ip: 2001:0db8:0:0:0:0:0:2
+      prefix-length: 64
+    dhcp: false
+    enabled: true
+  name: eth0
+  state: up
+  type: ethernet
+`
 )
 
 func TestAgentHosts_Generate(t *testing.T) {
@@ -575,6 +586,20 @@ func TestAgentHosts_Generate(t *testing.T) {
 				getNoHostsAgentConfig(),
 			},
 			expectedError:  "invalid Hosts configuration: hosts[1].networkConfig: Invalid value: \"2001:db8::2\": duplicate IP address found",
+			expectedConfig: nil,
+		},
+		{
+			name: "add-nodes-equivalent-ipv6-spellings-across-hosts",
+			dependencies: []asset.Asset{
+				&workflow.AgentWorkflow{Workflow: workflow.AgentWorkflowTypeAddNodes},
+				addNodesConfig(
+					addNodesHost("extra-worker-0", "00:00:00:00:00:00", addNodesNetworkConfigIPv6Shared),
+					addNodesHost("extra-worker-1", "00:00:00:00:00:02", addNodesNetworkConfigIPv6Expanded),
+				),
+				getNoHostsInstallConfig(),
+				getNoHostsAgentConfig(),
+			},
+			expectedError:  "invalid Hosts configuration: hosts[1].networkConfig: Invalid value: \"2001:0db8:0:0:0:0:0:2\": duplicate IP address found",
 			expectedConfig: nil,
 		},
 	}
