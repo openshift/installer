@@ -216,10 +216,10 @@ func addMemberToRole(policy *resourcemanager.Policy, role, member string) error 
 		}
 		logrus.Debugf("creating new policy binding for %s role and %s member", role, member)
 		policy.Bindings = append(policy.Bindings, policyBinding)
+	} else {
+		logrus.Debugf("adding %s role, added %s member", role, member)
+		policyBinding.Members = append(policyBinding.Members, member)
 	}
-
-	policyBinding.Members = append(policyBinding.Members, member)
-	logrus.Debugf("adding %s role, added %s member", role, member)
 	return nil
 }
 
