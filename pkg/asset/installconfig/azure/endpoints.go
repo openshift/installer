@@ -170,6 +170,7 @@ func (r Response) toEnvironment(armEndpoint, cloudName string) *azure.Environmen
 		env.KeyVaultDNSSuffix = "vault." + env.StorageEndpointSuffix
 	}
 
+	// Audiences[0] is the classic service-management audience for the cloud.
 	if len(r.Authentication.Audiences) > 0 {
 		env.ServiceManagementEndpoint = r.Authentication.Audiences[0]
 		env.TokenAudience = r.Authentication.Audiences[0]
