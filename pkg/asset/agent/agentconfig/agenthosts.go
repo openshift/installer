@@ -3,7 +3,9 @@ package agentconfig
 import (
 	"context"
 	"fmt"
+	"net"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/pkg/errors"
@@ -132,10 +134,15 @@ func (a *AgentHosts) validateAgentHosts() field.ErrorList {
 	allErrs := field.ErrorList{}
 
 	macs := make(map[string]bool)
+	hostsIPs := make(map[string]struct{})
 	for i, host := range a.Hosts {
 		hostPath := field.NewPath("hosts").Index(i)
 
 		if err := a.validateHostInterfaces(hostPath, host, macs); err != nil {
+			allErrs = append(allErrs, err...)
+		}
+
+		if err := a.validateHostIPs(hostPath, host, hostsIPs); err != nil {
 			allErrs = append(allErrs, err...)
 		}
 
@@ -183,6 +190,49 @@ func (a *AgentHosts) validateHostInterfaces(hostPath *field.Path, host agent.Hos
 	}
 
 	return allErrs
+}
+
+// validateHostIPs rejects the same static address on more than one host.
+// Empty networkConfig is valid for DHCP hosts. Unparsable networkConfig is
+// ignored here so host generation keeps its existing non-fatal behavior.
+// Addresses that parse are compared in canonical form, so equivalent IPv6
+// spellings are treated as the same address. Values that do not parse are
+// compared as written.
+func (a *AgentHosts) validateHostIPs(hostPath *field.Path, host agent.Host, seen map[string]struct{}) field.ErrorList {
+	if len(host.NetworkConfig.Raw) == 0 {
+		return nil
+	}
+
+	hostIPs, err := agentAsset.GetAllHostIPs(host.NetworkConfig)
+	if err != nil {
+		return nil
+	}
+
+	addrs := make([]string, 0, len(hostIPs))
+	for ip := range hostIPs {
+		addrs = append(addrs, ip)
+	}
+	sort.Strings(addrs)
+
+	var allErrs field.ErrorList
+	for _, ip := range addrs {
+		key := canonicalHostIP(ip)
+		if _, ok := seen[key]; ok {
+			allErrs = append(allErrs, field.Invalid(hostPath.Child("networkConfig"), ip, "duplicate IP address found"))
+			continue
+		}
+		seen[key] = struct{}{}
+	}
+	return allErrs
+}
+
+// canonicalHostIP returns the canonical form of a parseable address.
+// An address that does not parse is returned unchanged.
+func canonicalHostIP(addr string) string {
+	if ip := net.ParseIP(addr); ip != nil {
+		return ip.String()
+	}
+	return addr
 }
 
 func warnInterfaceNamesNotInNetworkConfig(host agent.Host, hostIdx int) {
