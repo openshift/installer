@@ -969,12 +969,13 @@ github.com/kballard/go-shellquote
 # github.com/kdomanski/iso9660 v0.2.1
 ## explicit; go 1.14
 github.com/kdomanski/iso9660
-# github.com/klauspost/compress v1.17.9
-## explicit; go 1.20
+# github.com/klauspost/compress v1.17.9 => github.com/openshift-sustaining/compress v1.18.0-sec.1
+## explicit; go 1.22
 github.com/klauspost/compress
 github.com/klauspost/compress/fse
 github.com/klauspost/compress/huff0
 github.com/klauspost/compress/internal/cpuinfo
+github.com/klauspost/compress/internal/le
 github.com/klauspost/compress/internal/snapref
 github.com/klauspost/compress/zstd
 github.com/klauspost/compress/zstd/internal/xxhash
@@ -2700,3 +2701,4 @@ sigs.k8s.io/yaml/goyaml.v3
 # github.com/vmware-tanzu/vm-operator/pkg/constants/testlabels => github.com/vmware-tanzu/vm-operator/pkg/constants/testlabels v0.0.0-20240404200847-de75746a9505
 # golang.org/x/crypto => github.com/openshift-sustaining/crypto v0.33.0-sec.6
 # golang.org/x/net => github.com/openshift-sustaining/net v0.35.0-sec.4
+# github.com/klauspost/compress => github.com/openshift-sustaining/compress v1.18.0-sec.1
