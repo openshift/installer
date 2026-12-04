@@ -338,6 +338,34 @@ func TestCapzImage(t *testing.T) {
 			},
 		},
 		{
+			name:           "AzureUSSecCloud managed image from clusterOSImage",
+			osImage:        aztypes.OSImage{},
+			azEnv:          aztypes.USSecCloud,
+			confidentialVM: false,
+			gen:            "V2",
+			rg:             "test-rg",
+			sub:            "test-sub-123",
+			infraID:        "test-cluster-abc",
+			rhcosImg:       "https://account.blob.core.example.scloud/vhd/rhcos.vhd",
+			expectedImage: &capz.Image{
+				ID: strPtr("/subscriptions/test-sub-123/resourceGroups/test-rg/providers/Microsoft.Compute/images/test-cluster-abc"),
+			},
+		},
+		{
+			name:           "AzureUSNatCloud managed image from clusterOSImage",
+			osImage:        aztypes.OSImage{},
+			azEnv:          aztypes.USNatCloud,
+			confidentialVM: false,
+			gen:            "V2",
+			rg:             "test-rg",
+			sub:            "test-sub-123",
+			infraID:        "test-cluster-abc",
+			rhcosImg:       "https://account.blob.core.example.eaglex.ic.gov/vhd/rhcos.vhd",
+			expectedImage: &capz.Image{
+				ID: strPtr("/subscriptions/test-sub-123/resourceGroups/test-rg/providers/Microsoft.Compute/images/test-cluster-abc"),
+			},
+		},
+		{
 			name:           "marketplace URN format in rhcosImg",
 			osImage:        aztypes.OSImage{},
 			azEnv:          aztypes.PublicCloud,
@@ -554,6 +582,22 @@ func TestMapiImage(t *testing.T) {
 				sku:       "8-lvm-gen2",
 				version:   "latest",
 				imageType: "MarketplaceNoPlan",
+			},
+		},
+		{
+			name:           "AzureUSSecCloud managed image from clusterOSImage",
+			osImage:        aztypes.OSImage{},
+			azEnv:          aztypes.USSecCloud,
+			confidentialVM: false,
+			gen:            "V2",
+			rg:             "test-rg",
+			sub:            "test-sub",
+			infraID:        "test-cluster",
+			rhcosImg:       "https://account.blob.core.example.scloud/vhd/rhcos.vhd",
+			expected: struct {
+				resourceID string
+			}{
+				resourceID: "/resourceGroups/test-rg/providers/Microsoft.Compute/images/test-cluster",
 			},
 		},
 		{
