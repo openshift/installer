@@ -1045,23 +1045,53 @@ func TestCheckAzureStackClusterOSImageSet(t *testing.T) {
 	}
 }
 
-func TestValidateAzureStackClusterOSImage(t *testing.T) {
+func TestValidateClusterOSImageURL(t *testing.T) {
 	cases := []struct {
+		name                  string
+		cloudName             azure.CloudEnvironment
 		StorageEndpointSuffix string
 		ClusterOSImage        string
 		err                   string
 	}{{
+		name:                  "Azure Stack image in environment",
+		cloudName:             azure.StackCloud,
 		StorageEndpointSuffix: "storage.test-endpoint.com",
 		ClusterOSImage:        "https://storage.test-endpoint.com/rhcos-image",
 		err:                   "",
 	}, {
+		name:                  "Azure Stack image outside environment",
+		cloudName:             azure.StackCloud,
 		StorageEndpointSuffix: "storage.test-endpoint.com",
 		ClusterOSImage:        "https://storage.not-in-the-cluster.com/rhcos-image",
-		err:                   `^platform.azure.clusterOSImage: Invalid value: "https://storage.not-in-the-cluster.com/rhcos-image": clusterOSImage must be in the Azure Stack environment$`,
+		err:                   `^platform.azure.clusterOSImage: Invalid value: "https://storage.not-in-the-cluster.com/rhcos-image": clusterOSImage must be in the AzureStackCloud environment$`,
+	}, {
+		name:                  "AzureUSSecCloud image in environment",
+		cloudName:             azure.USSecCloud,
+		StorageEndpointSuffix: "core.example.scloud",
+		ClusterOSImage:        "https://account.blob.core.example.scloud/vhd/rhcos.vhd",
+		err:                   "",
+	}, {
+		name:                  "AzureUSSecCloud image outside environment",
+		cloudName:             azure.USSecCloud,
+		StorageEndpointSuffix: "core.example.scloud",
+		ClusterOSImage:        "https://account.blob.core.windows.net/vhd/rhcos.vhd",
+		err:                   `^platform.azure.clusterOSImage: Invalid value: "https://account.blob.core.windows.net/vhd/rhcos.vhd": clusterOSImage must be in the AzureUSSecCloud environment$`,
+	}, {
+		name:                  "AzureUSNatCloud resource ID instead of URL",
+		cloudName:             azure.USNatCloud,
+		StorageEndpointSuffix: "core.example.eaglex.ic.gov",
+		ClusterOSImage:        "/subscriptions/sub/resourceGroups/rg/providers/Microsoft.Compute/images/rhcos",
+		err:                   `^platform.azure.clusterOSImage: Invalid value: "/subscriptions/sub/resourceGroups/rg/providers/Microsoft.Compute/images/rhcos": clusterOSImage must be in the AzureUSNatCloud environment$`,
+	}, {
+		name:                  "unparsable URL",
+		cloudName:             azure.USNatCloud,
+		StorageEndpointSuffix: "core.example.eaglex.ic.gov",
+		ClusterOSImage:        "https://[::1",
+		err:                   `^platform.azure.clusterOSImage: Invalid value: "https://\[::1": clusterOSImage URL is invalid: .*$`,
 	}}
 	for _, test := range cases {
-		t.Run("", func(t *testing.T) {
-			err := validateAzureStackClusterOSImage(test.StorageEndpointSuffix, test.ClusterOSImage, field.NewPath("platform").Child("azure"))
+		t.Run(test.name, func(t *testing.T) {
+			err := validateClusterOSImageURL(test.cloudName, test.StorageEndpointSuffix, test.ClusterOSImage, field.NewPath("platform").Child("azure"))
 			if test.err != "" {
 				assert.Regexp(t, test.err, err.ToAggregate())
 			} else {
