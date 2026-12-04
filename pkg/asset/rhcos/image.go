@@ -87,6 +87,16 @@ func osImage(ctx context.Context, ic *installconfig.InstallConfig, machinePool *
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 
+	platform := ic.Config.Platform
+	// These Azure clouds have no public RHCOS image stream, so the image is
+	// always taken from the install config.
+	if platform.Name() == azure.Name {
+		switch platform.Azure.CloudName {
+		case azure.StackCloud, azure.USSecCloud, azure.USNatCloud:
+			return platform.Azure.ClusterOSImage, nil
+		}
+	}
+
 	nodeArch := machinePool.Architecture
 	archName := arch.RpmArch(string(nodeArch))
 
@@ -99,7 +109,6 @@ func osImage(ctx context.Context, ic *installconfig.InstallConfig, machinePool *
 		return "", err
 	}
 	streamArchPrefix := st.FormatPrefix(archName)
-	platform := ic.Config.Platform
 	switch platform.Name() {
 	case aws.Name:
 		region := platform.AWS.Region
@@ -139,10 +148,6 @@ func osImage(ctx context.Context, ic *installconfig.InstallConfig, machinePool *
 		}
 		return "", fmt.Errorf("%s: No openstack build found", streamArchPrefix)
 	case azure.Name:
-		switch platform.Azure.CloudName {
-		case azure.StackCloud, azure.USSecCloud, azure.USNatCloud:
-			return platform.Azure.ClusterOSImage, nil
-		}
 		ext := streamArch.RHELCoreOSExtensions
 		if ext == nil {
 			return "", fmt.Errorf("%s: No extensions found in stream", streamArchPrefix)
