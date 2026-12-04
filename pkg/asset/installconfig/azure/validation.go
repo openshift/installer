@@ -61,6 +61,7 @@ func Validate(client API, meta *Metadata, ic *types.InstallConfig) error {
 	if ic.Azure.CloudName == aztypes.StackCloud {
 		allErrs = append(allErrs, validateAzureStackDiskType(client, ic)...)
 	}
+	allErrs = append(allErrs, validateARM64InstanceTypes(ic)...)
 	allErrs = append(allErrs, validateInstanceTypes(client, meta, ic)...)
 	switch ic.Azure.CloudName {
 	case aztypes.StackCloud, aztypes.USSecCloud, aztypes.USNatCloud:
@@ -429,6 +430,37 @@ func ValidateInstanceType(client API, fieldPath *field.Path, region, instanceTyp
 		allErrs = append(allErrs, validateUltraSSD(client, fieldPath.Child("type"), icZones, region, instanceType, capabilities)...)
 	}
 
+	return allErrs
+}
+
+// validateARM64InstanceTypes requires an explicit instance type for arm64
+// machine pools on clouds that have no default arm64 instance type.
+func validateARM64InstanceTypes(ic *types.InstallConfig) field.ErrorList {
+	allErrs := field.ErrorList{}
+
+	switch ic.Azure.CloudName {
+	case aztypes.USSecCloud, aztypes.USNatCloud:
+	default:
+		return allErrs
+	}
+
+	defaultInstanceType := ""
+	if dmp := ic.Azure.DefaultMachinePlatform; dmp != nil {
+		defaultInstanceType = dmp.InstanceType
+	}
+	instanceTypeSet := func(mp *aztypes.MachinePool) bool {
+		return (mp != nil && mp.InstanceType != "") || defaultInstanceType != ""
+	}
+	errMsg := fmt.Sprintf("an instance type must be set for arm64 machines on %s", ic.Azure.CloudName)
+
+	if cp := ic.ControlPlane; cp != nil && cp.Architecture == types.ArchitectureARM64 && !instanceTypeSet(cp.Platform.Azure) {
+		allErrs = append(allErrs, field.Required(field.NewPath("controlPlane", "platform", "azure", "type"), errMsg))
+	}
+	for idx, compute := range ic.Compute {
+		if compute.Architecture == types.ArchitectureARM64 && !instanceTypeSet(compute.Platform.Azure) {
+			allErrs = append(allErrs, field.Required(field.NewPath("compute").Index(idx).Child("platform", "azure", "type"), errMsg))
+		}
+	}
 	return allErrs
 }
 

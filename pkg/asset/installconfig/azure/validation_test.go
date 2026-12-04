@@ -1045,6 +1045,78 @@ func TestCheckAzureStackClusterOSImageSet(t *testing.T) {
 	}
 }
 
+func TestValidateARM64InstanceTypes(t *testing.T) {
+	arm64Pool := func(instanceType string) types.MachinePool {
+		pool := types.MachinePool{Architecture: types.ArchitectureARM64}
+		if instanceType != "" {
+			pool.Platform.Azure = &azure.MachinePool{InstanceType: instanceType}
+		}
+		return pool
+	}
+
+	cases := []struct {
+		name                string
+		cloudName           azure.CloudEnvironment
+		defaultInstanceType string
+		controlPlane        types.MachinePool
+		compute             types.MachinePool
+		expected            string
+	}{{
+		name:         "public cloud arm64 without instance type",
+		cloudName:    azure.PublicCloud,
+		controlPlane: arm64Pool(""),
+		compute:      arm64Pool(""),
+	}, {
+		name:         "AzureUSSecCloud amd64 without instance type",
+		cloudName:    azure.USSecCloud,
+		controlPlane: types.MachinePool{Architecture: types.ArchitectureAMD64},
+		compute:      types.MachinePool{Architecture: types.ArchitectureAMD64},
+	}, {
+		name:         "AzureUSSecCloud arm64 with instance types",
+		cloudName:    azure.USSecCloud,
+		controlPlane: arm64Pool("Standard_D8ps_v5"),
+		compute:      arm64Pool("Standard_D4ps_v5"),
+	}, {
+		name:                "AzureUSNatCloud arm64 with default instance type",
+		cloudName:           azure.USNatCloud,
+		defaultInstanceType: "Standard_D8ps_v5",
+		controlPlane:        arm64Pool(""),
+		compute:             arm64Pool(""),
+	}, {
+		name:         "AzureUSSecCloud arm64 without instance types",
+		cloudName:    azure.USSecCloud,
+		controlPlane: arm64Pool(""),
+		compute:      arm64Pool(""),
+		expected:     `^\[controlPlane.platform.azure.type: Required value: an instance type must be set for arm64 machines on AzureUSSecCloud, compute\[0\].platform.azure.type: Required value: an instance type must be set for arm64 machines on AzureUSSecCloud\]$`,
+	}, {
+		name:         "AzureUSNatCloud arm64 compute without instance type",
+		cloudName:    azure.USNatCloud,
+		controlPlane: arm64Pool("Standard_D8ps_v5"),
+		compute:      arm64Pool(""),
+		expected:     `^compute\[0\].platform.azure.type: Required value: an instance type must be set for arm64 machines on AzureUSNatCloud$`,
+	}}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ic := &types.InstallConfig{
+				ControlPlane: &tc.controlPlane,
+				Compute:      []types.MachinePool{tc.compute},
+				Platform: types.Platform{
+					Azure: &azure.Platform{CloudName: tc.cloudName},
+				},
+			}
+			if tc.defaultInstanceType != "" {
+				ic.Azure.DefaultMachinePlatform = &azure.MachinePool{InstanceType: tc.defaultInstanceType}
+			}
+			err := validateARM64InstanceTypes(ic).ToAggregate()
+			if tc.expected == "" {
+				assert.NoError(t, err)
+			} else {
+				assert.Regexp(t, tc.expected, err)
+			}
+		})
+	}
+}
+
 func TestValidateClusterOSImageURL(t *testing.T) {
 	cases := []struct {
 		name                  string
