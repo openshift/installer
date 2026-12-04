@@ -61,13 +61,17 @@ func Validate(client API, meta *Metadata, ic *types.InstallConfig) error {
 	if ic.Azure.CloudName == aztypes.StackCloud {
 		allErrs = append(allErrs, validateAzureStackDiskType(client, ic)...)
 	}
+	allErrs = append(allErrs, validateARM64InstanceTypes(ic)...)
 	allErrs = append(allErrs, validateInstanceTypes(client, meta, ic)...)
-	if ic.Azure.CloudName == aztypes.StackCloud && ic.Azure.ClusterOSImage != "" {
-		StorageEndpointSuffix, err := client.GetStorageEndpointSuffix(context.TODO())
-		if err != nil {
-			return err
+	switch ic.Azure.CloudName {
+	case aztypes.StackCloud, aztypes.USSecCloud, aztypes.USNatCloud:
+		if ic.Azure.ClusterOSImage != "" {
+			storageEndpointSuffix, err := client.GetStorageEndpointSuffix(context.TODO())
+			if err != nil {
+				return err
+			}
+			allErrs = append(allErrs, validateClusterOSImageURL(ic.Azure.CloudName, storageEndpointSuffix, ic.Azure.ClusterOSImage, field.NewPath("platform").Child("azure"))...)
 		}
-		allErrs = append(allErrs, validateAzureStackClusterOSImage(StorageEndpointSuffix, ic.Azure.ClusterOSImage, field.NewPath("platform").Child("azure"))...)
 	}
 	allErrs = append(allErrs, validateMarketplaceImages(client, meta, ic)...)
 	allErrs = append(allErrs, validateBootDiagnostics(client, ic)...)
@@ -426,6 +430,37 @@ func ValidateInstanceType(client API, fieldPath *field.Path, region, instanceTyp
 		allErrs = append(allErrs, validateUltraSSD(client, fieldPath.Child("type"), icZones, region, instanceType, capabilities)...)
 	}
 
+	return allErrs
+}
+
+// validateARM64InstanceTypes requires an explicit instance type for arm64
+// machine pools on clouds that have no default arm64 instance type.
+func validateARM64InstanceTypes(ic *types.InstallConfig) field.ErrorList {
+	allErrs := field.ErrorList{}
+
+	switch ic.Azure.CloudName {
+	case aztypes.USSecCloud, aztypes.USNatCloud:
+	default:
+		return allErrs
+	}
+
+	defaultInstanceType := ""
+	if dmp := ic.Azure.DefaultMachinePlatform; dmp != nil {
+		defaultInstanceType = dmp.InstanceType
+	}
+	instanceTypeSet := func(mp *aztypes.MachinePool) bool {
+		return (mp != nil && mp.InstanceType != "") || defaultInstanceType != ""
+	}
+	errMsg := fmt.Sprintf("an instance type must be set for arm64 machines on %s", ic.Azure.CloudName)
+
+	if cp := ic.ControlPlane; cp != nil && cp.Architecture == types.ArchitectureARM64 && !instanceTypeSet(cp.Platform.Azure) {
+		allErrs = append(allErrs, field.Required(field.NewPath("controlPlane", "platform", "azure", "type"), errMsg))
+	}
+	for idx, compute := range ic.Compute {
+		if compute.Architecture == types.ArchitectureARM64 && !instanceTypeSet(compute.Platform.Azure) {
+			allErrs = append(allErrs, field.Required(field.NewPath("compute").Index(idx).Child("platform", "azure", "type"), errMsg))
+		}
+	}
 	return allErrs
 }
 
@@ -840,15 +875,17 @@ func checkAzureStackClusterOSImageSet(ClusterOSImage string, fldPath *field.Path
 	return allErrs
 }
 
-func validateAzureStackClusterOSImage(StorageEndpointSuffix string, ClusterOSImage string, fldPath *field.Path) field.ErrorList {
+// validateClusterOSImageURL checks that clusterOSImage is a URL in the
+// cloud's storage endpoint, from which a managed image is created.
+func validateClusterOSImageURL(cloudName aztypes.CloudEnvironment, storageEndpointSuffix string, clusterOSImage string, fldPath *field.Path) field.ErrorList {
 	var allErrs field.ErrorList
-	imageParsedURL, err := url.Parse(ClusterOSImage)
+	imageParsedURL, err := url.Parse(clusterOSImage)
 	if err != nil {
-		allErrs = append(allErrs, field.Invalid(fldPath.Child("clusterOSImage"), ClusterOSImage, fmt.Errorf("clusterOSImage URL is invalid: %w", err).Error()))
+		return append(allErrs, field.Invalid(fldPath.Child("clusterOSImage"), clusterOSImage, fmt.Errorf("clusterOSImage URL is invalid: %w", err).Error()))
 	}
-	// If the URL for the image isn't in the Azure Stack environment we can't use it.
-	if !strings.HasSuffix(imageParsedURL.Host, StorageEndpointSuffix) {
-		allErrs = append(allErrs, field.Invalid(fldPath.Child("clusterOSImage"), ClusterOSImage, "clusterOSImage must be in the Azure Stack environment"))
+	// If the URL for the image isn't in the cloud's environment we can't use it.
+	if !strings.HasSuffix(imageParsedURL.Host, storageEndpointSuffix) {
+		allErrs = append(allErrs, field.Invalid(fldPath.Child("clusterOSImage"), clusterOSImage, fmt.Sprintf("clusterOSImage must be in the %s environment", cloudName)))
 	}
 	return allErrs
 }
