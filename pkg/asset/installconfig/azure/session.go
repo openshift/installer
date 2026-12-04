@@ -103,6 +103,17 @@ func DiscoverEndpointsFromURL(cloudName azure.CloudEnvironment, armEndpoint stri
 		armEndpoint, env.ActiveDirectoryEndpoint, env.ResourceManagerEndpoint, env.TokenAudience)
 	logrus.Debugf("StorageEndpointSuffix=%s", env.StorageEndpointSuffix)
 
+	var missing []string
+	if env.ActiveDirectoryEndpoint == "" {
+		missing = append(missing, "authentication.loginEndpoint")
+	}
+	if env.TokenAudience == "" {
+		missing = append(missing, "authentication.audiences")
+	}
+	if len(missing) > 0 {
+		return nil, fmt.Errorf("endpoints discovered from %q are missing %s", armEndpoint, strings.Join(missing, ", "))
+	}
+
 	cloudConfig := cloud.Configuration{
 		ActiveDirectoryAuthorityHost: env.ActiveDirectoryEndpoint,
 		Services: map[cloud.ServiceName]cloud.ServiceConfiguration{
