@@ -93,7 +93,7 @@ sshKey: ssh-ed25519 AAAA...
 
 With `global`, each `vcenters` entry must contain `user` and `password`; `componentCredentials` must not be set. These credentials are used by the installer and by the generated vSphere credential Secret.
 
-With `component-scoped`, `user` and `password` must be omitted from every `vcenters` entry. Each entry must contain complete credentials for `machineManagement`, `storage`, `cloudControllerManager`, and `vsphereProblemDetector`:
+With `component-scoped`, `user` and `password` must be omitted from every `vcenters` entry. Each entry must contain complete credentials for `machineManagement`, `machineConfigOperator`, `storage`, `cloudControllerManager`, and `vsphereProblemDetector`, plus an optional `installer` credential:
 
 ```yaml
 platform:
@@ -107,6 +107,12 @@ platform:
         machineManagement:
           user: ocp-machine-api@vsphere.local
           password: machine-api-password
+        installer:
+          user: ocp-installer@vsphere.local
+          password: installer-password
+        machineConfigOperator:
+          user: ocp-mco@vsphere.local
+          password: mco-password
         storage:
           user: ocp-csi@vsphere.local
           password: csi-password
@@ -118,7 +124,9 @@ platform:
           password: diagnostics-password
 ```
 
-The `machineManagement` credential is used for installer-side vCenter operations, including VM provisioning and cleanup. Its privileges must therefore include the installer provisioning privileges described in [Privileges](privileges.md). Each component credential must have the privileges required by its corresponding OpenShift component; see the [candidate component privilege matrix](component-privileges.md) for a review and human-test checklist. Credentials are stored in the install configuration and generated Secrets; protect the install-config directory accordingly.
+The `machineManagement` credential is used by CAPV and the Machine API, including install-time VM provisioning through the CAPV identity Secret. The `machineConfigOperator` credential is used by the MCO boot image controller to import and swap vSphere templates for Machine API MachineSets. The `installer` credential is used only by the `openshift-install` process: validation and inventory discovery, folder/tag/template scaffolding, installer-side sessions and network lookups, and cleanup during `destroy cluster`. It is optional in the schema; installer-provisioned installations require it, while user-provisioned installations fall back to `machineManagement`. Each component credential must have the privileges required by its corresponding OpenShift component; see the [candidate component privilege matrix](component-privileges.md) for a review and human-test checklist. Credentials are stored in the install configuration and generated Secrets; protect the install-config directory accordingly.
+
+The `installer` credential is never delivered to the cluster: it has no corresponding Secret, and the CAPV identity Secret continues to use `machineManagement`.
 
 The installer creates these five Secrets for component-scoped manual installations:
 
@@ -130,6 +138,6 @@ The installer creates these five Secrets for component-scoped manual installatio
 | Cloud Controller Manager | `vsphere-cloud-credentials` | `openshift-cloud-controller-manager` |
 | Problem Detector | `vsphere-cloud-credentials` | `openshift-cluster-storage-operator` |
 
-Each Secret contains `<vcenter-server>.username` and `<vcenter-server>.password` keys for every configured vCenter, with the credentials selected for that component. These Secrets are created only for `credentialsMode: Manual`; the Cloud Credential Operator does not reconcile them in that mode.
+Each Secret contains `<vcenter-server>.username` and `<vcenter-server>.password` keys for every configured vCenter, with the credentials selected for that component. The Machine Config Operator Secret uses the `machineConfigOperator` account. These Secrets are created only for `credentialsMode: Manual`; the Cloud Credential Operator does not reconcile them in that mode.
 
 For converting an existing cluster to component-scoped credentials as a day-2 operation, see [Converting a vSphere cluster to component-scoped credentials](converting-to-component-credentials.md). For UPI installations with component-scoped credentials, see [Installing with component-scoped credentials](install_upi.md#installing-with-component-scoped-credentials).

@@ -56,8 +56,8 @@ type validationContext struct {
 	// legacy matrix.
 	componentGroups map[permissionGroup]PermissionGroupDefinition
 	// checkVMGroupReconfiguration reports whether the cluster reconfiguration
-	// privilege is validated for HostGroup failure domains. It is only set
-	// when the component-scoped credentials feature gate is enabled, so that
+	// privilege is validated for HostGroup failure domains. It is only set for
+	// component-scoped credentials with the feature gate enabled, so that
 	// validation of existing global-credential install configs is unchanged.
 	checkVMGroupReconfiguration bool
 	regionTagCategoryID         string
@@ -65,16 +65,22 @@ type validationContext struct {
 	rhcosStream                 *stream.Stream
 }
 
-func (c *validationContext) permissionGroup(group permissionGroup) PermissionGroupDefinition {
+// permissionGroup returns the privilege matrix for group from the context's
+// component matrix. found is false when the context is for a component that
+// has no definition for group; callers must skip the check rather than fall
+// back to the installer matrix, which would require privileges a
+// least-privilege component account does not need.
+func (c *validationContext) permissionGroup(group permissionGroup) (PermissionGroupDefinition, bool) {
 	if definition, found := c.componentGroups[group]; found {
-		return definition
+		return definition, true
 	}
 	if c.Component != "" {
 		if definition, found := componentPermissionGroup(c.Component, group); found {
-			return definition
+			return definition, true
 		}
+		return PermissionGroupDefinition{}, false
 	}
-	return permissions[group]
+	return permissions[group], true
 }
 
 // Validate executes platform-specific validation.
@@ -90,7 +96,7 @@ func getVCenterClient(failureDomain vsphere.FailureDomain, ic *types.InstallConf
 	ctx := context.TODO()
 	for _, vcenter := range ic.VSphere.VCenters {
 		if vcenter.Server == server {
-			credentials, err := ic.VSphere.CredentialsForVCenter(vcenter.Server)
+			credentials, err := ic.VSphere.InstallerCredentialsForVCenter(vcenter.Server)
 			if err != nil {
 				return nil, nil, err
 			}
@@ -103,20 +109,17 @@ func getVCenterClient(failureDomain vsphere.FailureDomain, ic *types.InstallConf
 				return nil, nil, err
 			}
 
-			componentGroups, checkReconfiguration := machineManagementValidation(ic, vcenter.Server)
+			component, componentGroups, checkReconfiguration := mainComponentValidation(ic, vcenter.Server)
 			validationCtx := validationContext{
 				TagManager:  vapitags.NewManager(vim25RestClient),
 				AuthManager: newAuthManager(vim25Client),
 				Finder:      find.NewFinder(vim25Client),
 				Client:      vim25Client,
-				// The machine-management credentials are validated against their
-				// own matrix: the combined installer privileges also used for
-				// global credentials, extended with Host.Inventory.EditCluster
-				// when any failure domain on this vCenter uses HostGroup
-				// topology and the component-scoped credentials feature gate is
-				// enabled, because the installer and CAPV must then
-				// reconfigure cluster VM groups.
-				Component:                   componentMachineManagement,
+				// Component-scoped installations validate the installer account
+				// when configured; configurations without one (UPI) fall back
+				// to the machine management account. Global credentials keep
+				// the legacy installer matrix.
+				Component:                   component,
 				componentGroups:             componentGroups,
 				checkVMGroupReconfiguration: checkReconfiguration,
 			}
@@ -143,12 +146,50 @@ func hostGroupTopologyUsed(failureDomains []vsphere.FailureDomain, server string
 // cluster reconfiguration privilege must be checked for HostGroup failure
 // domains. HostGroup failure domains require Host.Inventory.EditCluster
 // because the installer and CAPV reconfigure cluster VM groups, but the
-// requirement is enforced only when the component-scoped credentials feature
-// gate is enabled: with the gate disabled, validation of existing
-// global-credential install configs matches the legacy behavior.
+// requirement is enforced only for component-scoped credentials with the
+// feature gate enabled: global-credential install configs keep the legacy
+// behavior, including when they enable the gate for another feature.
 func machineManagementValidation(ic *types.InstallConfig, server string) (map[permissionGroup]PermissionGroupDefinition, bool) {
-	hostGroupTopology := hostGroupTopologyUsed(ic.VSphere.FailureDomains, server) && ic.Enabled(features.FeatureGateVSpherePerComponentScopedCreds)
+	hostGroupTopology := ic.VSphere.CredentialType == vsphere.CredentialTypeComponentScoped &&
+		hostGroupTopologyUsed(ic.VSphere.FailureDomains, server) &&
+		ic.Enabled(features.FeatureGateVSpherePerComponentScopedCreds)
 	return machineManagementPermissions(hostGroupTopology), hostGroupTopology
+}
+
+// installerValidation returns the installer privilege matrix for server and
+// whether the cluster reconfiguration privilege must be checked for HostGroup
+// failure domains.
+func installerValidation(ic *types.InstallConfig, server string) (map[permissionGroup]PermissionGroupDefinition, bool) {
+	hostGroupTopology := hostGroupTopologyUsed(ic.VSphere.FailureDomains, server) &&
+		ic.Enabled(features.FeatureGateVSpherePerComponentScopedCreds)
+	return installerPermissions(hostGroupTopology), hostGroupTopology
+}
+
+// installerConfigured reports whether server has an installer credential.
+func installerConfigured(platform *vsphere.Platform, server string) bool {
+	for i := range platform.VCenters {
+		if platform.VCenters[i].Server == server {
+			return platform.VCenters[i].ComponentCredentials != nil &&
+				platform.VCenters[i].ComponentCredentials.Installer != nil
+		}
+	}
+	return false
+}
+
+// mainComponentValidation returns the credential component and privilege matrix
+// for the installer's main per-server session. Global credentials keep the
+// legacy matrix. Component-scoped installations use the installer account when
+// configured and fall back to machine management otherwise (UPI).
+func mainComponentValidation(ic *types.InstallConfig, server string) (credentialComponent, map[permissionGroup]PermissionGroupDefinition, bool) {
+	if ic.VSphere.CredentialType != vsphere.CredentialTypeComponentScoped {
+		return "", nil, false
+	}
+	if installerConfigured(ic.VSphere, server) {
+		groups, checkReconfiguration := installerValidation(ic, server)
+		return componentInstaller, groups, checkReconfiguration
+	}
+	groups, checkReconfiguration := machineManagementValidation(ic, server)
+	return componentMachineManagement, groups, checkReconfiguration
 }
 
 func getComponentVCenterClient(failureDomain vsphere.FailureDomain, ic *types.InstallConfig, component credentialComponent) (*validationContext, ClientLogout, error) {
@@ -162,6 +203,10 @@ func getComponentVCenterClient(failureDomain vsphere.FailureDomain, ic *types.In
 
 		var credentials vsphere.Credential
 		switch component {
+		case componentMachineManagement:
+			credentials = vcenter.ComponentCredentials.MachineManagement
+		case componentMachineConfigOperator:
+			credentials = vcenter.ComponentCredentials.MachineConfigOperator
 		case componentStorage:
 			credentials = vcenter.ComponentCredentials.Storage
 		case componentCloudControllerManager:
@@ -181,13 +226,17 @@ func getComponentVCenterClient(failureDomain vsphere.FailureDomain, ic *types.In
 			cleanup()
 			return nil, nil, err
 		}
-		return &validationContext{
+		validationCtx := &validationContext{
 			AuthManager: newAuthManager(client),
 			Client:      client,
 			Component:   component,
 			Username:    user.UserName,
 			TagManager:  vapitags.NewManager(restClient),
-		}, cleanup, nil
+		}
+		if component == componentMachineManagement {
+			validationCtx.componentGroups, validationCtx.checkVMGroupReconfiguration = machineManagementValidation(ic, vcenter.Server)
+		}
+		return validationCtx, cleanup, nil
 	}
 	return nil, nil, fmt.Errorf("vcenter %s not defined in vcenters", failureDomain.Server)
 }
@@ -201,6 +250,26 @@ func ValidateForProvisioning(ic *types.InstallConfig) error {
 		return fmt.Errorf("vSphere component-scoped credentials require the %s feature gate", features.FeatureGateVSpherePerComponentScopedCreds)
 	}
 	allErrs := field.ErrorList{}
+
+	// Installer-provisioned infrastructure requires the installer credential.
+	// User-provisioned infrastructure does not run this check, so it can omit
+	// the installer account and fall back to machine management.
+	if ic.VSphere.CredentialType == vsphere.CredentialTypeComponentScoped {
+		installerErrs := field.ErrorList{}
+		vcentersPath := field.NewPath("platform", "vsphere", "vcenters")
+		for i := range ic.VSphere.VCenters {
+			componentCredentials := ic.VSphere.VCenters[i].ComponentCredentials
+			if componentCredentials == nil || componentCredentials.Installer == nil ||
+				componentCredentials.Installer.User == "" || componentCredentials.Installer.Password == "" {
+				installerErrs = append(installerErrs, field.Required(
+					vcentersPath.Index(i).Child("componentCredentials", "installer"),
+					"must specify installer credentials for installer-provisioned infrastructure"))
+			}
+		}
+		if len(installerErrs) > 0 {
+			return installerErrs.ToAggregate()
+		}
+	}
 
 	// If APIVIPs and IngressVIPs is equal to zero
 	// then don't validate the VIPs.
@@ -248,20 +317,38 @@ func ValidateForProvisioning(ic *types.InstallConfig) error {
 
 	// Component-scoped credentials require the feature gate; the early return
 	// above guarantees the gate is enabled for any config reaching this point.
+	// Component clients and their privilege matrices are per (server,
+	// component), so reuse one client per pair rather than opening a session
+	// for every failure domain and holding them all until this function
+	// returns.
 	if ic.VSphere.CredentialType == vsphere.CredentialTypeComponentScoped {
+		type componentClientKey struct {
+			server    string
+			component credentialComponent
+		}
+		componentClients := make(map[componentClientKey]*validationContext)
 		for _, failureDomain := range ic.VSphere.FailureDomains {
 			machineContext := clients[failureDomain.Server]
 			for _, component := range []credentialComponent{
+				componentMachineManagement,
+				componentMachineConfigOperator,
 				componentStorage,
 				componentCloudControllerManager,
 				componentVSphereProblemDetector,
 			} {
-				componentContext, cleanup, err := getComponentVCenterClient(failureDomain, ic, component)
-				if err != nil {
-					return err
+				key := componentClientKey{server: failureDomain.Server, component: component}
+				componentContext, exists := componentClients[key]
+				if !exists {
+					var cleanup ClientLogout
+					var err error
+					componentContext, cleanup, err = getComponentVCenterClient(failureDomain, ic, component)
+					if err != nil {
+						return err
+					}
+					defer cleanup()
+					componentContext.Finder = machineContext.Finder
+					componentClients[key] = componentContext
 				}
-				componentContext.Finder = machineContext.Finder
-				defer cleanup()
 				allErrs = append(allErrs, validateComponentPrivileges(componentContext, &failureDomain)...)
 			}
 		}
@@ -346,7 +433,7 @@ func validateComponentPrivileges(validationCtx *validationContext, failureDomain
 	path := field.NewPath("platform", "vsphere", "failureDomains", failureDomain.Name)
 
 	check := func(ref vim25types.ManagedObjectReference, group permissionGroup, objectPath *field.Path) {
-		definition, found := componentPermissionGroup(validationCtx.Component, group)
+		definition, found := validationCtx.permissionGroup(group)
 		if !found {
 			return
 		}
@@ -365,7 +452,17 @@ func validateComponentPrivileges(validationCtx *validationContext, failureDomain
 	if err != nil {
 		return append(allErrs, field.InternalError(path.Child("topology", "datacenter"), err))
 	}
-	check(datacenter.Reference(), permissionDatacenter, path.Child("topology", "datacenter"))
+	// A pre-existing folder moves the placement privileges to the folder; the
+	// data center only needs its own role when the installer creates the folder.
+	if failureDomain.Topology.Folder != "" {
+		folder, err := validationCtx.Finder.Folder(ctx, failureDomain.Topology.Folder)
+		if err != nil {
+			return append(allErrs, field.InternalError(path.Child("topology", "folder"), err))
+		}
+		check(folder.Reference(), permissionFolder, path.Child("topology", "folder"))
+	} else {
+		check(datacenter.Reference(), permissionDatacenter, path.Child("topology", "datacenter"))
+	}
 
 	datastores, err := validationCtx.Finder.DatastoreList(ctx, fmt.Sprintf("%s/datastore/...", datacenter.InventoryPath))
 	if err != nil {
@@ -383,7 +480,14 @@ func validateComponentPrivileges(validationCtx *validationContext, failureDomain
 		if err != nil {
 			return append(allErrs, field.InternalError(path.Child("topology", "computeCluster"), err))
 		}
-		check(cluster.Reference(), permissionCluster, path.Child("topology", "computeCluster"))
+		// A custom resource pool moves the placement privileges to the pool, but
+		// HostGroup failure domains still reconfigure the cluster to manage VM
+		// groups.
+		if failureDomain.Topology.ResourcePool == "" {
+			check(cluster.Reference(), permissionCluster, path.Child("topology", "computeCluster"))
+		} else if failureDomain.ZoneType == vsphere.HostGroupFailureDomain && validationCtx.checkVMGroupReconfiguration {
+			allErrs = append(allErrs, validateClusterReconfigurationPrivileges(validationCtx, failureDomain.Topology.ComputeCluster, path.Child("topology", "computeCluster"))...)
+		}
 	}
 	if failureDomain.Topology.ResourcePool != "" {
 		resourcePool, err := validationCtx.Finder.ResourcePool(ctx, failureDomain.Topology.ResourcePool)
@@ -392,10 +496,9 @@ func validateComponentPrivileges(validationCtx *validationContext, failureDomain
 		}
 		check(resourcePool.Reference(), permissionResourcePool, path.Child("topology", "resourcePool"))
 	}
-	if failureDomain.Topology.Folder != "" {
-		folder, err := validationCtx.Finder.Folder(ctx, failureDomain.Topology.Folder)
-		if err == nil {
-			check(folder.Reference(), permissionFolder, path.Child("topology", "folder"))
+	if _, found := validationCtx.permissionGroup(permissionPortgroup); found {
+		for _, network := range failureDomain.Topology.Networks {
+			allErrs = append(allErrs, validateNetwork(validationCtx, failureDomain.Topology.Datacenter, failureDomain.Topology.ComputeCluster, network, path.Child("topology", "networks"))...)
 		}
 	}
 	return allErrs
@@ -683,7 +786,10 @@ func validateNetwork(validationCtx *validationContext, datacenterName string, cl
 	if err != nil {
 		return field.ErrorList{field.Invalid(fldPath, networkName, err.Error())}
 	}
-	permissionGroup := validationCtx.permissionGroup(permissionPortgroup)
+	permissionGroup, found := validationCtx.permissionGroup(permissionPortgroup)
+	if !found {
+		return field.ErrorList{}
+	}
 	err = comparePrivileges(ctx, validationCtx, network.Reference(), permissionGroup)
 	if err != nil {
 		return field.ErrorList{field.InternalError(fldPath, err)}
@@ -706,7 +812,10 @@ func computeClusterExists(validationCtx *validationContext, computeCluster strin
 	}
 
 	if checkPrivileges {
-		permissionGroup := validationCtx.permissionGroup(permissionCluster)
+		permissionGroup, found := validationCtx.permissionGroup(permissionCluster)
+		if !found {
+			return field.ErrorList{}
+		}
 		err = comparePrivileges(ctx, validationCtx, computeClusterMo.Reference(), permissionGroup)
 
 		if err != nil {
@@ -733,7 +842,10 @@ func resourcePoolExists(validationCtx *validationContext, resourcePool string, f
 	if err != nil {
 		return field.ErrorList{field.Invalid(fldPath, resourcePool, err.Error())}
 	}
-	permissionGroup := validationCtx.permissionGroup(permissionResourcePool)
+	permissionGroup, found := validationCtx.permissionGroup(permissionResourcePool)
+	if !found {
+		return field.ErrorList{}
+	}
 	err = comparePrivileges(ctx, validationCtx, resourcePoolMo.Reference(), permissionGroup)
 	if err != nil {
 		return field.ErrorList{field.InternalError(fldPath, err)}
@@ -755,7 +867,10 @@ func datacenterExists(validationCtx *validationContext, datacenterName string, f
 		return field.ErrorList{field.Invalid(fldPath, datacenterName, err.Error())}
 	}
 	if checkPrivileges {
-		permissionGroup := validationCtx.permissionGroup(permissionDatacenter)
+		permissionGroup, found := validationCtx.permissionGroup(permissionDatacenter)
+		if !found {
+			return field.ErrorList{}
+		}
 		err = comparePrivileges(ctx, validationCtx, dataCenter.Reference(), permissionGroup)
 		if err != nil {
 			return field.ErrorList{field.InternalError(fldPath, err)}
@@ -797,7 +912,10 @@ func datastoreExists(validationCtx *validationContext, datacenterName string, da
 	if datastoreMo == nil {
 		return field.ErrorList{field.Invalid(fldPath, datastoreName, fmt.Sprintf("could not find datastore %s", datastoreName))}
 	}
-	permissionGroup := validationCtx.permissionGroup(permissionDatastore)
+	permissionGroup, found := validationCtx.permissionGroup(permissionDatastore)
+	if !found {
+		return field.ErrorList{}
+	}
 	err = comparePrivileges(ctx, validationCtx, datastoreMo.Reference(), permissionGroup)
 
 	if err != nil {
@@ -815,7 +933,10 @@ func validateVcenterPrivileges(validationCtx *validationContext, fldPath *field.
 	if err != nil {
 		return field.ErrorList{field.InternalError(fldPath, err)}
 	}
-	permissionGroup := validationCtx.permissionGroup(permissionVcenter)
+	permissionGroup, found := validationCtx.permissionGroup(permissionVcenter)
+	if !found {
+		return field.ErrorList{}
+	}
 	err = comparePrivileges(ctx, validationCtx, rootFolder.Reference(), permissionGroup)
 	if err != nil {
 		return field.ErrorList{field.InternalError(fldPath, err)}

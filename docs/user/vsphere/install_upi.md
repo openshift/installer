@@ -322,7 +322,7 @@ The rest of this document applies unchanged: the same load balancers, DNS record
 
 ### Prerequisites
 
-* The four component accounts (`machineManagement`, `storage`, `cloudControllerManager`, `vsphereProblemDetector`) created in vCenter for every configured vCenter server, with the privileges described in the [candidate component privilege matrix](component-privileges.md). The accounts must exist before you run the installer: the installer connects to each vCenter with the machine-management account when it generates the manifests, and it checks the privileges of all four component accounts during installer-provisioned installations, reporting a wrong password as a connection failure attributed to that component and server. In a UPI installation the `storage`, `cloudControllerManager`, and `vsphereProblemDetector` accounts are first used by the cluster components themselves; verify them after the installation as described in [Verifying the installation](#verifying-the-installation).
+* The component accounts (`machineManagement`, `machineConfigOperator`, `storage`, `cloudControllerManager`, `vsphereProblemDetector`) created in vCenter for every configured vCenter server, with the privileges described in the [candidate component privilege matrix](component-privileges.md). The accounts must exist before you run the installer: the installer connects to each vCenter with the `installer` account when it is configured, otherwise with `machineManagement`, when it generates the manifests, and it checks the privileges of all component accounts during installer-provisioned installations, reporting a wrong password as a connection failure attributed to that component and server. In a UPI installation the `machineManagement`, `machineConfigOperator`, `storage`, `cloudControllerManager`, and `vsphereProblemDetector` accounts are first used by the cluster components themselves; verify them after the installation as described in [Verifying the installation](#verifying-the-installation).
 * An installer release that includes the `VSpherePerComponentScopedCreds` feature gate.
 
 ### Setting up the install config
@@ -355,6 +355,9 @@ platform:
         machineManagement:
           user: ocp-machine-api@vsphere.local
           password: machine-management-password
+        machineConfigOperator:
+          user: ocp-mco@vsphere.local
+          password: mco-password
         storage:
           user: ocp-csi@vsphere.local
           password: storage-password
@@ -384,7 +387,8 @@ Notes on the credential-related fields:
 
 * The `VSpherePerComponentScopedCreds` gate is only read by the installer, when it validates the install config; nothing in the running cluster consumes it. The gate can be enabled either through the minimal `CustomNoUpgrade` feature set shown above, or through the `DevPreviewNoUpgrade` feature set, which enables the entire development preview set. As with any feature set, the value is also rendered into the cluster's FeatureGate manifest, so the cluster reports the feature set until it is changed.
 * `credentialsMode: Manual` is required: the installer rejects component-scoped credentials in any other mode, because the scoped credentials are delivered to the cluster through pre-created Secrets that the Cloud Credential Operator must not reconcile.
-* The `machineManagement` account backs the in-cluster Machine API and Machine Config Operator. The installer uses it to connect to each vCenter when generating the manifests, and validates its privileges against the installer provisioning privileges described in [Privileges](privileges.md) during installer-provisioned installations. Provisioning the UPI VMs themselves uses your own vCenter credentials, not any of the component accounts; for example, the Terraform example below takes `vsphere_user` and `vsphere_password` for the account that creates the VMs.
+* The `machineManagement` account backs the in-cluster Machine API, including install-time VM provisioning through the CAPV identity Secret. The `machineConfigOperator` account backs the MCO boot image controller, which imports and swaps the vSphere templates used by Machine API MachineSets. The installer uses the optional `installer` account when it is configured; UPI installs may omit `installer`, in which case the installer falls back to `machineManagement` for validation, inventory, and manifest generation. Provisioning the UPI VMs themselves uses your own vCenter credentials, not any of the component accounts; for example, the Terraform example below takes `vsphere_user` and `vsphere_password` for the account that creates the VMs.
+* The `installer` account is required only for installer-provisioned installations, where the installer performs the vSphere setup. It is never delivered to the cluster and has no Secret.
 
 ### Generating the manifests
 
@@ -394,7 +398,7 @@ Create the manifests as usual:
 $ openshift-install --dir test-vsphere create manifests
 ```
 
-The installer connects to each configured vCenter with the machine-management account to generate the manifests: an unreachable vCenter, or a wrong password for that account, is reported at this step. The privileges of all four component accounts are validated only by `create cluster`, which a UPI installation does not run; the `storage`, `cloudControllerManager`, and `vsphereProblemDetector` accounts are first used by the cluster components themselves. Verify them after the installation as described in [Verifying the installation](#verifying-the-installation).
+The installer connects to each configured vCenter with the `installer` account when it is configured, otherwise with the `machineManagement` account, to generate the manifests: an unreachable vCenter, or a wrong password for that account, is reported at this step. The privileges of the component accounts are validated only by `create cluster`, which a UPI installation does not run; the `machineManagement`, `machineConfigOperator`, `storage`, `cloudControllerManager`, and `vsphereProblemDetector` accounts are first used by the cluster components themselves. Verify them after the installation as described in [Verifying the installation](#verifying-the-installation).
 
 Confirm that the component credential Secrets were generated:
 

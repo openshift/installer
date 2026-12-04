@@ -17,7 +17,9 @@ func Metadata(config *types.InstallConfig) (*typesvsphere.Metadata, error) {
 
 	vcenterList := []typesvsphere.VCenters{}
 	for _, vcenter := range config.VSphere.VCenters {
-		credentials, err := config.VSphere.CredentialsForVCenter(vcenter.Server)
+		// Destroy uses the installer credential; UPI installations without one
+		// fall back to the machine management credential.
+		credentials, err := config.VSphere.InstallerCredentialsForVCenter(vcenter.Server)
 		if err != nil {
 			return nil, fmt.Errorf("failed to get credentials for vcenter %q: %w", vcenter.Server, err)
 		}

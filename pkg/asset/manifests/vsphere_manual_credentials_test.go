@@ -13,6 +13,7 @@ func TestManualVSphereCredentialSecrets(t *testing.T) {
 			Server: "vcenter.example.com",
 			ComponentCredentials: &vsphere.ComponentCredentials{
 				MachineManagement:      vsphere.Credential{User: "machine", Password: "machine-pass"},
+				MachineConfigOperator:  vsphere.Credential{User: "mco", Password: "mco-pass"},
 				Storage:                vsphere.Credential{User: "csi", Password: "csi-pass"},
 				CloudControllerManager: vsphere.Credential{User: "ccm", Password: "ccm-pass"},
 				VSphereProblemDetector: vsphere.Credential{User: "diag", Password: "diag-pass"},
@@ -30,7 +31,7 @@ func TestManualVSphereCredentialSecrets(t *testing.T) {
 		password  string
 	}{
 		"99_vsphere-machine-api-credentials.yaml":             {"vsphere-cloud-credentials", "openshift-machine-api", "machine", "machine-pass"},
-		"99_vsphere-machine-config-operator-credentials.yaml": {"vsphere-cloud-credentials", "openshift-machine-config-operator", "machine", "machine-pass"},
+		"99_vsphere-machine-config-operator-credentials.yaml": {"vsphere-cloud-credentials", "openshift-machine-config-operator", "mco", "mco-pass"},
 		"99_vsphere-csi-credentials.yaml":                     {"vmware-vsphere-cloud-credentials", "openshift-cluster-csi-drivers", "csi", "csi-pass"},
 		"99_vsphere-cloud-controller-credentials.yaml":        {"vsphere-cloud-credentials", "openshift-cloud-controller-manager", "ccm", "ccm-pass"},
 		"99_vsphere-problem-detector-credentials.yaml":        {"vsphere-cloud-credentials", "openshift-cluster-storage-operator", "diag", "diag-pass"},
@@ -65,6 +66,7 @@ func TestManualVSphereCredentialSecretsMultiVCenter(t *testing.T) {
 	credentials := func(suffix string) *vsphere.ComponentCredentials {
 		return &vsphere.ComponentCredentials{
 			MachineManagement:      vsphere.Credential{User: "machine-" + suffix, Password: "machine-pass-" + suffix},
+			MachineConfigOperator:  vsphere.Credential{User: "mco-" + suffix, Password: "mco-pass-" + suffix},
 			Storage:                vsphere.Credential{User: "csi-" + suffix, Password: "csi-pass-" + suffix},
 			CloudControllerManager: vsphere.Credential{User: "ccm-" + suffix, Password: "ccm-pass-" + suffix},
 			VSphereProblemDetector: vsphere.Credential{User: "diag-" + suffix, Password: "diag-pass-" + suffix},

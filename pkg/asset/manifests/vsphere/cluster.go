@@ -21,6 +21,9 @@ func GenerateClusterAssets(installConfig *installconfig.InstallConfig, clusterID
 	assetOutput := &capiutils.GenerateClusterAssetsOutput{}
 
 	for index, vcenter := range installConfig.Config.VSphere.VCenters {
+		// The CAPV identity Secret is used by the embedded CAPI provider during
+		// installation and remains on the machine management credential. The
+		// installer's own operations use the installer credential.
 		credentials, err := installConfig.Config.VSphere.CredentialsForVCenter(vcenter.Server)
 		if err != nil {
 			return nil, err
