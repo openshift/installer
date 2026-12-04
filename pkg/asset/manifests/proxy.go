@@ -3,6 +3,7 @@ package manifests
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"path"
 	"strings"
 
@@ -180,8 +181,13 @@ func createNoProxy(installConfig *installconfig.InstallConfig) (string, error) {
 	if platform == azure.Name && installConfig.Azure.CloudName != azure.PublicCloud {
 		// https://learn.microsoft.com/en-us/azure/virtual-network/what-is-ip-address-168-63-129-16
 		set.Insert("168.63.129.16")
-		if installConfig.Azure.ARMEndpoint != "" {
-			set.Insert(installConfig.Config.Azure.ARMEndpoint)
+		if armEndpoint := installConfig.Config.Azure.ARMEndpoint; armEndpoint != "" {
+			// NO_PROXY matches hosts, not URLs.
+			u, err := url.Parse(armEndpoint)
+			if err != nil {
+				return "", fmt.Errorf("failed to parse Azure ARM endpoint %q: %w", armEndpoint, err)
+			}
+			set.Insert(u.Hostname())
 		}
 	}
 

@@ -190,6 +190,7 @@ func TestBuildNoProxySet(t *testing.T) {
 
 func TestCreateNoProxyAzure(t *testing.T) {
 	const armEndpoint = "https://management.example.invalid"
+	const armHost = "management.example.invalid"
 	base := []string{".cluster.local", ".svc", "127.0.0.1", "169.254.169.254", "api-int.test.example.com", "localhost"}
 
 	cases := []struct {
@@ -197,6 +198,7 @@ func TestCreateNoProxyAzure(t *testing.T) {
 		cloudName   azuretypes.CloudEnvironment
 		armEndpoint string
 		expected    []string
+		expectedErr string
 	}{
 		{
 			name:      "public cloud",
@@ -209,22 +211,28 @@ func TestCreateNoProxyAzure(t *testing.T) {
 			expected:  append([]string{"168.63.129.16"}, base...),
 		},
 		{
-			name:        "Azure Stack includes ARM endpoint",
+			name:        "Azure Stack includes ARM endpoint host",
 			cloudName:   azuretypes.StackCloud,
 			armEndpoint: armEndpoint,
-			expected:    append([]string{"168.63.129.16", armEndpoint}, base...),
+			expected:    append([]string{"168.63.129.16", armHost}, base...),
 		},
 		{
-			name:        "AzureUSSecCloud includes ARM endpoint",
+			name:        "AzureUSSecCloud includes ARM endpoint host",
 			cloudName:   azuretypes.USSecCloud,
 			armEndpoint: armEndpoint,
-			expected:    append([]string{"168.63.129.16", armEndpoint}, base...),
+			expected:    append([]string{"168.63.129.16", armHost}, base...),
 		},
 		{
-			name:        "AzureUSNatCloud includes ARM endpoint",
+			name:        "AzureUSNatCloud includes ARM endpoint host",
 			cloudName:   azuretypes.USNatCloud,
 			armEndpoint: armEndpoint,
-			expected:    append([]string{"168.63.129.16", armEndpoint}, base...),
+			expected:    append([]string{"168.63.129.16", armHost}, base...),
+		},
+		{
+			name:        "invalid ARM endpoint",
+			cloudName:   azuretypes.USSecCloud,
+			armEndpoint: "https://[::1",
+			expectedErr: `failed to parse Azure ARM endpoint "https://\[::1"`,
 		},
 	}
 
@@ -244,6 +252,10 @@ func TestCreateNoProxyAzure(t *testing.T) {
 			ic.Azure = icazure.NewMetadata(platform, nil, nil)
 
 			noProxy, err := createNoProxy(ic)
+			if tc.expectedErr != "" {
+				assert.Regexp(t, tc.expectedErr, err)
+				return
+			}
 			require.NoError(t, err)
 			assert.ElementsMatch(t, tc.expected, strings.Split(noProxy, ","))
 		})
