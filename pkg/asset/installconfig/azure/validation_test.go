@@ -1579,6 +1579,11 @@ func TestAzureUltraSSDCapability(t *testing.T) {
 	// ResourceProvider
 	azureClient.EXPECT().GetResourcesProvider(gomock.Any(), validResourceGroupNamespace).Return(resourcesProviderAPIResult, nil).AnyTimes()
 
+	azureClient.EXPECT().GetComputeAvailabilityZones(gomock.Any(), "centralus").Return([]string{"1", "2", "3"}, nil).AnyTimes()
+	azureClient.EXPECT().GetComputeAvailabilityZones(gomock.Any(), "francecentral").Return([]string{"2", "3"}, nil).AnyTimes()
+	azureClient.EXPECT().GetComputeAvailabilityZones(gomock.Any(), "northcentralus").Return([]string{"1"}, nil).AnyTimes()
+	azureClient.EXPECT().GetComputeAvailabilityZones(gomock.Any(), "azurestack").Return(nil, nil).AnyTimes()
+
 	azureClient.EXPECT().GetVirtualMachineFamily(gomock.Any(), gomock.Any(), gomock.Any()).Return("", nil).AnyTimes()
 
 	for _, tc := range cases {

@@ -134,6 +134,21 @@ func (mr *MockAPIMockRecorder) GetCapacityReservationGroup(ctx, subscriptionID, 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCapacityReservationGroup", reflect.TypeOf((*MockAPI)(nil).GetCapacityReservationGroup), ctx, subscriptionID, groupName, capacityReservationGroupName)
 }
 
+// GetComputeAvailabilityZones mocks base method.
+func (m *MockAPI) GetComputeAvailabilityZones(ctx context.Context, region string) ([]string, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetComputeAvailabilityZones", ctx, region)
+	ret0, _ := ret[0].([]string)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetComputeAvailabilityZones indicates an expected call of GetComputeAvailabilityZones.
+func (mr *MockAPIMockRecorder) GetComputeAvailabilityZones(ctx, region any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetComputeAvailabilityZones", reflect.TypeOf((*MockAPI)(nil).GetComputeAvailabilityZones), ctx, region)
+}
+
 // GetComputeSubnet mocks base method.
 func (m *MockAPI) GetComputeSubnet(ctx context.Context, resourceGroupName, virtualNetwork, subnet string) (*network.Subnet, error) {
 	m.ctrl.T.Helper()
