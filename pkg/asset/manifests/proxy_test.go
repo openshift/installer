@@ -1,14 +1,19 @@
 package manifests
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/sets"
 
+	"github.com/openshift/installer/pkg/asset/installconfig"
+	icazure "github.com/openshift/installer/pkg/asset/installconfig/azure"
 	"github.com/openshift/installer/pkg/ipnet"
 	"github.com/openshift/installer/pkg/types"
+	azuretypes "github.com/openshift/installer/pkg/types/azure"
 )
 
 func TestBuildNoProxySet(t *testing.T) {
@@ -179,6 +184,68 @@ func TestBuildNoProxySet(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			result := BuildNoProxySet(tc.config)
 			assert.ElementsMatch(t, tc.expected, sets.List(result))
+		})
+	}
+}
+
+func TestCreateNoProxyAzure(t *testing.T) {
+	const armEndpoint = "https://management.example.invalid"
+	base := []string{".cluster.local", ".svc", "127.0.0.1", "169.254.169.254", "api-int.test.example.com", "localhost"}
+
+	cases := []struct {
+		name        string
+		cloudName   azuretypes.CloudEnvironment
+		armEndpoint string
+		expected    []string
+	}{
+		{
+			name:      "public cloud",
+			cloudName: azuretypes.PublicCloud,
+			expected:  base,
+		},
+		{
+			name:      "US government cloud without ARM endpoint",
+			cloudName: azuretypes.USGovernmentCloud,
+			expected:  append([]string{"168.63.129.16"}, base...),
+		},
+		{
+			name:        "Azure Stack includes ARM endpoint",
+			cloudName:   azuretypes.StackCloud,
+			armEndpoint: armEndpoint,
+			expected:    append([]string{"168.63.129.16", armEndpoint}, base...),
+		},
+		{
+			name:        "AzureUSSecCloud includes ARM endpoint",
+			cloudName:   azuretypes.USSecCloud,
+			armEndpoint: armEndpoint,
+			expected:    append([]string{"168.63.129.16", armEndpoint}, base...),
+		},
+		{
+			name:        "AzureUSNatCloud includes ARM endpoint",
+			cloudName:   azuretypes.USNatCloud,
+			armEndpoint: armEndpoint,
+			expected:    append([]string{"168.63.129.16", armEndpoint}, base...),
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			platform := &azuretypes.Platform{
+				CloudName:   tc.cloudName,
+				ARMEndpoint: tc.armEndpoint,
+			}
+			ic := installconfig.MakeAsset(&types.InstallConfig{
+				ObjectMeta: metav1.ObjectMeta{Name: "test"},
+				BaseDomain: "example.com",
+				Networking: &types.Networking{},
+				Proxy:      &types.Proxy{},
+				Platform:   types.Platform{Azure: platform},
+			})
+			ic.Azure = icazure.NewMetadata(platform, nil, nil)
+
+			noProxy, err := createNoProxy(ic)
+			require.NoError(t, err)
+			assert.ElementsMatch(t, tc.expected, strings.Split(noProxy, ","))
 		})
 	}
 }
