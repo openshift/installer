@@ -87,6 +87,20 @@ func GenerateMachines(ctx context.Context, clusterID string, config *types.Insta
 			return nil, errors.New("unable to convert ProviderSpec to VSphereMachineProviderSpec")
 		}
 
+		// Resolve the matching vCenter once for both VSphereMachine.Spec.Server and ClusterName.
+		vcenterIndex := -1
+		for index := range config.Platform.VSphere.VCenters {
+			if config.Platform.VSphere.VCenters[index].Server == providerSpec.Workspace.Server {
+				vcenterIndex = index
+				break
+			}
+		}
+		if vcenterIndex < 0 {
+			return nil, fmt.Errorf("unable to find vCenter %s", providerSpec.Workspace.Server)
+		}
+		vcenter := config.Platform.VSphere.VCenters[vcenterIndex]
+		clusterName := fmt.Sprintf("%v-%d", clusterID, vcenterIndex)
+
 		vcenterContext := metadata.VCenterContexts[providerSpec.Workspace.Server]
 		resourcePool := providerSpec.Workspace.ResourcePool
 
@@ -135,10 +149,12 @@ func GenerateMachines(ctx context.Context, clusterID string, config *types.Insta
 					Network: capv.NetworkSpec{
 						Devices: capvNetworkDevices,
 					},
-					Folder:            providerSpec.Workspace.Folder,
-					Template:          providerSpec.Template,
-					Datacenter:        providerSpec.Workspace.Datacenter,
-					Server:            config.Platform.VSphere.ServerWithPort(providerSpec.Workspace.Server),
+					Folder:     providerSpec.Workspace.Folder,
+					Template:   providerSpec.Template,
+					Datacenter: providerSpec.Workspace.Datacenter,
+					// VSphereMachineSpec has no separate Port field; embed host:port when a
+					// non-default port is configured (govmomi soap.ParseURL prepends https://).
+					Server:            vcenter.ServerWithPort(),
 					NumCPUs:           providerSpec.NumCPUs,
 					NumCoresPerSocket: ptr.To(providerSpec.NumCoresPerSocket),
 					MemoryMiB:         providerSpec.MemoryMiB,
@@ -172,15 +188,6 @@ func GenerateMachines(ctx context.Context, clusterID string, config *types.Insta
 			File:   asset.File{Filename: fmt.Sprintf("10_inframachine_%s.yaml", vsphereMachine.Name)},
 			Object: vsphereMachine,
 		})
-
-		// Need to determine the infrastructure ref since there may be multi vcenters.
-		clusterName := clusterID
-		for index, vcenter := range config.Platform.VSphere.VCenters {
-			if vcenter.Server == providerSpec.Workspace.Server {
-				clusterName = fmt.Sprintf("%v-%d", clusterID, index)
-				break
-			}
-		}
 
 		// Create capi machine for vspheremachine
 		capiMachine := &capi.Machine{

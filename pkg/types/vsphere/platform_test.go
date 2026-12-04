@@ -34,9 +34,9 @@ func TestFormatServerWithPort(t *testing.T) {
 			want:   "vcsim.lab.local:8443",
 		},
 		{
-			name:   "server already containing port is unchanged",
+			name:   "server already containing port takes precedence over port argument",
 			server: "vcsim.lab.local:8443",
-			port:   8443,
+			port:   9443,
 			want:   "vcsim.lab.local:8443",
 		},
 		{
@@ -77,37 +77,5 @@ func TestVCenterServerWithPort(t *testing.T) {
 	vcDefault := VCenter{Server: "vcsim.lab.local", Port: 443}
 	if got := vcDefault.ServerWithPort(); got != "vcsim.lab.local" {
 		t.Errorf("VCenter.ServerWithPort() = %q, want %q", got, "vcsim.lab.local")
-	}
-}
-
-func TestPlatformServerWithPort(t *testing.T) {
-	var nilPlatform *Platform
-	if got := nilPlatform.ServerWithPort("vcsim.lab.local"); got != "vcsim.lab.local" {
-		t.Errorf("nil Platform.ServerWithPort() = %q, want %q", got, "vcsim.lab.local")
-	}
-
-	p := &Platform{
-		VCenters: []VCenter{
-			{Server: "vc-custom.lab.local", Port: 8443},
-			{Server: "vc-default.lab.local", Port: 443},
-		},
-	}
-
-	tests := []struct {
-		name   string
-		server string
-		want   string
-	}{
-		{name: "matching custom port", server: "vc-custom.lab.local", want: "vc-custom.lab.local:8443"},
-		{name: "matching default port", server: "vc-default.lab.local", want: "vc-default.lab.local"},
-		{name: "unknown server returned unchanged", server: "other.lab.local", want: "other.lab.local"},
-	}
-
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := p.ServerWithPort(tc.server); got != tc.want {
-				t.Errorf("Platform.ServerWithPort(%q) = %q, want %q", tc.server, got, tc.want)
-			}
-		})
 	}
 }

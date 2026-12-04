@@ -120,3 +120,29 @@ func TestGenerateClusterAssetsServerPort(t *testing.T) {
 		})
 	}
 }
+
+func TestGenerateClusterAssetsUnknownFailureDomainServer(t *testing.T) {
+	config := &types.InstallConfig{
+		ObjectMeta: metav1.ObjectMeta{Name: "test-cluster"},
+		BaseDomain: "example.com",
+		Platform: types.Platform{VSphere: &vspheretypes.Platform{
+			VCenters: []vspheretypes.VCenter{{
+				Server:   "vcenter.example.com",
+				Port:     8443,
+				Username: "user",
+				Password: "pass",
+			}},
+			FailureDomains: []vspheretypes.FailureDomain{{
+				Name:     "fd-hostgroup",
+				Server:   "missing.example.com",
+				Region:   "region-1",
+				Zone:     "zone-1",
+				ZoneType: vspheretypes.HostGroupFailureDomain,
+			}},
+		}},
+	}
+
+	if _, err := GenerateClusterAssets(installconfig.MakeAsset(config), &installconfig.ClusterID{InfraID: "test-cluster"}); err == nil {
+		t.Fatal("expected error for failure domain referencing unknown vCenter server, got nil")
+	}
+}

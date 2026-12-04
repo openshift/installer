@@ -19,6 +19,7 @@ func GenerateClusterAssets(installConfig *installconfig.InstallConfig, clusterID
 	manifests := []*asset.RuntimeFile{}
 
 	assetOutput := &capiutils.GenerateClusterAssetsOutput{}
+	clusterServers := make(map[string]string, len(installConfig.Config.VSphere.VCenters))
 
 	for index, vcenter := range installConfig.Config.VSphere.VCenters {
 		credentials, err := installConfig.Config.VSphere.CredentialsForVCenter(vcenter.Server)
@@ -42,13 +43,16 @@ func GenerateClusterAssets(installConfig *installconfig.InstallConfig, clusterID
 			File:   asset.File{Filename: fmt.Sprintf("01_%v.yaml", vsphereCreds.Name)},
 		})
 
+		server := fmt.Sprintf("https://%s", vcenter.ServerWithPort())
+		clusterServers[vcenter.Server] = server
+
 		vsphereCluster := &capv.VSphereCluster{
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      fmt.Sprintf("%v-%d", clusterID.InfraID, index),
 				Namespace: capiutils.Namespace,
 			},
 			Spec: capv.VSphereClusterSpec{
-				Server: fmt.Sprintf("https://%s", vcenter.ServerWithPort()),
+				Server: server,
 				ControlPlaneEndpoint: capv.APIEndpoint{
 					Host: fmt.Sprintf("api.%s.%s", installConfig.Config.ObjectMeta.Name, installConfig.Config.BaseDomain),
 					Port: 6443,
@@ -77,13 +81,19 @@ func GenerateClusterAssets(installConfig *installconfig.InstallConfig, clusterID
 
 	for _, failureDomain := range installConfig.Config.VSphere.FailureDomains {
 		if failureDomain.ZoneType == vsphere.HostGroupFailureDomain {
+			server, ok := clusterServers[failureDomain.Server]
+			if !ok {
+				return nil, fmt.Errorf("unable to find vCenter %s", failureDomain.Server)
+			}
 			dz := &capv.VSphereDeploymentZone{
 				TypeMeta: metav1.TypeMeta{},
 				ObjectMeta: metav1.ObjectMeta{
 					Name: failureDomain.Name,
 				},
 				Spec: capv.VSphereDeploymentZoneSpec{
-					Server:        fmt.Sprintf("https://%s", installConfig.Config.VSphere.ServerWithPort(failureDomain.Server)),
+					// Must stay byte-identical to VSphereCluster.Spec.Server above; CAPV
+					// compares both and overwrites the machine's server from the zone.
+					Server:        server,
 					FailureDomain: failureDomain.Name,
 					ControlPlane:  ptr.To(true),
 					PlacementConstraint: capv.PlacementConstraint{

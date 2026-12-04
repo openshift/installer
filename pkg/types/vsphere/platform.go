@@ -447,7 +447,12 @@ func (h *Host) IsBootstrap() bool {
 
 // FormatServerWithPort returns server formatted with port when a non-default
 // port is configured. When port is 0 or 443 (the HTTPS default), or if server
-// is empty or already includes a port, server is returned unchanged.
+// is empty, server is returned unchanged.
+//
+// If server already includes a port (as parsed by net.SplitHostPort), the
+// embedded port takes precedence over port and server is returned unchanged.
+// Callers are expected to pass validated bare hostnames or IP addresses
+// (without surrounding brackets for IPv6).
 func FormatServerWithPort(server string, port int32) string {
 	if server == "" || port <= 0 || port == 443 {
 		return server
@@ -462,18 +467,4 @@ func FormatServerWithPort(server string, port int32) string {
 // port when a non-default port is specified.
 func (v VCenter) ServerWithPort() string {
 	return FormatServerWithPort(v.Server, v.Port)
-}
-
-// ServerWithPort returns the server address with its configured port for the
-// matching vCenter entry, or the bare server string if no matching entry is found.
-func (p *Platform) ServerWithPort(server string) string {
-	if p == nil {
-		return server
-	}
-	for _, vc := range p.VCenters {
-		if vc.Server == server {
-			return vc.ServerWithPort()
-		}
-	}
-	return server
 }
