@@ -30,7 +30,7 @@ CLUSTER_DOMAIN="${APPROVE_CSR_CLUSTER_DOMAIN:-}"
 readonly CLIENT_SIGNER="kubernetes.io/kube-apiserver-client-kubelet"
 readonly CLIENT_REQUESTER="system:serviceaccount:openshift-machine-config-operator:node-bootstrapper"
 readonly CLIENT_GROUPS="system:authenticated,system:serviceaccounts,system:serviceaccounts:openshift-machine-config-operator"
-readonly CLIENT_USAGES="client auth,digital signature"
+readonly CLIENT_USAGES="client auth,digital signature,key encipherment"
 
 # Attributes shared by every kubelet serving CSR, which a node requests for
 # itself once it holds the client certificate issued above.
