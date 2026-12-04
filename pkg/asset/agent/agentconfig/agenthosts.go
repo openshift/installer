@@ -142,7 +142,7 @@ func (a *AgentHosts) validateAgentHosts() field.ErrorList {
 			allErrs = append(allErrs, err...)
 		}
 
-		if err := a.validateHostIPs(hostPath, host, seenIPs); err != nil {
+		if err := a.validateHostIPs(hostPath, host, hostsIPs); err != nil {
 			allErrs = append(allErrs, err...)
 		}
 
