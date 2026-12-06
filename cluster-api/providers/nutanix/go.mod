@@ -1,8 +1,6 @@
 module openshift/installer/cluster-api/providers/nutanix
 
-go 1.24.0
-
-toolchain go1.24.5
+go 1.26.0
 
 require github.com/nutanix-cloud-native/cluster-api-provider-nutanix v1.7.0
 

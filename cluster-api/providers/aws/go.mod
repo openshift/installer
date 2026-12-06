@@ -1,8 +1,6 @@
 module openshift/installer/cluster-api/providers/aws
 
-go 1.24.0
-
-toolchain go1.24.4
+go 1.26.0
 
 require sigs.k8s.io/cluster-api-provider-aws/v2 v2.12.1
 

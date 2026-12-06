@@ -1,6 +1,6 @@
 module openshift/installer/cluster-api/providers/openstackorc
 
-go 1.24.0
+go 1.26.0
 
 require github.com/k-orc/openstack-resource-controller/v2 v2.3.0
 

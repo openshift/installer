@@ -1,8 +1,6 @@
 module openshift/installer/cluster-api/providers/azurestack
 
-go 1.22.11
-
-toolchain go1.24.1
+go 1.26.0
 
 require sigs.k8s.io/cluster-api-provider-azure v1.19.1
 
