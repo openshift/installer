@@ -1,10 +1,8 @@
 package bootstrap
 
 import (
-	"net/http"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 
@@ -12,20 +10,20 @@ import (
 	"k8s.io/apimachinery/pkg/util/validation/field"
 	"k8s.io/utils/ptr"
 
-	"github.com/openshift/installer/data"
 	"github.com/openshift/installer/pkg/types"
 	nonetypes "github.com/openshift/installer/pkg/types/none"
 )
 
-func TestMain(m *testing.M) {
-	// Point data.Assets at the repo's data/data so validation can verify the
-	// production install-to-disk template still passes -n.
-	_, thisFile, _, ok := runtime.Caller(0)
-	if ok {
-		repoRoot := filepath.Clean(filepath.Join(filepath.Dir(thisFile), "..", "..", "..", ".."))
-		data.Assets = http.Dir(filepath.Join(repoRoot, "data", "data"))
-	}
-	os.Exit(m.Run())
+// installToDiskTemplateRel is the production template after chdirToDataDir.
+const installToDiskTemplateRel = "data/bootstrap/bootstrap-in-place/files/usr/local/bin/install-to-disk.sh.template"
+
+// chdirToDataDir moves this test into the repository data directory.
+// go test starts in the package directory, so this relative path stays valid
+// under -trimpath, where runtime.Caller returns a module-relative path.
+// t.Chdir restores the previous directory when the test finishes.
+func chdirToDataDir(t *testing.T) {
+	t.Helper()
+	t.Chdir("../../../../data")
 }
 
 func TestValidateBootstrapInPlaceInstallationDisk(t *testing.T) {
@@ -186,11 +184,6 @@ func TestVerifyBootstrapInPlaceInstallationDisk(t *testing.T) {
 	})
 }
 
-func TestInstallToDiskTemplateEnablesNetworkCopy(t *testing.T) {
-	assert.True(t, installToDiskTemplateEnablesNetworkCopy(),
-		"production install-to-disk.sh.template must retain -n before claiming default network copy in migration messages")
-}
-
 func TestShellSingleQuote(t *testing.T) {
 	cases := []struct {
 		in, want string
@@ -205,16 +198,12 @@ func TestShellSingleQuote(t *testing.T) {
 	}
 }
 
-func productionInstallToDiskTemplatePath(t *testing.T) string {
-	t.Helper()
-	_, thisFile, _, ok := runtime.Caller(0)
-	assert.True(t, ok)
-	repoRoot := filepath.Clean(filepath.Join(filepath.Dir(thisFile), "..", "..", "..", ".."))
-	return filepath.Join(repoRoot, "data", "data", "bootstrap", "bootstrap-in-place", "files", "usr", "local", "bin", "install-to-disk.sh.template")
-}
-
 func TestInstallToDiskTemplateRender(t *testing.T) {
-	f, err := os.Open(productionInstallToDiskTemplatePath(t))
+	// Guard for installationDiskCopyNetworkMigrationDetail. That message says
+	// network copy is already the default, so this fails if the rendered
+	// install line drops -n.
+	chdirToDataDir(t)
+	f, err := os.Open(installToDiskTemplateRel)
 	assert.NoError(t, err)
 	defer f.Close()
 
@@ -223,7 +212,7 @@ func TestInstallToDiskTemplateRender(t *testing.T) {
 			InstallationDisk: `/dev/disk/by-id/scsi-SATA_Foo\x20Bar`,
 		},
 	}
-	name, rendered, err := readFile(filepath.Base(productionInstallToDiskTemplatePath(t)), f, td)
+	name, rendered, err := readFile(filepath.Base(installToDiskTemplateRel), f, td)
 	assert.NoError(t, err)
 	assert.Equal(t, "install-to-disk.sh", name)
 
@@ -250,13 +239,14 @@ func TestInstallToDiskArgumentBoundary(t *testing.T) {
 		"/dev/mapper/mpatha",
 	}
 
+	chdirToDataDir(t)
 	for _, disk := range accepted {
 		t.Run(disk, func(t *testing.T) {
-			f, err := os.Open(productionInstallToDiskTemplatePath(t))
+			f, err := os.Open(installToDiskTemplateRel)
 			assert.NoError(t, err)
 			defer f.Close()
 
-			name, rendered, err := readFile(filepath.Base(productionInstallToDiskTemplatePath(t)), f, &bootstrapTemplateData{
+			name, rendered, err := readFile(filepath.Base(installToDiskTemplateRel), f, &bootstrapTemplateData{
 				BootstrapInPlace: &types.BootstrapInPlace{InstallationDisk: disk},
 			})
 			assert.NoError(t, err)

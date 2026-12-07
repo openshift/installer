@@ -2,14 +2,12 @@ package bootstrap
 
 import (
 	"context"
-	"io"
 	"path"
 	"strings"
 	"unicode"
 
 	"k8s.io/apimachinery/pkg/util/validation/field"
 
-	"github.com/openshift/installer/data"
 	"github.com/openshift/installer/pkg/asset"
 	"github.com/openshift/installer/pkg/asset/installconfig"
 	"github.com/openshift/installer/pkg/types"
@@ -18,16 +16,16 @@ import (
 const (
 	singleNodeBootstrapInPlaceIgnFilename = "bootstrap-in-place-for-live-iso.ign"
 
-	bipInstallToDiskTemplateURI = "bootstrap/bootstrap-in-place/files/usr/local/bin/install-to-disk.sh.template"
-
 	// installationDiskOnePathDetail is the generic rejection for extra arguments
 	// or other malformed nonempty installationDisk values that are not the
 	// exact legacy "--copy-network" form.
-	installationDiskOnePathDetail = "must contain one absolute disk path"
+	installationDiskOnePathDetail = "must be a single absolute disk path"
 
-	installationDiskCopyNetworkMigrationDetail = "Remove --copy-network from installationDisk; this installation flow already copies network configuration by default."
-
-	installationDiskCopyNetworkMissingDashNDetail = "Remove --copy-network from installationDisk; the install-to-disk template does not currently pass -n to enable network configuration copying by default."
+	// installationDiskCopyNetworkMigrationDetail rejects the exact legacy
+	// "<path> --copy-network" form. The claim that this flow already copies
+	// network configuration is kept true by TestInstallToDiskTemplateRender,
+	// which fails if the production install-to-disk template drops -n.
+	installationDiskCopyNetworkMigrationDetail = "remove --copy-network from installationDisk; this installation flow already copies network configuration by default"
 )
 
 var (
@@ -119,7 +117,7 @@ func validateBootstrapInPlaceInstallationDisk(disk string, fldPath *field.Path) 
 		return validateSingleBootstrapInPlaceDiskPath(disk, fldPath)
 	case len(fields) == 2 && fields[1] == "--copy-network" && isValidSingleBootstrapInPlaceDiskPath(fields[0]):
 		// Exact legacy token only (not a substring / lookalike). Still reject.
-		return field.Invalid(fldPath, disk, legacyCopyNetworkRejectionDetail())
+		return field.Invalid(fldPath, disk, installationDiskCopyNetworkMigrationDetail)
 	default:
 		return field.Invalid(fldPath, disk, installationDiskOnePathDetail)
 	}
@@ -153,37 +151,4 @@ func validateSingleBootstrapInPlaceDiskPath(disk string, fldPath *field.Path) *f
 
 func isValidSingleBootstrapInPlaceDiskPath(disk string) bool {
 	return validateSingleBootstrapInPlaceDiskPath(disk, field.NewPath("bootstrapInPlace", "installationDisk")) == nil
-}
-
-// legacyCopyNetworkRejectionDetail chooses the migration message only after
-// confirming the production install-to-disk template still passes -n. If -n is
-// absent, report that difference instead of claiming default network copying.
-func legacyCopyNetworkRejectionDetail() string {
-	if installToDiskTemplateEnablesNetworkCopy() {
-		return installationDiskCopyNetworkMigrationDetail
-	}
-	return installationDiskCopyNetworkMissingDashNDetail
-}
-
-func installToDiskTemplateEnablesNetworkCopy() bool {
-	content, err := readBIPInstallToDiskTemplate()
-	if err != nil {
-		return false
-	}
-	for _, line := range strings.Split(string(content), "\n") {
-		trimmed := strings.TrimSpace(line)
-		if strings.Contains(trimmed, "coreos-installer install") && strings.Contains(trimmed, " -n ") {
-			return true
-		}
-	}
-	return false
-}
-
-func readBIPInstallToDiskTemplate() ([]byte, error) {
-	f, err := data.Assets.Open(bipInstallToDiskTemplateURI)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	return io.ReadAll(f)
 }
