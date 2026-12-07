@@ -325,6 +325,9 @@ var componentPermissions = map[credentialComponent]map[permissionGroup]Permissio
 				"VirtualMachine.Config.EditDevice",
 				"VirtualMachine.Config.Memory",
 				"VirtualMachine.Config.RemoveDisk",
+				// The Machine API sets Annotation on its clone spec, which
+				// vSphere documents as requiring Config.Rename.
+				"VirtualMachine.Config.Rename",
 				"VirtualMachine.Config.Settings",
 				"VirtualMachine.Interact.PowerOff",
 				"VirtualMachine.Interact.PowerOn",
@@ -351,6 +354,7 @@ var componentPermissions = map[credentialComponent]map[permissionGroup]Permissio
 				"VirtualMachine.Config.EditDevice",
 				"VirtualMachine.Config.Memory",
 				"VirtualMachine.Config.RemoveDisk",
+				"VirtualMachine.Config.Rename",
 				"VirtualMachine.Config.Settings",
 				"VirtualMachine.Interact.PowerOff",
 				"VirtualMachine.Interact.PowerOn",

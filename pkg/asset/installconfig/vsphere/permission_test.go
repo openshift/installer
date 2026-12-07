@@ -222,8 +222,21 @@ func TestMachineManagementPermissions(t *testing.T) {
 	assert.Contains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Provisioning.Clone")
 	// The installer scaffolding and legacy-only privileges are no longer part
 	// of the machine management matrix.
-	assert.NotContains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Config.DiskLease")
-	assert.NotContains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Config.Rename")
+	// Privileges no MAO or CAPV code path exercises must not creep back in.
+	for _, privilege := range []string{
+		"VirtualMachine.Config.AddExistingDisk",
+		"VirtualMachine.Config.DiskLease",
+		"VirtualMachine.Config.ResetGuestInfo",
+		"VirtualMachine.Interact.GuestControl",
+		"VirtualMachine.Interact.Reset",
+		"VirtualMachine.Config.Resource",
+	} {
+		assert.NotContains(t, withoutHostGroups[permissionFolder].Permissions, privilege)
+	}
+	// MAO sets Annotation on its clone spec, which vSphere documents as
+	// requiring Config.Rename.
+	assert.Contains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Config.Annotation")
+	assert.Contains(t, withoutHostGroups[permissionFolder].Permissions, "VirtualMachine.Config.Rename")
 	assert.NotContains(t, withoutHostGroups[permissionDatacenter].Permissions, "Folder.Create")
 	assert.NotContains(t, withoutHostGroups[permissionDatacenter].Permissions, "VApp.Import")
 	// The data center role propagates to the folder the installer creates, so
