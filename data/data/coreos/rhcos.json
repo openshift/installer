@@ -1,107 +1,107 @@
 {
   "stream": "rhcos-4.18",
   "metadata": {
-    "last-modified": "2026-10-28T16:57:24Z",
-    "generator": "plume cosa2stream 180f569"
+    "last-modified": "2026-12-08T22:10:50Z",
+    "generator": "plume cosa2stream c94390c"
   },
   "architectures": {
     "aarch64": {
       "artifacts": {
         "aws": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "vmdk.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/aarch64/rhcos-418.94.202610242013-0-aws.aarch64.vmdk.gz",
-                "sha256": "20c8ac0ea5d68f9a90473dae8cef7b82911c168ce5dd70db9458972f521af423",
-                "uncompressed-sha256": "1457a9ee2ca7e03b45fdbba4e1dd225e629c06ce2d618a09db9cf8416aa27c2d"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/aarch64/rhcos-418.94.202612031818-0-aws.aarch64.vmdk.gz",
+                "sha256": "1a966b6da34e4dd476f49f8e44af1389e527142cbde263869cfa82840b3d2119",
+                "uncompressed-sha256": "2442b5d2d4c6bff41357210d25e836b3c650416a23b1fd3b92bcab6c14db5a13"
               }
             }
           }
         },
         "azure": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "vhd.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/aarch64/rhcos-418.94.202610242013-0-azure.aarch64.vhd.gz",
-                "sha256": "aa3c3c636499dfe23416552deb813487c5baa3eb0ce796f746ce62231bf3fe5e",
-                "uncompressed-sha256": "b8bff86bdab4eec360b6fda8063a1d323b420314a2e81be16ff1a44ba87c5ddf"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/aarch64/rhcos-418.94.202612031818-0-azure.aarch64.vhd.gz",
+                "sha256": "73f2870f457b53ee49207567f3f67c769f1e7851c0ac9dc60e76466437729fe8",
+                "uncompressed-sha256": "278f60854cdce433029c44200daded0d232faf8a58c39368729dae9ad36589b1"
               }
             }
           }
         },
         "gcp": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "tar.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/aarch64/rhcos-418.94.202610242013-0-gcp.aarch64.tar.gz",
-                "sha256": "9e3373f59d06351c91523bd3b2f04d1a5fb8cdf69f6ea4136d92a97d25ede478",
-                "uncompressed-sha256": "cc548418603bac2404f6767b896f4d16b45957c636da57baaeccf1fa498a4da2"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/aarch64/rhcos-418.94.202612031818-0-gcp.aarch64.tar.gz",
+                "sha256": "726731da0507a8b9e72cf4eab09cd2c422d8f89e2ad2e235b9db52f689fdbe59",
+                "uncompressed-sha256": "81512bb0d0eb472a6696579209d2bb51adeae8895da9cd1a338667288645af25"
               }
             }
           }
         },
         "metal": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "4k.raw.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/aarch64/rhcos-418.94.202610242013-0-metal4k.aarch64.raw.gz",
-                "sha256": "04eff86aa338647517aac216f78991db76fd78ba802b11f8eb9327327a6c09f9",
-                "uncompressed-sha256": "368a90288def4eb645f8082882c2a74f2f4225b5ed5af7d77ef5729ab9dbf30d"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/aarch64/rhcos-418.94.202612031818-0-metal4k.aarch64.raw.gz",
+                "sha256": "060eda47dad726bf83bb662004a63839414904ea858e3669f1cf592b581b8981",
+                "uncompressed-sha256": "3f2df176188fef515380400839a37e8ecc41dba38f2b898e2361e0d23ef82733"
               }
             },
             "iso": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/aarch64/rhcos-418.94.202610242013-0-live.aarch64.iso",
-                "sha256": "855c4e562a6747dd45ebb01aa14b864b293b07648a235cf4fbde025784b15d9f"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/aarch64/rhcos-418.94.202612031818-0-live.aarch64.iso",
+                "sha256": "fb7698cc475bc8e64886a61a3ae2e672e1f6a26d1b646c48bbaae9e78a8fd51a"
               }
             },
             "pxe": {
               "kernel": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/aarch64/rhcos-418.94.202610242013-0-live-kernel-aarch64",
-                "sha256": "9eaf1513afdf742bbc19dbe321f4c06a311516bf46f2a6720db61edeb365bf7b"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/aarch64/rhcos-418.94.202612031818-0-live-kernel-aarch64",
+                "sha256": "357fce34172161a103072ecfc3b9e0ab76c0a905431bfb9649b693494a40a209"
               },
               "initramfs": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/aarch64/rhcos-418.94.202610242013-0-live-initramfs.aarch64.img",
-                "sha256": "a4c2849303936530e654140b331cce9b47e3ef35e5e38a94d58caa27a5be6bee"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/aarch64/rhcos-418.94.202612031818-0-live-initramfs.aarch64.img",
+                "sha256": "7c24b825606bf8161a9c61b41948e1e961bcda8b8e057c52fd586628ceb0c441"
               },
               "rootfs": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/aarch64/rhcos-418.94.202610242013-0-live-rootfs.aarch64.img",
-                "sha256": "5b3a33cc88d64378e77c927e5f7ab60719f880e54ffb330a8b4a6ed8c0a67416"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/aarch64/rhcos-418.94.202612031818-0-live-rootfs.aarch64.img",
+                "sha256": "0dc5a02dad57c84ea2192d3af10e4e8c99639151bb78cfc770cd0b3fd2f80e50"
               }
             },
             "raw.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/aarch64/rhcos-418.94.202610242013-0-metal.aarch64.raw.gz",
-                "sha256": "0ce9238eb4d55b00f01054c9e7ff8da412a594607c46071cbcf958ff8fa7f148",
-                "uncompressed-sha256": "06657775c22bf653e80985eee0df9fb6b25ca0b470bb17128151cd3597f6706c"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/aarch64/rhcos-418.94.202612031818-0-metal.aarch64.raw.gz",
+                "sha256": "378c686a868ce75722630154c9e8e551f5caebc55ca2f93187cc47cc4f1a905e",
+                "uncompressed-sha256": "043baab99593c5da4472f78bc81eeae1426fd5ebbea59424ebc617d590d2c548"
               }
             }
           }
         },
         "openstack": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "qcow2.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/aarch64/rhcos-418.94.202610242013-0-openstack.aarch64.qcow2.gz",
-                "sha256": "2eaba4747d7b518f5b9f6d1eaa286ff274a0e714fe4484ca2eda9f1c7b1927fd",
-                "uncompressed-sha256": "11d18379a613416af992168bc785fcdf07c5f5f41c05d241f9ae672f0b5b3467"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/aarch64/rhcos-418.94.202612031818-0-openstack.aarch64.qcow2.gz",
+                "sha256": "ff93713e39384a44977dab70c840a359ee6b1a647873e45ab1c644310c2963af",
+                "uncompressed-sha256": "e3e89c892c5b4a60a8c8b41d76cc4dbc0975a1ce81ed53ab4c2885efdcaf9918"
               }
             }
           }
         },
         "qemu": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "qcow2.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/aarch64/rhcos-418.94.202610242013-0-qemu.aarch64.qcow2.gz",
-                "sha256": "c6ba1d7cec8cbf6ec23bb1c89d379df374cd6a5c58076bac760e9ea3a4cb933d",
-                "uncompressed-sha256": "28b5ade0e505dfb7fb53775307e9100d9fb58e56c65dff8949debe4fe493cc82"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/aarch64/rhcos-418.94.202612031818-0-qemu.aarch64.qcow2.gz",
+                "sha256": "e941d3167b0223bcfe3f93aa335b144dfbddb07cffff5336fddb6e9017f7fa1f",
+                "uncompressed-sha256": "83a2da1af09485d40e14921fb8da4f9ef3a7d3f0db4b7a6e2838547c55bfdd6a"
               }
             }
           }
@@ -111,386 +111,329 @@
         "aws": {
           "regions": {
             "af-south-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0cd7f20d8f35fc7e2"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0442b82fa1476cbde"
             },
             "ap-east-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0da71db2b1f3717b3"
+              "release": "418.94.202612031818-0",
+              "image": "ami-05f6b58b590496ac3"
             },
             "ap-east-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0174bb1e55fbc9b14"
+              "release": "418.94.202612031818-0",
+              "image": "ami-02d25a46f16be82af"
             },
             "ap-northeast-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0ac185bdc4a6d6364"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0214a76169f6333e9"
             },
             "ap-northeast-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-06a21f8d31dbb6fa2"
+              "release": "418.94.202612031818-0",
+              "image": "ami-04eeaf750050d1bb5"
             },
             "ap-northeast-3": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0a3022311b37dee56"
+              "release": "418.94.202612031818-0",
+              "image": "ami-00e697eab4232b486"
             },
             "ap-south-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-04b599f70ba92a106"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0f9a33fdc6ee1b842"
             },
             "ap-south-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0b8af79266aaa4f16"
+              "release": "418.94.202612031818-0",
+              "image": "ami-055d8d406b1ad9417"
             },
             "ap-southeast-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0389fa0d41e91252e"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0e1ceb9f8a0afe47b"
             },
             "ap-southeast-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-03252bed4df02c49f"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0b96d3cdf5a660819"
             },
             "ap-southeast-3": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-04f0098af5f06da02"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0802f23e83ae9e912"
             },
             "ap-southeast-4": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0a63c0291054bc2b7"
+              "release": "418.94.202612031818-0",
+              "image": "ami-05b3a69d91ddec49f"
             },
             "ap-southeast-5": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0baa440d93a3848ec"
+              "release": "418.94.202612031818-0",
+              "image": "ami-06e5e24f8a7a9cbf9"
             },
             "ap-southeast-6": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-01b09885dda2a1bb4"
+              "release": "418.94.202612031818-0",
+              "image": "ami-01b00384436ccedee"
             },
             "ap-southeast-7": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0beaacf6d3d392d6e"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0a2ca3153c0beeb47"
             },
             "ca-central-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-083fdfe2c2591b97a"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0477c9fbf2c77f946"
             },
             "ca-west-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-00ac24e28a7ef6522"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0c954958320ae2d46"
             },
             "eu-central-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0dff2176c01926601"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0b570a71e73cc5740"
             },
             "eu-central-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0436303f875927a83"
+              "release": "418.94.202612031818-0",
+              "image": "ami-020c8111df9360fe3"
             },
             "eu-north-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0bea2e25806456b1c"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0a69d14db265086cd"
             },
             "eu-south-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0750b93b5450e7fb7"
+              "release": "418.94.202612031818-0",
+              "image": "ami-09dd1b4cbeae5b560"
             },
             "eu-south-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-081d4aa8dd1f2a19f"
+              "release": "418.94.202612031818-0",
+              "image": "ami-06891403a2ef9438e"
             },
             "eu-west-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-064ba69c312dd5a79"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0a8bf7b73bcabe0c0"
             },
             "eu-west-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-04a5188b06ada22f2"
+              "release": "418.94.202612031818-0",
+              "image": "ami-06a18661d5d3c1bf1"
             },
             "eu-west-3": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-069092973a8bfe232"
+              "release": "418.94.202612031818-0",
+              "image": "ami-00df0fa2a0db23207"
             },
             "il-central-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0da5897ba42d629f2"
+              "release": "418.94.202612031818-0",
+              "image": "ami-01a647ed7e4718a58"
+            },
+            "me-west-1": {
+              "release": "418.94.202612031818-0",
+              "image": "ami-0f4097e675cf5c15c"
             },
             "mx-central-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-03ee4bf05369a0482"
+              "release": "418.94.202612031818-0",
+              "image": "ami-04381084986d4c0f9"
             },
             "sa-east-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-024d6085f2b63e5a3"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0b1247f37e0c98f89"
+            },
+            "sa-west-1": {
+              "release": "418.94.202612031818-0",
+              "image": "ami-0cb2bc2fd3f91f68c"
             },
             "us-east-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-08503280217ac6145"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0e5ace1a074a62f3d"
             },
             "us-east-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0e2220de0c193c02e"
+              "release": "418.94.202612031818-0",
+              "image": "ami-01f075321bec40f7c"
             },
             "us-gov-east-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0ec27523b65c66e03"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0ebf5dc61783baa2b"
             },
             "us-gov-west-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0343b038b7284eef3"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0b73ae30dc1677025"
             },
             "us-west-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0a881e0c89e8347d1"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0c613f93b2ca53859"
             },
             "us-west-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0b4e60f3cffb4d49e"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0dd0b63ba15538bdf"
             }
           }
         },
         "gcp": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "project": "rhcos-cloud",
-          "name": "rhcos-418-94-202610242013-0-gcp-aarch64"
+          "name": "rhcos-418-94-202612031818-0-gcp-aarch64"
         }
       },
       "rhel-coreos-extensions": {
         "azure-disk": {
-          "release": "418.94.202610242013-0",
-          "url": "https://rhcos.blob.core.windows.net/imagebucket/rhcos-418.94.202610242013-0-azure.aarch64.vhd"
+          "release": "418.94.202612031818-0",
+          "url": "https://rhcos.blob.core.windows.net/imagebucket/rhcos-418.94.202612031818-0-azure.aarch64.vhd"
         }
       }
     },
     "ppc64le": {
       "artifacts": {
         "metal": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "4k.raw.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/ppc64le/rhcos-418.94.202610242013-0-metal4k.ppc64le.raw.gz",
-                "sha256": "0f1c79a7f2e515b039cfe1c6122c2a295e18521a4d16b3521e74ecb658ae5ba2",
-                "uncompressed-sha256": "ab0d4ca65c0fd1ca159d24614f9eb853d555142f5039689a33b8d2f582346850"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/ppc64le/rhcos-418.94.202612031818-0-metal4k.ppc64le.raw.gz",
+                "sha256": "428aeefb635914321c5b7fa0490c165a8b2eb99338d7e8543aad1dc00f7d0b88",
+                "uncompressed-sha256": "dd49bf376d40ded59432a43eae672c030ae9ae93d3ae0ccfd40c15e767f66c25"
               }
             },
             "iso": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/ppc64le/rhcos-418.94.202610242013-0-live.ppc64le.iso",
-                "sha256": "ac8b1164283ea816c7559a4a5b53edbb89fb457555e722445c67d6df613eec7d"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/ppc64le/rhcos-418.94.202612031818-0-live.ppc64le.iso",
+                "sha256": "c643c1f851366f2c4826176ad77e5fd989e4f37a319523855b7b9240bf06e249"
               }
             },
             "pxe": {
               "kernel": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/ppc64le/rhcos-418.94.202610242013-0-live-kernel-ppc64le",
-                "sha256": "2303385fddb6a1424c70f8587233bd9a20e04633129447224b7b554eee96fdc3"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/ppc64le/rhcos-418.94.202612031818-0-live-kernel-ppc64le",
+                "sha256": "9a541874ca17dea245759c17be4b7245599d7b30c69e6cc7cfedd104e423a9c7"
               },
               "initramfs": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/ppc64le/rhcos-418.94.202610242013-0-live-initramfs.ppc64le.img",
-                "sha256": "907d632da8e06b8be5d1683164540dc9885ce3e5192c82cac0cb913bf8627128"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/ppc64le/rhcos-418.94.202612031818-0-live-initramfs.ppc64le.img",
+                "sha256": "9b36d1ff58d305bfaac1d4160d2885a222442b4aaee106c0c6588c070c889cb3"
               },
               "rootfs": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/ppc64le/rhcos-418.94.202610242013-0-live-rootfs.ppc64le.img",
-                "sha256": "ad00fb0e1d740f3a952c919287d4fbd2f70d9d7c8f935d11476201ca19ce54aa"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/ppc64le/rhcos-418.94.202612031818-0-live-rootfs.ppc64le.img",
+                "sha256": "1ce44d3bb3d2b5719a40bb2b28551f2d1b0918ebb8f1e5465f6e883ce29f5971"
               }
             },
             "raw.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/ppc64le/rhcos-418.94.202610242013-0-metal.ppc64le.raw.gz",
-                "sha256": "8b27d63787a7e2d1395cf3c0d6826e7843d6c170d402554c6274efb9b03277e3",
-                "uncompressed-sha256": "27a9233d90b20d439bf777563b84343ab950414a180e87d5e39360f5eadde1aa"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/ppc64le/rhcos-418.94.202612031818-0-metal.ppc64le.raw.gz",
+                "sha256": "d328a72d64f8c7e93deba2a2ad46184605803eccd1b134b0ca5b40a494a42dfe",
+                "uncompressed-sha256": "be5be51f19e8fd824f456ee09a554a2cd6b807dc2240c77c64905e374a3089ac"
               }
             }
           }
         },
         "openstack": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "qcow2.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/ppc64le/rhcos-418.94.202610242013-0-openstack.ppc64le.qcow2.gz",
-                "sha256": "4167b990048f8d5132b270fcf3f9f34326dc8c6196ea136b2a0a1f3d54283874",
-                "uncompressed-sha256": "a654c3afd2fefc393407a8226fa276973b52bc65f0b16640f720c597466c66c9"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/ppc64le/rhcos-418.94.202612031818-0-openstack.ppc64le.qcow2.gz",
+                "sha256": "526408db29eb5ffc5db3d370c73ae731086e6845f3b842d4fb9b8c0ed47c9e7f",
+                "uncompressed-sha256": "8f124a39229ab502ba0fd8f7b9db36cc70d69d39f38f24c3e9e03bb7c780d237"
               }
             }
           }
         },
         "powervs": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "ova.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/ppc64le/rhcos-418.94.202610242013-0-powervs.ppc64le.ova.gz",
-                "sha256": "c238b15ffdbf492383e4faddcd9913e477b79b16473f6f2fef42ed63ca0d0592",
-                "uncompressed-sha256": "4ec26987c20971ce295d1991b6433bec124dc9341f6fcf41e4dd589875d165e3"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/ppc64le/rhcos-418.94.202612031818-0-powervs.ppc64le.ova.gz",
+                "sha256": "60feded4fe8a8b5947277cd7cb0c22deac17ca661441db6313ef4b186108ed8f",
+                "uncompressed-sha256": "72f992ef5dd0f04e653677c0d1410255fdce03a3de222aceaed8c517d62813ef"
               }
             }
           }
         },
         "qemu": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "qcow2.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/ppc64le/rhcos-418.94.202610242013-0-qemu.ppc64le.qcow2.gz",
-                "sha256": "b2d107890a2d482ad1adc1aa6cfa90e1cacbaa362da54b0bb8d3b0bb5dfdc205",
-                "uncompressed-sha256": "235c9a92bf1f1b3c295808003c4e9f80fb93416ab72c4ea52025ed2d0b63d6a4"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/ppc64le/rhcos-418.94.202612031818-0-qemu.ppc64le.qcow2.gz",
+                "sha256": "600caffdf97ab828b059c7620537a571415344ceacbfd146d5a3f3580604de0f",
+                "uncompressed-sha256": "b9f7744d316ea79f06548d42d6013a2a1ac054da6d9d91c4fa94e008573add7d"
               }
             }
           }
         }
       },
-      "images": {
-        "powervs": {
-          "regions": {
-            "au-syd": {
-              "release": "418.94.202610242013-0",
-              "object": "rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz",
-              "bucket": "rhcos-powervs-images-au-syd",
-              "url": "https://s3.au-syd.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-au-syd/rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz"
-            },
-            "br-sao": {
-              "release": "418.94.202610242013-0",
-              "object": "rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz",
-              "bucket": "rhcos-powervs-images-br-sao",
-              "url": "https://s3.br-sao.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-br-sao/rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz"
-            },
-            "ca-tor": {
-              "release": "418.94.202610242013-0",
-              "object": "rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz",
-              "bucket": "rhcos-powervs-images-ca-tor",
-              "url": "https://s3.ca-tor.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-ca-tor/rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz"
-            },
-            "eu-de": {
-              "release": "418.94.202610242013-0",
-              "object": "rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz",
-              "bucket": "rhcos-powervs-images-eu-de",
-              "url": "https://s3.eu-de.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-eu-de/rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz"
-            },
-            "eu-es": {
-              "release": "418.94.202610242013-0",
-              "object": "rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz",
-              "bucket": "rhcos-powervs-images-eu-es",
-              "url": "https://s3.eu-es.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-eu-es/rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz"
-            },
-            "eu-gb": {
-              "release": "418.94.202610242013-0",
-              "object": "rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz",
-              "bucket": "rhcos-powervs-images-eu-gb",
-              "url": "https://s3.eu-gb.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-eu-gb/rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz"
-            },
-            "jp-osa": {
-              "release": "418.94.202610242013-0",
-              "object": "rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz",
-              "bucket": "rhcos-powervs-images-jp-osa",
-              "url": "https://s3.jp-osa.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-jp-osa/rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz"
-            },
-            "jp-tok": {
-              "release": "418.94.202610242013-0",
-              "object": "rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz",
-              "bucket": "rhcos-powervs-images-jp-tok",
-              "url": "https://s3.jp-tok.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-jp-tok/rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz"
-            },
-            "us-east": {
-              "release": "418.94.202610242013-0",
-              "object": "rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz",
-              "bucket": "rhcos-powervs-images-us-east",
-              "url": "https://s3.us-east.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-us-east/rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz"
-            },
-            "us-south": {
-              "release": "418.94.202610242013-0",
-              "object": "rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz",
-              "bucket": "rhcos-powervs-images-us-south",
-              "url": "https://s3.us-south.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-us-south/rhcos-418-94-202610242013-0-ppc64le-powervs.ova.gz"
-            }
-          }
-        }
-      }
+      "images": {}
     },
     "s390x": {
       "artifacts": {
         "ibmcloud": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "qcow2.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/s390x/rhcos-418.94.202610242013-0-ibmcloud.s390x.qcow2.gz",
-                "sha256": "a9ec5164d279fa0d61bb5f9db7894e2efe99d480199bd57f1d4bb3254b32a0b1",
-                "uncompressed-sha256": "6b581bb5336bfd2a55e6cde251a253d5eb542b4c814e5095347c614191f47e1e"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/s390x/rhcos-418.94.202612031818-0-ibmcloud.s390x.qcow2.gz",
+                "sha256": "fdcbdb8298a3d986a3257e78957862e7e8fdb1cd6dc2fc63632ce00a9be7b999",
+                "uncompressed-sha256": "55e0582375c792f85b0dc3fd83301d3d13e7cc0f60f52c00ef0f1f88828c7bd0"
               }
             }
           }
         },
         "metal": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "4k.raw.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/s390x/rhcos-418.94.202610242013-0-metal4k.s390x.raw.gz",
-                "sha256": "fffbe1a1fc0d036d5e7d0ecf39e3b9cf5855ac18c1901aec44951c412887c1d2",
-                "uncompressed-sha256": "059042866e34d81e608cf4e9ec54c17c7829fa64e64d8a457a5cb80a2b6faea7"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/s390x/rhcos-418.94.202612031818-0-metal4k.s390x.raw.gz",
+                "sha256": "4abc86d2b38b3005a2909186255fa1febbd142f1303f616a1baff2f26ec5b874",
+                "uncompressed-sha256": "d315eda0f86f1b75a71ef4f4936254b531f5c7f17059901459e5f686b9230697"
               }
             },
             "iso": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/s390x/rhcos-418.94.202610242013-0-live.s390x.iso",
-                "sha256": "eb211aa071f6663a085af37748758b3b615a91ca7aa4ac03741d4925618184d2"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/s390x/rhcos-418.94.202612031818-0-live.s390x.iso",
+                "sha256": "f3038657b2a42a5c53bb271673e42e7ab226c25ea9772ee24fe81e1fee378b87"
               }
             },
             "pxe": {
               "kernel": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/s390x/rhcos-418.94.202610242013-0-live-kernel-s390x",
-                "sha256": "63fe0da54014678b91907634b3834c65e6a095d15f786af8d1dd52e8437e98e2"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/s390x/rhcos-418.94.202612031818-0-live-kernel-s390x",
+                "sha256": "a6b4205bcc026f30f6689731c0c7d35bc1b9b87093db69d33111f62a800dbf67"
               },
               "initramfs": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/s390x/rhcos-418.94.202610242013-0-live-initramfs.s390x.img",
-                "sha256": "8ee059585a019e2d9ec7f5c767dfb7ac42686cbb6ba25b3ea07db8d7ca2205c9"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/s390x/rhcos-418.94.202612031818-0-live-initramfs.s390x.img",
+                "sha256": "9f7e70b7d03b6f0c01fc3edc9f4e9e8c5a412db44ac94ac092dfc6eeb83d28a2"
               },
               "rootfs": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/s390x/rhcos-418.94.202610242013-0-live-rootfs.s390x.img",
-                "sha256": "21376dc9fd58b2da476dfca1aa51b43a8d244f4ac60e324a182afa915be6a628"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/s390x/rhcos-418.94.202612031818-0-live-rootfs.s390x.img",
+                "sha256": "08d6339a55084a183750534a5c7d71078f6df524b6e407400ee075b167d40cc7"
               }
             },
             "raw.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/s390x/rhcos-418.94.202610242013-0-metal.s390x.raw.gz",
-                "sha256": "25aa407f13b13b4e6eecb597886debd25ebfa3bddce6aaac997a368147eb640f",
-                "uncompressed-sha256": "e5670e2b008077859a42cdf090251487c0dbbdc5006989a3f50628fa2fee0553"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/s390x/rhcos-418.94.202612031818-0-metal.s390x.raw.gz",
+                "sha256": "8677321b3054d0702129a13e1ad8f21438d5c45bef1269c9a02956f55187b3de",
+                "uncompressed-sha256": "2e309b1e589d0d7532f27f5c183f1d8ea52c66c1065570ede1c94ec37b57e58b"
               }
             }
           }
         },
         "openstack": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "qcow2.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/s390x/rhcos-418.94.202610242013-0-openstack.s390x.qcow2.gz",
-                "sha256": "33b91336fb280af2f02b04dd2bfc1606d0cd0eb6aaa1bef19f3ec61a3043ba98",
-                "uncompressed-sha256": "2b014927b9d5f92f277a6a3c9f815299d8e642078e1ec2875f1d7f643a8b0281"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/s390x/rhcos-418.94.202612031818-0-openstack.s390x.qcow2.gz",
+                "sha256": "f582686eb35b2998736b094f096e1928e5951d580b9de36f1b110afafe3b5695",
+                "uncompressed-sha256": "87560fc718aa6f088e2899a0d22ac506f7c1107c502fa9be80b09a2a75537bdb"
               }
             }
           }
         },
         "qemu": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "qcow2.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/s390x/rhcos-418.94.202610242013-0-qemu.s390x.qcow2.gz",
-                "sha256": "c77752dc732bb4df208e27e4e41a3f38961b8fed2e913a996a19e9affa6da73b",
-                "uncompressed-sha256": "22636a84967075bd457c983f03f0eb178e77768c2fad3a0c5edce1b22d89abeb"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/s390x/rhcos-418.94.202612031818-0-qemu.s390x.qcow2.gz",
+                "sha256": "fd7bf107eb95f15c0ab51812f86d488a10b3372b91dbcd22af0b04372832d61f",
+                "uncompressed-sha256": "4fc163392b31fbad3ed86af198134ba95a37b1575110b0366cdd8a80bb279850"
               }
             }
           }
         },
         "qemu-secex": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "qcow2.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/s390x/rhcos-418.94.202610242013-0-qemu-secex.s390x.qcow2.gz",
-                "sha256": "a8283ee4a23f955eed8a2fc75a38019f8990d2b3ee731d2e9971a0c3594b9aca",
-                "uncompressed-sha256": "d1a500c8b4f9a6a80b73dac7d47dbc0a659d1725b1f238d17d2543f551cbbdd8"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/s390x/rhcos-418.94.202612031818-0-qemu-secex.s390x.qcow2.gz",
+                "sha256": "903fbe9197364b9caba684569bc2186d5d72f787e5c0d1ed8b953c76ec05be61",
+                "uncompressed-sha256": "27f53016ce4f2111f1cd5847c901c8c40c03f67afc413241449fec6c8ef710ba"
               }
             }
           }
@@ -501,157 +444,157 @@
     "x86_64": {
       "artifacts": {
         "aws": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "vmdk.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-aws.x86_64.vmdk.gz",
-                "sha256": "d8e16a397198418ef31f30adac2aacadc9b0ee6d5e0f5935af03d18b57f5190e",
-                "uncompressed-sha256": "c88779a4ff3e54faa0f25abebffc618024dea35ed19b4101faa1096e1281efdb"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-aws.x86_64.vmdk.gz",
+                "sha256": "52e970c2eda7bb3e195b5824be7ad42e1203054f3e976739302773729db92c6a",
+                "uncompressed-sha256": "84216668fd05481cb75ca449d2938422327535d23d033288bdefa882360333d3"
               }
             }
           }
         },
         "azure": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "vhd.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-azure.x86_64.vhd.gz",
-                "sha256": "42d78aac921a0893e41aa29fdf01fbb37d7eb334dbc5557eb09c298bf12e746a",
-                "uncompressed-sha256": "d3d5842de9592e2eec2d1f078aa69a6fb634754bc9b345cf833461be6845c1b1"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-azure.x86_64.vhd.gz",
+                "sha256": "57da1af606053aa36b3e86170f8a16ebea580ddd2b13500b336bea01514eebd7",
+                "uncompressed-sha256": "0f55f9646ed7b01d25e37e6a8dd981d2fe3f33acd5383f5c252e299c90e4b5e9"
               }
             }
           }
         },
         "azurestack": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "vhd.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-azurestack.x86_64.vhd.gz",
-                "sha256": "26eaf2b26db39a1404482f24c1bfb14cbadf737eb682a6c5948f1f95d36c6d90",
-                "uncompressed-sha256": "533c0c7c28b2cf2de61d676040081bb88e7cd87932159386595afae122fa64f6"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-azurestack.x86_64.vhd.gz",
+                "sha256": "fcf117876714835075031fe5736b68d962c6e5c0bc954a02b50a45836955bf0e",
+                "uncompressed-sha256": "9256438f885d8508d6bdeb186555576b4884fc474ee9ab5d8e6e50f9638e1c55"
               }
             }
           }
         },
         "gcp": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "tar.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-gcp.x86_64.tar.gz",
-                "sha256": "9922eafbe74796d76b4021931f2c749e8e5165f7fe576c5c0d56d990f3970875",
-                "uncompressed-sha256": "5997e49179cc0d91876824b9358d00e210fcfc3b60c17a6c5d2f53bfa9d22d5b"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-gcp.x86_64.tar.gz",
+                "sha256": "caf12164a3dbf642f080839d67e41dfff63290eff0387e1b6d0d9290e4ac8d03",
+                "uncompressed-sha256": "a56fb8dcfd92e08e41de8b73f2712f1097556842c363ce980848d10ea273f347"
               }
             }
           }
         },
         "ibmcloud": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "qcow2.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-ibmcloud.x86_64.qcow2.gz",
-                "sha256": "679ffcbd856ccb422069c8407764d3c8f5a297b4f5d3fe26b178e01389719ab1",
-                "uncompressed-sha256": "2936e7aeb3c9a1e076d917f2a32ad3d4a849ce3606502730971180675ad4c3cf"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-ibmcloud.x86_64.qcow2.gz",
+                "sha256": "eb9d391f59172978776107b3dff8d91c25c9c3ea4adeaf56b148f608d92f5ab0",
+                "uncompressed-sha256": "99892b091cf1136692c8dd2fe1ee77f9fbb885073a464c3a1445177685074e3f"
               }
             }
           }
         },
         "kubevirt": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "ociarchive": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-kubevirt.x86_64.ociarchive",
-                "sha256": "f7e3c5c51d5ba007405e3b5f43e9fd6ec2306890459254103dae6462c3bc9527"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-kubevirt.x86_64.ociarchive",
+                "sha256": "891a986420222cdc76efb10e3a7ca24cbdc9f9bfb5aa16e87d7cad9799734544"
               }
             }
           }
         },
         "metal": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "4k.raw.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-metal4k.x86_64.raw.gz",
-                "sha256": "6ea617cc6361699b4299d2ebba257d2a155413116eb123301517568e266bdb37",
-                "uncompressed-sha256": "2c286f97907d92b2f5e6e20fb6175dfde4250631ab99562affd6624ad3626343"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-metal4k.x86_64.raw.gz",
+                "sha256": "d97699d82a2ad0652aa8dcec559bb9f780236d21181807b76c5b62471e796264",
+                "uncompressed-sha256": "ccae37cec4fafabb0adea13546f1b1712090d5075dbed5a1cc6da93e1e860d8d"
               }
             },
             "iso": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-live.x86_64.iso",
-                "sha256": "7d22c50fa17f7e14020045f1dbc40a2df6495a6cd686c0f94652767bebcf62eb"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-live.x86_64.iso",
+                "sha256": "8e0785fea57ec41d1673a4e0e71b58ca2db03c58f4ac91c8cc280e67b6a94ddc"
               }
             },
             "pxe": {
               "kernel": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-live-kernel-x86_64",
-                "sha256": "9b0f2a48284095b20677332ee790893b3cbb1cbfabd7de0f34bc325988cbb3ea"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-live-kernel-x86_64",
+                "sha256": "64a9e5bf7fcfed2a6e212bcf8d326e1bdee028a16558943e342742fff5477fb1"
               },
               "initramfs": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-live-initramfs.x86_64.img",
-                "sha256": "0d5606ec009a5c15778640ee1baf74df4495fada2530293a44e1973d2db78824"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-live-initramfs.x86_64.img",
+                "sha256": "454b7850554afc1e542bd48b3642d50a47a68719ef1ec6f216ddc134555be706"
               },
               "rootfs": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-live-rootfs.x86_64.img",
-                "sha256": "bdada65700c915e6b5175067bbcfdf40e546c5aa7466394e995032fa92f2172f"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-live-rootfs.x86_64.img",
+                "sha256": "7ce12e9d8bba8f6b4816573bf6508c8c5fb8a68ff666da89b45c47ade63bc0e6"
               }
             },
             "raw.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-metal.x86_64.raw.gz",
-                "sha256": "d38cc501f43c246b862d172fc618f08b6b9781e7aa34c763facf773b9e1570b2",
-                "uncompressed-sha256": "b58e0538d7d5df01eab01c0570442788f3bf4415761e630b3dcd52507e89bdea"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-metal.x86_64.raw.gz",
+                "sha256": "8c4942b7375f949cec02898be9aae2c802878966b813ea19c297bf4cd97c50d5",
+                "uncompressed-sha256": "1f131a07a4697664df3933f0d3e72b4b93e6910f979af57b02cdf532b468d8a4"
               }
             }
           }
         },
         "nutanix": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "qcow2": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-nutanix.x86_64.qcow2",
-                "sha256": "857465ab0b01706f5571d98cd8de6c7527d227378cdb6464e9e63aee398252fc"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-nutanix.x86_64.qcow2",
+                "sha256": "aab281737af21a50ad4c928e993f1e9a03fb0edf797c9e0be15a51b5a86baffe"
               }
             }
           }
         },
         "openstack": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "qcow2.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-openstack.x86_64.qcow2.gz",
-                "sha256": "106a3792a19ab1575fe6ba826b6777c83925731f96fc360e0df06d3f8a635b94",
-                "uncompressed-sha256": "1c4cc4c921f28c30e2b2e396b1073ce1fadc44158f9f8653369d5cfa202de237"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-openstack.x86_64.qcow2.gz",
+                "sha256": "90f9cd95360a3177fc34b6a98cfc0707bf05f7cd2127a0087bf18f344f259bf3",
+                "uncompressed-sha256": "a764b77b6a95304d4fc82696decf489e74f4be9dcb6fe0e6660c7e12eaa1d2a6"
               }
             }
           }
         },
         "qemu": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "qcow2.gz": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-qemu.x86_64.qcow2.gz",
-                "sha256": "26bb282aaa4d5b5dfbb603c41920560762f705515e2f214f914de4cc59fbd324",
-                "uncompressed-sha256": "096f9278be8587e442e51e5b0c94f73ea89f9097a569c2abe56c32848c30ef38"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-qemu.x86_64.qcow2.gz",
+                "sha256": "bae82f9d18aebbf47bef4365d16aad3595a8a15f62faed57152ca4eb57a09ba2",
+                "uncompressed-sha256": "8b230b62107e0c8884647f23c9d5792680554bc7d7f7a56461a64e308297e05b"
               }
             }
           }
         },
         "vmware": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "formats": {
             "ova": {
               "disk": {
-                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202610242013-0/x86_64/rhcos-418.94.202610242013-0-vmware.x86_64.ova",
-                "sha256": "114a3b0be364b221385e183e25b0fe8bbdef7e8efd5423ea76842f8400cfeb3e"
+                "location": "https://rhcos.mirror.openshift.com/art/storage/prod/streams/4.18-9.4/builds/418.94.202612031818-0/x86_64/rhcos-418.94.202612031818-0-vmware.x86_64.ova",
+                "sha256": "4e850d5ec2b506186f5125ef95f477a1e7a5a51204a54a35a53d7d4e71a180f2"
               }
             }
           }
@@ -661,158 +604,166 @@
         "aws": {
           "regions": {
             "af-south-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0d14c0dbbce3ffa77"
+              "release": "418.94.202612031818-0",
+              "image": "ami-040cb41f98a58f569"
             },
             "ap-east-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0a737cb747af297be"
+              "release": "418.94.202612031818-0",
+              "image": "ami-06e7cc2604970021c"
             },
             "ap-east-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0b6eed008488c79ff"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0d8f3fbaac77e5a2a"
             },
             "ap-northeast-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-06f21b5bf057f2c2d"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0b908b70be1217542"
             },
             "ap-northeast-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0204bd5fe4d0d3fbb"
+              "release": "418.94.202612031818-0",
+              "image": "ami-07797518487797849"
             },
             "ap-northeast-3": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-00ddef78647dc7831"
+              "release": "418.94.202612031818-0",
+              "image": "ami-042dc0477cad283c6"
             },
             "ap-south-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0b5f6bce4a6d16102"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0363ee05700a94bc8"
             },
             "ap-south-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0d2079d90becdf119"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0095eaedfb8c9eb2a"
             },
             "ap-southeast-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-049d56b959e539ffb"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0950c9eb962db7a2f"
             },
             "ap-southeast-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0c512647f023930b9"
+              "release": "418.94.202612031818-0",
+              "image": "ami-00318c0ba8be9f01c"
             },
             "ap-southeast-3": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0a70890a970792257"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0fe9bbd3fe7a24a7e"
             },
             "ap-southeast-4": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-030713cc10fabddfc"
+              "release": "418.94.202612031818-0",
+              "image": "ami-07bb879ecd869fdd5"
             },
             "ap-southeast-5": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0a75f8bfc8ee9d3b8"
+              "release": "418.94.202612031818-0",
+              "image": "ami-07642dae4e4eaa613"
             },
             "ap-southeast-6": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0db7c1c33acd6258b"
+              "release": "418.94.202612031818-0",
+              "image": "ami-03030b3e1eb037d83"
             },
             "ap-southeast-7": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-085f67fa8aeb6a1a6"
+              "release": "418.94.202612031818-0",
+              "image": "ami-095a746693dc71fc5"
             },
             "ca-central-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0cf67df9ef3e5d310"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0ad9eb4c81cdc0fdc"
             },
             "ca-west-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0855d36ec6b0b920e"
+              "release": "418.94.202612031818-0",
+              "image": "ami-04944286acfc5b9c2"
             },
             "eu-central-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-07f3cfe0a7af46ce2"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0b888654473a5ff5c"
             },
             "eu-central-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0b11a8b2883f2477e"
+              "release": "418.94.202612031818-0",
+              "image": "ami-046773d985616925f"
             },
             "eu-north-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0e051bb2675d8d7e1"
+              "release": "418.94.202612031818-0",
+              "image": "ami-02db984c3196b271b"
             },
             "eu-south-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-01331040225a33b50"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0de486d9171ef4a6f"
             },
             "eu-south-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0e98170bdab0e4914"
+              "release": "418.94.202612031818-0",
+              "image": "ami-026ed82ede2ce2df6"
             },
             "eu-west-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-02dca17efbcd31441"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0740c038140a269c0"
             },
             "eu-west-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-06b2a000c0f01571a"
+              "release": "418.94.202612031818-0",
+              "image": "ami-05be2cbcd77ba4ef1"
             },
             "eu-west-3": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0f174b831e338368c"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0c3560650d87ca07b"
             },
             "il-central-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0dd7fd09359860d70"
+              "release": "418.94.202612031818-0",
+              "image": "ami-03c05960feeaab7b9"
+            },
+            "me-west-1": {
+              "release": "418.94.202612031818-0",
+              "image": "ami-0b4377401d4cb1760"
             },
             "mx-central-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-01e6af737ee89a0e9"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0b1b3f29e6f10fdd6"
             },
             "sa-east-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-005a896e39a032706"
+              "release": "418.94.202612031818-0",
+              "image": "ami-04dc7c5b9fbfa8cff"
+            },
+            "sa-west-1": {
+              "release": "418.94.202612031818-0",
+              "image": "ami-0816efa734db113aa"
             },
             "us-east-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0c80ed72279958bdb"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0a3b580f72fa90a1d"
             },
             "us-east-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-071d66b038cda24ea"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0a3e78752900c8416"
             },
             "us-gov-east-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-007fc313afbb623ea"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0e7140f6f40905cdf"
             },
             "us-gov-west-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-0ceebe54b4c01e40c"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0e52049a4b3d26c43"
             },
             "us-west-1": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-049487e4e68473547"
+              "release": "418.94.202612031818-0",
+              "image": "ami-0b40bddf23bad0d8e"
             },
             "us-west-2": {
-              "release": "418.94.202610242013-0",
-              "image": "ami-05afdd548073089e2"
+              "release": "418.94.202612031818-0",
+              "image": "ami-035c66c1676f9f7a4"
             }
           }
         },
         "gcp": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "project": "rhcos-cloud",
-          "name": "rhcos-418-94-202610242013-0-gcp-x86-64"
+          "name": "rhcos-418-94-202612031818-0-gcp-x86-64"
         },
         "kubevirt": {
-          "release": "418.94.202610242013-0",
+          "release": "418.94.202612031818-0",
           "image": "quay.io/openshift-release-dev/ocp-v4.0-art-dev:4.18-9.4-coreos-kubevirt",
-          "digest-ref": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:a2e44f301bcea7721933c8277813e28d56c83bf06910ac09e68cac40d146b1c6"
+          "digest-ref": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:fde1d6d24ebff245886525aa90d83ff66f5b616af5bf4d1c38534b0f4434744e"
         }
       },
       "rhel-coreos-extensions": {
         "azure-disk": {
-          "release": "418.94.202610242013-0",
-          "url": "https://rhcos.blob.core.windows.net/imagebucket/rhcos-418.94.202610242013-0-azure.x86_64.vhd"
+          "release": "418.94.202612031818-0",
+          "url": "https://rhcos.blob.core.windows.net/imagebucket/rhcos-418.94.202612031818-0-azure.x86_64.vhd"
         }
       }
     }
