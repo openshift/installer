@@ -25,15 +25,15 @@ import (
 
 const (
 	// OpenShiftInstallerUserAgent is the User Agent key to add to the AWS API request header.
-	OpenShiftInstallerUserAgent = "OpenShift/4.x Installer"
+	OpenShiftInstallerUserAgent = "OpenShift/5.x Installer"
 
 	// OpenShiftInstallerGatherUserAgent is the User Agent key to add to the AWS API request header
 	// when gather command is invoked.
-	OpenShiftInstallerGatherUserAgent = "OpenShift/4.x Gather"
+	OpenShiftInstallerGatherUserAgent = "OpenShift/5.x Gather"
 
 	// OpenShiftInstallerDestroyerUserAgent is the User Agent key to add to the AWS API request header
 	// when destroy command is invoked.
-	OpenShiftInstallerDestroyerUserAgent = "OpenShift/4.x Destroyer"
+	OpenShiftInstallerDestroyerUserAgent = "OpenShift/5.x Destroyer"
 
 	// RetryMaxAttempts is the total number of times an API request is retried.
 	RetryMaxAttempts = 25
