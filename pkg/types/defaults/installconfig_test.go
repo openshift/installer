@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"k8s.io/utils/ptr"
 
 	"github.com/openshift/installer/pkg/ipnet"
 	"github.com/openshift/installer/pkg/rhcos"
@@ -40,6 +41,7 @@ func defaultInstallConfig() *types.InstallConfig {
 		Compute:       []types.MachinePool{*defaultMachinePool("worker")},
 		Publish:       types.ExternalPublishingStrategy,
 		OSImageStream: rhcos.BuildDefaultOSImageStream(),
+		PQC:           ptr.To(true),
 	}
 }
 

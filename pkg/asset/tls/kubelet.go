@@ -28,7 +28,7 @@ func (c *KubeletCSRSignerCertKey) Generate(ctx context.Context, parents asset.Pa
 	installConfig := &installconfig.InstallConfig{}
 	parents.Get(signerKeyParams, installConfig)
 
-	if !signerKeyParams.ConfigurablePKIEnabled {
+	if !signerKeyParams.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:   pkix.Name{CommonName: "kubelet-signer", OrganizationalUnit: []string{"openshift"}},
 			KeyUsages: x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
@@ -138,7 +138,7 @@ func (c *KubeletBootstrapCertSigner) Generate(ctx context.Context, parents asset
 	signerKeyParams := &SignerKeyParams{}
 	parents.Get(signerKeyParams)
 
-	if !signerKeyParams.ConfigurablePKIEnabled {
+	if !signerKeyParams.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:   pkix.Name{CommonName: "kubelet-bootstrap-kubeconfig-signer", OrganizationalUnit: []string{"openshift"}},
 			KeyUsages: x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
@@ -219,7 +219,7 @@ func (a *KubeletClientCertKey) Generate(ctx context.Context, dependencies asset.
 	pkiCfg := &SignerKeyParams{}
 	dependencies.Get(ca, pkiCfg)
 
-	if !pkiCfg.ConfigurablePKIEnabled {
+	if !pkiCfg.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:      pkix.Name{CommonName: "system:serviceaccount:openshift-machine-config-operator:node-bootstrapper", Organization: []string{"system:serviceaccounts:openshift-machine-config-operator", "system:serviceaccounts"}},
 			KeyUsages:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,

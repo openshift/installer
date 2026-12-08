@@ -1,6 +1,8 @@
 package defaults
 
 import (
+	"k8s.io/utils/ptr"
+
 	operv1 "github.com/openshift/api/operator/v1"
 	"github.com/openshift/installer/pkg/ipnet"
 	"github.com/openshift/installer/pkg/rhcos"
@@ -61,6 +63,9 @@ func SetInstallConfigDefaults(c *types.InstallConfig) {
 	}
 	if c.Publish == "" {
 		c.Publish = types.ExternalPublishingStrategy
+	}
+	if c.PQC == nil {
+		c.PQC = ptr.To(true)
 	}
 
 	if c.ControlPlane == nil {

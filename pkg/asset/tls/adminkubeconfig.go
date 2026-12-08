@@ -31,7 +31,7 @@ func (c *AdminKubeConfigSignerCertKey) Generate(ctx context.Context, parents ass
 	signerKeyParams := &SignerKeyParams{}
 	parents.Get(signerKeyParams)
 
-	if !signerKeyParams.ConfigurablePKIEnabled {
+	if !signerKeyParams.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:   pkix.Name{CommonName: "admin-kubeconfig-signer", OrganizationalUnit: []string{"openshift"}},
 			KeyUsages: x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
@@ -115,7 +115,7 @@ func (a *AdminKubeConfigClientCertKey) Generate(ctx context.Context, dependencie
 	pkiCfg := &SignerKeyParams{}
 	dependencies.Get(ca, pkiCfg)
 
-	if !pkiCfg.ConfigurablePKIEnabled {
+	if !pkiCfg.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:      pkix.Name{CommonName: "system:admin", Organization: []string{"system:masters"}},
 			KeyUsages:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,

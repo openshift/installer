@@ -8,6 +8,7 @@ import (
 	"go.uber.org/mock/gomock"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/utils/pointer"
+	"k8s.io/utils/ptr"
 
 	configv1 "github.com/openshift/api/config/v1"
 	"github.com/openshift/installer/pkg/asset"
@@ -505,6 +506,7 @@ pullSecret: "{\"auths\":{\"example.com\":{\"auth\":\"c3VwZXItc2VjcmV0Cg==\"}}}"
 					},
 					PullSecret:      `{"auths":{"example.com":{"auth":"c3VwZXItc2VjcmV0Cg=="}}}`,
 					Publish:         types.ExternalPublishingStrategy,
+					PQC:             ptr.To(true),
 					CredentialsMode: types.ManualCredentialsMode,
 				}
 				ic.OSImageStream = rhcos.GetDefaultOSImageStream(ic)
@@ -1084,6 +1086,7 @@ pullSecret: "{\"auths\":{\"example.com\":{\"auth\":\"c3VwZXItc2VjcmV0Cg==\"}}}"
 					},
 					PullSecret: `{"auths":{"example.com":{"auth":"c3VwZXItc2VjcmV0Cg=="}}}`,
 					Publish:    types.ExternalPublishingStrategy,
+					PQC:        ptr.To(true),
 				}
 				ic.OSImageStream = rhcos.GetDefaultOSImageStream(ic)
 				return ic
@@ -1170,6 +1173,7 @@ pullSecret: "{\"auths\":{\"example.com\":{\"auth\":\"c3VwZXItc2VjcmV0Cg==\"}}}"
 					Platform:   types.Platform{None: &none.Platform{}},
 					PullSecret: `{"auths":{"example.com":{"auth":"c3VwZXItc2VjcmV0Cg=="}}}`,
 					Publish:    types.ExternalPublishingStrategy,
+					PQC:        ptr.To(true),
 				}
 				ic.OSImageStream = rhcos.GetDefaultOSImageStream(ic)
 				return ic
@@ -1241,6 +1245,7 @@ pullSecret: "{\"auths\":{\"example.com\":{\"auth\":\"c3VwZXItc2VjcmV0Cg==\"}}}"
 					Platform:   types.Platform{None: &none.Platform{}},
 					PullSecret: `{"auths":{"example.com":{"auth":"c3VwZXItc2VjcmV0Cg=="}}}`,
 					Publish:    types.ExternalPublishingStrategy,
+					PQC:        ptr.To(true),
 				}
 				ic.OSImageStream = rhcos.GetDefaultOSImageStream(ic)
 				return ic
@@ -1312,6 +1317,7 @@ pullSecret: "{\"auths\":{\"example.com\":{\"auth\":\"c3VwZXItc2VjcmV0Cg==\"}}}"
 					Platform:   types.Platform{None: &none.Platform{}},
 					PullSecret: `{"auths":{"example.com":{"auth":"c3VwZXItc2VjcmV0Cg=="}}}`,
 					Publish:    types.ExternalPublishingStrategy,
+					PQC:        ptr.To(true),
 				}
 				ic.OSImageStream = rhcos.GetDefaultOSImageStream(ic)
 				return ic
@@ -1383,6 +1389,7 @@ pullSecret: "{\"auths\":{\"example.com\":{\"auth\":\"c3VwZXItc2VjcmV0Cg==\"}}}"
 					Platform:   types.Platform{None: &none.Platform{}},
 					PullSecret: `{"auths":{"example.com":{"auth":"c3VwZXItc2VjcmV0Cg=="}}}`,
 					Publish:    types.ExternalPublishingStrategy,
+					PQC:        ptr.To(true),
 				}
 				ic.OSImageStream = rhcos.GetDefaultOSImageStream(ic)
 				return ic
@@ -1553,6 +1560,7 @@ pullSecret: "{\"auths\":{\"example.com\":{\"auth\":\"c3VwZXItc2VjcmV0Cg==\"}}}"
 					},
 					PullSecret: `{"auths":{"example.com":{"auth":"c3VwZXItc2VjcmV0Cg=="}}}`,
 					Publish:    types.ExternalPublishingStrategy,
+					PQC:        ptr.To(true),
 				}
 				ic.OSImageStream = rhcos.GetDefaultOSImageStream(ic)
 				return ic
@@ -1676,6 +1684,7 @@ pullSecret: "{\"auths\":{\"example.com\":{\"auth\":\"c3VwZXItc2VjcmV0Cg==\"}}}"
 					},
 					PullSecret: `{"auths":{"example.com":{"auth":"c3VwZXItc2VjcmV0Cg=="}}}`,
 					Publish:    types.ExternalPublishingStrategy,
+					PQC:        ptr.To(true),
 				}
 				ic.OSImageStream = rhcos.GetDefaultOSImageStream(ic)
 				return ic
@@ -1876,6 +1885,7 @@ pullSecret: "{\"auths\":{\"example.com\":{\"auth\":\"c3VwZXItc2VjcmV0Cg==\"}}}"
 					},
 					PullSecret: `{"auths":{"example.com":{"auth":"c3VwZXItc2VjcmV0Cg=="}}}`,
 					Publish:    types.ExternalPublishingStrategy,
+					PQC:        ptr.To(true),
 				}
 				ic.OSImageStream = rhcos.GetDefaultOSImageStream(ic)
 				return ic
@@ -2014,6 +2024,7 @@ pullSecret: "{\"auths\":{\"example.com\":{\"auth\":\"c3VwZXItc2VjcmV0Cg==\"}}}"
 					},
 					PullSecret: `{"auths":{"example.com":{"auth":"c3VwZXItc2VjcmV0Cg=="}}}`,
 					Publish:    types.ExternalPublishingStrategy,
+					PQC:        ptr.To(true),
 				}
 				ic.OSImageStream = rhcos.GetDefaultOSImageStream(ic)
 				return ic
@@ -2184,6 +2195,7 @@ pullSecret: "{\"auths\":{\"example.com\":{\"auth\":\"c3VwZXItc2VjcmV0Cg==\"}}}"
 					},
 					PullSecret: `{"auths":{"example.com":{"auth":"c3VwZXItc2VjcmV0Cg=="}}}`,
 					Publish:    types.ExternalPublishingStrategy,
+					PQC:        ptr.To(true),
 				}
 				ic.OSImageStream = rhcos.GetDefaultOSImageStream(ic)
 				return ic
@@ -2281,6 +2293,7 @@ pullSecret: "{\"auths\":{\"example.com\":{\"auth\":\"c3VwZXItc2VjcmV0Cg==\"}}}"
 					Platform:   types.Platform{None: &none.Platform{}},
 					PullSecret: `{"auths":{"example.com":{"auth":"c3VwZXItc2VjcmV0Cg=="}}}`,
 					Publish:    types.ExternalPublishingStrategy,
+					PQC:        ptr.To(true),
 				}
 				ic.OSImageStream = rhcos.GetDefaultOSImageStream(ic)
 				return ic

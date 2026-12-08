@@ -58,7 +58,7 @@ func (a *MCSCertKey) Generate(ctx context.Context, dependencies asset.Parents) e
 		vips = installConfig.Config.VSphere.APIVIPs
 	}
 
-	if !pkiCfg.ConfigurablePKIEnabled {
+	if !pkiCfg.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:      pkix.Name{CommonName: "system:machine-config-server"},
 			KeyUsages:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,
@@ -74,7 +74,7 @@ func (a *MCSCertKey) Generate(ctx context.Context, dependencies asset.Parents) e
 		return a.SignedCertKey.Generate(ctx, cfg, ca, "machine-config-server", DoNotAppendParent, nil)
 	}
 
-	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServing, "machine-config.machine-config-server-serving")
+	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServer, "machine-config.machine-config-server-serving")
 	if err != nil {
 		return err
 	}
@@ -82,7 +82,7 @@ func (a *MCSCertKey) Generate(ctx context.Context, dependencies asset.Parents) e
 		Subject:      pkix.Name{CommonName: "system:machine-config-server"},
 		ExtKeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
 		Validity:     ValidityTenYears(),
-		CertType:     libpki.CertificateTypeServing,
+		CertType:     libpki.CertificateTypeServer,
 	}
 	cfg.IPAddresses = []net.IP{}
 	cfg.DNSNames = []string{hostname}

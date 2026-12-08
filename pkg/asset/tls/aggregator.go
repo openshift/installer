@@ -34,7 +34,7 @@ func (a *AggregatorCA) Generate(ctx context.Context, dependencies asset.Parents)
 	installConfig := &installconfig.InstallConfig{}
 	dependencies.Get(signerKeyParams, installConfig)
 
-	if !signerKeyParams.ConfigurablePKIEnabled {
+	if !signerKeyParams.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:   pkix.Name{CommonName: "aggregator", OrganizationalUnit: []string{"bootkube"}},
 			KeyUsages: x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
@@ -87,7 +87,7 @@ func (a *APIServerProxyCertKey) Generate(ctx context.Context, dependencies asset
 	pkiCfg := &SignerKeyParams{}
 	dependencies.Get(aggregatorCA, installConfig, pkiCfg)
 
-	if !pkiCfg.ConfigurablePKIEnabled {
+	if !pkiCfg.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:      pkix.Name{CommonName: "system:kube-apiserver-proxy", Organization: []string{"kube-master"}},
 			KeyUsages:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,
@@ -133,7 +133,7 @@ func (c *AggregatorSignerCertKey) Generate(ctx context.Context, parents asset.Pa
 	installConfig := &installconfig.InstallConfig{}
 	parents.Get(signerKeyParams, installConfig)
 
-	if !signerKeyParams.ConfigurablePKIEnabled {
+	if !signerKeyParams.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:   pkix.Name{CommonName: "aggregator-signer", OrganizationalUnit: []string{"openshift"}},
 			KeyUsages: x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
@@ -213,7 +213,7 @@ func (a *AggregatorClientCertKey) Generate(ctx context.Context, dependencies ass
 	pkiCfg := &SignerKeyParams{}
 	dependencies.Get(ca, installConfig, pkiCfg)
 
-	if !pkiCfg.ConfigurablePKIEnabled {
+	if !pkiCfg.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:      pkix.Name{CommonName: "system:kube-apiserver-proxy", Organization: []string{"kube-master"}},
 			KeyUsages:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,

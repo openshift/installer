@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto"
+	"crypto/x509"
 	"fmt"
 	"os"
 
@@ -12,7 +13,6 @@ import (
 	"k8s.io/apiserver/pkg/authentication/user"
 
 	"github.com/openshift/installer/pkg/asset"
-	"github.com/openshift/installer/pkg/types"
 	libcrypto "github.com/openshift/library-go/pkg/crypto"
 	libpki "github.com/openshift/library-go/pkg/pki"
 )
@@ -126,8 +126,10 @@ type SignedCertKey struct {
 }
 
 // Generate generates a cert/key pair signed by the specified parent CA.
-// When keyGen is nil, uses the legacy path (GenerateSignedCertificate with RSA 2048 keys).
-// When keyGen is non-nil, uses library-go based on cfg.CertType (server/client/peer).
+// When keyGen is nil, uses the legacy path (RSA 2048 keys, signed locally).
+// When keyGen is an installer-local generator (ML-DSA), the certificate is
+// signed locally because library-go cannot handle the key type.
+// Otherwise, uses library-go based on cfg.CertType (server/client/peer).
 func (c *SignedCertKey) Generate(_ context.Context,
 	cfg *CertCfg,
 	parentCA CertKeyInterface,
@@ -136,37 +138,29 @@ func (c *SignedCertKey) Generate(_ context.Context,
 	keyGen libcrypto.KeyPairGenerator,
 ) error {
 	if keyGen == nil {
-		// Legacy path
-		caKey, err := PemToPrivateKey(parentCA.Key())
+		key, err := PrivateKey()
 		if err != nil {
-			logrus.Debugf("Failed to parse private key: %s", err)
-			return fmt.Errorf("failed to parse private key: %w", err)
+			return fmt.Errorf("failed to generate private key: %w", err)
 		}
+		return c.signLocally(cfg, parentCA, filenameBase, appendParent, key)
+	}
 
-		caCert, err := PemToCertificate(parentCA.Cert())
+	if isInstallerLocalKeyGen(keyGen) {
+		key, err := generateSigner(keyGen)
 		if err != nil {
-			logrus.Debugf("Failed to parse x509 certificate: %s", err)
-			return fmt.Errorf("failed to parse x509 certificate: %w", err)
+			return err
 		}
-
-		key, crt, err := GenerateSignedCertificate(caKey, caCert, cfg)
-		if err != nil {
-			logrus.Debugf("Failed to generate signed cert/key pair: %s", err)
-			return fmt.Errorf("failed to generate signed cert/key pair: %w", err)
+		// Callers on the keyGen path leave key usages to the generator, as
+		// library-go does.
+		localCfg := *cfg
+		localCfg.KeyUsages = keyUsageForPublicKey(key.Public())
+		if cfg.IsCA {
+			localCfg.KeyUsages |= x509.KeyUsageCertSign
 		}
-
-		c.KeyRaw, err = PrivateKeyToPem(key)
-		if err != nil {
-			return fmt.Errorf("failed to encode private key to PEM: %w", err)
+		if len(localCfg.ExtKeyUsages) == 0 {
+			localCfg.ExtKeyUsages = extKeyUsagesForCertType(cfg.CertType)
 		}
-		c.CertRaw = CertToPem(crt)
-
-		if appendParent {
-			c.CertRaw = bytes.Join([][]byte{c.CertRaw, CertToPem(caCert)}, []byte("\n"))
-		}
-
-		c.generateFiles(filenameBase)
-		return nil
+		return c.signLocally(&localCfg, parentCA, filenameBase, appendParent, key)
 	}
 
 	// Library-go path
@@ -185,7 +179,7 @@ func (c *SignedCertKey) Generate(_ context.Context,
 	// ClientAuth, peer -> both), so cfg.KeyUsages and cfg.ExtKeyUsages are not
 	// applied on this path.
 	switch cfg.CertType {
-	case libpki.CertificateTypeServing:
+	case libpki.CertificateTypeServer:
 		hostnames := hostnamesFromCfg(cfg)
 		if hostnames.Len() == 0 {
 			return fmt.Errorf("serving certificate %q requires at least one DNS name or IP address", filenameBase)
@@ -228,6 +222,55 @@ func (c *SignedCertKey) Generate(_ context.Context,
 	return nil
 }
 
+// signLocally signs a certificate for key with the parent CA using the
+// installer's own x509 code, and stores the PEM-encoded cert and key.
+func (c *SignedCertKey) signLocally(cfg *CertCfg, parentCA CertKeyInterface, filenameBase string, appendParent AppendParentChoice, key crypto.Signer) error {
+	caKey, err := PemToPrivateKey(parentCA.Key())
+	if err != nil {
+		logrus.Debugf("Failed to parse private key: %s", err)
+		return fmt.Errorf("failed to parse private key: %w", err)
+	}
+
+	caCert, err := PemToCertificate(parentCA.Cert())
+	if err != nil {
+		logrus.Debugf("Failed to parse x509 certificate: %s", err)
+		return fmt.Errorf("failed to parse x509 certificate: %w", err)
+	}
+
+	crt, err := signCertificate(caKey, caCert, cfg, key)
+	if err != nil {
+		logrus.Debugf("Failed to generate signed cert/key pair: %s", err)
+		return fmt.Errorf("failed to generate signed cert/key pair: %w", err)
+	}
+
+	c.KeyRaw, err = PrivateKeyToPem(key)
+	if err != nil {
+		return fmt.Errorf("failed to encode private key to PEM: %w", err)
+	}
+	c.CertRaw = CertToPem(crt)
+
+	if appendParent {
+		c.CertRaw = bytes.Join([][]byte{c.CertRaw, CertToPem(caCert)}, []byte("\n"))
+	}
+
+	c.generateFiles(filenameBase)
+	return nil
+}
+
+// generateSigner generates a key pair with keyGen and returns the private key
+// as a crypto.Signer.
+func generateSigner(keyGen libcrypto.KeyPairGenerator) (crypto.Signer, error) {
+	_, privKey, err := keyGen.GenerateKeyPair()
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate private key: %w", err)
+	}
+	key, ok := privKey.(crypto.Signer)
+	if !ok {
+		return nil, fmt.Errorf("generated private key of type %T does not implement crypto.Signer", privKey)
+	}
+	return key, nil
+}
+
 // SelfSignedCertKey contains the private key and the cert that's self-signed.
 type SelfSignedCertKey struct {
 	CertKey
@@ -235,8 +278,9 @@ type SelfSignedCertKey struct {
 
 // Generate generates a self-signed cert/key pair using the specified PKI profile.
 // When keyGen is nil, uses the legacy path (PKIConfigToKeyParams(nil) + GenerateSelfSignedCertificate).
-// When keyGen is non-nil and cfg.IsCA, uses libcrypto.NewSigningCertificate (library-go path).
-// When keyGen is non-nil and not IsCA, converts keyGen to PrivateKeyParams and uses legacy GenerateSelfSignedCertificate.
+// When keyGen is non-nil and cfg.IsCA, uses libcrypto.NewSigningCertificate (library-go path),
+// unless keyGen is an installer-local generator (ML-DSA) that library-go cannot handle.
+// Otherwise the certificate is self-signed locally with a key from keyGen.
 func (c *SelfSignedCertKey) Generate(_ context.Context,
 	cfg *CertCfg,
 	filenameBase string,
@@ -258,7 +302,7 @@ func (c *SelfSignedCertKey) Generate(_ context.Context,
 		return nil
 	}
 
-	if cfg.IsCA {
+	if cfg.IsCA && !isInstallerLocalKeyGen(keyGen) {
 		return c.generateSigningCert(cfg, filenameBase, keyGen)
 	}
 	return c.generateSelfSignedCert(cfg, filenameBase, keyGen)
@@ -291,14 +335,16 @@ func (c *SelfSignedCertKey) generateSigningCert(cfg *CertCfg, filenameBase strin
 	return nil
 }
 
-// generateSelfSignedCert generates a self-signed non-CA certificate using the legacy path.
+// generateSelfSignedCert generates a self-signed certificate with a key from
+// keyGen, built locally. It handles non-CA certificates, which library-go has
+// no helper for, and CAs whose key type library-go cannot handle.
 func (c *SelfSignedCertKey) generateSelfSignedCert(cfg *CertCfg, filenameBase string, keyGen libcrypto.KeyPairGenerator) error {
-	params, err := keyGenToParams(keyGen)
+	key, err := generateSigner(keyGen)
 	if err != nil {
-		return fmt.Errorf("failed to convert keyGen to PrivateKeyParams: %w", err)
+		return err
 	}
 
-	key, crt, err := GenerateSelfSignedCertificate(cfg, params)
+	crt, err := selfSignedCertificateForKey(cfg, key, keyUsageForPublicKey(key.Public()), selfSignedCertificateWithCN)
 	if err != nil {
 		return fmt.Errorf("failed to generate self-signed cert/key pair: %w", err)
 	}
@@ -382,34 +428,5 @@ func userInfoFromCfg(cfg *CertCfg) user.Info {
 	return &user.DefaultInfo{
 		Name:   cfg.Subject.CommonName,
 		Groups: cfg.Subject.Organization,
-	}
-}
-
-// keyGenToParams converts a libcrypto.KeyPairGenerator to PrivateKeyParams.
-func keyGenToParams(keyGen libcrypto.KeyPairGenerator) (PrivateKeyParams, error) {
-	switch kg := keyGen.(type) {
-	case libcrypto.RSAKeyPairGenerator:
-		return PrivateKeyParams{
-			Algorithm:  types.KeyAlgorithmRSA,
-			RSAKeySize: int32(kg.Bits),
-		}, nil
-	case libcrypto.ECDSAKeyPairGenerator:
-		var curve types.ECDSACurve
-		switch kg.Curve {
-		case libcrypto.P256:
-			curve = types.ECDSACurveP256
-		case libcrypto.P384:
-			curve = types.ECDSACurveP384
-		case libcrypto.P521:
-			curve = types.ECDSACurveP521
-		default:
-			return PrivateKeyParams{}, fmt.Errorf("unsupported ECDSA curve: %v", kg.Curve)
-		}
-		return PrivateKeyParams{
-			Algorithm:  types.KeyAlgorithmECDSA,
-			ECDSACurve: curve,
-		}, nil
-	default:
-		return PrivateKeyParams{}, fmt.Errorf("unsupported KeyPairGenerator type: %T", keyGen)
 	}
 }
