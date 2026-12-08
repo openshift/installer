@@ -6251,6 +6251,7 @@ spec:
                           enum:
                           - node
                           - control-plane
+                          - cluster
                           type: string
                       required:
                       - name

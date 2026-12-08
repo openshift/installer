@@ -162,11 +162,25 @@ NodeIPFamilies=ipv4
 			vnet = installConfig.Config.Azure.VirtualNetwork
 		}
 		subnet := fmt.Sprintf("%s-worker-subnet", clusterID.InfraID)
+		var nodeSubnet, clusterSubnet string
 		for _, subnetSpec := range installConfig.Config.Azure.Subnets {
-			if subnetSpec.Role == capz.SubnetNode {
-				subnet = subnetSpec.Name
-				break
+			switch subnetSpec.Role {
+			case capz.SubnetNode:
+				if nodeSubnet == "" {
+					nodeSubnet = subnetSpec.Name
+				}
+			case capz.SubnetCluster:
+				clusterSubnet = subnetSpec.Name
 			}
+		}
+		// Prefer an explicit node-role subnet, then a cluster-role subnet, and
+		// fall back to the generated default only when neither is supplied (e.g.
+		// control-plane-only configurations).
+		switch {
+		case nodeSubnet != "":
+			subnet = nodeSubnet
+		case clusterSubnet != "":
+			subnet = clusterSubnet
 		}
 		azureConfig, err := azure.CloudProviderConfig{
 			CloudName:                installConfig.Config.Azure.CloudName,

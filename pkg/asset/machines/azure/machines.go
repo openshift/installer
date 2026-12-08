@@ -379,6 +379,13 @@ func getNetworkInfo(platform *azure.Platform, clusterID, role string, subnetZone
 			subnets = append(subnets, subnetSpec.Name)
 		}
 	}
+	if len(subnets) == 0 {
+		for _, subnetSpec := range platform.Subnets {
+			if subnetSpec.Role == capz.SubnetCluster {
+				subnets = append(subnets, subnetSpec.Name)
+			}
+		}
+	}
 
 	if len(subnets) == 0 {
 		subnets = append(subnets, defaultSubnet)

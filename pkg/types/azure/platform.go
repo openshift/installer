@@ -148,7 +148,7 @@ type SubnetSpec struct {
 	// Name of the subnet.
 	Name string `json:"name"`
 	// Role specifies the actual role which the subnet should be used in.
-	// +kubebuilder:validation:Enum=node;control-plane
+	// +kubebuilder:validation:Enum=node;control-plane;cluster
 	Role capz.SubnetRole `json:"role"`
 }
 
