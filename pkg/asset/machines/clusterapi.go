@@ -287,6 +287,10 @@ func (c *ClusterAPI) Generate(ctx context.Context, dependencies asset.Parents) e
 		for _, sub := range installConfig.Config.Azure.Subnets {
 			if sub.Role == v1beta1.SubnetControlPlane {
 				subnet = sub.Name
+				break
+			}
+			if sub.Role == v1beta1.SubnetCluster {
+				subnet = sub.Name
 			}
 		}
 

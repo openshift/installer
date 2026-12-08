@@ -625,6 +625,26 @@ func validateNetworks(client API, p *aztypes.Platform, fieldPath *field.Path) fi
 				computeSubnetName = subnet.Name
 			}
 		}
+		// Run once again to fill the names with the subnetcluster subnet.
+		// Doing this after the control plane and the compute subnets are filled.
+		// CAPZ allows for cluster+control plane or cluster+compute so I'm silent
+		// passing this value to it instead of validation of either cluster or
+		// controlplane + compute setup.
+		subnetClusterCount := 0
+		for idx, subnet := range p.Subnets {
+			if subnet.Role == capz.SubnetCluster {
+				subnetClusterCount++
+				if subnetClusterCount > 1 {
+					return append(allErrs, field.Invalid(fieldPath.Child("subnets").Index(idx).Child("role"), subnet.Role, "only one subnet with cluster role is allowed"))
+				}
+				if computeSubnetName == "" {
+					computeSubnetName = subnet.Name
+				}
+				if controlPlaneSubnetName == "" {
+					controlPlaneSubnetName = subnet.Name
+				}
+			}
+		}
 		if computeSubnetName == "" {
 			return append(allErrs, field.Invalid(fieldPath.Child("virtualNetwork"), p.VirtualNetwork, "must provide a compute subnet"))
 		}
