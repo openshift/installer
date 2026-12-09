@@ -294,12 +294,19 @@ func validateOSImage(p *azure.MachinePool, fldPath *field.Path) field.ErrorList 
 func validateSecurityProfile(p *azure.MachinePool, cloudName azure.CloudEnvironment, fieldPath *field.Path) field.ErrorList {
 	var errs field.ErrorList
 
-	if p.Settings == nil && p.OSDisk.SecurityProfile == nil {
-		return errs
-	}
-	if p.Settings == nil && p.OSDisk.SecurityProfile.SecurityEncryptionType != "" {
+	if p.Settings == nil {
+		if p.OSDisk.SecurityProfile == nil {
+			return errs
+		}
+		// securityProfile is set without settings. Require settings instead of
+		// dereferencing the nil pointer below (empty securityProfile or
+		// diskEncryptionSet-only previously panicked).
+		if p.OSDisk.SecurityProfile.SecurityEncryptionType != "" {
+			return append(errs, field.Required(fieldPath.Child("settings"),
+				"settings should be set when osDisk.securityProfile.securityEncryptionType is defined."))
+		}
 		return append(errs, field.Required(fieldPath.Child("settings"),
-			"settings should be set when osDisk.securityProfile.securityEncryptionType is defined."))
+			"settings should be set when osDisk.securityProfile is defined."))
 	}
 
 	if cloudName == azure.StackCloud {

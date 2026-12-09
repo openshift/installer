@@ -720,6 +720,60 @@ func TestValidateMachinePool(t *testing.T) {
 			expected: `^test-path.defaultMachinePlatform.settings: Required value: settings should be set when osDisk.securityProfile.securityEncryptionType is defined.$`,
 		},
 		{
+			name:          "undefined settings when empty securityProfile is defined",
+			azurePlatform: azure.PublicCloud,
+			pool: &types.MachinePool{
+				Name: "",
+				Platform: types.MachinePoolPlatform{
+					Azure: &azure.MachinePool{
+						OSDisk: azure.OSDisk{
+							DiskSizeGB:      1200,
+							SecurityProfile: &azure.VMDiskSecurityProfile{},
+						},
+					},
+				},
+			},
+			expected: `^test-path.defaultMachinePlatform.settings: Required value: settings should be set when osDisk.securityProfile is defined.$`,
+		},
+		{
+			name:          "undefined settings when securityProfile has only diskEncryptionSet",
+			azurePlatform: azure.PublicCloud,
+			pool: &types.MachinePool{
+				Name: "",
+				Platform: types.MachinePoolPlatform{
+					Azure: &azure.MachinePool{
+						OSDisk: azure.OSDisk{
+							DiskSizeGB: 1200,
+							SecurityProfile: &azure.VMDiskSecurityProfile{
+								DiskEncryptionSet: &azure.DiskEncryptionSet{
+									SubscriptionID: "00000000-0000-0000-0000-000000000000",
+									ResourceGroup:  "test-rg",
+									Name:           "test-des",
+								},
+							},
+						},
+					},
+				},
+			},
+			expected: `^test-path.defaultMachinePlatform.settings: Required value: settings should be set when osDisk.securityProfile is defined.$`,
+		},
+		{
+			name:          "undefined settings when empty securityProfile is defined on AzureStackCloud",
+			azurePlatform: azure.StackCloud,
+			pool: &types.MachinePool{
+				Name: "",
+				Platform: types.MachinePoolPlatform{
+					Azure: &azure.MachinePool{
+						OSDisk: azure.OSDisk{
+							DiskSizeGB:      128,
+							SecurityProfile: &azure.VMDiskSecurityProfile{},
+						},
+					},
+				},
+			},
+			expected: `^test-path.defaultMachinePlatform.settings: Required value: settings should be set when osDisk.securityProfile is defined.$`,
+		},
+		{
 			name:          "securityType set to ConfidentialVM and platform to AzureStackCloud",
 			azurePlatform: azure.StackCloud,
 			pool: &types.MachinePool{
