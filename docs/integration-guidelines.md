@@ -87,9 +87,9 @@ Tags are the primary mechanism for identifying cluster-owned resources during te
 Every SDK client must set a user-agent. The format varies by operation phase:
 
 **AWS** (defined in `pkg/asset/installconfig/aws/sessionv2.go`):
-- Install: `OpenShift/4.x Installer/<version>`
-- Gather: `OpenShift/4.x Gather/<version>`
-- Destroy: `OpenShift/4.x Destroyer/<version>`
+- Install: `OpenShift/5.x Installer/<version>`
+- Gather: `OpenShift/5.x Gather/<version>`
+- Destroy: `OpenShift/5.x Destroyer/<version>`
 
 Applied per-client via `awsmiddleware.AddUserAgentKeyValue(agent, version.Raw)`.
 
