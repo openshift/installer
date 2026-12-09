@@ -2,6 +2,8 @@ package vsphere
 
 import (
 	"fmt"
+	"net"
+	"strconv"
 
 	configv1 "github.com/openshift/api/config/v1"
 )
@@ -441,4 +443,28 @@ func (h *Host) IsCompute() bool {
 // IsBootstrap checks if the current host is a bootstrap.
 func (h *Host) IsBootstrap() bool {
 	return h.Role == BootstrapRole
+}
+
+// FormatServerWithPort returns server formatted with port when a non-default
+// port is configured. When port is 0 or 443 (the HTTPS default), or if server
+// is empty, server is returned unchanged.
+//
+// If server already includes a port (as parsed by net.SplitHostPort), the
+// embedded port takes precedence over port and server is returned unchanged.
+// Callers are expected to pass validated bare hostnames or IP addresses
+// (without surrounding brackets for IPv6).
+func FormatServerWithPort(server string, port int32) string {
+	if server == "" || port <= 0 || port == 443 {
+		return server
+	}
+	if _, _, err := net.SplitHostPort(server); err == nil {
+		return server
+	}
+	return net.JoinHostPort(server, strconv.Itoa(int(port)))
+}
+
+// ServerWithPort returns the vCenter server address including the configured
+// port when a non-default port is specified.
+func (v VCenter) ServerWithPort() string {
+	return FormatServerWithPort(v.Server, v.Port)
 }
