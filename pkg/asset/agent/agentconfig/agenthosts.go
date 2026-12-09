@@ -193,10 +193,11 @@ func (a *AgentHosts) validateHostInterfaces(hostPath *field.Path, host agent.Hos
 
 // validateHostIPs rejects the same static address on more than one host.
 // Empty networkConfig is valid for DHCP hosts. Unparsable networkConfig is
-// ignored here so host generation keeps its existing non-fatal behavior.
+// logged and ignored so host generation keeps its existing non-fatal behavior.
 // Addresses that parse are compared in canonical form, so equivalent IPv6
 // spellings are treated as the same address. Values that do not parse are
-// compared as written.
+// compared as written. Loopback addresses are local to each host and are not
+// part of this check.
 func (a *AgentHosts) validateHostIPs(hostPath *field.Path, host agent.Host, seen map[string]struct{}) field.ErrorList {
 	if len(host.NetworkConfig.Raw) == 0 {
 		return nil
@@ -204,11 +205,15 @@ func (a *AgentHosts) validateHostIPs(hostPath *field.Path, host agent.Host, seen
 
 	hostIPs, err := agentAsset.GetAllHostIPs(host.NetworkConfig)
 	if err != nil {
+		logrus.Warnf("skipping duplicate IP check for %s: %v", hostPath, err)
 		return nil
 	}
 
 	var allErrs field.ErrorList
 	for ip := range hostIPs {
+		if parsed := net.ParseIP(ip); parsed != nil && parsed.IsLoopback() {
+			continue
+		}
 		key := canonicalHostIP(ip)
 		if _, ok := seen[key]; ok {
 			allErrs = append(allErrs, field.Invalid(hostPath.Child("networkConfig"), ip, "duplicate IP address found"))

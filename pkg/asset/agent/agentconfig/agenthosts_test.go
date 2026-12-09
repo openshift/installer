@@ -169,6 +169,28 @@ routes:
   state: up
   type: ethernet
 `
+	addNodesNetworkConfigIPv6Disabled = `interfaces:
+- ipv6:
+    address:
+    - ip: 2001:db8::2
+      prefix-length: 64
+    dhcp: false
+    enabled: false
+  name: eth0
+  state: up
+  type: ethernet
+`
+	addNodesNetworkConfigLoopback = `interfaces:
+- ipv6:
+    address:
+    - ip: ::1
+      prefix-length: 128
+    dhcp: false
+    enabled: true
+  name: lo
+  state: up
+  type: ethernet
+`
 )
 
 func TestAgentHosts_Generate(t *testing.T) {
@@ -601,6 +623,38 @@ func TestAgentHosts_Generate(t *testing.T) {
 			},
 			expectedError:  "invalid Hosts configuration: hosts[1].networkConfig: Invalid value: \"2001:0db8:0:0:0:0:0:2\": duplicate IP address found",
 			expectedConfig: nil,
+		},
+		{
+			name: "add-nodes-disabled-ipv6-address-is-not-duplicate",
+			dependencies: []asset.Asset{
+				&workflow.AgentWorkflow{Workflow: workflow.AgentWorkflowTypeAddNodes},
+				addNodesConfig(
+					addNodesHost("extra-worker-0", "00:00:00:00:00:00", addNodesNetworkConfigIPv6Disabled),
+					addNodesHost("extra-worker-1", "00:00:00:00:00:02", addNodesNetworkConfigIPv6Shared),
+				),
+				getNoHostsInstallConfig(),
+				getNoHostsAgentConfig(),
+			},
+			expectedConfig: agentHosts().hosts(
+				agentHost().name("extra-worker-0").role("worker").interfaces(iface("eth0", "00:00:00:00:00:00")).rawNetworkConfig(addNodesNetworkConfigIPv6Disabled),
+				agentHost().name("extra-worker-1").role("worker").interfaces(iface("eth0", "00:00:00:00:00:02")).rawNetworkConfig(addNodesNetworkConfigIPv6Shared),
+			),
+		},
+		{
+			name: "add-nodes-loopback-across-hosts",
+			dependencies: []asset.Asset{
+				&workflow.AgentWorkflow{Workflow: workflow.AgentWorkflowTypeAddNodes},
+				addNodesConfig(
+					addNodesHost("extra-worker-0", "00:00:00:00:00:00", addNodesNetworkConfigLoopback),
+					addNodesHost("extra-worker-1", "00:00:00:00:00:02", addNodesNetworkConfigLoopback),
+				),
+				getNoHostsInstallConfig(),
+				getNoHostsAgentConfig(),
+			},
+			expectedConfig: agentHosts().hosts(
+				agentHost().name("extra-worker-0").role("worker").interfaces(iface("eth0", "00:00:00:00:00:00")).rawNetworkConfig(addNodesNetworkConfigLoopback),
+				agentHost().name("extra-worker-1").role("worker").interfaces(iface("eth0", "00:00:00:00:00:02")).rawNetworkConfig(addNodesNetworkConfigLoopback),
+			),
 		},
 	}
 	for _, tc := range cases {

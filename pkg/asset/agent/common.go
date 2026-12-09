@@ -26,6 +26,7 @@ type nmStateConfig struct {
 			} `yaml:"address,omitempty"`
 		} `yaml:"ipv4,omitempty"`
 		IPV6 struct {
+			Enabled *bool `yaml:"enabled,omitempty"`
 			Address []struct {
 				IP string `yaml:"ip,omitempty"`
 			} `yaml:"address,omitempty"`
@@ -151,6 +152,8 @@ func GetFirstIP(nmstateRaw []byte) (string, error) {
 }
 
 // GetAllHostIPs returns a map of host IPs from the nmstate configuration for this host.
+// IPv6 addresses are omitted when that stack is explicitly disabled. A missing
+// enabled flag still counts the address.
 func GetAllHostIPs(config aiv1beta1.NetConfig) (map[string]struct{}, error) {
 	var nmStateConfig nmStateConfig
 	hostIPs := make(map[string]struct{})
@@ -167,7 +170,7 @@ func GetAllHostIPs(config aiv1beta1.NetConfig) (map[string]struct{}, error) {
 			}
 		}
 		for _, addr6 := range intf.IPV6.Address {
-			if addr6.IP != "" {
+			if addr6.IP != "" && (intf.IPV6.Enabled == nil || *intf.IPV6.Enabled) {
 				hostIPs[addr6.IP] = struct{}{}
 			}
 		}
