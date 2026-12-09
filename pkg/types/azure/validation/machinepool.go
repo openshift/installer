@@ -130,7 +130,7 @@ func ValidateMachinePool(p *azure.MachinePool, poolName string, platform *azure.
 		allErrs = append(allErrs, ValidateDiskEncryption(p, platform.CloudName, fldPath.Child("defaultMachinePlatform"))...)
 	}
 
-	allErrs = append(allErrs, validateSecurityProfile(p, platform.CloudName, fldPath.Child("defaultMachinePlatform"))...)
+	allErrs = append(allErrs, validateSecurityProfile(p, platform.CloudName, fldPath)...)
 
 	if p.VMNetworkingType != "" {
 		acceleratedNetworkingOptions := sets.NewString(string(azure.VMnetworkingTypeAccelerated), string(azure.VMNetworkingTypeBasic))
