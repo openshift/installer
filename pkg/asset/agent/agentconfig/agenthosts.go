@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net"
 	"path/filepath"
-	"sort"
 	"strings"
 
 	"github.com/pkg/errors"
@@ -208,14 +207,8 @@ func (a *AgentHosts) validateHostIPs(hostPath *field.Path, host agent.Host, seen
 		return nil
 	}
 
-	addrs := make([]string, 0, len(hostIPs))
-	for ip := range hostIPs {
-		addrs = append(addrs, ip)
-	}
-	sort.Strings(addrs)
-
 	var allErrs field.ErrorList
-	for _, ip := range addrs {
+	for ip := range hostIPs {
 		key := canonicalHostIP(ip)
 		if _, ok := seen[key]; ok {
 			allErrs = append(allErrs, field.Invalid(hostPath.Child("networkConfig"), ip, "duplicate IP address found"))
