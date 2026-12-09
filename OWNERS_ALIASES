@@ -6,8 +6,11 @@ aliases:
     - barbacbd
     - bfournie
     - jhixson74
+    - mdeore
     - patrickdillon
     - pawanpinjarkar
+    - rasrivastava
+    - rh-cbent
     - rna-afk
     - rochacbruno
     - rwsu
@@ -80,10 +83,12 @@ aliases:
   aws-approvers:
     - mtulio
     - patrickdillon
+    - rh-cbent
     - tthvo
   aws-reviewers:
     - mtulio
     - patrickdillon
+    - rh-cbent
     - tthvo
   gcp-approvers:
     - patrickdillon
@@ -95,10 +100,14 @@ aliases:
     - rochacbruno
   azure-approvers:
     - jhixson74
+    - mdeore
+    - rasrivastava
     - rna-afk
     - sadasu
   azure-reviewers:
     - jhixson74
+    - mdeore
+    - rasrivastava
     - rna-afk
     - sadasu
   ovirt-approvers:
