@@ -717,7 +717,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.settings: Required value: settings should be set when osDisk.securityProfile.securityEncryptionType is defined.$`,
+			expected: `^test-path.settings: Required value: settings with securityType ConfidentialVM should be set when osDisk.securityProfile is defined$`,
 		},
 		{
 			name:          "undefined settings when empty securityProfile is defined",
@@ -733,7 +733,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.settings: Required value: settings should be set when osDisk.securityProfile is defined.$`,
+			expected: `^test-path.settings: Required value: settings with securityType ConfidentialVM should be set when osDisk.securityProfile is defined$`,
 		},
 		{
 			name:          "undefined settings when securityProfile has only diskEncryptionSet",
@@ -755,7 +755,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.settings: Required value: settings should be set when osDisk.securityProfile is defined.$`,
+			expected: `^test-path.settings: Required value: settings with securityType ConfidentialVM should be set when osDisk.securityProfile is defined$`,
 		},
 		{
 			name:          "undefined settings when empty securityProfile is defined on AzureStackCloud",
@@ -771,7 +771,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.settings: Required value: settings should be set when osDisk.securityProfile is defined.$`,
+			expected: `^test-path.settings: Required value: settings with securityType ConfidentialVM should be set when osDisk.securityProfile is defined$`,
 		},
 		{
 			name:          "securityType set to ConfidentialVM and platform to AzureStackCloud",

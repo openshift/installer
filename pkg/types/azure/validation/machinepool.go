@@ -125,9 +125,9 @@ func ValidateMachinePool(p *azure.MachinePool, poolName string, platform *azure.
 		}
 	}
 
-	allErrs = append(allErrs, ValidateEncryptionAtHost(p, platform.CloudName, fldPath.Child("defaultMachinePlatform"))...)
+	allErrs = append(allErrs, ValidateEncryptionAtHost(p, platform.CloudName, fldPath)...)
 	if p.OSDisk.DiskEncryptionSet != nil {
-		allErrs = append(allErrs, ValidateDiskEncryption(p, platform.CloudName, fldPath.Child("defaultMachinePlatform"))...)
+		allErrs = append(allErrs, ValidateDiskEncryption(p, platform.CloudName, fldPath)...)
 	}
 
 	allErrs = append(allErrs, validateSecurityProfile(p, platform.CloudName, fldPath)...)
@@ -301,12 +301,9 @@ func validateSecurityProfile(p *azure.MachinePool, cloudName azure.CloudEnvironm
 		// securityProfile is set without settings. Require settings instead of
 		// dereferencing the nil pointer below (empty securityProfile or
 		// diskEncryptionSet-only previously panicked).
-		if p.OSDisk.SecurityProfile.SecurityEncryptionType != "" {
-			return append(errs, field.Required(fieldPath.Child("settings"),
-				"settings should be set when osDisk.securityProfile.securityEncryptionType is defined."))
-		}
 		return append(errs, field.Required(fieldPath.Child("settings"),
-			"settings should be set when osDisk.securityProfile is defined."))
+			fmt.Sprintf("settings with securityType %s should be set when osDisk.securityProfile is defined",
+				azure.SecurityTypesConfidentialVM)))
 	}
 
 	if cloudName == azure.StackCloud {

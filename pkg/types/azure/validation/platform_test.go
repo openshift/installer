@@ -560,6 +560,20 @@ func TestValidatePlatform(t *testing.T) {
 	}
 }
 
+// Pins that ValidatePlatform adds a single defaultMachinePlatform segment before
+// ValidateMachinePool; securityProfile errors must not double that segment.
+func TestValidatePlatformSecurityProfileFieldPath(t *testing.T) {
+	p := validPlatform()
+	p.DefaultMachinePlatform = &azure.MachinePool{
+		OSDisk: azure.OSDisk{
+			DiskSizeGB:      128,
+			SecurityProfile: &azure.VMDiskSecurityProfile{},
+		},
+	}
+	err := ValidatePlatform(p, types.ExternalPublishingStrategy, field.NewPath("platform", "azure"), &types.InstallConfig{}).ToAggregate()
+	assert.Regexp(t, `^platform\.azure\.defaultMachinePlatform\.settings: Required value: settings with securityType ConfidentialVM should be set when osDisk.securityProfile is defined$`, err)
+}
+
 func TestValidateUserTags(t *testing.T) {
 	fieldPath := "spec.platform.azure.userTags"
 	cases := []struct {
