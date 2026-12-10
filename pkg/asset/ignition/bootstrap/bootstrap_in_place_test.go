@@ -43,6 +43,18 @@ func TestValidateBootstrapInPlaceInstallationDisk(t *testing.T) {
 
 		// reject: any value with the legacy token gets the migration hint
 		{
+			name:         "standalone copy-network token",
+			disk:         "--copy-network",
+			expectType:   field.ErrorTypeInvalid,
+			expectDetail: installationDiskCopyNetworkMigrationDetail,
+		},
+		{
+			name:         "whitespace-padded standalone copy-network",
+			disk:         "  --copy-network  ",
+			expectType:   field.ErrorTypeInvalid,
+			expectDetail: installationDiskOnePathDetail,
+		},
+		{
 			name:         "legacy copy-network",
 			disk:         "/dev/vda --copy-network",
 			expectType:   field.ErrorTypeInvalid,

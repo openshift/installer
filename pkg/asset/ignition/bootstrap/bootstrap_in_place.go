@@ -121,10 +121,20 @@ func validateBootstrapInPlaceInstallationDisk(disk string, fldPath *field.Path) 
 func bootstrapInPlaceInstallationDiskDetail(disk string) string {
 	fields := strings.Fields(disk)
 	if len(fields) != 1 || fields[0] != disk {
-		if installationDiskHasCopyNetwork(disk) {
+		// Migration hint for legacy "<path> --copy-network" (and similar) forms
+		// that include other tokens. A whitespace-padded bare flag still fails
+		// but gets the generic one-path message.
+		if len(fields) >= 2 && installationDiskHasCopyNetwork(disk) {
 			return installationDiskCopyNetworkMigrationDetail
 		}
 		return installationDiskOnePathDetail
+	}
+	// Exact standalone legacy token only (no surrounding whitespace). Checked
+	// before absolute-path validation so users get the migration hint instead
+	// of "must be an absolute disk path". Path substrings such as
+	// fake--copy-network are not this token and fall through below.
+	if disk == "--copy-network" {
+		return installationDiskCopyNetworkMigrationDetail
 	}
 	return singleBootstrapInPlaceDiskPathDetail(disk)
 }
