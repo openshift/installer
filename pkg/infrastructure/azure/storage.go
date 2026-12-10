@@ -72,6 +72,8 @@ func CreateStorageAccount(ctx context.Context, in *CreateStorageAccountInput) (*
 		minimumTLSVersion = armstorage.MinimumTLSVersionTLS12
 	case aztypes.USGovernmentCloud:
 		minimumTLSVersion = armstorage.MinimumTLSVersionTLS12
+	case aztypes.USSecCloud, aztypes.USNatCloud:
+		minimumTLSVersion = armstorage.MinimumTLSVersionTLS12
 	case aztypes.StackCloud:
 		storageKind = to.Ptr(armstorage.KindStorage)
 	}

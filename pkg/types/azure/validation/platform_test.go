@@ -83,6 +83,16 @@ func TestValidatePlatform(t *testing.T) {
 			platform: validPlatform(),
 		},
 		{
+			name: "userTags on unsupported cloud",
+			platform: func() *azure.Platform {
+				p := validPlatform()
+				p.CloudName = azure.ChinaCloud
+				p.UserTags = map[string]string{"key": "value"}
+				return p
+			}(),
+			expected: `^test-path\.userTags: Forbidden: userTags support is for PublicCloud, USGovernmentCloud, USSecCloud, and USNatCloud only$`,
+		},
+		{
 			name: "valid machine pool",
 			platform: func() *azure.Platform {
 				p := validPlatform()

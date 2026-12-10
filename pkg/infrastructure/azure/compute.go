@@ -243,17 +243,25 @@ type CreateManagedImageInput struct {
 	ResourceGroupName string
 	Region            string
 	InfraID           string
+	HyperVGeneration  armcompute.HyperVGenerationTypes
 	Tags              map[string]*string
 	Client            *armcompute.ImagesClient
 }
 
-// CreateManagedImage creates a managed image for nodes, which is only used on Azure Stack.
+// CreateManagedImage creates a managed image for nodes from a VHD. It is used
+// on clouds without a marketplace or gallery image (Azure Stack,
+// AzureUSSecCloud, and AzureUSNatCloud). HyperVGeneration defaults to V1.
 func CreateManagedImage(ctx context.Context, in *CreateManagedImageInput) error {
+	hyperVGeneration := in.HyperVGeneration
+	if hyperVGeneration == "" {
+		hyperVGeneration = armcompute.HyperVGenerationTypesV1
+	}
+
 	params := armcompute.Image{
 		Location: to.Ptr(in.Region),
 		Tags:     in.Tags,
 		Properties: &armcompute.ImageProperties{
-			HyperVGeneration: to.Ptr(armcompute.HyperVGenerationTypesV1),
+			HyperVGeneration: to.Ptr(hyperVGeneration),
 			StorageProfile: &armcompute.ImageStorageProfile{
 				OSDisk: &armcompute.ImageOSDisk{
 					OSState: to.Ptr(armcompute.OperatingSystemStateTypesGeneralized),

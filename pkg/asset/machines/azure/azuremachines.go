@@ -391,8 +391,9 @@ func capzImage(osImage aztypes.OSImage, azEnv aztypes.CloudEnvironment, confiden
 				ThirdPartyImage: osImage.Plan != aztypes.ImageNoPurchasePlan,
 			},
 		}
-	case azEnv == aztypes.StackCloud:
-		// AzureStack is the only use for managed images & supports only Gen1 VMs:
+	case azEnv == aztypes.StackCloud || azEnv == aztypes.USSecCloud || azEnv == aztypes.USNatCloud:
+		// These clouds boot from a managed image that the installer creates from
+		// platform.azure.clusterOSImage. Azure Stack supports only Gen1 VMs:
 		// https://learn.microsoft.com/en-us/azure-stack/user/azure-stack-vm-considerations?view=azs-2501&tabs=az1%2Caz2#vm-differences
 		imageID := fmt.Sprintf("/subscriptions/%s/resourceGroups/%s/providers/Microsoft.Compute/images/%s", sub, rg, infraID)
 		return &capz.Image{ID: &imageID}

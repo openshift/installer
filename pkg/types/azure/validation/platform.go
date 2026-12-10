@@ -148,10 +148,10 @@ func ValidatePlatform(p *azure.Platform, publish types.PublishingStrategy, fldPa
 		allErrs = append(allErrs, validateCustomerManagedKeys(p.CloudName, *p.CustomerManagedKey, fldPath.Child("customerManagedKey"))...)
 	}
 
-	// support for Azure user-defined tags
-	// is for AzurePublicCloud and USGovernmentCloud only.
+	// Azure user-defined tags are only supported on the clouds allowed by
+	// isUserTagsAllowed.
 	if !isUserTagsAllowed(p.CloudName) && len(p.UserTags) > 0 {
-		allErrs = append(allErrs, field.Forbidden(fldPath.Child("userTags"), "userTags support is for PublicCloud and USGovernmentCloud only"))
+		allErrs = append(allErrs, field.Forbidden(fldPath.Child("userTags"), "userTags support is for PublicCloud, USGovernmentCloud, USSecCloud, and USNatCloud only"))
 	}
 	// check if configured userTags are valid.
 	allErrs = append(allErrs, validateUserTags(p.UserTags, fldPath.Child("userTags"))...)
