@@ -196,12 +196,20 @@ func validateVCenters(p *vsphere.Platform, fldPath *field.Path) field.ErrorList 
 }
 
 func componentCredentials(credentials *vsphere.ComponentCredentials) map[string]vsphere.Credential {
-	return map[string]vsphere.Credential{
+	componentCredentials := map[string]vsphere.Credential{
 		"machineManagement":      credentials.MachineManagement,
+		"machineConfigOperator":  credentials.MachineConfigOperator,
 		"storage":                credentials.Storage,
 		"cloudControllerManager": credentials.CloudControllerManager,
 		"vsphereProblemDetector": credentials.VSphereProblemDetector,
 	}
+	// The installer credential is optional in the schema: installer-provisioned
+	// installations require it, user-provisioned installations fall back to the
+	// machine management credential.
+	if credentials.Installer != nil {
+		componentCredentials["installer"] = *credentials.Installer
+	}
+	return componentCredentials
 }
 
 func validateFailureDomains(p *vsphere.Platform, platformFldPath *field.Path, fldPath *field.Path, isLegacyUpi bool) field.ErrorList { //nolint:gocyclo

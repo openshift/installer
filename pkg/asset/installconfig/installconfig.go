@@ -257,7 +257,7 @@ func (a *InstallConfig) finish(ctx context.Context, filename string) error {
 		a.VSphere = icvsphere.NewMetadata()
 
 		for _, v := range a.Config.VSphere.VCenters {
-			credentials, err := a.Config.VSphere.CredentialsForVCenter(v.Server)
+			credentials, err := a.Config.VSphere.InstallerCredentialsForVCenter(v.Server)
 			if err != nil {
 				return errors.Wrapf(err, "failed to select credentials for vCenter %s", v.Server)
 			}
