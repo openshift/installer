@@ -20,6 +20,7 @@ import (
 	"github.com/openshift/installer/pkg/types"
 	dnstypes "github.com/openshift/installer/pkg/types/dns"
 	"github.com/openshift/installer/pkg/types/gcp"
+	"github.com/openshift/installer/pkg/types/network"
 	"github.com/openshift/installer/pkg/validate"
 	mapiutil "github.com/openshift/machine-api-provider-gcp/pkg/cloud/gcp/actuators/util"
 )
@@ -675,7 +676,124 @@ func validateSubnet(client API, ic *types.InstallConfig, fieldPath *field.Path, 
 	}
 
 	allErrs = append(allErrs, validateMachineNetworksContainIP(fieldPath, ic.Networking.MachineNetwork, name, subnetIP)...)
+
+	// Only check the IPv6 range once the subnet is known to be dual-stack. An
+	// IPv4-only subnet has no IPv6 range to check, and reporting both would be two
+	// errors for one root cause.
+	stackTypeErrs := validateSubnetStackType(ic.GCP.IPFamily, fieldPath, subnet)
+	allErrs = append(allErrs, stackTypeErrs...)
+	if len(stackTypeErrs) == 0 {
+		allErrs = append(allErrs, validateSubnetIPv6CIDR(ic.GCP.IPFamily, fieldPath, ic.Networking.MachineNetwork, subnet)...)
+	}
+
 	return allErrs
+}
+
+const (
+	// subnetStackTypeIPv4Only is the GCP subnetwork stack type that only supports
+	// IPv4 addresses. GCP treats an unset stack type as IPV4_ONLY.
+	subnetStackTypeIPv4Only = "IPV4_ONLY"
+
+	// subnetStackTypeDualStack is the GCP subnetwork stack type that supports both
+	// IPv4 and IPv6 addresses.
+	subnetStackTypeDualStack = "IPV4_IPV6"
+
+	// subnetIPv6AccessTypeExternal is the GCP subnetwork IPv6 access type for
+	// subnets whose IPv6 addresses are reachable from the internet. The other
+	// access type, INTERNAL, is reachable only from within the VPC.
+	subnetIPv6AccessTypeExternal = "EXTERNAL"
+)
+
+// subnetStackType returns the subnet stack type, normalizing the unset value that
+// older subnets can carry. GCP treats an unset stack type as IPV4_ONLY.
+func subnetStackType(subnet *compute.Subnetwork) string {
+	if subnet.StackType == "" {
+		return subnetStackTypeIPv4Only
+	}
+	return subnet.StackType
+}
+
+// subnetIPv6Prefix returns the IPv6 range GCP has assigned to the subnet, or an
+// empty string when it has none.
+//
+// The range is recorded in a different field depending on the subnet's IPv6 access
+// type, so both are consulted. Subnetwork.Ipv6CidrRange looks like the obvious
+// field but is documented as "[Output Only] This field is for internal use", so it
+// is deliberately not used here.
+func subnetIPv6Prefix(subnet *compute.Subnetwork) string {
+	if subnet.Ipv6AccessType == subnetIPv6AccessTypeExternal && subnet.ExternalIpv6Prefix != "" {
+		return subnet.ExternalIpv6Prefix
+	}
+	if subnet.InternalIpv6Prefix != "" {
+		return subnet.InternalIpv6Prefix
+	}
+	return subnet.ExternalIpv6Prefix
+}
+
+// validateSubnetIPv6CIDR checks that the IPv6 range of a user-provided subnet falls
+// within one of the configured machine networks, mirroring the existing IPv4 check.
+//
+// GCP, not the user, picks the IPv6 range when a subnet becomes dual-stack, so the
+// machine network has to be copied from the existing subnet rather than chosen up
+// front. The error says so, because an unexplained mismatch here is hard to act on.
+func validateSubnetIPv6CIDR(ipFamily network.IPFamily, fieldPath *field.Path, machineNetworks []types.MachineNetworkEntry, subnet *compute.Subnetwork) field.ErrorList {
+	if !ipFamily.DualStackEnabled() {
+		return nil
+	}
+
+	prefix := subnetIPv6Prefix(subnet)
+	if prefix == "" {
+		return field.ErrorList{field.Invalid(fieldPath, subnet.Name, fmt.Sprintf("subnet has stack type %s but no IPv6 range assigned, which is required for ipFamily %s", subnetStackTypeDualStack, ipFamily))}
+	}
+
+	prefixIP, _, err := net.ParseCIDR(prefix)
+	if err != nil {
+		return field.ErrorList{field.Invalid(fieldPath, subnet.Name, fmt.Sprintf("unable to parse subnet IPv6 CIDR %q", prefix))}
+	}
+
+	for _, machineNetwork := range machineNetworks {
+		// Skip IPv4 machine networks. net.IPNet.Contains normalizes IPv4-mapped IPv6
+		// addresses, so an IPv4 entry could otherwise be reported as containing an
+		// IPv6 prefix.
+		if machineNetwork.CIDR.IP.To4() != nil {
+			continue
+		}
+		if machineNetwork.CIDR.Contains(prefixIP) {
+			return nil
+		}
+	}
+
+	return field.ErrorList{field.Invalid(fieldPath, subnet.Name, fmt.Sprintf("subnet IPv6 CIDR range start %s is outside of the specified machine networks; GCP assigns the subnet IPv6 range, so networking.machineNetwork must include the range %s already assigned to this subnet", prefixIP, prefix))}
+}
+
+// validateSubnetStackType checks that a user-provided subnet can carry both address
+// families when the cluster is configured for dual-stack. Instances in a subnet can
+// only be assigned an IPv6 address when the subnet stack type is IPV4_IPV6, so an
+// IPv4-only subnet would otherwise fail much later in the install, once the machines
+// are being created.
+//
+// The compute and control plane subnets are deliberately not required to have
+// matching stack types. On a dual-stack cluster both must be IPV4_IPV6 anyway, so
+// the check below already rejects any mismatch. On a single-stack cluster a mismatch
+// is harmless -- every NIC is IPv4-only regardless of what the subnet supports -- and
+// rejecting it would break existing installs on shared VPCs where the network team
+// has enabled IPv6 on some subnets for unrelated workloads.
+func validateSubnetStackType(ipFamily network.IPFamily, fieldPath *field.Path, subnet *compute.Subnetwork) field.ErrorList {
+	if !ipFamily.DualStackEnabled() {
+		return nil
+	}
+
+	stackType := subnetStackType(subnet)
+	if stackType == subnetStackTypeDualStack {
+		return nil
+	}
+
+	return field.ErrorList{field.Invalid(
+		fieldPath,
+		subnet.Name,
+		fmt.Sprintf("subnet has stack type %s, but ipFamily %s requires a subnet with stack type %s",
+			stackType, ipFamily, subnetStackTypeDualStack),
+	)}
 }
 
 // findSubnet checks that the subnets are in the provided VPC and region.
