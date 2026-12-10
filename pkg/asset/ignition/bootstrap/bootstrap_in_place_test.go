@@ -14,17 +14,8 @@ import (
 	nonetypes "github.com/openshift/installer/pkg/types/none"
 )
 
-// installToDiskTemplateRel is the production template after chdirToDataDir.
-const installToDiskTemplateRel = "data/bootstrap/bootstrap-in-place/files/usr/local/bin/install-to-disk.sh.template"
-
-// chdirToDataDir moves this test into the repository data directory.
-// go test starts in the package directory, so this relative path stays valid
-// under -trimpath, where runtime.Caller returns a module-relative path.
-// t.Chdir restores the previous directory when the test finishes.
-func chdirToDataDir(t *testing.T) {
-	t.Helper()
-	t.Chdir("../../../../data")
-}
+// installToDiskTemplatePath is the production template relative to this package.
+const installToDiskTemplatePath = "../../../../data/data/bootstrap/bootstrap-in-place/files/usr/local/bin/install-to-disk.sh.template"
 
 func TestValidateBootstrapInPlaceInstallationDisk(t *testing.T) {
 	fld := field.NewPath("bootstrapInPlace", "installationDisk")
@@ -50,10 +41,22 @@ func TestValidateBootstrapInPlaceInstallationDisk(t *testing.T) {
 		{name: "encoded name", disk: `/dev/disk/by-id/scsi-SATA_Foo\x20Bar`},
 		{name: "non-whitespace utf-8", disk: "/dev/disk/by-id/disk-名前"},
 
-		// reject: exact legacy token gets the migration hint
+		// reject: any value with the legacy token gets the migration hint
 		{
 			name:         "legacy copy-network",
 			disk:         "/dev/vda --copy-network",
+			expectType:   field.ErrorTypeInvalid,
+			expectDetail: installationDiskCopyNetworkMigrationDetail,
+		},
+		{
+			name:         "legacy token plus another option",
+			disk:         "/dev/vda --copy-network --force",
+			expectType:   field.ErrorTypeInvalid,
+			expectDetail: installationDiskCopyNetworkMigrationDetail,
+		},
+		{
+			name:         "relative with copy-network",
+			disk:         "dev/vda --copy-network",
 			expectType:   field.ErrorTypeInvalid,
 			expectDetail: installationDiskCopyNetworkMigrationDetail,
 		},
@@ -71,8 +74,14 @@ func TestValidateBootstrapInPlaceInstallationDisk(t *testing.T) {
 			expectDetail: installationDiskOnePathDetail,
 		},
 		{
-			name:         "legacy token plus another option",
-			disk:         "/dev/vda --copy-network --force",
+			name:         "whitespace only",
+			disk:         "   ",
+			expectType:   field.ErrorTypeInvalid,
+			expectDetail: installationDiskOnePathDetail,
+		},
+		{
+			name:         "trailing space",
+			disk:         "/dev/vda ",
 			expectType:   field.ErrorTypeInvalid,
 			expectDetail: installationDiskOnePathDetail,
 		},
@@ -80,21 +89,26 @@ func TestValidateBootstrapInPlaceInstallationDisk(t *testing.T) {
 			name:         "relative",
 			disk:         "dev/vda",
 			expectType:   field.ErrorTypeInvalid,
-			expectDetail: "must be an absolute disk path",
+			expectDetail: installationDiskAbsolutePathDetail,
 		},
-		{name: "dot relative", disk: "./dev/vda", expectType: field.ErrorTypeInvalid, expectDetail: "must be an absolute disk path"},
-		{name: "root", disk: "/", expectType: field.ErrorTypeInvalid, expectDetail: "must be an absolute disk path"},
-		{name: "dot root", disk: "/.", expectType: field.ErrorTypeInvalid, expectDetail: "must be an absolute disk path"},
-		{name: "dotdot root", disk: "/..", expectType: field.ErrorTypeInvalid, expectDetail: "must be an absolute disk path"},
-		{name: "parent component", disk: "/dev/../sda", expectType: field.ErrorTypeInvalid, expectDetail: "must be an absolute disk path"},
+		{name: "dot relative", disk: "./dev/vda", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskAbsolutePathDetail},
+		{name: "root", disk: "/", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskAbsolutePathDetail},
+		{name: "dot root", disk: "/.", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskAbsolutePathDetail},
+		{name: "dotdot root", disk: "/..", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskAbsolutePathDetail},
+		{name: "parent component", disk: "/dev/../sda", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskAbsolutePathDetail},
+		{name: "trailing slash", disk: "/dev/vda/", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskAbsolutePathDetail},
+		{name: "doubled slash", disk: "/dev//vda", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskAbsolutePathDetail},
+		{name: "dot component", disk: "/dev/./vda", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskAbsolutePathDetail},
 		{name: "tab separator other flag", disk: "/dev/vda\t--force", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskOnePathDetail},
 		{name: "newline", disk: "/dev/vda\n--force", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskOnePathDetail},
 		{name: "unicode whitespace", disk: "/dev/vda\u00a0extra", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskOnePathDetail},
-		{name: "semicolon", disk: "/dev/vda;reboot", expectType: field.ErrorTypeInvalid, expectDetail: "must not contain shell expression syntax"},
-		{name: "command substitution", disk: "/dev/vda$(id)", expectType: field.ErrorTypeInvalid, expectDetail: "must not contain shell expression syntax"},
-		{name: "backtick", disk: "/dev/vda`id`", expectType: field.ErrorTypeInvalid, expectDetail: "must not contain shell expression syntax"},
-		{name: "pipe", disk: "/dev/vda|tee", expectType: field.ErrorTypeInvalid, expectDetail: "must not contain shell expression syntax"},
-		{name: "ampersand", disk: "/dev/vda&", expectType: field.ErrorTypeInvalid, expectDetail: "must not contain shell expression syntax"},
+		{name: "zero-width space", disk: "/dev/vda\u200b", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskCharsetDetail},
+		{name: "semicolon", disk: "/dev/vda;reboot", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskCharsetDetail},
+		{name: "command substitution", disk: "/dev/vda$(id)", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskCharsetDetail},
+		{name: "backtick", disk: "/dev/vda`id`", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskCharsetDetail},
+		{name: "pipe", disk: "/dev/vda|tee", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskCharsetDetail},
+		{name: "ampersand", disk: "/dev/vda&", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskCharsetDetail},
+		{name: "glob metachar", disk: "/dev/vd*", expectType: field.ErrorTypeInvalid, expectDetail: installationDiskCharsetDetail},
 		// substring lookalike on a single path token is not the legacy form
 		{name: "copy-network substring in path token", disk: "/dev/disk/by-id/fake--copy-network"},
 	}
@@ -173,6 +187,18 @@ func TestVerifyBootstrapInPlaceInstallationDisk(t *testing.T) {
 		assert.Contains(t, err.Error(), "Required")
 	})
 
+	t.Run("nil replicas", func(t *testing.T) {
+		ic := base("/dev/vda")
+		ic.ControlPlane.Replicas = nil
+		err := verifyBootstrapInPlace(ic)
+		if !assert.Error(t, err) {
+			return
+		}
+		assert.Contains(t, err.Error(), "controlPlane.replicas")
+		assert.Contains(t, err.Error(), "requires ControlPlane.Replicas configuration")
+		assert.NotContains(t, err.Error(), "single ControlPlane replica")
+	})
+
 	t.Run("replicas not one", func(t *testing.T) {
 		ic := base("/dev/vda")
 		ic.ControlPlane.Replicas = ptr.To[int64](3)
@@ -181,6 +207,7 @@ func TestVerifyBootstrapInPlaceInstallationDisk(t *testing.T) {
 			return
 		}
 		assert.Contains(t, err.Error(), "controlPlane.replicas")
+		assert.Contains(t, err.Error(), "single ControlPlane replica")
 	})
 }
 
@@ -198,40 +225,11 @@ func TestShellSingleQuote(t *testing.T) {
 	}
 }
 
-func TestInstallToDiskTemplateRender(t *testing.T) {
-	// Guard for installationDiskCopyNetworkMigrationDetail. That message says
-	// network copy is already the default, so this fails if the rendered
-	// install line drops -n.
-	chdirToDataDir(t)
-	f, err := os.Open(installToDiskTemplateRel)
-	assert.NoError(t, err)
-	defer f.Close()
-
-	td := &bootstrapTemplateData{
-		BootstrapInPlace: &types.BootstrapInPlace{
-			InstallationDisk: `/dev/disk/by-id/scsi-SATA_Foo\x20Bar`,
-		},
-	}
-	name, rendered, err := readFile(filepath.Base(installToDiskTemplateRel), f, td)
-	assert.NoError(t, err)
-	assert.Equal(t, "install-to-disk.sh", name)
-
-	got := string(rendered)
-	assert.Contains(t, got, `disk='/dev/disk/by-id/scsi-SATA_Foo\x20Bar'`)
-	assert.Contains(t, got, `coreos-installer install -n -i /opt/openshift/master.ign "$disk"`)
-	for _, line := range strings.Split(got, "\n") {
-		if strings.Contains(line, "coreos-installer install") {
-			assert.NotContains(t, line, "--copy-network")
-			assert.Contains(t, line, " -n ")
-			assert.Contains(t, line, " -i /opt/openshift/master.ign ")
-		}
-	}
-}
-
 func TestInstallToDiskArgumentBoundary(t *testing.T) {
 	// Render the production template with benign accepted paths and assert the
-	// assignment / installer lines as text. Malformed disks belong in validator
-	// tests. Avoid executing a shell recorder (gosec G204/G306).
+	// assignment / installer lines as text. Also guards the migration message's
+	// claim that network copy (-n) is already the default. Malformed disks
+	// belong in validator tests. Avoid executing a shell recorder (gosec G204/G306).
 	accepted := []string{
 		"/dev/vda",
 		"/dev/disk/by-path/pci-0000:3b:00.0-scsi-0:0:0:0",
@@ -239,22 +237,24 @@ func TestInstallToDiskArgumentBoundary(t *testing.T) {
 		"/dev/mapper/mpatha",
 	}
 
-	chdirToDataDir(t)
 	for _, disk := range accepted {
 		t.Run(disk, func(t *testing.T) {
-			f, err := os.Open(installToDiskTemplateRel)
-			assert.NoError(t, err)
+			f, err := os.Open(installToDiskTemplatePath)
+			if !assert.NoError(t, err) {
+				return
+			}
 			defer f.Close()
 
-			name, rendered, err := readFile(filepath.Base(installToDiskTemplateRel), f, &bootstrapTemplateData{
+			name, rendered, err := readFile(filepath.Base(installToDiskTemplatePath), f, &bootstrapTemplateData{
 				BootstrapInPlace: &types.BootstrapInPlace{InstallationDisk: disk},
 			})
-			assert.NoError(t, err)
+			if !assert.NoError(t, err) {
+				return
+			}
 			assert.Equal(t, "install-to-disk.sh", name)
 
 			got := string(rendered)
 			assert.Contains(t, got, "disk="+shellSingleQuote(disk))
-			assert.Contains(t, got, `coreos-installer install -n -i /opt/openshift/master.ign "$disk"`)
 
 			var diskLine, installLine string
 			for _, line := range strings.Split(got, "\n") {

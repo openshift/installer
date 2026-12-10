@@ -17,14 +17,20 @@ const (
 	singleNodeBootstrapInPlaceIgnFilename = "bootstrap-in-place-for-live-iso.ign"
 
 	// installationDiskOnePathDetail is the generic rejection for extra arguments
-	// or other malformed nonempty installationDisk values that are not the
-	// exact legacy "--copy-network" form.
+	// or other malformed nonempty installationDisk values.
 	installationDiskOnePathDetail = "must be a single absolute disk path"
 
-	// installationDiskCopyNetworkMigrationDetail rejects the exact legacy
-	// "<path> --copy-network" form. The claim that this flow already copies
-	// network configuration is kept true by TestInstallToDiskTemplateRender,
-	// which fails if the production install-to-disk template drops -n.
+	// installationDiskAbsolutePathDetail rejects relative paths, root, and
+	// non-canonical absolute paths (trailing slash, ".", "..", doubled "/").
+	installationDiskAbsolutePathDetail = "must be an absolute disk path"
+
+	// installationDiskCharsetDetail rejects characters outside the path /
+	// udev-safe allow-list.
+	installationDiskCharsetDetail = "must contain only path and udev-safe characters"
+
+	// installationDiskCopyNetworkMigrationDetail rejects values that include
+	// the legacy --copy-network flag. Network configuration is already copied
+	// by the install-to-disk template.
 	installationDiskCopyNetworkMigrationDetail = "remove --copy-network from installationDisk; this installation flow already copies network configuration by default"
 )
 
@@ -80,8 +86,7 @@ func verifyBootstrapInPlace(installConfig *types.InstallConfig) error {
 	if installConfig.ControlPlane.Replicas == nil {
 		errorList = append(errorList, field.Invalid(field.NewPath("controlPlane", "replicas"), installConfig.ControlPlane.Replicas,
 			"bootstrap in place requires ControlPlane.Replicas configuration"))
-	}
-	if *installConfig.ControlPlane.Replicas != 1 {
+	} else if *installConfig.ControlPlane.Replicas != 1 {
 		errorList = append(errorList, field.Invalid(field.NewPath("controlPlane", "replicas"), installConfig.ControlPlane.Replicas,
 			"bootstrap in place requires a single ControlPlane replica"))
 	}
@@ -102,53 +107,67 @@ func verifyBootstrapInPlace(installConfig *types.InstallConfig) error {
 // validateBootstrapInPlaceInstallationDisk enforces that disk is a single absolute
 // path suitable as one coreos-installer argument. This is an input-format policy:
 // shell-safety for accepted names is provided by quoting in install-to-disk.sh.
-// Extra CLI arguments are rejected. The legacy form "<path> --copy-network" is
-// recognized only to select a migration hint; the flag is never stripped or forwarded.
+// Extra CLI arguments are rejected. Values containing the legacy --copy-network
+// token get a migration hint; the flag is never stripped or forwarded.
 func validateBootstrapInPlaceInstallationDisk(disk string, fldPath *field.Path) *field.Error {
-	fields := strings.Fields(disk)
-	switch {
-	case len(fields) == 0:
-		return field.Invalid(fldPath, disk, installationDiskOnePathDetail)
-	case len(fields) == 1:
-		// Reject leading/trailing whitespace or other padding around a single token.
-		if fields[0] != disk {
-			return field.Invalid(fldPath, disk, installationDiskOnePathDetail)
-		}
-		return validateSingleBootstrapInPlaceDiskPath(disk, fldPath)
-	case len(fields) == 2 && fields[1] == "--copy-network" && isValidSingleBootstrapInPlaceDiskPath(fields[0]):
-		// Exact legacy token only (not a substring / lookalike). Still reject.
-		return field.Invalid(fldPath, disk, installationDiskCopyNetworkMigrationDetail)
-	default:
-		return field.Invalid(fldPath, disk, installationDiskOnePathDetail)
-	}
-}
-
-func validateSingleBootstrapInPlaceDiskPath(disk string, fldPath *field.Path) *field.Error {
-	// Reject non-absolute paths, root, ".." components, and paths that clean to
-	// root (for example "/." or "/.."). Keep the original disk string for
-	// rendering; do not normalize accepted values.
-	if !path.IsAbs(disk) || disk == "/" || path.Clean(disk) == "/" {
-		return field.Invalid(fldPath, disk, "must be an absolute disk path")
-	}
-	for _, part := range strings.Split(disk, "/") {
-		if part == ".." {
-			return field.Invalid(fldPath, disk, "must be an absolute disk path")
-		}
-	}
-	for _, r := range disk {
-		if unicode.IsSpace(r) || unicode.IsControl(r) {
-			return field.Invalid(fldPath, disk, "must be a single path without whitespace or control characters")
-		}
-	}
-	// Reject shell expression syntax that is not needed for documented udev /
-	// by-id / by-path names. Backslash is allowed so literal \xNN sequences pass;
-	// quoting in the generated script preserves them as one argv.
-	if strings.ContainsAny(disk, ";$`|&<>()\"'") {
-		return field.Invalid(fldPath, disk, "must not contain shell expression syntax")
+	if detail := bootstrapInPlaceInstallationDiskDetail(disk); detail != "" {
+		return field.Invalid(fldPath, disk, detail)
 	}
 	return nil
 }
 
-func isValidSingleBootstrapInPlaceDiskPath(disk string) bool {
-	return validateSingleBootstrapInPlaceDiskPath(disk, field.NewPath("bootstrapInPlace", "installationDisk")) == nil
+// bootstrapInPlaceInstallationDiskDetail returns a field.Invalid detail for a
+// malformed installationDisk, or "" when disk is accepted.
+func bootstrapInPlaceInstallationDiskDetail(disk string) string {
+	fields := strings.Fields(disk)
+	if len(fields) != 1 || fields[0] != disk {
+		if installationDiskHasCopyNetwork(disk) {
+			return installationDiskCopyNetworkMigrationDetail
+		}
+		return installationDiskOnePathDetail
+	}
+	return singleBootstrapInPlaceDiskPathDetail(disk)
+}
+
+func installationDiskHasCopyNetwork(disk string) bool {
+	for _, f := range strings.Fields(disk) {
+		if f == "--copy-network" {
+			return true
+		}
+	}
+	return false
+}
+
+// singleBootstrapInPlaceDiskPathDetail returns a detail for an invalid single
+// path token, or "" when the path is accepted.
+func singleBootstrapInPlaceDiskPathDetail(disk string) string {
+	// Reject non-absolute paths, root, and any value that is not already in
+	// canonical form. Keep the original disk string for rendering; do not
+	// normalize accepted values.
+	if !path.IsAbs(disk) || disk == "/" || path.Clean(disk) != disk {
+		return installationDiskAbsolutePathDetail
+	}
+	// Allow-list path and documented udev naming characters, plus '\' for
+	// literal \xNN sequences and non-ASCII letters/numbers for UTF-8 names.
+	// Shell-safety for accepted values remains the template's shellSingleQuote.
+	for _, r := range disk {
+		if !allowedBootstrapInPlaceDiskRune(r) {
+			return installationDiskCharsetDetail
+		}
+	}
+	return ""
+}
+
+// allowedBootstrapInPlaceDiskRune reports whether r may appear in an accepted
+// installationDisk value. Permitted ASCII is alphanumerics, '/', and the udev
+// punctuation set #+-.:=@_, plus '\' for encoded \xNN name sequences.
+func allowedBootstrapInPlaceDiskRune(r rune) bool {
+	switch r {
+	case '/', '\\', '#', '+', '-', '.', ':', '=', '@', '_':
+		return true
+	}
+	if r <= unicode.MaxASCII {
+		return (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9')
+	}
+	return unicode.IsLetter(r) || unicode.IsNumber(r)
 }
