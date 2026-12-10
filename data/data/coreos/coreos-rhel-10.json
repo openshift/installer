@@ -385,7 +385,72 @@
           }
         }
       },
-      "images": {}
+      "images": {
+        "powervs": {
+          "regions": {
+            "au-syd": {
+              "release": "10.2.20261108-0",
+              "object": "rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz",
+              "bucket": "rhcos-powervs-images-au-syd",
+              "url": "https://s3.au-syd.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-au-syd/rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz"
+            },
+            "br-sao": {
+              "release": "10.2.20261108-0",
+              "object": "rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz",
+              "bucket": "rhcos-powervs-images-br-sao",
+              "url": "https://s3.br-sao.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-br-sao/rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz"
+            },
+            "ca-tor": {
+              "release": "10.2.20261108-0",
+              "object": "rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz",
+              "bucket": "rhcos-powervs-images-ca-tor",
+              "url": "https://s3.ca-tor.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-ca-tor/rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz"
+            },
+            "eu-de": {
+              "release": "10.2.20261108-0",
+              "object": "rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz",
+              "bucket": "rhcos-powervs-images-eu-de",
+              "url": "https://s3.eu-de.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-eu-de/rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz"
+            },
+            "eu-es": {
+              "release": "10.2.20261108-0",
+              "object": "rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz",
+              "bucket": "rhcos-powervs-images-eu-es",
+              "url": "https://s3.eu-es.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-eu-es/rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz"
+            },
+            "eu-gb": {
+              "release": "10.2.20261108-0",
+              "object": "rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz",
+              "bucket": "rhcos-powervs-images-eu-gb",
+              "url": "https://s3.eu-gb.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-eu-gb/rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz"
+            },
+            "jp-osa": {
+              "release": "10.2.20261108-0",
+              "object": "rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz",
+              "bucket": "rhcos-powervs-images-jp-osa",
+              "url": "https://s3.jp-osa.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-jp-osa/rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz"
+            },
+            "jp-tok": {
+              "release": "10.2.20261108-0",
+              "object": "rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz",
+              "bucket": "rhcos-powervs-images-jp-tok",
+              "url": "https://s3.jp-tok.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-jp-tok/rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz"
+            },
+            "us-east": {
+              "release": "10.2.20261108-0",
+              "object": "rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz",
+              "bucket": "rhcos-powervs-images-us-east",
+              "url": "https://s3.us-east.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-us-east/rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz"
+            },
+            "us-south": {
+              "release": "10.2.20261108-0",
+              "object": "rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz",
+              "bucket": "rhcos-powervs-images-us-south",
+              "url": "https://s3.us-south.cloud-object-storage.appdomain.cloud/rhcos-powervs-images-us-south/rhcos-10-2-20261108-0-ppc64le-powervs.ova.gz"
+            }
+          }
+        }
+      }
     },
     "s390x": {
       "artifacts": {
