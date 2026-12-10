@@ -135,6 +135,22 @@ type InfraReadyInput struct {
 	InfraID       string
 }
 
+// BootstrapReadyProvider defines the BootstrapReady hook, which is called
+// once the bootstrap machine has provisioned.
+type BootstrapReadyProvider interface {
+	// BootstrapReady sets up access to the bootstrap node for log gathering.
+	// It runs before the control-plane machines are awaited, so it must not
+	// depend on them. It is time-limited and its errors are only logged.
+	BootstrapReady(ctx context.Context, in BootstrapReadyInput) error
+}
+
+// BootstrapReadyInput collects the args passed to the BootstrapReady call.
+type BootstrapReadyInput struct {
+	Client        client.Client
+	InstallConfig *installconfig.InstallConfig
+	InfraID       string
+}
+
 // PostProvider defines the PostProvision hook, which is called after
 // machine provisioning has completed.
 type PostProvider interface {

@@ -54,7 +54,13 @@ const (
 	infrastructureReadyStage = "Post-network, pre-machine Provisioning"
 	ignitionStage            = "Bootstrap Ignition Provisioning"
 	machineStage             = "Machine Provisioning"
+	bootstrapReadyStage      = "Post-bootstrap, pre-control-plane Provisioning"
 	postProvisionStage       = "Infrastructure Post-provisioning"
+
+	// bootstrapReadyTimeout caps the BootstrapReady hook.
+	bootstrapReadyTimeout = 5 * time.Minute
+	// controlPlaneWaitReserve is time kept for the control-plane wait after BootstrapReady.
+	controlPlaneWaitReserve = time.Minute
 )
 
 // InfraProvider implements common Cluster API logic and
@@ -318,8 +324,9 @@ func (i *InfraProvider) Provision(ctx context.Context, dir string, parents asset
 
 	// Create the machine manifests.
 	timer.StartTimer(machineStage)
-	machineNames := []string{}
-	capiMachines := []*clusterv1.Machine{}
+	bootstrapMachineName := capiutils.GenerateBoostrapMachineName(clusterID.InfraID)
+	var bootstrapMachine *clusterv1.Machine
+	controlPlaneMachines := []*clusterv1.Machine{}
 
 	for _, m := range machineManifests {
 		m.SetNamespace(capiutils.Namespace)
@@ -329,17 +336,21 @@ func (i *InfraProvider) Provision(ctx context.Context, dir string, parents asset
 		i.appliedManifests = append(i.appliedManifests, m)
 
 		if isCAPIMachine(m) {
-			machineNames = append(machineNames, m.GetName())
 			// Track every machine as v1beta1, whichever version the platform
 			// generated. The local control plane serves both versions and the
 			// CAPI conversion webhook translates between them, so the readiness
 			// checks below can keep working with a single type.
-			capiMachines = append(capiMachines, &clusterv1.Machine{
+			machine := &clusterv1.Machine{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      m.GetName(),
 					Namespace: m.GetNamespace(),
 				},
-			})
+			}
+			if machine.Name == bootstrapMachineName {
+				bootstrapMachine = machine
+			} else {
+				controlPlaneMachines = append(controlPlaneMachines, machine)
+			}
 		}
 		logrus.Infof("Created manifest %+T, namespace=%s name=%s", m, m.GetNamespace(), m.GetName())
 	}
@@ -350,50 +361,47 @@ func (i *InfraProvider) Provision(ctx context.Context, dir string, parents asset
 		provisionTimeout = p.ProvisionTimeout()
 	}
 
-	{
-		untilTime := time.Now().Add(provisionTimeout)
-		timezone, _ := untilTime.Zone()
-		reqBootstrapPubIP := installConfig.Config.Publish == types.ExternalPublishingStrategy && i.impl.PublicGatherEndpoint() == ExternalIP
-		logrus.Infof("Waiting up to %v (until %v %s) for machines %v to provision...", provisionTimeout, untilTime.Format(time.Kitchen), timezone, machineNames)
-		if err := wait.PollUntilContextTimeout(ctx, 15*time.Second, provisionTimeout, true,
-			func(ctx context.Context) (bool, error) {
-				allReady := true
-				for _, machine := range capiMachines {
-					if err := cl.Get(ctx, client.ObjectKey{
-						Name:      machine.Name,
-						Namespace: capiutils.Namespace,
-					}, machine); err != nil {
-						if apierrors.IsNotFound(err) {
-							logrus.Debugf("Not found")
-							return false, nil
-						}
-						return false, err
-					}
+	// Await bootstrap first so BootstrapReady runs early; both waits share one deadline.
+	provisionDeadline := time.Now().Add(provisionTimeout)
 
-					reqPubIP := reqBootstrapPubIP && machine.Name == capiutils.GenerateBoostrapMachineName(clusterID.InfraID)
-					ready, err := checkMachineReady(machine, reqPubIP)
-					if err != nil {
-						return false, fmt.Errorf("failed waiting for machines: %w", err)
-					}
-					if !ready {
-						allReady = false
-					} else {
-						logrus.Debugf("Machine %s is ready. Phase: %s", machine.Name, machine.Status.Phase)
-					}
-				}
-				return allReady, nil
-			}); err != nil {
-			// Attempt to find and report falsy conditions in infra machines if any.
-			for _, machine := range capiMachines {
-				if machine != nil {
-					warnIfFalsyInfraConditions(ctx, &machine.Spec.InfrastructureRef, cl)
-				}
-			}
-			if wait.Interrupted(err) {
-				return fileList, fmt.Errorf("%s within %v", asset.ControlPlaneCreationError, provisionTimeout)
-			}
-			return fileList, fmt.Errorf("%s: machines are not ready: %w", asset.ControlPlaneCreationError, err)
+	if bootstrapMachine != nil {
+		reqBootstrapPubIP := installConfig.Config.Publish == types.ExternalPublishingStrategy && i.impl.PublicGatherEndpoint() == ExternalIP
+		if err := waitForMachines(ctx, cl, []*clusterv1.Machine{bootstrapMachine}, reqBootstrapPubIP, time.Until(provisionDeadline)); err != nil {
+			// The control-plane wait is skipped; report its conditions here.
+			warnIfFalsyMachineConditions(ctx, cl, controlPlaneMachines)
+			return fileList, err
 		}
+		logrus.Info("Bootstrap machine is ready")
+
+		if p, ok := i.impl.(BootstrapReadyProvider); ok {
+			bootstrapReadyInput := BootstrapReadyInput{
+				Client:        cl,
+				InstallConfig: installConfig,
+				InfraID:       clusterID.InfraID,
+			}
+
+			// Cap the hook, leaving time for the control-plane wait.
+			hookTimeout := min(bootstrapReadyTimeout, time.Until(provisionDeadline)-controlPlaneWaitReserve)
+			if hookTimeout <= 0 {
+				logrus.Warn("Skipping the bootstrap ready hook: not enough time left before the provisioning deadline, bootstrap log gathering may not work")
+			} else {
+				timer.StartTimer(bootstrapReadyStage)
+				hookCtx, cancel := context.WithTimeout(ctx, hookTimeout)
+				err := p.BootstrapReady(hookCtx, bootstrapReadyInput)
+				cancel()
+				if err != nil {
+					// Not fatal, so a control-plane failure still triggers gather.
+					logrus.Warnf("Bootstrap ready hook failed, bootstrap log gathering may not work: %v", err)
+				}
+				timer.StopTimer(bootstrapReadyStage)
+			}
+		} else {
+			logrus.Debugf("No bootstrap ready requirements for the %s provider", i.impl.Name())
+		}
+	}
+
+	if err := waitForMachines(ctx, cl, controlPlaneMachines, false, time.Until(provisionDeadline)); err != nil {
+		return fileList, err
 	}
 	timer.StopTimer(machineStage)
 	logrus.Info("Control-plane machines are ready")
@@ -660,6 +668,74 @@ func isCAPIMachine(obj client.Object) bool {
 		return true
 	default:
 		return false
+	}
+}
+
+// waitForMachines waits for the machines to provision, logging falsy infra
+// conditions on failure.
+func waitForMachines(ctx context.Context, cl client.Client, machines []*clusterv1.Machine, requirePublicIP bool, timeout time.Duration) error {
+	if len(machines) == 0 {
+		return nil
+	}
+
+	machineNames := make([]string, 0, len(machines))
+	for _, machine := range machines {
+		machineNames = append(machineNames, machine.Name)
+	}
+
+	untilTime := time.Now().Add(timeout)
+	timezone, _ := untilTime.Zone()
+	logrus.Infof("Waiting up to %v (until %v %s) for machines %v to provision...", timeout.Round(time.Second), untilTime.Format(time.Kitchen), timezone, machineNames)
+
+	if err := wait.PollUntilContextTimeout(ctx, 15*time.Second, timeout, true,
+		func(ctx context.Context) (bool, error) {
+			allReady := true
+			for _, machine := range machines {
+				if err := cl.Get(ctx, client.ObjectKey{
+					Name:      machine.Name,
+					Namespace: capiutils.Namespace,
+				}, machine); err != nil {
+					if apierrors.IsNotFound(err) {
+						logrus.Debugf("Not found")
+						return false, nil
+					}
+					return false, err
+				}
+
+				ready, err := checkMachineReady(machine, requirePublicIP)
+				if err != nil {
+					return false, fmt.Errorf("failed waiting for machines: %w", err)
+				}
+				if !ready {
+					allReady = false
+				} else {
+					logrus.Debugf("Machine %s is ready. Phase: %s", machine.Name, machine.Status.Phase)
+				}
+			}
+			return allReady, nil
+		}); err != nil {
+		// Attempt to find and report falsy conditions in infra machines if any.
+		for _, machine := range machines {
+			if machine != nil {
+				warnIfFalsyInfraConditions(ctx, &machine.Spec.InfrastructureRef, cl)
+			}
+		}
+		if wait.Interrupted(err) {
+			return fmt.Errorf("%s within %v: machines %v", asset.ControlPlaneCreationError, timeout.Round(time.Second), machineNames)
+		}
+		return fmt.Errorf("%s: machines %v are not ready: %w", asset.ControlPlaneCreationError, machineNames, err)
+	}
+	return nil
+}
+
+// warnIfFalsyMachineConditions fetches the machines and logs their falsy infra conditions.
+func warnIfFalsyMachineConditions(ctx context.Context, cl client.Client, machines []*clusterv1.Machine) {
+	for _, machine := range machines {
+		if err := cl.Get(ctx, client.ObjectKey{Name: machine.Name, Namespace: capiutils.Namespace}, machine); err != nil {
+			logrus.Warnf("Failed to get machine %s to check its conditions: %v", machine.Name, err)
+			continue
+		}
+		warnIfFalsyInfraConditions(ctx, &machine.Spec.InfrastructureRef, cl)
 	}
 }
 
