@@ -521,6 +521,17 @@ func getSubnetSpec(installConfig *installconfig.InstallConfig, controlPlaneSubne
 	sort.Slice(allSubnets, func(i, j int) bool {
 		return allSubnets[i].Name < allSubnets[j].Name
 	})
+	// Determine whether a dedicated node subnet exists. A cluster-role subnet is only
+	// treated as the node subnet when none does, matching machine selection. This
+	// governs NAT gateway attachment below so the cluster subnet never claims a
+	// gateway (or a zone slot) ahead of an explicit node subnet.
+	hasDedicatedNodeSubnet := false
+	for _, spec := range allSubnets {
+		if spec.Role == capz.SubnetNode {
+			hasDedicatedNodeSubnet = true
+			break
+		}
+	}
 	for index, spec := range allSubnets {
 		subnet, err := getSubnet(installConfig, spec.Role, spec.Name)
 		if err != nil {
@@ -541,7 +552,14 @@ func getSubnetSpec(installConfig *installconfig.InstallConfig, controlPlaneSubne
 			SecurityGroup: securityGroup,
 		}
 
-		if installConfig.Config.Azure.OutboundType == azure.NATGatewayMultiZoneOutboundType && spec.Role == capz.SubnetNode {
+		// A cluster-role subnet only acts as the node subnet when no dedicated node
+		// subnet exists. When a dedicated node subnet is present, the cluster subnet
+		// serves the control plane and is excluded from NAT gateway zone assignment,
+		// so it does not consume a zone slot and shift the zones assigned to node
+		// subnets (which must stay consistent with GenerateZonesSubnetMap worker
+		// placement).
+		isEffectiveNodeSubnet := spec.Role == capz.SubnetNode || (spec.Role == capz.SubnetCluster && !hasDedicatedNodeSubnet)
+		if installConfig.Config.Azure.OutboundType == azure.NATGatewayMultiZoneOutboundType && isEffectiveNodeSubnet {
 			specGen.NatGateway = capz.NatGateway{
 				NatGatewayIP: capz.PublicIPSpec{
 					Name: fmt.Sprintf("%s-publicip-%d", infraID, index),
@@ -553,7 +571,7 @@ func getSubnetSpec(installConfig *installconfig.InstallConfig, controlPlaneSubne
 			if zoneIndex == len(zones) {
 				zoneIndex = 0
 			}
-		} else if installConfig.Config.Azure.OutboundType == azure.NATGatewaySingleZoneOutboundType && spec.Role == capz.SubnetNode && !singleZoneNatGateway {
+		} else if installConfig.Config.Azure.OutboundType == azure.NATGatewaySingleZoneOutboundType && isEffectiveNodeSubnet && !singleZoneNatGateway {
 			specGen.NatGateway = capz.NatGateway{
 				NatGatewayIP: capz.PublicIPSpec{
 					Name: fmt.Sprintf("%s-publicip-%d", infraID, index),
@@ -562,8 +580,8 @@ func getSubnetSpec(installConfig *installconfig.InstallConfig, controlPlaneSubne
 			}
 			singleZoneNatGateway = true
 		}
-		hasControlPlaneSubnet = hasControlPlaneSubnet || spec.Role == capz.SubnetControlPlane
-		hasComputePlaneSubnet = hasComputePlaneSubnet || spec.Role == capz.SubnetNode
+		hasControlPlaneSubnet = hasControlPlaneSubnet || spec.Role == capz.SubnetControlPlane || spec.Role == capz.SubnetCluster
+		hasComputePlaneSubnet = hasComputePlaneSubnet || spec.Role == capz.SubnetNode || spec.Role == capz.SubnetCluster
 		subnetSpec = append(subnetSpec, specGen)
 	}
 	zoneIndex = 0
@@ -623,6 +641,10 @@ func getLBIP(subnets []*net.IPNet, installConfig *installconfig.InstallConfig) (
 	for _, subnet := range installConfig.Config.Azure.Subnets {
 		if subnet.Role == capz.SubnetControlPlane {
 			controlPlaneSub = subnet.Name
+			break
+		}
+		if subnet.Role == capz.SubnetCluster {
+			controlPlaneSub = subnet.Name
 		}
 	}
 
@@ -671,7 +693,7 @@ func getSubnet(installConfig *installconfig.InstallConfig, subnetType capz.Subne
 	ctx := context.TODO()
 
 	switch subnetType {
-	case capz.SubnetControlPlane:
+	case capz.SubnetControlPlane, capz.SubnetCluster:
 		subnet, err = azClient.GetControlPlaneSubnet(ctx,
 			installConfig.Config.Azure.NetworkResourceGroupName,
 			installConfig.Config.Azure.VirtualNetwork,

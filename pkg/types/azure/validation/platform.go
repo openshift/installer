@@ -85,6 +85,7 @@ func ValidatePlatform(p *azure.Platform, publish types.PublishingStrategy, fldPa
 	}
 	hasControlPlane := false
 	numCompute := 0
+	numClusterSubnet := 0
 	subnetSpecList := map[string]bool{}
 	for _, subnets := range p.Subnets {
 		if _, ok := subnetSpecList[subnets.Name]; ok {
@@ -99,6 +100,8 @@ func ValidatePlatform(p *azure.Platform, publish types.PublishingStrategy, fldPa
 			hasControlPlane = true
 		case capz.SubnetNode:
 			numCompute++
+		case capz.SubnetCluster:
+			numClusterSubnet++
 		default:
 			allErrs = append(allErrs, field.Invalid(fldPath.Child("subnets"), subnets.Name, fmt.Sprintf("role %s not supported", subnets.Role)))
 		}
@@ -107,14 +110,17 @@ func ValidatePlatform(p *azure.Platform, publish types.PublishingStrategy, fldPa
 		if p.NetworkResourceGroupName == "" {
 			allErrs = append(allErrs, field.Required(fldPath.Child("networkResourceGroupName"), "must provide a network resource group when a virtual network is specified"))
 		}
-		if numCompute == 0 {
+		if numClusterSubnet > 1 {
+			allErrs = append(allErrs, field.Invalid(fldPath.Child("subnets"), numClusterSubnet, "only one cluster subnet is supported"))
+		}
+		if numCompute == 0 && numClusterSubnet == 0 {
 			allErrs = append(allErrs, field.Required(fldPath.Child("computeSubnet"), "must provide a compute subnet when a virtual network is specified"))
 		}
-		if !hasControlPlane {
+		if !hasControlPlane && numClusterSubnet == 0 {
 			allErrs = append(allErrs, field.Required(fldPath.Child("controlPlaneSubnet"), "must provide a control plane subnet when a virtual network is specified"))
 		}
 	}
-	if (numCompute > 0 || hasControlPlane) && (p.VirtualNetwork == "" || p.NetworkResourceGroupName == "") {
+	if (numCompute > 0 || hasControlPlane || numClusterSubnet > 0) && (p.VirtualNetwork == "" || p.NetworkResourceGroupName == "") {
 		if p.VirtualNetwork == "" {
 			allErrs = append(allErrs, field.Required(fldPath.Child("virtualNetwork"), "must provide a virtual network when supplying subnets"))
 		}
@@ -137,9 +143,19 @@ func ValidatePlatform(p *azure.Platform, publish types.PublishingStrategy, fldPa
 		if publish == types.InternalPublishingStrategy || (publish == types.MixedPublishingStrategy && ic.OperatorPublishingStrategy.Ingress == "Internal") {
 			allErrs = append(allErrs, field.Invalid(fldPath.Child("outboundType"), p.OutboundType, "outbound type invalid for internal publish strategy or internal ingress strategy"))
 		}
+		// A cluster-role subnet only acts as the node subnet when no dedicated node
+		// subnet exists, matching machine selection precedence. It therefore counts
+		// toward the compute subnet total only in that case. This still rejects
+		// cluster-only multi-zone configurations (0 node + 1 cluster => 1), while
+		// treating node+cluster as a single compute subnet since the cluster subnet
+		// is excluded from NAT gateway zone distribution when a node subnet exists.
+		effectiveCompute := numCompute
+		if numCompute == 0 {
+			effectiveCompute += numClusterSubnet
+		}
 		if numCompute > 1 && p.OutboundType == azure.NATGatewaySingleZoneOutboundType {
 			allErrs = append(allErrs, field.Invalid(fldPath.Child("outboundType"), p.OutboundType, "cannot have multiple compute subnets and outbound type single zone"))
-		} else if numCompute == 1 && p.OutboundType == azure.NATGatewayMultiZoneOutboundType {
+		} else if effectiveCompute == 1 && p.OutboundType == azure.NATGatewayMultiZoneOutboundType {
 			allErrs = append(allErrs, field.Invalid(fldPath.Child("outboundType"), p.OutboundType, "cannot have one compute subnet and outbound type multi zone"))
 		}
 	}
