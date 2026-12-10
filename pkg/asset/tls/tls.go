@@ -4,6 +4,7 @@ import (
 	"crypto"
 	"crypto/ecdsa"
 	"crypto/elliptic"
+	"crypto/mldsa"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/sha1"
@@ -152,6 +153,24 @@ func PrivateKey() (*rsa.PrivateKey, error) {
 
 // SelfSignedCertificate creates a self signed certificate
 func SelfSignedCertificate(cfg *CertCfg, key crypto.Signer) (*x509.Certificate, error) {
+	// verifies that the CN and/or OU for the cert is set
+	if len(cfg.Subject.CommonName) == 0 || len(cfg.Subject.OrganizationalUnit) == 0 {
+		return nil, errors.Errorf("certification's subject is not set, or invalid")
+	}
+	return selfSign(cfg, key)
+}
+
+// selfSignedCertificateWithCN creates a self-signed certificate like
+// SelfSignedCertificate, but only requires a common name. This matches
+// library-go, whose path it stands in for when library-go can't handle the key.
+func selfSignedCertificateWithCN(cfg *CertCfg, key crypto.Signer) (*x509.Certificate, error) {
+	if len(cfg.Subject.CommonName) == 0 {
+		return nil, errors.Errorf("certificate subject common name is not set")
+	}
+	return selfSign(cfg, key)
+}
+
+func selfSign(cfg *CertCfg, key crypto.Signer) (*x509.Certificate, error) {
 	serial, err := rand.Int(rand.Reader, new(big.Int).SetInt64(math.MaxInt64))
 	if err != nil {
 		return nil, err
@@ -164,10 +183,6 @@ func SelfSignedCertificate(cfg *CertCfg, key crypto.Signer) (*x509.Certificate, 
 		NotBefore:             time.Now(),
 		SerialNumber:          serial,
 		Subject:               cfg.Subject,
-	}
-	// verifies that the CN and/or OU for the cert is set
-	if len(cfg.Subject.CommonName) == 0 || len(cfg.Subject.OrganizationalUnit) == 0 {
-		return nil, errors.Errorf("certification's subject is not set, or invalid")
 	}
 	pub := key.Public()
 	cert.SubjectKeyId, err = generateSubjectKeyID(pub)
@@ -232,8 +247,10 @@ func generateSubjectKeyID(pub crypto.PublicKey) ([]byte, error) {
 		}
 	case *ecdsa.PublicKey:
 		publicKeyBytes = elliptic.Marshal(pub.Curve, pub.X, pub.Y)
+	case *mldsa.PublicKey:
+		publicKeyBytes = pub.Bytes()
 	default:
-		return nil, errors.New("only RSA and ECDSA public keys supported")
+		return nil, errors.New("only RSA, ECDSA and ML-DSA public keys supported")
 	}
 
 	hash := sha1.Sum(publicKeyBytes)
@@ -291,20 +308,29 @@ func GenerateSelfSignedCertificate(cfg *CertCfg, params PrivateKeyParams) (crypt
 		return nil, nil, errors.Wrap(err, "failed to generate private key")
 	}
 
-	// Set KeyUsage based on algorithm — ECDSA keys cannot perform key encipherment
-	adjustedCfg := *cfg
-	baseUsage := keyUsageForAlgorithm(params.Algorithm)
-	if cfg.IsCA {
-		adjustedCfg.KeyUsages = baseUsage | x509.KeyUsageCertSign
-	} else {
-		adjustedCfg.KeyUsages = baseUsage
-	}
-
-	crt, err := SelfSignedCertificate(&adjustedCfg, key.(crypto.Signer))
+	// ECDSA keys cannot perform key encipherment
+	crt, err := selfSignedCertificateForKey(cfg, key.(crypto.Signer), keyUsageForAlgorithm(params.Algorithm), SelfSignedCertificate)
 	if err != nil {
-		return nil, nil, errors.Wrap(err, "failed to create self-signed certificate")
+		return nil, nil, err
 	}
 	return key, crt, nil
+}
+
+// selfSignedCertificateForKey self-signs a certificate for key with sign,
+// replacing cfg.KeyUsages with baseUsage (plus CertSign for CAs).
+func selfSignedCertificateForKey(cfg *CertCfg, key crypto.Signer, baseUsage x509.KeyUsage,
+	sign func(*CertCfg, crypto.Signer) (*x509.Certificate, error)) (*x509.Certificate, error) {
+	adjustedCfg := *cfg
+	adjustedCfg.KeyUsages = baseUsage
+	if cfg.IsCA {
+		adjustedCfg.KeyUsages |= x509.KeyUsageCertSign
+	}
+
+	crt, err := sign(&adjustedCfg, key)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to create self-signed certificate")
+	}
+	return crt, nil
 }
 
 // hasShortCertRotationEnabled returns true if ShortCertRotation featuregate is enabled.

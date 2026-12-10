@@ -64,7 +64,7 @@ func (a *IRICertKey) Generate(ctx context.Context, dependencies asset.Parents) e
 		"::1",
 	}
 
-	if !pkiCfg.ConfigurablePKIEnabled {
+	if !pkiCfg.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:      pkix.Name{CommonName: "system:internal-release-image"},
 			KeyUsages:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,
@@ -88,7 +88,7 @@ func (a *IRICertKey) Generate(ctx context.Context, dependencies asset.Parents) e
 		return a.SignedCertKey.Generate(ctx, cfg, ca, "internal-release-image", DoNotAppendParent, nil)
 	}
 
-	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServing, "installer.internal-release-image-serving")
+	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServer, "installer.internal-release-image-serving")
 	if err != nil {
 		return err
 	}
@@ -96,7 +96,7 @@ func (a *IRICertKey) Generate(ctx context.Context, dependencies asset.Parents) e
 		Subject:      pkix.Name{CommonName: "system:internal-release-image"},
 		ExtKeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
 		Validity:     ValidityTenYears(),
-		CertType:     libpki.CertificateTypeServing,
+		CertType:     libpki.CertificateTypeServer,
 	}
 	cfg.IPAddresses = []net.IP{}
 	cfg.DNSNames = []string{

@@ -2,6 +2,7 @@ package tls
 
 import (
 	"context"
+	"crypto"
 	"fmt"
 
 	"github.com/openshift/installer/pkg/asset"
@@ -28,8 +29,12 @@ func (k *KeyPair) Generate(_ context.Context, filenameBase string) error {
 	if err != nil {
 		return fmt.Errorf("failed to generate private key: %w", err)
 	}
+	return k.generateFromKey(filenameBase, key)
+}
 
-	pubkeyData, err := PublicKeyToPem(&key.PublicKey)
+// generateFromKey stores the PEM-encoded private and public halves of key.
+func (k *KeyPair) generateFromKey(filenameBase string, key crypto.Signer) error {
+	pubkeyData, err := PublicKeyToPem(key.Public())
 	if err != nil {
 		return fmt.Errorf("failed to get public key data from private key: %w", err)
 	}

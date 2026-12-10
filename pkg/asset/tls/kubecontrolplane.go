@@ -28,7 +28,7 @@ func (c *KubeControlPlaneSignerCertKey) Generate(ctx context.Context, parents as
 	installConfig := &installconfig.InstallConfig{}
 	parents.Get(signerKeyParams, installConfig)
 
-	if !signerKeyParams.ConfigurablePKIEnabled {
+	if !signerKeyParams.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:   pkix.Name{CommonName: "kube-control-plane-signer", OrganizationalUnit: []string{"openshift"}},
 			KeyUsages: x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
@@ -111,7 +111,7 @@ func (a *KubeControlPlaneKubeControllerManagerClientCertKey) Generate(ctx contex
 	pkiCfg := &SignerKeyParams{}
 	dependencies.Get(ca, installConfig, pkiCfg)
 
-	if !pkiCfg.ConfigurablePKIEnabled {
+	if !pkiCfg.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:      pkix.Name{CommonName: "system:admin", Organization: []string{"system:masters"}},
 			KeyUsages:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,
@@ -162,7 +162,7 @@ func (a *KubeControlPlaneKubeSchedulerClientCertKey) Generate(ctx context.Contex
 	pkiCfg := &SignerKeyParams{}
 	dependencies.Get(ca, installConfig, pkiCfg)
 
-	if !pkiCfg.ConfigurablePKIEnabled {
+	if !pkiCfg.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:      pkix.Name{CommonName: "system:admin", Organization: []string{"system:masters"}},
 			KeyUsages:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,

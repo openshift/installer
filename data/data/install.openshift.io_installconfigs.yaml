@@ -9456,6 +9456,14 @@ spec:
                     type: array
                 type: object
             type: object
+          pqc:
+            default: true
+            description: |-
+              PQC enables post-quantum cryptography for the cluster PKI. When enabled,
+              the installer generates ML-DSA keys for its certificate authorities, the
+              certificates they sign, and the service account signing key.
+              Cannot be combined with pki.
+            type: boolean
           proxy:
             description: |-
               Proxy defines the proxy settings for the cluster.

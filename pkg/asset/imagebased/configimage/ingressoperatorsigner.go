@@ -51,7 +51,7 @@ func (a *IngressOperatorSignerCertKey) Generate(ctx context.Context, dependencie
 	pkiCfg := &tls.SignerKeyParams{}
 	dependencies.Get(installConfig, pkiCfg)
 
-	if !pkiCfg.ConfigurablePKIEnabled {
+	if !pkiCfg.KeyGenEnabled() {
 		cfg := &tls.CertCfg{
 			Subject:   pkix.Name{CommonName: signerName},
 			KeyUsages: x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,

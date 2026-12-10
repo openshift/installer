@@ -34,7 +34,7 @@ func (a *JournalCertKey) Generate(ctx context.Context, dependencies asset.Parent
 	pkiCfg := &SignerKeyParams{}
 	dependencies.Get(ca, pkiCfg)
 
-	if !pkiCfg.ConfigurablePKIEnabled {
+	if !pkiCfg.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:      pkix.Name{CommonName: "journal-gatewayd", Organization: []string{"OpenShift Bootstrap"}},
 			KeyUsages:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,

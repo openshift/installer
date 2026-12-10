@@ -3,6 +3,7 @@ package tls
 import (
 	"crypto"
 	"crypto/ecdsa"
+	"crypto/mldsa"
 	"crypto/rsa"
 	"crypto/x509"
 	"encoding/pem"
@@ -46,23 +47,29 @@ func CSRToPem(cert *x509.CertificateRequest) []byte {
 	return certInPem
 }
 
-// PublicKeyToPem converts an rsa.PublicKey object to pem string
-func PublicKeyToPem(key *rsa.PublicKey) ([]byte, error) {
+// PublicKeyToPem converts a public key to a PKIX PEM string.
+func PublicKeyToPem(key crypto.PublicKey) ([]byte, error) {
 	keyInBytes, err := x509.MarshalPKIXPublicKey(key)
 	if err != nil {
 		logrus.Debugf("Failed to marshal PKIX public key: %s", err)
 		return nil, errors.Wrap(err, "failed to MarshalPKIXPublicKey")
 	}
+	// RSA keys keep the "RSA PUBLIC KEY" label they have always been written
+	// with, even though the bytes are PKIX, so existing output is unchanged.
+	blockType := "PUBLIC KEY"
+	if _, ok := key.(*rsa.PublicKey); ok {
+		blockType = "RSA PUBLIC KEY"
+	}
 	keyinPem := pem.EncodeToMemory(
 		&pem.Block{
-			Type:  "RSA PUBLIC KEY",
+			Type:  blockType,
 			Bytes: keyInBytes,
 		},
 	)
 	return keyinPem, nil
 }
 
-// PemToPrivateKey converts a PEM data block to a private key (RSA or ECDSA).
+// PemToPrivateKey converts a PEM data block to a private key (RSA, ECDSA or ML-DSA).
 // It iterates through all PEM blocks to tolerate non-key blocks such as
 // EC PARAMETERS that OpenSSL may prepend to EC private keys.
 func PemToPrivateKey(data []byte) (crypto.PrivateKey, error) {
@@ -97,7 +104,7 @@ func PemToPrivateKey(data []byte) (crypto.PrivateKey, error) {
 				continue
 			}
 			switch key.(type) {
-			case *rsa.PrivateKey, *ecdsa.PrivateKey:
+			case *rsa.PrivateKey, *ecdsa.PrivateKey, *mldsa.PrivateKey:
 				return key, nil
 			default:
 				return nil, fmt.Errorf("unsupported PKCS#8 key type: %T", key)

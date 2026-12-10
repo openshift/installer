@@ -31,7 +31,7 @@ func (c *KubeAPIServerToKubeletSignerCertKey) Generate(ctx context.Context, pare
 	installConfig := &installconfig.InstallConfig{}
 	parents.Get(signerKeyParams, installConfig)
 
-	if !signerKeyParams.ConfigurablePKIEnabled {
+	if !signerKeyParams.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:   pkix.Name{CommonName: "kube-apiserver-to-kubelet-signer", OrganizationalUnit: []string{"openshift"}},
 			KeyUsages: x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
@@ -111,7 +111,7 @@ func (a *KubeAPIServerToKubeletClientCertKey) Generate(ctx context.Context, depe
 	pkiCfg := &SignerKeyParams{}
 	dependencies.Get(ca, installConfig, pkiCfg)
 
-	if !pkiCfg.ConfigurablePKIEnabled {
+	if !pkiCfg.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:      pkix.Name{CommonName: "system:kube-apiserver", Organization: []string{"kube-master"}},
 			KeyUsages:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,
@@ -161,7 +161,7 @@ func (c *KubeAPIServerLocalhostSignerCertKey) Generate(ctx context.Context, pare
 	signerKeyParams := &SignerKeyParams{}
 	parents.Get(signerKeyParams)
 
-	if !signerKeyParams.ConfigurablePKIEnabled {
+	if !signerKeyParams.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:   pkix.Name{CommonName: "kube-apiserver-localhost-signer", OrganizationalUnit: []string{"openshift"}},
 			KeyUsages: x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
@@ -246,7 +246,7 @@ func (a *KubeAPIServerLocalhostServerCertKey) Generate(ctx context.Context, depe
 	pkiCfg := &SignerKeyParams{}
 	dependencies.Get(ca, installConfig, pkiCfg)
 
-	if !pkiCfg.ConfigurablePKIEnabled {
+	if !pkiCfg.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:      pkix.Name{CommonName: "system:kube-apiserver", Organization: []string{"kube-master"}},
 			KeyUsages:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,
@@ -260,7 +260,7 @@ func (a *KubeAPIServerLocalhostServerCertKey) Generate(ctx context.Context, depe
 		return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-localhost-server", AppendParent, nil)
 	}
 
-	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServing, "kube-apiserver.localhost-serving")
+	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServer, "kube-apiserver.localhost-serving")
 	if err != nil {
 		return err
 	}
@@ -272,7 +272,7 @@ func (a *KubeAPIServerLocalhostServerCertKey) Generate(ctx context.Context, depe
 			"localhost",
 		},
 		IPAddresses: []net.IP{net.ParseIP("127.0.0.1"), net.ParseIP("::1")},
-		CertType:    libpki.CertificateTypeServing,
+		CertType:    libpki.CertificateTypeServer,
 	}
 	return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-localhost-server", AppendParent, keyGen)
 }
@@ -304,7 +304,7 @@ func (c *KubeAPIServerServiceNetworkSignerCertKey) Generate(ctx context.Context,
 	signerKeyParams := &SignerKeyParams{}
 	parents.Get(signerKeyParams)
 
-	if !signerKeyParams.ConfigurablePKIEnabled {
+	if !signerKeyParams.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:   pkix.Name{CommonName: "kube-apiserver-service-network-signer", OrganizationalUnit: []string{"openshift"}},
 			KeyUsages: x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
@@ -393,7 +393,7 @@ func (a *KubeAPIServerServiceNetworkServerCertKey) Generate(ctx context.Context,
 		return errors.Wrap(err, "failed to get service address for kube-apiserver from InstallConfig")
 	}
 
-	if !pkiCfg.ConfigurablePKIEnabled {
+	if !pkiCfg.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:      pkix.Name{CommonName: "system:kube-apiserver", Organization: []string{"kube-master"}},
 			KeyUsages:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,
@@ -412,7 +412,7 @@ func (a *KubeAPIServerServiceNetworkServerCertKey) Generate(ctx context.Context,
 		return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-service-network-server", AppendParent, nil)
 	}
 
-	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServing, "kube-apiserver.service-network-serving")
+	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServer, "kube-apiserver.service-network-serving")
 	if err != nil {
 		return err
 	}
@@ -429,7 +429,7 @@ func (a *KubeAPIServerServiceNetworkServerCertKey) Generate(ctx context.Context,
 			"openshift.default.svc.cluster.local",
 		},
 		IPAddresses: []net.IP{net.ParseIP(serviceAddress)},
-		CertType:    libpki.CertificateTypeServing,
+		CertType:    libpki.CertificateTypeServer,
 	}
 	return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-service-network-server", AppendParent, keyGen)
 }
@@ -461,7 +461,7 @@ func (c *KubeAPIServerLBSignerCertKey) Generate(ctx context.Context, parents ass
 	signerKeyParams := &SignerKeyParams{}
 	parents.Get(signerKeyParams)
 
-	if !signerKeyParams.ConfigurablePKIEnabled {
+	if !signerKeyParams.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:   pkix.Name{CommonName: "kube-apiserver-lb-signer", OrganizationalUnit: []string{"openshift"}},
 			KeyUsages: x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
@@ -546,7 +546,7 @@ func (a *KubeAPIServerExternalLBServerCertKey) Generate(ctx context.Context, dep
 	pkiCfg := &SignerKeyParams{}
 	dependencies.Get(ca, installConfig, pkiCfg)
 
-	if !pkiCfg.ConfigurablePKIEnabled {
+	if !pkiCfg.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:      pkix.Name{CommonName: "system:kube-apiserver", Organization: []string{"kube-master"}},
 			KeyUsages:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,
@@ -559,7 +559,7 @@ func (a *KubeAPIServerExternalLBServerCertKey) Generate(ctx context.Context, dep
 		return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-lb-server", AppendParent, nil)
 	}
 
-	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServing, "kube-apiserver.external-loadbalancer-serving")
+	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServer, "kube-apiserver.external-loadbalancer-serving")
 	if err != nil {
 		return err
 	}
@@ -570,7 +570,7 @@ func (a *KubeAPIServerExternalLBServerCertKey) Generate(ctx context.Context, dep
 		DNSNames: []string{
 			apiAddress(installConfig.Config),
 		},
-		CertType: libpki.CertificateTypeServing,
+		CertType: libpki.CertificateTypeServer,
 	}
 	return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-lb-server", AppendParent, keyGen)
 }
@@ -603,7 +603,7 @@ func (a *KubeAPIServerInternalLBServerCertKey) Generate(ctx context.Context, dep
 	pkiCfg := &SignerKeyParams{}
 	dependencies.Get(ca, installConfig, pkiCfg)
 
-	if !pkiCfg.ConfigurablePKIEnabled {
+	if !pkiCfg.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:      pkix.Name{CommonName: "system:kube-apiserver", Organization: []string{"kube-master"}},
 			KeyUsages:    x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,
@@ -616,7 +616,7 @@ func (a *KubeAPIServerInternalLBServerCertKey) Generate(ctx context.Context, dep
 		return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-internal-lb-server", AppendParent, nil)
 	}
 
-	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServing, "kube-apiserver.internal-loadbalancer-serving")
+	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServer, "kube-apiserver.internal-loadbalancer-serving")
 	if err != nil {
 		return err
 	}
@@ -627,7 +627,7 @@ func (a *KubeAPIServerInternalLBServerCertKey) Generate(ctx context.Context, dep
 		DNSNames: []string{
 			internalAPIAddress(installConfig.Config),
 		},
-		CertType: libpki.CertificateTypeServing,
+		CertType: libpki.CertificateTypeServer,
 	}
 	return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-internal-lb-server", AppendParent, keyGen)
 }

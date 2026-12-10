@@ -39,7 +39,7 @@ func (c *RootCA) Generate(ctx context.Context, parents asset.Parents) error {
 	signerKeyParams := &SignerKeyParams{}
 	parents.Get(signerKeyParams)
 
-	if !signerKeyParams.ConfigurablePKIEnabled {
+	if !signerKeyParams.KeyGenEnabled() {
 		cfg := &CertCfg{
 			Subject:   pkix.Name{CommonName: "root-ca", OrganizationalUnit: []string{"openshift"}},
 			KeyUsages: x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
