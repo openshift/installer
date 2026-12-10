@@ -615,12 +615,22 @@ func (s *Service) createOrGetRegionalForwardingRule(ctx context.Context, lbname 
 	ports = append(ports, "22623")
 	spec.Ports = ports
 	spec.PortRange = ""
+	// An INTERNAL forwarding rule has to name a subnet whenever its network is in
+	// custom subnet mode, which is what CAPG expects of a shared VPC network, so the
+	// subnet is set for shared VPC clusters too. The network is only set for a shared
+	// VPC, where it lives in the host project and cannot be inferred from the service
+	// project.
 	subnet, err := s.getSubnet(ctx)
 	if err != nil {
 		log.Error(err, "Error getting subnet for regional forwardingrule")
 		return nil, err
 	}
 	spec.Subnetwork = subnet.SelfLink
+	if s.scope.IsSharedVpc() {
+		if network := s.scope.Network(); network.SelfLink != nil {
+			spec.Network = *network.SelfLink
+		}
+	}
 	spec.IPAddress = addr.SelfLink
 
 	key := meta.RegionalKey(spec.Name, s.scope.Region())

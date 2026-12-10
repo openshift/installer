@@ -1,5 +1,35 @@
 # Changes
 
+## [2.27.1](https://github.com/googleapis/gax-go/compare/v2.27.0...v2.27.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* augment path validator to disallow within path segments ([#574](https://github.com/googleapis/gax-go/issues/574)) ([04b3326](https://github.com/googleapis/gax-go/commit/04b33264764e39de1cf4cdd14a3d3e83b2d1523e))
+* **v2/apierror:** parse HTTP error details independently and fall back to Body ([#578](https://github.com/googleapis/gax-go/issues/578)) ([fababcd](https://github.com/googleapis/gax-go/commit/fababcd2f7a76d0b5e96e0a5f7ee2276271f0e2c))
+
+## [2.27.0](https://github.com/googleapis/gax-go/compare/v2.26.2...v2.27.0) (2026-10-21)
+
+
+### Features
+
+* add a path expression helper ([#568](https://github.com/googleapis/gax-go/issues/568)) ([7d7373f](https://github.com/googleapis/gax-go/commit/7d7373f69b2a10796449f9ef1971ebea643c0c3a))
+
+## [2.26.2](https://github.com/googleapis/gax-go/compare/v2.26.1...v2.26.2) (2026-09-26)
+
+
+### Bug Fixes
+
+* **o11y:** name client request spans as {Service}.{Method} ([#560](https://github.com/googleapis/gax-go/issues/560)) ([1a022c8](https://github.com/googleapis/gax-go/commit/1a022c86141e8e02574dfdfbc979cc95111411e0))
+
+## [2.26.1](https://github.com/googleapis/gax-go/compare/v2.26.0...v2.26.1) (2026-09-26)
+
+
+### Bug Fixes
+
+* correct 1.27 protojson handling ([#558](https://github.com/googleapis/gax-go/issues/558)) ([c1e035d](https://github.com/googleapis/gax-go/commit/c1e035db278d4e60f22da30e5b4772788dd76b20))
+* **o11y:** remove deprioritized gcp.resource.destination.id span attribute ([#559](https://github.com/googleapis/gax-go/issues/559)) ([a6f48a2](https://github.com/googleapis/gax-go/commit/a6f48a2061f4cd09cd54054032a2200d519d0283))
+
 ## [2.26.0](https://github.com/googleapis/gax-go/compare/v2.25.0...v2.26.0) (2026-09-22)
 
 
