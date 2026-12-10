@@ -388,3 +388,68 @@ func TestValidateUserLabels(t *testing.T) {
 		})
 	}
 }
+
+func TestValidateUserTags(t *testing.T) {
+	fieldPath := "spec.platform.gcp.userTags"
+	cases := []struct {
+		name        string
+		userTags    []gcp.UserTag
+		expectedErr string
+	}{
+		{
+			name:        "userTags not configured",
+			userTags:    nil,
+			expectedErr: "[]",
+		},
+		{
+			name: "userTags configured with unique parentID and key",
+			userTags: []gcp.UserTag{
+				{ParentID: "openshift", Key: "key1", Value: "value1"},
+				{ParentID: "openshift", Key: "key2", Value: "value2"},
+			},
+			expectedErr: "[]",
+		},
+		{
+			name: "same key configured under different parents",
+			userTags: []gcp.UserTag{
+				{ParentID: "openshift", Key: "key1", Value: "value1"},
+				{ParentID: "openshift-2", Key: "key1", Value: "value1"},
+			},
+			expectedErr: `[spec.platform.gcp.userTags: Duplicate value: "key1"]`,
+		},
+		{
+			name: "same parentID and key configured with different values",
+			userTags: []gcp.UserTag{
+				{ParentID: "openshift", Key: "env", Value: "staging"},
+				{ParentID: "openshift", Key: "env", Value: "production"},
+			},
+			expectedErr: `[spec.platform.gcp.userTags: Duplicate value: "env"]`,
+		},
+		{
+			name: "identical entry configured twice",
+			userTags: []gcp.UserTag{
+				{ParentID: "openshift", Key: "env", Value: "staging"},
+				{ParentID: "openshift", Key: "env", Value: "staging"},
+			},
+			expectedErr: `[spec.platform.gcp.userTags: Duplicate value: "env"]`,
+		},
+		{
+			name: "multiple duplicate entries configured",
+			userTags: []gcp.UserTag{
+				{ParentID: "openshift", Key: "key1", Value: "value1"},
+				{ParentID: "openshift", Key: "key2", Value: "value2"},
+				{ParentID: "openshift", Key: "key1", Value: "value3"},
+				{ParentID: "openshift", Key: "key2", Value: "value4"},
+			},
+			expectedErr: `[spec.platform.gcp.userTags: Duplicate value: "key1" spec.platform.gcp.userTags: Duplicate value: "key2"]`,
+		},
+	}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			err := validateUserTags(tt.userTags, field.NewPath(fieldPath))
+			if fmt.Sprintf("%v", err) != tt.expectedErr {
+				t.Errorf("Got: %+v Want: %+v", err, tt.expectedErr)
+			}
+		})
+	}
+}
