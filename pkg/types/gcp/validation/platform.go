@@ -130,6 +130,9 @@ func ValidatePlatform(p *gcp.Platform, fldPath *field.Path, ic *types.InstallCon
 	// check if configured userLabels are valid.
 	allErrs = append(allErrs, validateUserLabels(p.UserLabels, fldPath.Child("userLabels"))...)
 
+	// check if configured userTags are valid.
+	allErrs = append(allErrs, validateUserTags(p.UserTags, fldPath.Child("userTags"))...)
+
 	customDNSEnabled := p.UserProvisionedDNS == dns.UserProvisionedDNSEnabled
 	customEndpointEnabled := p.Endpoint != nil
 	if customDNSEnabled && customEndpointEnabled {
@@ -173,6 +176,33 @@ func validateUserLabels(labels []gcp.UserLabel, fldPath *field.Path) field.Error
 		}
 	}
 	return allErrs
+}
+
+// validateUserTags verifies that each configured UserTag has a unique
+// key. A tag key can be bound to a resource only once, so duplicate
+// entries are a configuration error, which would otherwise
+// be resolved silently by the last entry winning.
+func validateUserTags(tags []gcp.UserTag, fldPath *field.Path) field.ErrorList {
+	allErrs := field.ErrorList{}
+	for _, tag := range FindRepeatedTagKeys(tags) {
+		allErrs = append(allErrs, field.Duplicate(fldPath, tag))
+	}
+	return allErrs
+}
+
+// FindRepeatedTagKeys returns the list of keys which are
+// configured more than once in the userTags list.
+func FindRepeatedTagKeys(userTags []gcp.UserTag) []string {
+	dupTags := make([]string, 0)
+	seen := sets.New[string]()
+	for _, tag := range userTags {
+		if seen.Has(tag.Key) {
+			dupTags = append(dupTags, tag.Key)
+			continue
+		}
+		seen.Insert(tag.Key)
+	}
+	return dupTags
 }
 
 // validateLabel checks the following to ensure that the label configured is acceptable.

@@ -105,6 +105,9 @@ var (
 		"openshift/key50/value50": {key: "tagKeys/0004322107", value: "tagValues/0083960428"},
 		"openshift/key51/value51": {key: "tagKeys/0070391549", value: "tagValues/0027514043"},
 		"openshift/key51/value52": {key: "tagKeys/0070391542", value: "tagValues/0227514043"},
+		// Same key short name under a different parent resolves to a distinct
+		// tagKeys ID, used by the "same key configured under different parents" case.
+		"openshift-2/key3/value3": {key: "tagKeys/0051315428", value: "tagValues/0051662049"},
 	}
 )
 
@@ -192,6 +195,24 @@ func TestGetUserTags(t *testing.T) {
 			userTags:      testTags[5:10],
 			processedTags: nil,
 			expectedError: `found duplicate tags, [openshift/key6/value6 openshift/key7/value7 openshift/key8/value8 openshift/key9/value9 openshift/key10/value10] tags already exist on dup-project project resource`,
+		},
+		{
+			name: "same parentID and key configured more than once",
+			userTags: []gcp.UserTag{
+				{ParentID: "openshift", Key: "key1", Value: "value1"},
+				{ParentID: "openshift", Key: "key1", Value: "value2"},
+			},
+			processedTags: nil,
+			expectedError: `found duplicate tag keys [key1] in user tags, each key must be unique`,
+		},
+		{
+			name: "same key configured under different parents",
+			userTags: []gcp.UserTag{
+				{ParentID: "openshift", Key: "key3", Value: "value3"},
+				{ParentID: "openshift-2", Key: "key3", Value: "value3"},
+			},
+			processedTags: nil,
+			expectedError: `found duplicate tag keys [key3] in user tags, each key must be unique`,
 		},
 		{
 			name:          "non-existent tags configured",
