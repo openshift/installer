@@ -282,6 +282,11 @@
           "release": "9.8.20261203-6",
           "project": "rhcos-cloud",
           "name": "rhcos-9-8-20261203-6-gcp-aarch64"
+        },
+        "kubevirt": {
+          "release": "9.8.20261108-0",
+          "image": "quay.io/openshift-release-dev/ocp-v4.0-art-dev:rhel-9.8-coreos-kubevirt",
+          "digest-ref": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:135ca295397a693530207359b66c0938a9d44f23c0ff8bb2fd9a140974319dbd"
         }
       },
       "rhel-coreos-extensions": {
@@ -537,7 +542,13 @@
           }
         }
       },
-      "images": {}
+      "images": {
+        "kubevirt": {
+          "release": "9.8.20261108-0",
+          "image": "quay.io/openshift-release-dev/ocp-v4.0-art-dev:rhel-9.8-coreos-kubevirt",
+          "digest-ref": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:44fcc7aa845f8c865b129d70c988e3ba344345fe43f7fde07d27b86a40465248"
+        }
+      }
     },
     "x86_64": {
       "artifacts": {
@@ -862,6 +873,11 @@
           "release": "9.8.20261203-6",
           "project": "rhcos-cloud",
           "name": "rhcos-9-8-20261203-6-gcp-x86-64"
+        },
+        "kubevirt": {
+          "release": "9.8.20261108-0",
+          "image": "quay.io/openshift-release-dev/ocp-v4.0-art-dev:rhel-9.8-coreos-kubevirt",
+          "digest-ref": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:8a037e3af2ba83132d62e110027210c891556eba7416aa65e1d395b9fd767c12"
         }
       },
       "rhel-coreos-extensions": {
