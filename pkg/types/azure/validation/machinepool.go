@@ -298,9 +298,14 @@ func validateSecurityProfile(p *azure.MachinePool, cloudName azure.CloudEnvironm
 		if p.OSDisk.SecurityProfile == nil {
 			return errs
 		}
-		// securityProfile is set without settings. Require settings instead of
-		// dereferencing the nil pointer below (empty securityProfile or
-		// diskEncryptionSet-only previously panicked).
+		// securityProfile is set without settings. Avoid nil-dereferencing
+		// settings below (empty securityProfile or diskEncryptionSet-only
+		// previously panicked). On Azure Stack, settings.securityType is
+		// unsupported, so ask the user to remove securityProfile instead.
+		if cloudName == azure.StackCloud {
+			return append(errs, field.Forbidden(fieldPath.Child("osDisk").Child("securityProfile"),
+				fmt.Sprintf("osDisk.securityProfile must be removed; security profiles are not supported on %s", azure.StackCloud)))
+		}
 		return append(errs, field.Required(fieldPath.Child("settings"),
 			fmt.Sprintf("settings with securityType %s should be set when osDisk.securityProfile is defined",
 				azure.SecurityTypesConfidentialVM)))

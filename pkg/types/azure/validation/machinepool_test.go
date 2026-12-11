@@ -771,7 +771,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.settings: Required value: settings with securityType ConfidentialVM should be set when osDisk.securityProfile is defined$`,
+			expected: `^test-path.osDisk.securityProfile: Forbidden: osDisk.securityProfile must be removed; security profiles are not supported on AzureStackCloud$`,
 		},
 		{
 			name:          "securityType set to ConfidentialVM and platform to AzureStackCloud",
