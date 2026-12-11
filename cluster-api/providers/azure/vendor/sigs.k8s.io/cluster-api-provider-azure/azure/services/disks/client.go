@@ -18,8 +18,10 @@ package disks
 
 import (
 	"context"
+	"strings"
 	"time"
 
+	"github.com/Azure/azure-sdk-for-go/sdk/azcore/arm"
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/runtime"
 	"github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/compute/armcompute/v5"
 	"github.com/pkg/errors"
@@ -37,7 +39,7 @@ type azureClient struct {
 
 // newClient creates a new disks client from an authorizer.
 func newClient(auth azure.Authorizer, apiCallTimeout time.Duration) (*azureClient, error) {
-	opts, err := azure.ARMClientOptionsForAuth(auth)
+	opts, err := clientOptions(auth)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create disks client options")
 	}
@@ -46,6 +48,17 @@ func newClient(auth azure.Authorizer, apiCallTimeout time.Duration) (*azureClien
 		return nil, errors.Wrap(err, "failed to create armcompute client factory")
 	}
 	return &azureClient{factory.NewDisksClient(), apiCallTimeout}, nil
+}
+
+func clientOptions(auth azure.Authorizer) (*arm.ClientOptions, error) {
+	opts, err := azure.ARMClientOptionsForAuth(auth)
+	if err != nil {
+		return nil, err
+	}
+	if strings.EqualFold(auth.CloudEnvironment(), azure.AzureStackCloudName) {
+		opts.APIVersion = "2018-06-01"
+	}
+	return opts, nil
 }
 
 // DeleteAsync deletes a disk asynchronously. DeleteAsync sends a DELETE

@@ -230,6 +230,7 @@ type FluxConfiguration_STATUS struct {
 	Namespace                      *string                                   `json:"namespace,omitempty"`
 	OciRepository                  *OCIRepositoryDefinition_STATUS           `json:"ociRepository,omitempty"`
 	PropertyBag                    genruntime.PropertyBag                    `json:"$propertyBag,omitempty"`
+	ProvisioningState              *string                                   `json:"provisioningState,omitempty"`
 	ReconciliationWaitDuration     *string                                   `json:"reconciliationWaitDuration,omitempty"`
 	RepositoryPublicKey            *string                                   `json:"repositoryPublicKey,omitempty"`
 	Scope                          *string                                   `json:"scope,omitempty"`
@@ -239,6 +240,7 @@ type FluxConfiguration_STATUS struct {
 	StatusUpdatedAt                *string                                   `json:"statusUpdatedAt,omitempty"`
 	Statuses                       []ObjectStatusDefinition_STATUS           `json:"statuses,omitempty"`
 	Suspend                        *bool                                     `json:"suspend,omitempty"`
+	SystemData                     *SystemData_STATUS                        `json:"systemData,omitempty"`
 	Type                           *string                                   `json:"type,omitempty"`
 	WaitForReconciliation          *bool                                     `json:"waitForReconciliation,omitempty"`
 }

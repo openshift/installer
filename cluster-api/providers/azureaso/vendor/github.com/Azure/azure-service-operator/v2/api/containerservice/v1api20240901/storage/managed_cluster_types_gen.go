@@ -5,7 +5,6 @@ package storage
 
 import (
 	"context"
-	"fmt"
 	v20250301s "github.com/Azure/azure-service-operator/v2/api/containerservice/v1api20250301/storage"
 	v20250801s "github.com/Azure/azure-service-operator/v2/api/containerservice/v1api20250801/storage"
 	"github.com/Azure/azure-service-operator/v2/internal/genericarmclient"
@@ -56,22 +55,36 @@ var _ conversion.Convertible = &ManagedCluster{}
 
 // ConvertFrom populates our ManagedCluster from the provided hub ManagedCluster
 func (cluster *ManagedCluster) ConvertFrom(hub conversion.Hub) error {
-	source, ok := hub.(*v20250801s.ManagedCluster)
-	if !ok {
-		return fmt.Errorf("expected containerservice/v1api20250801/storage/ManagedCluster but received %T instead", hub)
+	// intermediate variable for conversion
+	var source v20250801s.ManagedCluster
+
+	err := source.ConvertFrom(hub)
+	if err != nil {
+		return eris.Wrap(err, "converting from hub to source")
 	}
 
-	return cluster.AssignProperties_From_ManagedCluster(source)
+	err = cluster.AssignProperties_From_ManagedCluster(&source)
+	if err != nil {
+		return eris.Wrap(err, "converting from source to cluster")
+	}
+
+	return nil
 }
 
 // ConvertTo populates the provided hub ManagedCluster from our ManagedCluster
 func (cluster *ManagedCluster) ConvertTo(hub conversion.Hub) error {
-	destination, ok := hub.(*v20250801s.ManagedCluster)
-	if !ok {
-		return fmt.Errorf("expected containerservice/v1api20250801/storage/ManagedCluster but received %T instead", hub)
+	// intermediate variable for conversion
+	var destination v20250801s.ManagedCluster
+	err := cluster.AssignProperties_To_ManagedCluster(&destination)
+	if err != nil {
+		return eris.Wrap(err, "converting to destination from cluster")
+	}
+	err = destination.ConvertTo(hub)
+	if err != nil {
+		return eris.Wrap(err, "converting from destination to hub")
 	}
 
-	return cluster.AssignProperties_To_ManagedCluster(destination)
+	return nil
 }
 
 var _ configmaps.Exporter = &ManagedCluster{}
@@ -3527,14 +3540,14 @@ func (location *ExtendedLocation_STATUS) AssignProperties_To_ExtendedLocation_ST
 // Storage version of v1api20240901.ManagedClusterAADProfile
 // For more details see [managed AAD on AKS](https://docs.microsoft.com/azure/aks/managed-aad).
 type ManagedClusterAADProfile struct {
-	AdminGroupObjectIDs []string               `json:"adminGroupObjectIDs,omitempty"`
-	ClientAppID         *string                `json:"clientAppID,omitempty"`
-	EnableAzureRBAC     *bool                  `json:"enableAzureRBAC,omitempty"`
-	Managed             *bool                  `json:"managed,omitempty"`
-	PropertyBag         genruntime.PropertyBag `json:"$propertyBag,omitempty"`
-	ServerAppID         *string                `json:"serverAppID,omitempty"`
-	ServerAppSecret     *string                `json:"serverAppSecret,omitempty"`
-	TenantID            *string                `json:"tenantID,omitempty"`
+	AdminGroupObjectIDs []string                    `json:"adminGroupObjectIDs,omitempty"`
+	ClientAppID         *string                     `json:"clientAppID,omitempty"`
+	EnableAzureRBAC     *bool                       `json:"enableAzureRBAC,omitempty"`
+	Managed             *bool                       `json:"managed,omitempty"`
+	PropertyBag         genruntime.PropertyBag      `json:"$propertyBag,omitempty"`
+	ServerAppID         *string                     `json:"serverAppID,omitempty"`
+	ServerAppSecret     *genruntime.SecretReference `json:"serverAppSecret,omitempty"`
+	TenantID            *string                     `json:"tenantID,omitempty"`
 }
 
 // AssignProperties_From_ManagedClusterAADProfile populates our ManagedClusterAADProfile from the provided source ManagedClusterAADProfile
@@ -3568,7 +3581,12 @@ func (profile *ManagedClusterAADProfile) AssignProperties_From_ManagedClusterAAD
 	profile.ServerAppID = genruntime.ClonePointerToString(source.ServerAppID)
 
 	// ServerAppSecret
-	profile.ServerAppSecret = genruntime.ClonePointerToString(source.ServerAppSecret)
+	if source.ServerAppSecret != nil {
+		serverAppSecret := source.ServerAppSecret.Copy()
+		profile.ServerAppSecret = &serverAppSecret
+	} else {
+		profile.ServerAppSecret = nil
+	}
 
 	// TenantID
 	profile.TenantID = genruntime.ClonePointerToString(source.TenantID)
@@ -3624,7 +3642,12 @@ func (profile *ManagedClusterAADProfile) AssignProperties_To_ManagedClusterAADPr
 	destination.ServerAppID = genruntime.ClonePointerToString(profile.ServerAppID)
 
 	// ServerAppSecret
-	destination.ServerAppSecret = genruntime.ClonePointerToString(profile.ServerAppSecret)
+	if profile.ServerAppSecret != nil {
+		serverAppSecret := profile.ServerAppSecret.Copy()
+		destination.ServerAppSecret = &serverAppSecret
+	} else {
+		destination.ServerAppSecret = nil
+	}
 
 	// TenantID
 	destination.TenantID = genruntime.ClonePointerToString(profile.TenantID)
@@ -3658,7 +3681,6 @@ type ManagedClusterAADProfile_STATUS struct {
 	Managed             *bool                  `json:"managed,omitempty"`
 	PropertyBag         genruntime.PropertyBag `json:"$propertyBag,omitempty"`
 	ServerAppID         *string                `json:"serverAppID,omitempty"`
-	ServerAppSecret     *string                `json:"serverAppSecret,omitempty"`
 	TenantID            *string                `json:"tenantID,omitempty"`
 }
 
@@ -3691,9 +3713,6 @@ func (profile *ManagedClusterAADProfile_STATUS) AssignProperties_From_ManagedClu
 
 	// ServerAppID
 	profile.ServerAppID = genruntime.ClonePointerToString(source.ServerAppID)
-
-	// ServerAppSecret
-	profile.ServerAppSecret = genruntime.ClonePointerToString(source.ServerAppSecret)
 
 	// TenantID
 	profile.TenantID = genruntime.ClonePointerToString(source.TenantID)
@@ -3747,9 +3766,6 @@ func (profile *ManagedClusterAADProfile_STATUS) AssignProperties_To_ManagedClust
 
 	// ServerAppID
 	destination.ServerAppID = genruntime.ClonePointerToString(profile.ServerAppID)
-
-	// ServerAppSecret
-	destination.ServerAppSecret = genruntime.ClonePointerToString(profile.ServerAppSecret)
 
 	// TenantID
 	destination.TenantID = genruntime.ClonePointerToString(profile.TenantID)

@@ -18,14 +18,16 @@ RoleAssignment: Resource
 │   ├── Owner: *genruntime.ArbitraryOwnerReference
 │   ├── PrincipalId: *string
 │   ├── PrincipalIdFromConfig: *genruntime.ConfigMapReference
-│   ├── PrincipalType: *Enum (5 values)
+│   ├── PrincipalType: *Enum (7 values)
+│   │   ├── "AgentServicePrincipal"
+│   │   ├── "AgentUser"
 │   │   ├── "Device"
 │   │   ├── "ForeignGroup"
 │   │   ├── "Group"
 │   │   ├── "ServicePrincipal"
 │   │   └── "User"
 │   └── RoleDefinitionReference: *genruntime.WellKnownResourceReference
-└── Status: Object (16 properties)
+└── Status: Object (17 properties)
     ├── Condition: *string
     ├── ConditionVersion: *string
     ├── Conditions: conditions.Condition[]
@@ -36,7 +38,9 @@ RoleAssignment: Resource
     ├── Id: *string
     ├── Name: *string
     ├── PrincipalId: *string
-    ├── PrincipalType: *Enum (5 values)
+    ├── PrincipalType: *Enum (7 values)
+    │   ├── "AgentServicePrincipal"
+    │   ├── "AgentUser"
     │   ├── "Device"
     │   ├── "ForeignGroup"
     │   ├── "Group"
@@ -44,6 +48,21 @@ RoleAssignment: Resource
     │   └── "User"
     ├── RoleDefinitionId: *string
     ├── Scope: *string
+    ├── SystemData: *Object (6 properties)
+    │   ├── CreatedAt: *string
+    │   ├── CreatedBy: *string
+    │   ├── CreatedByType: *Enum (4 values)
+    │   │   ├── "Application"
+    │   │   ├── "Key"
+    │   │   ├── "ManagedIdentity"
+    │   │   └── "User"
+    │   ├── LastModifiedAt: *string
+    │   ├── LastModifiedBy: *string
+    │   └── LastModifiedByType: *Enum (4 values)
+    │       ├── "Application"
+    │       ├── "Key"
+    │       ├── "ManagedIdentity"
+    │       └── "User"
     ├── Type: *string
     ├── UpdatedBy: *string
     └── UpdatedOn: *string

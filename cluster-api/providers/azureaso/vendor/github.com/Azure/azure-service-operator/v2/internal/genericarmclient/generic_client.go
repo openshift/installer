@@ -19,6 +19,7 @@ import (
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/runtime"
 	"github.com/rotisserie/eris"
 
+	"github.com/Azure/azure-service-operator/v2/internal/httpclient"
 	"github.com/Azure/azure-service-operator/v2/internal/metrics"
 	"github.com/Azure/azure-service-operator/v2/internal/version"
 )
@@ -26,6 +27,7 @@ import (
 const (
 	CreatePollerID = "GenericClient.CreateOrUpdateByID"
 	DeletePollerID = "GenericClient.DeleteByID"
+	ActionPollerID = "GenericClient.PostActionByID"
 )
 
 // NOTE: All of these methods (and types) were adapted from
@@ -33,10 +35,12 @@ const (
 // which was then moved to here: https://github.com/Azure/azure-sdk-for-go/blob/main/sdk/resourcemanager/resources/armresources/client.go
 
 type GenericClient struct {
-	endpoint string
-	pl       runtime.Pipeline
-	creds    azcore.TokenCredential
-	opts     *arm.ClientOptions
+	endpoint   string
+	pl         runtime.Pipeline
+	creds      azcore.TokenCredential
+	opts       *arm.ClientOptions
+	userAgent  string
+	httpClient *http.Client
 }
 
 // TODO: Need to do retryAfter detection in each call?
@@ -62,6 +66,11 @@ func NewGenericClient(
 		return nil, eris.New("provided cloud missing resourceManager.Endpoint entry")
 	}
 
+	allowed, err := httpclient.NewOrigin(rmConfig.Endpoint)
+	if err != nil {
+		return nil, eris.Wrap(err, "invalid Resource Manager endpoint")
+	}
+
 	if options == nil {
 		options = &GenericClientOptions{}
 	}
@@ -78,6 +87,7 @@ func NewGenericClient(
 				MaxRetries: -1, // Have to use a value less than 0 means no retries (0 does NOT, 0 gets you 3...)
 			},
 			PerCallPolicies: []policy.Policy{
+				newDestinationPolicy(allowed),
 				NewUserAgentPolicy(ua),
 			},
 		},
@@ -90,11 +100,11 @@ func NewGenericClient(
 	// We assign this HTTPClient like this because if we actually set it to nil, due to the way
 	// go interfaces wrap values, the subsequent if httpClient == nil check returns false (even though
 	// the value IN the interface IS nil).
-	if options.HTTPClient != nil {
-		opts.Transport = options.HTTPClient
-	} else {
-		opts.Transport = defaultHTTPClient
+	httpClient := options.HTTPClient
+	if httpClient == nil {
+		httpClient = defaultHTTPClient
 	}
+	opts.Transport = httpclient.NewRedirectGuardedClient(httpClient, allowed)
 
 	rpRegistrationPolicy, err := NewRPRegistrationPolicy(
 		creds,
@@ -114,10 +124,12 @@ func NewGenericClient(
 	}
 
 	return &GenericClient{
-		endpoint: rmConfig.Endpoint,
-		pl:       pipeline,
-		creds:    creds,
-		opts:     opts,
+		endpoint:   rmConfig.Endpoint,
+		pl:         pipeline,
+		creds:      creds,
+		opts:       opts,
+		userAgent:  ua,
+		httpClient: httpClient,
 	}, nil
 }
 
@@ -131,6 +143,25 @@ func (client *GenericClient) Creds() azcore.TokenCredential {
 // HTTP pipeline.
 func (client *GenericClient) ClientOptions() *arm.ClientOptions {
 	return client.opts
+}
+
+// DataPlaneClientOptions returns options for an Azure data-plane SDK client (e.g.
+// for Key Vault, storage, etc).
+// Cloud, retry, logging, telemetry, and user-agent settings match the ARM client.
+// The original HTTP client and its connection pool are shared without ARM-specific
+// policies or redirect restrictions. The transport must not be modified by callers.
+// Logging settings remain shared, including request and response body logging.
+func (client *GenericClient) DataPlaneClientOptions() policy.ClientOptions {
+	return policy.ClientOptions{
+		Cloud:     client.opts.Cloud,
+		Logging:   client.opts.Logging,
+		Retry:     client.opts.Retry,
+		Telemetry: client.opts.Telemetry,
+		Transport: client.httpClient,
+		PerCallPolicies: []policy.Policy{
+			NewUserAgentPolicy(client.userAgent),
+		},
+	}
 }
 
 func (client *GenericClient) BeginCreateOrUpdateByID(
@@ -204,6 +235,97 @@ func (client *GenericClient) createOrUpdateByIDCreateRequest(
 	req.Raw().URL.RawQuery = reqQP.Encode()
 	req.Raw().Header.Set("Accept", "application/json")
 	return req, runtime.MarshalAsJSON(req, resource)
+}
+
+// BeginPostActionByID invokes an action, such as start or stop, on the resource with the given ID.
+// Actions aren't properties of a resource, so they can't be expressed in a spec and are instead invoked by
+// resource extensions. Whether one succeeded is reported by the operation it returns rather than by the
+// resource, so the caller is given a poller to follow.
+// If the operation fails it returns the *CloudError error type.
+func (client *GenericClient) BeginPostActionByID(
+	ctx context.Context,
+	resourceID string,
+	action string,
+	apiVersion string,
+) (*PollerResponse[GenericActionResponse], error) {
+	// The linter doesn't realize that the response is closed by the runtime.Drain call below.
+	// Suppressing it as it is a false positive.
+	//nolint:bodyclose
+	resp, err := client.postActionByID(ctx, resourceID, action, apiVersion)
+	if err != nil {
+		return nil, err
+	}
+
+	result := PollerResponse[GenericActionResponse]{
+		RawResponse:  resp,
+		ID:           ActionPollerID,
+		ErrorHandler: client.handleError,
+	}
+
+	// ARM answers an action with the resource it acted on, whose provisioningState describes the resource
+	// and not the action, so an action only just accepted looks finished. Dropping the body leaves the
+	// poller to follow the operation's own status URL. Drain it first so the connection can be reused.
+	runtime.Drain(resp)
+	resp.Body = http.NoBody
+	resp.ContentLength = 0
+
+	pt, err := runtime.NewPoller[GenericActionResponse](resp, client.pl, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	result.Poller = pt
+	return &result, nil
+}
+
+func (client *GenericClient) postActionByID(
+	ctx context.Context,
+	resourceID string,
+	action string,
+	apiVersion string,
+) (*http.Response, error) {
+	req, err := client.postActionByIDCreateRequest(ctx, resourceID, action, apiVersion)
+	if err != nil {
+		return nil, err
+	}
+
+	resp, err := client.pl.Do(req)
+	if err != nil {
+		return resp, err
+	}
+
+	if !runtime.HasStatusCode(resp, http.StatusOK, http.StatusAccepted, http.StatusNoContent) {
+		return nil, client.handleError(resp)
+	}
+
+	return resp, nil
+}
+
+// postActionByIDCreateRequest creates the PostActionByID request.
+func (client *GenericClient) postActionByIDCreateRequest(
+	ctx context.Context,
+	resourceID string,
+	action string,
+	apiVersion string,
+) (*policy.Request, error) {
+	if resourceID == "" {
+		return nil, eris.New("parameter resourceID cannot be empty")
+	}
+
+	if action == "" {
+		return nil, eris.New("parameter action cannot be empty")
+	}
+
+	req, err := runtime.NewRequest(ctx, http.MethodPost, runtime.JoinPaths(client.endpoint, resourceID, action))
+	if err != nil {
+		return nil, err
+	}
+
+	reqQP := req.Raw().URL.Query()
+	reqQP.Set("api-version", apiVersion)
+	req.Raw().URL.RawQuery = reqQP.Encode()
+	req.Raw().Header.Set("Accept", "application/json")
+	return req, nil
 }
 
 // handleError handles the CreateOrUpdateByID error response.
@@ -534,9 +656,22 @@ func IsNotFoundError(err error) bool {
 }
 
 func (client *GenericClient) ResumeDeletePoller(id string) *PollerResponse[GenericDeleteResponse] {
-	return &PollerResponse[GenericDeleteResponse]{ID: id, ErrorHandler: client.handleError}
+	return &PollerResponse[GenericDeleteResponse]{
+		ID:           id,
+		ErrorHandler: client.handleError,
+	}
 }
 
 func (client *GenericClient) ResumeCreatePoller(id string) *PollerResponse[GenericResource] {
-	return &PollerResponse[GenericResource]{ID: id, ErrorHandler: client.handleError}
+	return &PollerResponse[GenericResource]{
+		ID:           id,
+		ErrorHandler: client.handleError,
+	}
+}
+
+func (client *GenericClient) ResumeActionPoller(id string) *PollerResponse[GenericActionResponse] {
+	return &PollerResponse[GenericActionResponse]{
+		ID:           id,
+		ErrorHandler: client.handleError,
+	}
 }

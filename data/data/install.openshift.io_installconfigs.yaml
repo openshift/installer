@@ -5790,7 +5790,7 @@ spec:
                     type: boolean
                   armEndpoint:
                     description: ARMEndpoint is the endpoint for the Azure API when
-                      installing on Azure Stack, AzureUSSecCloud, or AzureUSNatCloud.
+                      installing on Azure Stack Hub, AzureUSSecCloud, or AzureUSNatCloud.
                     type: string
                   baseDomainResourceGroupName:
                     description: BaseDomainResourceGroupName specifies the resource

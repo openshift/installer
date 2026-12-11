@@ -18,6 +18,7 @@ package controllers
 
 import (
 	"context"
+	"strings"
 
 	"github.com/pkg/errors"
 
@@ -75,9 +76,12 @@ func newAzureMachineService(machineScope *scope.MachineScope) (*azureMachineServ
 	if err != nil {
 		return nil, errors.Wrap(err, "failed creating roleassignments service")
 	}
-	tagsSvc, err := tags.New(machineScope)
-	if err != nil {
-		return nil, errors.Wrap(err, "failed creating tags service")
+	var tagsSvc azure.ServiceReconciler
+	if !strings.EqualFold(machineScope.CloudEnvironment(), azure.AzureStackCloudName) {
+		tagsSvc, err = tags.New(machineScope)
+		if err != nil {
+			return nil, errors.Wrap(err, "failed creating tags service")
+		}
 	}
 	virtualmachinesSvc, err := virtualmachines.New(machineScope)
 	if err != nil {
@@ -102,9 +106,11 @@ func newAzureMachineService(machineScope *scope.MachineScope) (*azureMachineServ
 			virtualmachinesSvc,
 			roleAssignmentsSvc,
 			vmextensionsSvc,
-			tagsSvc,
 		},
 		skuCache: cache,
+	}
+	if tagsSvc != nil {
+		ams.services = append(ams.services, tagsSvc)
 	}
 	ams.Reconcile = ams.reconcile
 	ams.Pause = ams.pause

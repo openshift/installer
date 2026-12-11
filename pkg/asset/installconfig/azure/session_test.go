@@ -55,6 +55,7 @@ func TestResolveCloudEndpointsDiscovery(t *testing.T) {
 
 			body := `{
 	"name": "` + string(cloudName) + `",
+	"resourceManagerVMDNSSuffix": "cloudapp.example.test",
 	"authentication": {
 		"loginEndpoint": "https://login.example.test/",
 		"audiences": ["https://management.core.example.test/"]
@@ -71,6 +72,9 @@ func TestResolveCloudEndpointsDiscovery(t *testing.T) {
 				expectedName = "HybridEnvironment"
 			}
 			assert.Equal(t, expectedName, endpoints.Environment.Name)
+			if cloudName == azure.StackCloud {
+				assert.Equal(t, "cloudapp.example.test", endpoints.Environment.ResourceManagerVMDNSSuffix)
+			}
 			assert.Equal(t, cloud.Configuration{
 				ActiveDirectoryAuthorityHost: "https://login.example.test/",
 				Services: map[cloud.ServiceName]cloud.ServiceConfiguration{
@@ -85,8 +89,8 @@ func TestResolveCloudEndpointsDiscovery(t *testing.T) {
 }
 
 func TestResolveCloudEndpointsDiscoveryNameOverride(t *testing.T) {
-	// When the metadata document does not contain the requested cloud, the
-	// first environment is used and its name is overridden.
+	// Preserve the legacy USNat fallback when endpoint metadata does not include
+	// the requested cloud name.
 	server := newEndpointsServer(t, http.StatusOK, `[{"name": "AzureCloud"}, {"name": "AzureUSGovernment"}]`)
 
 	endpoints, err := ResolveCloudEndpoints(azure.USNatCloud, server.URL)
@@ -98,6 +102,7 @@ func TestResolveCloudEndpointsDiscoveryNameOverride(t *testing.T) {
 
 func TestResolveCloudEndpointsDiscoveryStackName(t *testing.T) {
 	server := newEndpointsServer(t, http.StatusOK, `{
+	"resourceManagerVMDNSSuffix": "cloudapp.example.test",
 	"authentication": {
 		"loginEndpoint": "https://login.example.test/adfs",
 		"audiences": ["https://management.adfs.example.test/"]
@@ -109,4 +114,21 @@ func TestResolveCloudEndpointsDiscoveryStackName(t *testing.T) {
 		return
 	}
 	assert.Equal(t, "HybridEnvironment", endpoints.Environment.Name)
+}
+
+func TestShouldDisableInstanceDiscovery(t *testing.T) {
+	cases := map[azure.CloudEnvironment]bool{
+		azure.PublicCloud:       false,
+		azure.USGovernmentCloud: false,
+		azure.ChinaCloud:        false,
+		azure.GermanCloud:       false,
+		azure.USSecCloud:        false,
+		azure.USNatCloud:        false,
+		azure.StackCloud:        true,
+	}
+	for cloudName, expected := range cases {
+		t.Run(string(cloudName), func(t *testing.T) {
+			assert.Equal(t, expected, shouldDisableInstanceDiscovery(cloudName))
+		})
+	}
 }

@@ -4,6 +4,7 @@
 package config
 
 import (
+	"crypto/tls"
 	"fmt"
 	"os"
 	"strconv"
@@ -20,7 +21,37 @@ import (
 
 const (
 	DefaultSyncIntervalString = "1h"
+
+	// DefaultTLSMinVersion is the minimum TLS version used when TLS_MIN_VERSION is not set.
+	DefaultTLSMinVersion = "VersionTLS13"
 )
+
+// tlsVersionMap maps the supported TLS_MIN_VERSION string values to their crypto/tls constants.
+var tlsVersionMap = map[string]uint16{
+	"VersionTLS12": tls.VersionTLS12,
+	"VersionTLS13": tls.VersionTLS13,
+}
+
+// ParseTLSMinVersion converts a TLS_MIN_VERSION string value (for example "VersionTLS12")
+// into the corresponding crypto/tls version constant, returning an error for unsupported values.
+func ParseTLSMinVersion(s string) (uint16, error) {
+	v, ok := tlsVersionMap[s]
+	if !ok {
+		return 0, eris.Errorf("invalid TLS version %q, must be one of: VersionTLS12, VersionTLS13", s)
+	}
+	return v, nil
+}
+
+// tlsMinVersionName returns the string name for a TLS version constant, falling back to its
+// numeric value when the constant is not one of the supported values.
+func tlsMinVersionName(v uint16) string {
+	for name, val := range tlsVersionMap {
+		if val == v {
+			return name
+		}
+	}
+	return strconv.FormatUint(uint64(v), 10)
+}
 
 var (
 	DefaultMaxConcurrentReconciles = 4
@@ -92,6 +123,14 @@ type Values struct {
 	// UseWorkloadIdentityAuth boolean is used to determine if we're using Workload Identity authentication for global credential
 	UseWorkloadIdentityAuth bool
 
+	// WorkloadIdentityAuthMode controls how namespace and per-resource Workload Identity credentials obtain assertions.
+	// Allowed values are `relaxed` and `strict`. If not specified, the default is `relaxed`.
+	// relaxed: ASO uses a single Federated Identity Credential (FIC) for all authentication to Azure, via the ASO controller service account. This is simple to set up but is less secure. See
+	// https://github.com/Azure/azure-service-operator/issues/4810 for more details about why this is less secure.
+	// strict: ASO uses separate Federated Identity Credentials (FICs) via separate service accounts for each authentication to Azure. This is more secure but requires more setup.
+	// The secret may select the ServiceAccount with `AZURE_WORKLOAD_IDENTITY_SERVICE_ACCOUNT`; when omitted, ASO uses `aso-workload`.
+	WorkloadIdentityAuthMode WorkloadIdentityAuthMode
+
 	// UserAgentSuffix is appended to the default User-Agent for Azure HTTP clients.
 	UserAgentSuffix string
 
@@ -119,6 +158,15 @@ type Values struct {
 	// When disabled, any attempt to specify these settings in a credential will cause reconciliation to fail.
 	// This defaults to false for security reasons.
 	AllowMultiEnvManagement bool
+
+	// TLSMinVersion is the minimum TLS version used by the webhook and metrics servers,
+	// stored as a crypto/tls version constant (for example tls.VersionTLS12).
+	TLSMinVersion uint16
+
+	// FederatedTokenFilePath overrides the default projected token file path used for Workload
+	// Identity authentication, read from AZURE_FEDERATED_TOKEN_FILE. Empty means "not set" — callers
+	// fall back to their own default (identity.FederatedTokenFilePath) in that case.
+	FederatedTokenFilePath string
 }
 
 type RateLimitMode string
@@ -165,6 +213,24 @@ type RateLimit struct {
 	BucketSize int
 }
 
+type WorkloadIdentityAuthMode string
+
+const (
+	WorkloadIdentityAuthModeRelaxed = WorkloadIdentityAuthMode("relaxed")
+	WorkloadIdentityAuthModeStrict  = WorkloadIdentityAuthMode("strict")
+)
+
+func ParseWorkloadIdentityAuthMode(s string) (WorkloadIdentityAuthMode, error) {
+	switch s {
+	case string(WorkloadIdentityAuthModeRelaxed):
+		return WorkloadIdentityAuthModeRelaxed, nil
+	case string(WorkloadIdentityAuthModeStrict):
+		return WorkloadIdentityAuthModeStrict, nil
+	default:
+		return "", eris.Errorf("invalid workload identity auth mode %q", s)
+	}
+}
+
 func (r RateLimit) String() string {
 	var builder strings.Builder
 
@@ -196,11 +262,14 @@ func (v Values) String() string {
 	builder.WriteString(fmt.Sprintf("ResourceManagerAudience:%s/", v.ResourceManagerAudience))
 	builder.WriteString(fmt.Sprintf("AzureAuthorityHost:%s/", v.AzureAuthorityHost))
 	builder.WriteString(fmt.Sprintf("UseWorkloadIdentityAuth:%t/", v.UseWorkloadIdentityAuth))
+	builder.WriteString(fmt.Sprintf("WorkloadIdentityAuthMode:%s/", v.WorkloadIdentityAuthMode))
 	builder.WriteString(fmt.Sprintf("UserAgentSuffix:%s/", v.UserAgentSuffix))
 	builder.WriteString(fmt.Sprintf("MaxConcurrentReconciles:%d/", v.MaxConcurrentReconciles))
 	builder.WriteString(fmt.Sprintf("RateLimit:[%s]/", v.RateLimit.String()))
 	builder.WriteString(fmt.Sprintf("DefaultReconcilePolicy:[%s]/", v.DefaultReconcilePolicy))
-	builder.WriteString(fmt.Sprintf("AllowMultiEnvManagement:%t", v.AllowMultiEnvManagement))
+	builder.WriteString(fmt.Sprintf("AllowMultiEnvManagement:%t/", v.AllowMultiEnvManagement))
+	builder.WriteString(fmt.Sprintf("TLSMinVersion:%s/", tlsMinVersionName(v.TLSMinVersion)))
+	builder.WriteString(fmt.Sprintf("FederatedTokenFilePath:%s", v.FederatedTokenFilePath))
 
 	return builder.String()
 }
@@ -254,6 +323,12 @@ func ReadFromEnvironment() (Values, error) {
 
 	// Ignoring error here, as any other value or empty value means we should default to false
 	result.UseWorkloadIdentityAuth, _ = strconv.ParseBool(os.Getenv(config.UseWorkloadIdentityAuth))
+	result.WorkloadIdentityAuthMode, err = ParseWorkloadIdentityAuthMode(
+		envOrDefault(config.AzureWorkloadIdentityAuthMode, string(WorkloadIdentityAuthModeRelaxed)),
+	)
+	if err != nil {
+		return result, err
+	}
 	result.UserAgentSuffix = os.Getenv(config.UserAgentSuffix)
 	result.RateLimit.Mode, err = ParseRateLimitMode(envOrDefault(config.RateLimitMode, string(RateLimitModeDisabled)))
 	if err != nil {
@@ -271,6 +346,13 @@ func ReadFromEnvironment() (Values, error) {
 
 	// Ignoring error here, as any other value or empty value means we should default to false
 	result.AllowMultiEnvManagement, _ = strconv.ParseBool(os.Getenv(config.AllowMultiEnvManagement))
+
+	result.TLSMinVersion, err = ParseTLSMinVersion(envOrDefault(config.TLSMinVersion, DefaultTLSMinVersion))
+	if err != nil {
+		return result, err
+	}
+
+	result.FederatedTokenFilePath = strings.TrimSpace(os.Getenv(config.AzureFederatedTokenFile))
 
 	// Not calling validate here to support using from tests where we
 	// don't require consistent settings.

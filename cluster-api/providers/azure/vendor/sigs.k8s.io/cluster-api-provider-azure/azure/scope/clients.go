@@ -123,7 +123,7 @@ func (c *AzureClients) setCredentialsWithProvider(ctx context.Context, subscript
 
 	c.authType = credentialsProvider.Type()
 
-	tokenCredential, err := credentialsProvider.GetTokenCredential(ctx, c.ResourceManagerEndpoint, c.activeDirectoryEndpoint, c.tokenAudience)
+	tokenCredential, err := credentialsProvider.GetTokenCredential(ctx, c.ResourceManagerEndpoint, c.activeDirectoryEndpoint, c.tokenAudience, c.subscriptionID)
 	if err != nil {
 		return err
 	}
@@ -136,6 +136,7 @@ func (c *AzureClients) getSettingsFromEnvironment(environmentName string) error 
 		environmentName = azure.PublicCloudName
 	}
 	setValue(&c.subscriptionID, "AZURE_SUBSCRIPTION_ID")
+	c.ResourceManagerVMDNSSuffix = ""
 
 	// These strings were well-known by go-autorest which we don't use anymore.
 	// This translates those strings into the corresponding SDKv2 configuration.
@@ -163,8 +164,8 @@ func (c *AzureClients) getSettingsFromEnvironment(environmentName string) error 
 	case azure.USGovernmentCloudName:
 		cloudConfig = cloud.AzureGovernment
 		c.ResourceManagerVMDNSSuffix = "cloudapp.usgovcloudapi.net"
-	case azure.USSecCloudName:
-		env, err := loadCloudEnvironmentFromFile()
+	case azure.USSecCloudName, azure.AzureStackCloudName:
+		env, err := loadCloudEnvironmentFromFile(environmentName)
 		if err != nil {
 			return err
 		}
@@ -181,7 +182,7 @@ func (c *AzureClients) getSettingsFromEnvironment(environmentName string) error 
 			c.ResourceManagerVMDNSSuffix = env.ResourceManagerVMDNSSuffix
 		}
 	default:
-		return fmt.Errorf("invalid cloud environment name %q", c.CloudEnvironment())
+		return fmt.Errorf("invalid cloud environment name %q", environmentName)
 	}
 
 	c.cloudEnvironment = environmentName
@@ -201,8 +202,8 @@ func setValue(value *string, key string) {
 }
 
 // cloudEnvironmentFile represents the JSON structure of the Azure environment
-// file used for air-gapped clouds (USSec, Stack). This format matches the
-// Environment struct in cloud-provider-azure/pkg/azclient/cloud.go.
+// file used for AzureUSSecCloud and AzureStackCloud. This format
+// matches the Environment struct in cloud-provider-azure/pkg/azclient/cloud.go.
 type cloudEnvironmentFile struct {
 	Name                       string `json:"name"`
 	ResourceManagerEndpoint    string `json:"resourceManagerEndpoint"`
@@ -216,15 +217,15 @@ type cloudEnvironmentFile struct {
 
 // loadCloudEnvironmentFromFile reads the Azure environment JSON file specified
 // by the AZURE_ENVIRONMENT_FILEPATH environment variable. This is the same
-// mechanism used by cloud-provider-azure for Azure Stack and USSec clouds.
+// mechanism used by cloud-provider-azure for Azure Stack Hub and AzureUSSecCloud.
 // The file is produced by an external process (the installer or an
 // administrator) that discovers endpoints from the ARM metadata service
 // within the air-gapped network.
-func loadCloudEnvironmentFromFile() (*cloudEnvironmentFile, error) {
+func loadCloudEnvironmentFromFile(environmentName string) (*cloudEnvironmentFile, error) {
 	envFilePath, ok := os.LookupEnv("AZURE_ENVIRONMENT_FILEPATH")
 	if !ok || envFilePath == "" {
 		return nil, fmt.Errorf(
-			"AZURE_ENVIRONMENT_FILEPATH environment variable must be set when using cloud environment %q", azure.USSecCloudName)
+			"AZURE_ENVIRONMENT_FILEPATH environment variable must be set when using cloud environment %q", environmentName)
 	}
 	// The path is deliberately operator-provided via AZURE_ENVIRONMENT_FILEPATH;
 	// this is the documented mechanism for supplying air-gapped cloud endpoints.
