@@ -23,8 +23,7 @@ const componentsDir = "../../data/data/cluster-api"
 // object defined by more than one manifest in a set is installed twice, with the
 // last one winning.
 var controllerSets = map[string][]string{
-	"azure":      {"azure", "azureaso"},
-	"azurestack": {"azurestack", "azureaso"},
+	"azure": {"azure", "azureaso"},
 }
 
 // manifestObject carries just enough of an API object to identify it.

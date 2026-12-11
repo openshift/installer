@@ -76,6 +76,14 @@ func TestEnvironmentFromURL(t *testing.T) {
 			envName:   "AzureUSSecCloud",
 		},
 		{
+			name:      "single Stack response with AzureStack metadata name",
+			status:    http.StatusOK,
+			body:      `{"name":"AzureStack","authentication":{"loginEndpoint":"https://login.example.test/","audiences":["https://management.example.test/"]}}`,
+			cloudName: azuretypes.StackCloud.Name(),
+			expectEnv: true,
+			envName:   "AzureStack",
+		},
+		{
 			name:      "array response with matching cloud name",
 			status:    http.StatusOK,
 			body:      multipleEndpoints,
@@ -91,13 +99,13 @@ func TestEnvironmentFromURL(t *testing.T) {
 			envName:   "AzureCloud",
 		},
 		{
-			name:      "array response with unmatched cloud name returns first and an error",
+			name:      "array response with unmatched cloud name returns first response for legacy fallback",
 			status:    http.StatusOK,
 			body:      multipleEndpoints,
 			cloudName: "AzureUSNatCloud",
 			expectEnv: true,
 			envName:   "AzureCloud",
-			err:       "cloudName not found",
+			err:       `cloud "AzureUSNatCloud" not found in endpoint response`,
 		},
 		{
 			name:   "empty body",
@@ -242,10 +250,21 @@ func TestToEnvironment(t *testing.T) {
 				assert.Equal(t, "https://login.microsoftonline.com/", env.ActiveDirectoryEndpoint)
 				assert.Equal(t, "https://management.adfs.azurestack.local/abc", env.TokenAudience)
 				assert.Equal(t, stackARM, env.ResourceManagerEndpoint)
+				assert.Equal(t, "cloudapp.azurestack.external", env.ResourceManagerVMDNSSuffix)
 				assert.Equal(t, "local.azurestack.external", env.StorageEndpointSuffix)
 				assert.Equal(t, "vault.local.azurestack.external", env.KeyVaultDNSSuffix)
 				assert.Equal(t, "https://vault.local.azurestack.external/", env.KeyVaultEndpoint)
 				assert.Equal(t, "https://vault.local.azurestack.external", env.ResourceIdentifiers.KeyVault)
+			},
+		},
+		{
+			name:      "integrated stack endpoint derives the public IP DNS suffix",
+			response:  Response{},
+			arm:       "https://management.east.cloud.fabrikam.com",
+			cloudName: string(azuretypes.StackCloud),
+			check: func(t *testing.T, env *azure.Environment) {
+				t.Helper()
+				assert.Equal(t, "cloudapp.cloud.fabrikam.com", env.ResourceManagerVMDNSSuffix)
 			},
 		},
 		{
@@ -274,12 +293,13 @@ func TestToEnvironment(t *testing.T) {
 		{
 			name: "metadata values take precedence over fallbacks",
 			response: Response{
-				Name:            "AzureUSSecCloud",
-				Portal:          "https://portal.azure.microsoft.scloud",
-				PortalEndpoint:  "https://legacy-portal.example",
-				Graph:           "https://graph.microsoft.scloud/",
-				GraphEndpoint:   "https://legacy-graph.example",
-				ResourceManager: "https://management.azure.microsoft.scloud",
+				Name:                       "AzureUSSecCloud",
+				Portal:                     "https://portal.azure.microsoft.scloud",
+				PortalEndpoint:             "https://legacy-portal.example",
+				Graph:                      "https://graph.microsoft.scloud/",
+				GraphEndpoint:              "https://legacy-graph.example",
+				ResourceManager:            "https://management.azure.microsoft.scloud",
+				ResourceManagerVMDNSSuffix: "cloudapp.microsoft.scloud",
 				Suffixes: Suffixes{
 					Storage:     "core.microsoft.scloud",
 					KeyVaultDNS: "vault.cloudapi.microsoft.scloud",
@@ -293,6 +313,7 @@ func TestToEnvironment(t *testing.T) {
 				assert.Equal(t, "https://portal.azure.microsoft.scloud", env.ManagementPortalURL)
 				assert.Equal(t, "https://graph.microsoft.scloud/", env.GraphEndpoint)
 				assert.Equal(t, "https://management.azure.microsoft.scloud", env.ResourceManagerEndpoint)
+				assert.Equal(t, "cloudapp.microsoft.scloud", env.ResourceManagerVMDNSSuffix)
 				assert.Equal(t, "core.microsoft.scloud", env.StorageEndpointSuffix)
 				assert.Equal(t, "vault.cloudapi.microsoft.scloud", env.KeyVaultDNSSuffix)
 				assert.Equal(t, "https://vault.cloudapi.microsoft.scloud/", env.KeyVaultEndpoint)
@@ -314,11 +335,13 @@ func TestToEnvironment(t *testing.T) {
 			},
 		},
 		{
-			name:     "underivable storage suffix leaves key vault empty",
-			response: Response{},
-			arm:      "https://127.0.0.1:8443",
+			name:      "underivable endpoint suffixes leave DNS fields empty",
+			response:  Response{},
+			arm:       "https://127.0.0.1:8443",
+			cloudName: string(azuretypes.StackCloud),
 			check: func(t *testing.T, env *azure.Environment) {
 				t.Helper()
+				assert.Empty(t, env.ResourceManagerVMDNSSuffix)
 				assert.Empty(t, env.StorageEndpointSuffix)
 				assert.Empty(t, env.KeyVaultDNSSuffix)
 				assert.Empty(t, env.KeyVaultEndpoint)
@@ -330,6 +353,49 @@ func TestToEnvironment(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			tc.check(t, tc.response.toEnvironment(tc.arm, tc.cloudName))
+		})
+	}
+}
+
+func TestResourceManagerVMDNSSuffixFromARM(t *testing.T) {
+	cases := []struct {
+		name      string
+		arm       string
+		cloudName string
+		expect    string
+	}{
+		{
+			name:      "ASDK endpoint",
+			arm:       "https://management.local.azurestack.external",
+			cloudName: string(azuretypes.StackCloud),
+			expect:    "cloudapp.azurestack.external",
+		},
+		{
+			name:      "integrated system endpoint with port and path",
+			arm:       "https://management.east.cloud.fabrikam.com:443/arm",
+			cloudName: string(azuretypes.StackCloud),
+			expect:    "cloudapp.cloud.fabrikam.com",
+		},
+		{
+			name:      "not Azure Stack Hub",
+			arm:       "https://management.east.cloud.fabrikam.com",
+			cloudName: string(azuretypes.USSecCloud),
+		},
+		{
+			name:      "not a management endpoint",
+			arm:       "https://api.local.azurestack.external",
+			cloudName: string(azuretypes.StackCloud),
+		},
+		{
+			name:      "endpoint without a public DNS name",
+			arm:       "https://127.0.0.1:8443",
+			cloudName: string(azuretypes.StackCloud),
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.expect, resourceManagerVMDNSSuffixFromARM(tc.arm, tc.cloudName))
 		})
 	}
 }

@@ -19,7 +19,6 @@ import (
 	"github.com/rotisserie/eris"
 	v1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
-	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/client-go/tools/record"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -36,6 +35,7 @@ import (
 	"github.com/Azure/azure-service-operator/v2/pkg/genruntime/core"
 	"github.com/Azure/azure-service-operator/v2/pkg/genruntime/extensions"
 	"github.com/Azure/azure-service-operator/v2/pkg/genruntime/merger"
+	"github.com/Azure/azure-service-operator/v2/pkg/genruntime/retry"
 )
 
 type azureDeploymentReconcilerInstance struct {
@@ -64,7 +64,10 @@ func newAzureDeploymentReconcilerInstance(
 	}
 }
 
-func (r *azureDeploymentReconcilerInstance) CreateOrUpdate(ctx context.Context) (ctrl.Result, error) {
+func (r *azureDeploymentReconcilerInstance) CreateOrUpdate(
+	ctx context.Context,
+	reconcilePolicies annotations.ResolvedReconcilePolicies,
+) (ctrl.Result, error) {
 	action, actionFunc, err := r.DetermineCreateOrUpdateAction()
 	if err != nil {
 		r.Log.Error(err, "error determining create or update action")
@@ -75,7 +78,7 @@ func (r *azureDeploymentReconcilerInstance) CreateOrUpdate(ctx context.Context) 
 
 	r.Log.V(Verbose).Info("Determined CreateOrUpdate action", "action", action)
 
-	result, err := actionFunc(ctx)
+	result, err := actionFunc(ctx, reconcilePolicies)
 	if err != nil {
 		r.Recorder.Event(r.Obj, v1.EventTypeWarning, "CreateOrUpdateActionError", err.Error())
 
@@ -172,7 +175,7 @@ func (r *azureDeploymentReconcilerInstance) DetermineCreateOrUpdateAction() (Cre
 // Actions
 //////////////////////////////////////////
 
-func NoAction(_ context.Context) (ctrl.Result, error) {
+func NoAction(_ context.Context, _ annotations.ResolvedReconcilePolicies) (ctrl.Result, error) {
 	return ctrl.Result{}, nil
 }
 
@@ -183,9 +186,79 @@ func (r *azureDeploymentReconcilerInstance) StartDeleteOfResource(ctx context.Co
 	r.Log.V(Status).Info(msg)
 	r.Recorder.Event(r.Obj, v1.EventTypeNormal, string(DeleteActionBeginDelete), msg)
 
+	// Ensure that we call any user implementation of extensions.Deleter if present;
+	// by default we issues a DELETE via ARM
 	deleter := extensions.CreateDeleter(r.Extension, r.deleteResource)
+	return r.executeDeletion(ctx, deleter)
+}
+
+// executeDeletion executes the deletion of a resource using the provided deleter function.
+// It handles the result of the deletion, including monitoring for completion or handling errors.
+func (r *azureDeploymentReconcilerInstance) executeDeletion(
+	ctx context.Context,
+	deleter extensions.DeleteFunc,
+) (ctrl.Result, error) {
 	result, err := deleter(ctx, r.Log, r.ResourceResolver, r.ARMConnection.Client(), r.Obj)
-	return result, err
+	if err != nil {
+		// Something went wrong
+		return ctrl.Result{}, err
+	}
+
+	switch {
+
+	case result.MonitorDeletion():
+		token, err := result.OperationToken()
+		if err != nil {
+			return ctrl.Result{},
+				eris.Wrapf(err, "couldn't create DELETE resume token for resource %q", r.Obj.AzureName())
+		}
+
+		operationId, ok := result.OperationID()
+		if !ok {
+			return ctrl.Result{}, eris.Errorf("couldn't get operation ID for resource %q", r.Obj.AzureName())
+		}
+
+		// Safety catch - currently DetermineDeleteAction requires a specific pollerID which _should_ be the one
+		// used in almost every case, but _just in case_ it's not, we want to catch it here:
+		//
+		// If you're troubleshooting this as a part of a custom extension, you need to change BOTH the check here
+		// and the resurrection of the poller in DetermineDeleteAction()
+		if operationId != genericarmclient.DeletePollerID {
+			return ctrl.Result{}, eris.Errorf(
+				"unexpected poller ID for resource %q: %s, expected %s",
+				r.Obj.AzureName(),
+				operationId,
+				genericarmclient.DeletePollerID,
+			)
+		}
+
+		SetPollerResumeToken(r.Obj, operationId, token)
+
+		// Normally don't need to set both of these fields but because retryAfter can be 0 we do
+		return ctrl.Result{
+			Requeue:      true,
+			RequeueAfter: result.RetryAfter(),
+		}, nil
+
+	case result.BlockDeletion():
+		msg := fmt.Sprintf(
+			"Resource deletion blocked: %s",
+			result.Message(),
+		)
+
+		r.Log.V(Verbose).Info(msg)
+
+		return ctrl.Result{}, result.CreateConditionError()
+
+	case result.Completed():
+		return ctrl.Result{}, nil
+
+	default:
+		// Fall-through
+	}
+
+	// Should never get here, return an error that something went awry
+	return ctrl.Result{}, eris.Errorf("unexpected result for deletion %q", result.String())
 }
 
 // MonitorDelete will call Azure to check if the resource still exists. If so, it will requeue, else,
@@ -236,36 +309,43 @@ func (r *azureDeploymentReconcilerInstance) DeleteNotPossibleInAzure(ctx context
 	}
 
 	_, _, err := r.getStatus(ctx, r.Obj, resourceID)
-	if err != nil && genericarmclient.IsNotFoundError(err) {
-		// Resource no longer exists
-		return ctrl.Result{}, nil
+	if err != nil {
+		if genericarmclient.IsNotFoundError(err) {
+			// Resource no longer exists
+			return ctrl.Result{}, nil
+		}
+
+		// something else went wrong
+		return ctrl.Result{}, err
 	}
 
+	// Ensure that we call any user implementation of extensions.Deleter if present;
+	// by default we return an error saying that deletion is not possible in Azure.
+	deleter := extensions.CreateDeleter(r.Extension, r.cannotDeleteResource)
+	return r.executeDeletion(ctx, deleter)
+}
+
+func (r *azureDeploymentReconcilerInstance) cannotDeleteResource(
+	_ context.Context,
+	log logr.Logger,
+	_ *resolver.Resolver,
+	_ *genericarmclient.GenericClient,
+	obj genruntime.ARMMetaObject,
+) (extensions.DeleteResult, error) {
 	msg := fmt.Sprintf(
 		"Resource does not support deletion in Azure; set annotation '%s: %s' to permit deletion in Kubernetes",
 		annotations.ReconcilePolicy,
 		annotations.ReconcilePolicyDetachOnDelete,
 	)
-	r.Log.V(Verbose).Info(msg)
-	r.Recorder.Event(r.Obj, v1.EventTypeNormal, string(DeleteActionNotPossibleInAzure), msg)
+	log.V(Verbose).Info(msg)
+	r.Recorder.Event(obj, v1.EventTypeNormal, string(DeleteActionNotPossibleInAzure), msg)
 
-	// Return a meaningful error so that the Ready condition is updated to show the user why the resource can't yet be deleted.
-	if err == nil {
-		err = eris.New(msg)
-	} else {
-		err = eris.Wrap(err, msg)
-	}
-
-	return ctrl.Result{},
-		conditions.NewReadyConditionImpactingError(
-			err,
-			conditions.ConditionSeverityWarning,
-			conditions.ReasonDeletionNotSupported,
-		)
+	return extensions.BlockDelete(msg, conditions.ReasonDeletionNotSupported), nil
 }
 
 func (r *azureDeploymentReconcilerInstance) BeginCreateOrUpdateResource(
 	ctx context.Context,
+	reconcilePolicies annotations.ResolvedReconcilePolicies,
 ) (ctrl.Result, error) {
 	if r.Obj.AzureName() == "" {
 		err := eris.Errorf(
@@ -344,7 +424,7 @@ func (r *azureDeploymentReconcilerInstance) BeginCreateOrUpdateResource(
 	// If we are done here it means the deployment succeeded immediately. It can't have failed because if it did
 	// we would have taken the error path above.
 	if pollerResp.Poller.Done() {
-		return ctrl.Result{}, r.handleCreateOrUpdateSuccess(ctx, ManageResource)
+		return ctrl.Result{}, r.handleCreateOrUpdateSuccess(ctx, ManageResource, reconcilePolicies)
 	}
 
 	resumeToken, err := pollerResp.Poller.ResumeToken()
@@ -566,6 +646,9 @@ func (r *azureDeploymentReconcilerInstance) handleDeleteFailed(err error) error 
 	// Without this, deletes that hit an intermittent 400 will get stuck forever
 	if readyConditionImpactingErr, ok := conditions.AsReadyConditionImpactingError(err); ok {
 		readyConditionImpactingErr.Severity = conditions.ConditionSeverityWarning
+		if readyConditionImpactingErr.RetryClassification == retry.VerySlow {
+			readyConditionImpactingErr.RetryClassification = retry.Slow
+		}
 	}
 	ClearPollerResumeToken(r.Obj)
 
@@ -579,7 +662,11 @@ const (
 	ManageResource = CreateOrUpdateSuccessMode("manage")
 )
 
-func (r *azureDeploymentReconcilerInstance) handleCreateOrUpdateSuccess(ctx context.Context, mode CreateOrUpdateSuccessMode) error {
+func (r *azureDeploymentReconcilerInstance) handleCreateOrUpdateSuccess(
+	ctx context.Context,
+	mode CreateOrUpdateSuccessMode,
+	reconcilePolicies annotations.ResolvedReconcilePolicies,
+) error {
 	// Ensure that we're checking a resource for a subscription that matches the credentials used to create it.
 	// Note that this check was already run for most create cases, but in the reconcile-policy: skip case, this is the first
 	// chance we have to check the subscription, so we do it here too.
@@ -613,7 +700,7 @@ func (r *azureDeploymentReconcilerInstance) handleCreateOrUpdateSuccess(ctx cont
 		}
 	}
 
-	check, err := r.postReconciliationCheck(ctx)
+	check, err := r.postReconciliationCheck(ctx, reconcilePolicies)
 	if err != nil {
 		impactingError, ok := conditions.AsReadyConditionImpactingError(err)
 		if !ok {
@@ -653,7 +740,10 @@ func (r *azureDeploymentReconcilerInstance) handleCreateOrUpdateSuccess(ctx cont
 	return nil
 }
 
-func (r *azureDeploymentReconcilerInstance) postReconciliationCheck(ctx context.Context) (extensions.PostReconcileCheckResult, error) {
+func (r *azureDeploymentReconcilerInstance) postReconciliationCheck(
+	ctx context.Context,
+	reconcilePolicies annotations.ResolvedReconcilePolicies,
+) (extensions.PostReconcileCheckResult, error) {
 	// Create a checker for access to the extension point, if required
 	checker, extensionFound := extensions.CreatePostReconciliationChecker(r.Extension)
 	if !extensionFound {
@@ -669,7 +759,15 @@ func (r *azureDeploymentReconcilerInstance) postReconciliationCheck(ctx context.
 	}
 
 	// Run our post-reconciliation checker
-	check, checkErr := checker(ctx, r.Obj, ownerDetails.Owner, r.ResourceResolver, r.ARMConnection.Client(), r.Log)
+	check, checkErr := checker(
+		ctx,
+		r.Obj,
+		ownerDetails.Owner,
+		r.ResourceResolver,
+		r.ARMConnection.Client(),
+		r.Log,
+		reconcilePolicies,
+	)
 	if checkErr != nil {
 		// Something went wrong running the check.
 		return extensions.PostReconcileCheckResult{}, checkErr
@@ -678,7 +776,10 @@ func (r *azureDeploymentReconcilerInstance) postReconciliationCheck(ctx context.
 	return check, nil
 }
 
-func (r *azureDeploymentReconcilerInstance) MonitorResourceCreation(ctx context.Context) (ctrl.Result, error) {
+func (r *azureDeploymentReconcilerInstance) MonitorResourceCreation(
+	ctx context.Context,
+	reconcilePolicies annotations.ResolvedReconcilePolicies,
+) (ctrl.Result, error) {
 	pollerID, pollerResumeToken, hasToken := GetPollerResumeToken(r.Obj)
 	if !hasToken {
 		return ctrl.Result{}, eris.New("cannot MonitorResourceCreation with empty pollerResumeToken or pollerID")
@@ -695,7 +796,7 @@ func (r *azureDeploymentReconcilerInstance) MonitorResourceCreation(ctx context.
 	}
 
 	if poller.Poller.Done() {
-		return r.resultBasedOnGenerationCount(), r.handleCreateOrUpdateSuccess(ctx, ManageResource)
+		return r.resultBasedOnGenerationCount(), r.handleCreateOrUpdateSuccess(ctx, ManageResource, reconcilePolicies)
 	}
 
 	// Requeue to check again later
@@ -1031,29 +1132,6 @@ func ConvertToARMResourceImpl(
 	return result, nil
 }
 
-// skipDeletionPrecheck is a set of resource groups for which we skip the pre-deletion existence check.
-// This is to bypass the need to re-record every test in one go - we enable the extra check group by group.
-var skipDeletionPrecheck = sets.NewString(
-	"compute.azure.com",
-	"containerinstance.azure.com",
-	"containerservice.azure.com",
-	"datafactory.azure.com",
-	"dbforpostgresql.azure.com",
-	"devices.azure.com",
-	"documentdb.azure.com",
-	"insights.azure.com",
-	"keyvault.azure.com",
-	"kubernetesconfiguration.azure.com",
-	"machinelearningservices.azure.com",
-	"network.azure.com",
-	"network.frontdoor.azure.com",
-	"redhatopenshift.azure.com",
-	"resources.azure.com",
-	"servicebus.azure.com",
-	"storage.azure.com",
-	"subscription.azure.com",
-)
-
 // deleteResource deletes a resource in ARM. This function is used as the default deletion handler and can
 // have its behavior modified by resources implementing the genruntime.Deleter extension
 func (r *azureDeploymentReconcilerInstance) deleteResource(
@@ -1062,30 +1140,25 @@ func (r *azureDeploymentReconcilerInstance) deleteResource(
 	resolver *resolver.Resolver,
 	armClient *genericarmclient.GenericClient,
 	obj genruntime.ARMMetaObject,
-) (ctrl.Result, error) {
+) (extensions.DeleteResult, error) {
 	// If we have no resourceID to begin with, the Azure resource was never created
 	resourceID := genruntime.GetResourceIDOrDefault(obj)
 	if resourceID == "" {
 		log.V(Status).Info("Not issuing ARM delete as resource had no ResourceID annotation")
-		return ctrl.Result{}, nil
+		return extensions.DeleteCompleted(), nil
 	}
 
 	err := r.checkSubscription(resourceID)
 	if err != nil {
-		return ctrl.Result{}, err
+		return extensions.DeleteResult{}, err
 	}
 
 	// Check to see if the resource has already been deleted from Azure - if so, we're done.
-	// But, first check to see if this resource is in a deny group, and skip the check if so.
-	// This is to allow us to fix up remaining issues one by one instead of all at once.
-	group := obj.GetObjectKind().GroupVersionKind().Group
-	if !skipDeletionPrecheck.Has(group) {
-		if _, _, err := r.getStatus(ctx, obj, resourceID); err != nil {
-			if genericarmclient.IsNotFoundError(err) {
-				// Resource no longer exists
-				log.V(Info).Info("Resource is already gone, skipping issue of DELETE to Azure")
-				return ctrl.Result{}, nil
-			}
+	if _, _, err := r.getStatus(ctx, obj, resourceID); err != nil {
+		if genericarmclient.IsNotFoundError(err) {
+			// Resource no longer exists
+			log.V(Info).Info("Resource is already gone, skipping issue of DELETE to Azure")
+			return extensions.DeleteCompleted(), nil
 		}
 	}
 
@@ -1099,31 +1172,23 @@ func (r *azureDeploymentReconcilerInstance) deleteResource(
 	// retryAfter = ARM can tell us how long to wait for a DELETE
 	originalAPIVersion, err := genruntime.GetAPIVersion(obj, resolver.Scheme())
 	if err != nil {
-		return ctrl.Result{}, err
+		return extensions.DeleteResult{}, err
 	}
 	pollerResp, err := armClient.BeginDeleteByID(ctx, resourceID, originalAPIVersion)
 	if err != nil {
 		if genericarmclient.IsNotFoundError(err) {
 			log.V(Info).Info("Successfully issued DELETE to Azure - resource was already gone")
-			return ctrl.Result{}, nil
+			return extensions.DeleteCompleted(), nil
 		}
-		return ctrl.Result{}, r.handleDeleteFailed(err)
+		return extensions.DeleteResult{}, r.handleDeleteFailed(err)
 	}
 	log.V(Info).Info("Successfully issued DELETE to Azure")
 
 	// If we are done here it means delete succeeded immediately. It can't have failed because if it did
 	// we would have taken the error path, above.
 	if pollerResp.Poller.Done() {
-		return ctrl.Result{}, nil
+		return extensions.DeleteCompleted(), nil
 	}
 
-	retryAfter := genericarmclient.GetRetryAfter(pollerResp.RawResponse)
-	resumeToken, err := pollerResp.Poller.ResumeToken()
-	if err != nil {
-		return ctrl.Result{}, eris.Wrapf(err, "couldn't create DELETE resume token for resource %q", resourceID)
-	}
-	SetPollerResumeToken(obj, pollerResp.ID, resumeToken)
-
-	// Normally don't need to set both of these fields but because retryAfter can be 0 we do
-	return ctrl.Result{Requeue: true, RequeueAfter: retryAfter}, nil
+	return extensions.MonitorDelete(pollerResp), nil
 }

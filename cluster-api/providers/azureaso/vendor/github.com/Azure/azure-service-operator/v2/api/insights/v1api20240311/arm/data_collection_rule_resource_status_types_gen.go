@@ -10,19 +10,20 @@ type DataCollectionRuleResource_STATUS struct {
 	// Etag: Resource entity tag (ETag).
 	Etag *string `json:"etag,omitempty"`
 
-	// Id: Fully qualified ID of the resource.
+	// Id: Fully qualified resource ID for the resource. E.g.
+	// "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}"
 	Id *string `json:"id,omitempty"`
 
 	// Identity: Managed service identity of the resource.
 	Identity *ManagedServiceIdentity_STATUS `json:"identity,omitempty"`
 
 	// Kind: The kind of the resource.
-	Kind *DataCollectionRuleResource_Kind_STATUS `json:"kind,omitempty"`
+	Kind *KnownDataCollectionRuleResourceKind_STATUS `json:"kind,omitempty"`
 
-	// Location: The geo-location where the resource lives.
+	// Location: The geo-location where the resource lives
 	Location *string `json:"location,omitempty"`
 
-	// Name: The name of the resource.
+	// Name: The name of the resource
 	Name *string `json:"name,omitempty"`
 
 	// Properties: Definition of what monitoring data to collect and where that data should be sent.
@@ -31,13 +32,13 @@ type DataCollectionRuleResource_STATUS struct {
 	// Sku: The SKU of the resource.
 	Sku *Sku_STATUS `json:"sku,omitempty"`
 
-	// SystemData: Metadata pertaining to creation and last modification of the resource.
+	// SystemData: Azure Resource Manager metadata containing createdBy and modifiedBy information.
 	SystemData *SystemData_STATUS `json:"systemData,omitempty"`
 
 	// Tags: Resource tags.
 	Tags map[string]string `json:"tags,omitempty"`
 
-	// Type: The type of the resource.
+	// Type: The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts"
 	Type *string `json:"type,omitempty"`
 }
 
@@ -80,7 +81,7 @@ type DataCollectionRule_STATUS struct {
 	Metadata *Metadata_STATUS `json:"metadata,omitempty"`
 
 	// ProvisioningState: The resource provisioning state.
-	ProvisioningState *DataCollectionRule_ProvisioningState_STATUS `json:"provisioningState,omitempty"`
+	ProvisioningState *KnownDataCollectionRuleProvisioningState_STATUS `json:"provisioningState,omitempty"`
 
 	// References: Defines all the references that may be used in other sections of the DCR
 	References *ReferencesSpec_STATUS `json:"references,omitempty"`
@@ -89,44 +90,24 @@ type DataCollectionRule_STATUS struct {
 	StreamDeclarations map[string]StreamDeclaration_STATUS `json:"streamDeclarations,omitempty"`
 }
 
-type DataCollectionRuleResource_Kind_STATUS string
+// The kind of the resource.
+type KnownDataCollectionRuleResourceKind_STATUS string
 
 const (
-	DataCollectionRuleResource_Kind_STATUS_Linux   = DataCollectionRuleResource_Kind_STATUS("Linux")
-	DataCollectionRuleResource_Kind_STATUS_Windows = DataCollectionRuleResource_Kind_STATUS("Windows")
+	KnownDataCollectionRuleResourceKind_STATUS_Linux   = KnownDataCollectionRuleResourceKind_STATUS("Linux")
+	KnownDataCollectionRuleResourceKind_STATUS_Windows = KnownDataCollectionRuleResourceKind_STATUS("Windows")
 )
 
-// Mapping from string to DataCollectionRuleResource_Kind_STATUS
-var dataCollectionRuleResource_Kind_STATUS_Values = map[string]DataCollectionRuleResource_Kind_STATUS{
-	"linux":   DataCollectionRuleResource_Kind_STATUS_Linux,
-	"windows": DataCollectionRuleResource_Kind_STATUS_Windows,
+// Mapping from string to KnownDataCollectionRuleResourceKind_STATUS
+var knownDataCollectionRuleResourceKind_STATUS_Values = map[string]KnownDataCollectionRuleResourceKind_STATUS{
+	"linux":   KnownDataCollectionRuleResourceKind_STATUS_Linux,
+	"windows": KnownDataCollectionRuleResourceKind_STATUS_Windows,
 }
 
 // An agent setting
 type AgentSettingsSpec_STATUS struct {
 	// Logs: All the settings that are applicable to the logs agent (AMA)
 	Logs []AgentSetting_STATUS `json:"logs,omitempty"`
-}
-
-type DataCollectionRule_ProvisioningState_STATUS string
-
-const (
-	DataCollectionRule_ProvisioningState_STATUS_Canceled  = DataCollectionRule_ProvisioningState_STATUS("Canceled")
-	DataCollectionRule_ProvisioningState_STATUS_Creating  = DataCollectionRule_ProvisioningState_STATUS("Creating")
-	DataCollectionRule_ProvisioningState_STATUS_Deleting  = DataCollectionRule_ProvisioningState_STATUS("Deleting")
-	DataCollectionRule_ProvisioningState_STATUS_Failed    = DataCollectionRule_ProvisioningState_STATUS("Failed")
-	DataCollectionRule_ProvisioningState_STATUS_Succeeded = DataCollectionRule_ProvisioningState_STATUS("Succeeded")
-	DataCollectionRule_ProvisioningState_STATUS_Updating  = DataCollectionRule_ProvisioningState_STATUS("Updating")
-)
-
-// Mapping from string to DataCollectionRule_ProvisioningState_STATUS
-var dataCollectionRule_ProvisioningState_STATUS_Values = map[string]DataCollectionRule_ProvisioningState_STATUS{
-	"canceled":  DataCollectionRule_ProvisioningState_STATUS_Canceled,
-	"creating":  DataCollectionRule_ProvisioningState_STATUS_Creating,
-	"deleting":  DataCollectionRule_ProvisioningState_STATUS_Deleting,
-	"failed":    DataCollectionRule_ProvisioningState_STATUS_Failed,
-	"succeeded": DataCollectionRule_ProvisioningState_STATUS_Succeeded,
-	"updating":  DataCollectionRule_ProvisioningState_STATUS_Updating,
 }
 
 // Definition of which streams are sent to which destinations.
@@ -257,6 +238,28 @@ type IngestionQuotas_STATUS struct {
 	Logs *LogsQuotaSpec_STATUS `json:"logs,omitempty"`
 }
 
+// The resource provisioning state.
+type KnownDataCollectionRuleProvisioningState_STATUS string
+
+const (
+	KnownDataCollectionRuleProvisioningState_STATUS_Canceled  = KnownDataCollectionRuleProvisioningState_STATUS("Canceled")
+	KnownDataCollectionRuleProvisioningState_STATUS_Creating  = KnownDataCollectionRuleProvisioningState_STATUS("Creating")
+	KnownDataCollectionRuleProvisioningState_STATUS_Deleting  = KnownDataCollectionRuleProvisioningState_STATUS("Deleting")
+	KnownDataCollectionRuleProvisioningState_STATUS_Failed    = KnownDataCollectionRuleProvisioningState_STATUS("Failed")
+	KnownDataCollectionRuleProvisioningState_STATUS_Succeeded = KnownDataCollectionRuleProvisioningState_STATUS("Succeeded")
+	KnownDataCollectionRuleProvisioningState_STATUS_Updating  = KnownDataCollectionRuleProvisioningState_STATUS("Updating")
+)
+
+// Mapping from string to KnownDataCollectionRuleProvisioningState_STATUS
+var knownDataCollectionRuleProvisioningState_STATUS_Values = map[string]KnownDataCollectionRuleProvisioningState_STATUS{
+	"canceled":  KnownDataCollectionRuleProvisioningState_STATUS_Canceled,
+	"creating":  KnownDataCollectionRuleProvisioningState_STATUS_Creating,
+	"deleting":  KnownDataCollectionRuleProvisioningState_STATUS_Deleting,
+	"failed":    KnownDataCollectionRuleProvisioningState_STATUS_Failed,
+	"succeeded": KnownDataCollectionRuleProvisioningState_STATUS_Succeeded,
+	"updating":  KnownDataCollectionRuleProvisioningState_STATUS_Updating,
+}
+
 // This section defines all the references that may be used in other sections of the DCR
 type ReferencesSpec_STATUS struct {
 	// ApplicationInsights: Application Insights references to be used on OTel metrics/logs enrichment
@@ -292,7 +295,7 @@ type AdxDestination_STATUS struct {
 type AgentSetting_STATUS struct {
 	// Name: The name of the setting.
 	// Must be part of the list of supported settings
-	Name *AgentSetting_Name_STATUS `json:"name,omitempty"`
+	Name *KnownAgentSettingName_STATUS `json:"name,omitempty"`
 
 	// Value: The value of the setting
 	Value *string `json:"value,omitempty"`
@@ -319,7 +322,7 @@ type ColumnDefinition_STATUS struct {
 	Name *string `json:"name,omitempty"`
 
 	// Type: The type of the column data.
-	Type *ColumnDefinition_Type_STATUS `json:"type,omitempty"`
+	Type *KnownColumnDefinitionType_STATUS `json:"type,omitempty"`
 }
 
 type DataImportSources_STATUS struct {
@@ -342,7 +345,7 @@ type EtwProviderDataSource_STATUS struct {
 	Keyword *string `json:"keyword,omitempty"`
 
 	// LogLevel: Minimal level of detail to be logged
-	LogLevel *EtwProviderDataSource_LogLevel_STATUS `json:"logLevel,omitempty"`
+	LogLevel *KnownEtwProviderDataSourceLogLevel_STATUS `json:"logLevel,omitempty"`
 
 	// Name: A friendly name for the data source.
 	// This name should be unique across all data sources (regardless of type) within the data collection rule.
@@ -352,7 +355,7 @@ type EtwProviderDataSource_STATUS struct {
 	Provider *string `json:"provider,omitempty"`
 
 	// ProviderType: Provider type specification: By Manifest GUID or by Event Source name
-	ProviderType *EtwProviderDataSource_ProviderType_STATUS `json:"providerType,omitempty"`
+	ProviderType *KnownEtwProviderType_STATUS `json:"providerType,omitempty"`
 
 	// Streams: List of streams that this data source will be sent to
 	Streams []string `json:"streams,omitempty"`
@@ -435,7 +438,7 @@ type LogFilesDataSource_STATUS struct {
 	FilePatterns []string `json:"filePatterns,omitempty"`
 
 	// Format: The data format of the log files
-	Format *LogFilesDataSource_Format_STATUS `json:"format,omitempty"`
+	Format *KnownLogFilesDataSourceFormat_STATUS `json:"format,omitempty"`
 
 	// Name: A friendly name for the data source.
 	// This name should be unique across all data sources (regardless of type) within the data collection rule.
@@ -493,7 +496,10 @@ type MonitoringAccountDestination_STATUS struct {
 // Enables Otel logs to be collected by this data collection rule.
 type OtelLogsDataSource_STATUS struct {
 	// EnrichWithReference: Specifies the reference alias to enrich the telemetry signal with.
-	EnrichWithReference          *string  `json:"enrichWithReference,omitempty"`
+	EnrichWithReference *string `json:"enrichWithReference,omitempty"`
+
+	// EnrichWithResourceAttributes: Specifies the list of resource attributes that need to be added as labels/dimensions to
+	// the telemetry data for further enrichment.
 	EnrichWithResourceAttributes []string `json:"enrichWithResourceAttributes,omitempty"`
 
 	// Name: A friendly name for the data source.
@@ -509,12 +515,15 @@ type OtelLogsDataSource_STATUS struct {
 	ResourceAttributeRouting *OtelDataSourceResourceAttributeRouting_STATUS `json:"resourceAttributeRouting,omitempty"`
 
 	// Streams: List of streams that this data source will be sent to.
-	Streams []OtelLogsDataSource_Streams_STATUS `json:"streams,omitempty"`
+	Streams []KnownOtelLogsDataSourceStreams_STATUS `json:"streams,omitempty"`
 }
 
 type OtelLogsDirectDataSource_STATUS struct {
 	// EnrichWithReference: Specifies the reference to enrich the telemetry signal with.
-	EnrichWithReference          *string  `json:"enrichWithReference,omitempty"`
+	EnrichWithReference *string `json:"enrichWithReference,omitempty"`
+
+	// EnrichWithResourceAttributes: Specifies the list of resource attributes that need to be added as labels/dimensions to
+	// the telemetry data for further enrichment.
 	EnrichWithResourceAttributes []string `json:"enrichWithResourceAttributes,omitempty"`
 
 	// Name: A friendly name for the data source.
@@ -526,13 +535,16 @@ type OtelLogsDirectDataSource_STATUS struct {
 	ReplaceResourceIdWithReference *bool `json:"replaceResourceIdWithReference,omitempty"`
 
 	// Streams: List of streams that this data source will be sent to.
-	Streams []OtelLogsDirectDataSource_Streams_STATUS `json:"streams,omitempty"`
+	Streams []KnownOtelLogsDirectDataSourceStreams_STATUS `json:"streams,omitempty"`
 }
 
 // Definition of OTel metrics configuration.
 type OtelMetricsDataSource_STATUS struct {
 	// EnrichWithReference: Specifies the reference to enrich the telemetry signal with.
-	EnrichWithReference          *string  `json:"enrichWithReference,omitempty"`
+	EnrichWithReference *string `json:"enrichWithReference,omitempty"`
+
+	// EnrichWithResourceAttributes: Specifies the list of resource attributes that need to be added as labels/dimensions to
+	// the telemetry data for further enrichment.
 	EnrichWithResourceAttributes []string `json:"enrichWithResourceAttributes,omitempty"`
 
 	// Name: A friendly name for the data source.
@@ -550,7 +562,10 @@ type OtelMetricsDataSource_STATUS struct {
 // Definition of OTel metrics configuration.
 type OtelMetricsDirectDataSource_STATUS struct {
 	// EnrichWithReference: Specifies the reference to enrich the telemetry signal with.
-	EnrichWithReference          *string  `json:"enrichWithReference,omitempty"`
+	EnrichWithReference *string `json:"enrichWithReference,omitempty"`
+
+	// EnrichWithResourceAttributes: Specifies the list of resource attributes that need to be added as labels/dimensions to
+	// the telemetry data for further enrichment.
 	EnrichWithResourceAttributes []string `json:"enrichWithResourceAttributes,omitempty"`
 
 	// Name: A friendly name for the data source.
@@ -564,7 +579,10 @@ type OtelMetricsDirectDataSource_STATUS struct {
 // Enables Otel Traces to be collected by this data collection rule.
 type OtelTracesDataSource_STATUS struct {
 	// EnrichWithReference: Specifies the reference to enrich the telemetry signal with.
-	EnrichWithReference          *string  `json:"enrichWithReference,omitempty"`
+	EnrichWithReference *string `json:"enrichWithReference,omitempty"`
+
+	// EnrichWithResourceAttributes: Specifies the list of resource attributes that need to be added as labels/dimensions to
+	// the telemetry data for further enrichment.
 	EnrichWithResourceAttributes []string `json:"enrichWithResourceAttributes,omitempty"`
 
 	// Name: A friendly name for the data source.
@@ -582,13 +600,16 @@ type OtelTracesDataSource_STATUS struct {
 	// Streams: List of streams that this data source will be sent to.
 	// A stream indicates what schema will be used for this data and usually what table in Log Analytics the data will be sent
 	// to.
-	Streams []OtelTracesDataSource_Streams_STATUS `json:"streams,omitempty"`
+	Streams []KnownOtelTracesDataSourceStreams_STATUS `json:"streams,omitempty"`
 }
 
 // Enables Otel Traces to be collected by this data collection rule.
 type OtelTracesDirectDataSource_STATUS struct {
 	// EnrichWithReference: Specifies the reference to enrich the telemetry signal with.
-	EnrichWithReference          *string  `json:"enrichWithReference,omitempty"`
+	EnrichWithReference *string `json:"enrichWithReference,omitempty"`
+
+	// EnrichWithResourceAttributes: Specifies the list of resource attributes that need to be added as labels/dimensions to
+	// the telemetry data for further enrichment.
 	EnrichWithResourceAttributes []string `json:"enrichWithResourceAttributes,omitempty"`
 
 	// Name: A friendly name for the data source.
@@ -602,7 +623,7 @@ type OtelTracesDirectDataSource_STATUS struct {
 	// Streams: List of streams that this data source will be sent to.
 	// A stream indicates what schema will be used for this data and usually what table in Log Analytics the data will be sent
 	// to.
-	Streams []OtelTracesDirectDataSource_Streams_STATUS `json:"streams,omitempty"`
+	Streams []KnownOtelTracesDirectDataSourceStreams_STATUS `json:"streams,omitempty"`
 }
 
 // Definition of which performance counters will be collected and how they will be collected by this data collection
@@ -648,7 +669,7 @@ type PerformanceCountersOTelDataSource_STATUS struct {
 	// Streams: List of streams that this data source will be sent to.
 	// A stream indicates what schema will be used for this data and usually what table in Log Analytics the data will be sent
 	// to.
-	Streams []PerformanceCountersOTelDataSource_Streams_STATUS `json:"streams,omitempty"`
+	Streams []KnownPerformanceCountersOTelDataSourceStreams_STATUS `json:"streams,omitempty"`
 }
 
 // Definition of platform telemetry data source configuration
@@ -707,10 +728,10 @@ type StorageTableDestination_STATUS struct {
 // Only collected from Linux machines.
 type SyslogDataSource_STATUS struct {
 	// FacilityNames: The list of facility names.
-	FacilityNames []SyslogDataSource_FacilityNames_STATUS `json:"facilityNames,omitempty"`
+	FacilityNames []KnownSyslogDataSourceFacilityNames_STATUS `json:"facilityNames,omitempty"`
 
 	// LogLevels: The log levels to collect.
-	LogLevels []SyslogDataSource_LogLevels_STATUS `json:"logLevels,omitempty"`
+	LogLevels []KnownSyslogDataSourceLogLevels_STATUS `json:"logLevels,omitempty"`
 
 	// Name: A friendly name for the data source.
 	// This name should be unique across all data sources (regardless of type) within the data collection rule.
@@ -754,80 +775,10 @@ type WindowsFirewallLogsDataSource_STATUS struct {
 	Name *string `json:"name,omitempty"`
 
 	// ProfileFilter: Firewall logs profile filter
-	ProfileFilter []WindowsFirewallLogsDataSource_ProfileFilter_STATUS `json:"profileFilter,omitempty"`
+	ProfileFilter []KnownWindowsFirewallLogsDataSourceProfileFilter_STATUS `json:"profileFilter,omitempty"`
 
 	// Streams: Firewall logs streams
 	Streams []string `json:"streams,omitempty"`
-}
-
-type AgentSetting_Name_STATUS string
-
-const (
-	AgentSetting_Name_STATUS_MaxDiskQuotaInMB                  = AgentSetting_Name_STATUS("MaxDiskQuotaInMB")
-	AgentSetting_Name_STATUS_Tags                              = AgentSetting_Name_STATUS("Tags")
-	AgentSetting_Name_STATUS_UseTimeReceivedForForwardedEvents = AgentSetting_Name_STATUS("UseTimeReceivedForForwardedEvents")
-)
-
-// Mapping from string to AgentSetting_Name_STATUS
-var agentSetting_Name_STATUS_Values = map[string]AgentSetting_Name_STATUS{
-	"maxdiskquotainmb":                  AgentSetting_Name_STATUS_MaxDiskQuotaInMB,
-	"tags":                              AgentSetting_Name_STATUS_Tags,
-	"usetimereceivedforforwardedevents": AgentSetting_Name_STATUS_UseTimeReceivedForForwardedEvents,
-}
-
-type ColumnDefinition_Type_STATUS string
-
-const (
-	ColumnDefinition_Type_STATUS_Boolean  = ColumnDefinition_Type_STATUS("boolean")
-	ColumnDefinition_Type_STATUS_Datetime = ColumnDefinition_Type_STATUS("datetime")
-	ColumnDefinition_Type_STATUS_Dynamic  = ColumnDefinition_Type_STATUS("dynamic")
-	ColumnDefinition_Type_STATUS_Int      = ColumnDefinition_Type_STATUS("int")
-	ColumnDefinition_Type_STATUS_Long     = ColumnDefinition_Type_STATUS("long")
-	ColumnDefinition_Type_STATUS_Real     = ColumnDefinition_Type_STATUS("real")
-	ColumnDefinition_Type_STATUS_String   = ColumnDefinition_Type_STATUS("string")
-)
-
-// Mapping from string to ColumnDefinition_Type_STATUS
-var columnDefinition_Type_STATUS_Values = map[string]ColumnDefinition_Type_STATUS{
-	"boolean":  ColumnDefinition_Type_STATUS_Boolean,
-	"datetime": ColumnDefinition_Type_STATUS_Datetime,
-	"dynamic":  ColumnDefinition_Type_STATUS_Dynamic,
-	"int":      ColumnDefinition_Type_STATUS_Int,
-	"long":     ColumnDefinition_Type_STATUS_Long,
-	"real":     ColumnDefinition_Type_STATUS_Real,
-	"string":   ColumnDefinition_Type_STATUS_String,
-}
-
-type EtwProviderDataSource_LogLevel_STATUS string
-
-const (
-	EtwProviderDataSource_LogLevel_STATUS_Critical      = EtwProviderDataSource_LogLevel_STATUS("Critical")
-	EtwProviderDataSource_LogLevel_STATUS_Error         = EtwProviderDataSource_LogLevel_STATUS("Error")
-	EtwProviderDataSource_LogLevel_STATUS_Informational = EtwProviderDataSource_LogLevel_STATUS("Informational")
-	EtwProviderDataSource_LogLevel_STATUS_Verbose       = EtwProviderDataSource_LogLevel_STATUS("Verbose")
-	EtwProviderDataSource_LogLevel_STATUS_Warning       = EtwProviderDataSource_LogLevel_STATUS("Warning")
-)
-
-// Mapping from string to EtwProviderDataSource_LogLevel_STATUS
-var etwProviderDataSource_LogLevel_STATUS_Values = map[string]EtwProviderDataSource_LogLevel_STATUS{
-	"critical":      EtwProviderDataSource_LogLevel_STATUS_Critical,
-	"error":         EtwProviderDataSource_LogLevel_STATUS_Error,
-	"informational": EtwProviderDataSource_LogLevel_STATUS_Informational,
-	"verbose":       EtwProviderDataSource_LogLevel_STATUS_Verbose,
-	"warning":       EtwProviderDataSource_LogLevel_STATUS_Warning,
-}
-
-type EtwProviderDataSource_ProviderType_STATUS string
-
-const (
-	EtwProviderDataSource_ProviderType_STATUS_EventSource = EtwProviderDataSource_ProviderType_STATUS("EventSource")
-	EtwProviderDataSource_ProviderType_STATUS_Manifest    = EtwProviderDataSource_ProviderType_STATUS("Manifest")
-)
-
-// Mapping from string to EtwProviderDataSource_ProviderType_STATUS
-var etwProviderDataSource_ProviderType_STATUS_Values = map[string]EtwProviderDataSource_ProviderType_STATUS{
-	"eventsource": EtwProviderDataSource_ProviderType_STATUS_EventSource,
-	"manifest":    EtwProviderDataSource_ProviderType_STATUS_Manifest,
 }
 
 type EventHubDataSource_STATUS struct {
@@ -842,17 +793,255 @@ type EventHubDataSource_STATUS struct {
 	Stream *string `json:"stream,omitempty"`
 }
 
-type LogFilesDataSource_Format_STATUS string
+// The name of the setting.
+// Must be part of the list of supported settings
+type KnownAgentSettingName_STATUS string
 
 const (
-	LogFilesDataSource_Format_STATUS_Json = LogFilesDataSource_Format_STATUS("json")
-	LogFilesDataSource_Format_STATUS_Text = LogFilesDataSource_Format_STATUS("text")
+	KnownAgentSettingName_STATUS_MaxDiskQuotaInMB                  = KnownAgentSettingName_STATUS("MaxDiskQuotaInMB")
+	KnownAgentSettingName_STATUS_Tags                              = KnownAgentSettingName_STATUS("Tags")
+	KnownAgentSettingName_STATUS_UseTimeReceivedForForwardedEvents = KnownAgentSettingName_STATUS("UseTimeReceivedForForwardedEvents")
 )
 
-// Mapping from string to LogFilesDataSource_Format_STATUS
-var logFilesDataSource_Format_STATUS_Values = map[string]LogFilesDataSource_Format_STATUS{
-	"json": LogFilesDataSource_Format_STATUS_Json,
-	"text": LogFilesDataSource_Format_STATUS_Text,
+// Mapping from string to KnownAgentSettingName_STATUS
+var knownAgentSettingName_STATUS_Values = map[string]KnownAgentSettingName_STATUS{
+	"maxdiskquotainmb":                  KnownAgentSettingName_STATUS_MaxDiskQuotaInMB,
+	"tags":                              KnownAgentSettingName_STATUS_Tags,
+	"usetimereceivedforforwardedevents": KnownAgentSettingName_STATUS_UseTimeReceivedForForwardedEvents,
+}
+
+// The type of the column data.
+type KnownColumnDefinitionType_STATUS string
+
+const (
+	KnownColumnDefinitionType_STATUS_Boolean  = KnownColumnDefinitionType_STATUS("boolean")
+	KnownColumnDefinitionType_STATUS_Datetime = KnownColumnDefinitionType_STATUS("datetime")
+	KnownColumnDefinitionType_STATUS_Dynamic  = KnownColumnDefinitionType_STATUS("dynamic")
+	KnownColumnDefinitionType_STATUS_Int      = KnownColumnDefinitionType_STATUS("int")
+	KnownColumnDefinitionType_STATUS_Long     = KnownColumnDefinitionType_STATUS("long")
+	KnownColumnDefinitionType_STATUS_Real     = KnownColumnDefinitionType_STATUS("real")
+	KnownColumnDefinitionType_STATUS_String   = KnownColumnDefinitionType_STATUS("string")
+)
+
+// Mapping from string to KnownColumnDefinitionType_STATUS
+var knownColumnDefinitionType_STATUS_Values = map[string]KnownColumnDefinitionType_STATUS{
+	"boolean":  KnownColumnDefinitionType_STATUS_Boolean,
+	"datetime": KnownColumnDefinitionType_STATUS_Datetime,
+	"dynamic":  KnownColumnDefinitionType_STATUS_Dynamic,
+	"int":      KnownColumnDefinitionType_STATUS_Int,
+	"long":     KnownColumnDefinitionType_STATUS_Long,
+	"real":     KnownColumnDefinitionType_STATUS_Real,
+	"string":   KnownColumnDefinitionType_STATUS_String,
+}
+
+// Minimal level of detail to be logged
+type KnownEtwProviderDataSourceLogLevel_STATUS string
+
+const (
+	KnownEtwProviderDataSourceLogLevel_STATUS_Critical      = KnownEtwProviderDataSourceLogLevel_STATUS("Critical")
+	KnownEtwProviderDataSourceLogLevel_STATUS_Error         = KnownEtwProviderDataSourceLogLevel_STATUS("Error")
+	KnownEtwProviderDataSourceLogLevel_STATUS_Informational = KnownEtwProviderDataSourceLogLevel_STATUS("Informational")
+	KnownEtwProviderDataSourceLogLevel_STATUS_Verbose       = KnownEtwProviderDataSourceLogLevel_STATUS("Verbose")
+	KnownEtwProviderDataSourceLogLevel_STATUS_Warning       = KnownEtwProviderDataSourceLogLevel_STATUS("Warning")
+)
+
+// Mapping from string to KnownEtwProviderDataSourceLogLevel_STATUS
+var knownEtwProviderDataSourceLogLevel_STATUS_Values = map[string]KnownEtwProviderDataSourceLogLevel_STATUS{
+	"critical":      KnownEtwProviderDataSourceLogLevel_STATUS_Critical,
+	"error":         KnownEtwProviderDataSourceLogLevel_STATUS_Error,
+	"informational": KnownEtwProviderDataSourceLogLevel_STATUS_Informational,
+	"verbose":       KnownEtwProviderDataSourceLogLevel_STATUS_Verbose,
+	"warning":       KnownEtwProviderDataSourceLogLevel_STATUS_Warning,
+}
+
+// Provider type specification: By Manifest GUID or by Event Source name
+type KnownEtwProviderType_STATUS string
+
+const (
+	KnownEtwProviderType_STATUS_EventSource = KnownEtwProviderType_STATUS("EventSource")
+	KnownEtwProviderType_STATUS_Manifest    = KnownEtwProviderType_STATUS("Manifest")
+)
+
+// Mapping from string to KnownEtwProviderType_STATUS
+var knownEtwProviderType_STATUS_Values = map[string]KnownEtwProviderType_STATUS{
+	"eventsource": KnownEtwProviderType_STATUS_EventSource,
+	"manifest":    KnownEtwProviderType_STATUS_Manifest,
+}
+
+// The data format of the log files
+type KnownLogFilesDataSourceFormat_STATUS string
+
+const (
+	KnownLogFilesDataSourceFormat_STATUS_Json = KnownLogFilesDataSourceFormat_STATUS("json")
+	KnownLogFilesDataSourceFormat_STATUS_Text = KnownLogFilesDataSourceFormat_STATUS("text")
+)
+
+// Mapping from string to KnownLogFilesDataSourceFormat_STATUS
+var knownLogFilesDataSourceFormat_STATUS_Values = map[string]KnownLogFilesDataSourceFormat_STATUS{
+	"json": KnownLogFilesDataSourceFormat_STATUS_Json,
+	"text": KnownLogFilesDataSourceFormat_STATUS_Text,
+}
+
+type KnownOtelLogsDataSourceStreams_STATUS string
+
+const KnownOtelLogsDataSourceStreams_STATUS_MicrosoftOTelLogs = KnownOtelLogsDataSourceStreams_STATUS("Microsoft-OTel-Logs")
+
+// Mapping from string to KnownOtelLogsDataSourceStreams_STATUS
+var knownOtelLogsDataSourceStreams_STATUS_Values = map[string]KnownOtelLogsDataSourceStreams_STATUS{
+	"microsoft-otel-logs": KnownOtelLogsDataSourceStreams_STATUS_MicrosoftOTelLogs,
+}
+
+type KnownOtelLogsDirectDataSourceStreams_STATUS string
+
+const KnownOtelLogsDirectDataSourceStreams_STATUS_MicrosoftOTelLogs = KnownOtelLogsDirectDataSourceStreams_STATUS("Microsoft-OTel-Logs")
+
+// Mapping from string to KnownOtelLogsDirectDataSourceStreams_STATUS
+var knownOtelLogsDirectDataSourceStreams_STATUS_Values = map[string]KnownOtelLogsDirectDataSourceStreams_STATUS{
+	"microsoft-otel-logs": KnownOtelLogsDirectDataSourceStreams_STATUS_MicrosoftOTelLogs,
+}
+
+type KnownOtelTracesDataSourceStreams_STATUS string
+
+const (
+	KnownOtelTracesDataSourceStreams_STATUS_MicrosoftOTelTracesEvents    = KnownOtelTracesDataSourceStreams_STATUS("Microsoft-OTel-Traces-Events")
+	KnownOtelTracesDataSourceStreams_STATUS_MicrosoftOTelTracesResources = KnownOtelTracesDataSourceStreams_STATUS("Microsoft-OTel-Traces-Resources")
+	KnownOtelTracesDataSourceStreams_STATUS_MicrosoftOTelTracesSpans     = KnownOtelTracesDataSourceStreams_STATUS("Microsoft-OTel-Traces-Spans")
+)
+
+// Mapping from string to KnownOtelTracesDataSourceStreams_STATUS
+var knownOtelTracesDataSourceStreams_STATUS_Values = map[string]KnownOtelTracesDataSourceStreams_STATUS{
+	"microsoft-otel-traces-events":    KnownOtelTracesDataSourceStreams_STATUS_MicrosoftOTelTracesEvents,
+	"microsoft-otel-traces-resources": KnownOtelTracesDataSourceStreams_STATUS_MicrosoftOTelTracesResources,
+	"microsoft-otel-traces-spans":     KnownOtelTracesDataSourceStreams_STATUS_MicrosoftOTelTracesSpans,
+}
+
+type KnownOtelTracesDirectDataSourceStreams_STATUS string
+
+const (
+	KnownOtelTracesDirectDataSourceStreams_STATUS_MicrosoftOTelTracesEvents    = KnownOtelTracesDirectDataSourceStreams_STATUS("Microsoft-OTel-Traces-Events")
+	KnownOtelTracesDirectDataSourceStreams_STATUS_MicrosoftOTelTracesResources = KnownOtelTracesDirectDataSourceStreams_STATUS("Microsoft-OTel-Traces-Resources")
+	KnownOtelTracesDirectDataSourceStreams_STATUS_MicrosoftOTelTracesSpans     = KnownOtelTracesDirectDataSourceStreams_STATUS("Microsoft-OTel-Traces-Spans")
+)
+
+// Mapping from string to KnownOtelTracesDirectDataSourceStreams_STATUS
+var knownOtelTracesDirectDataSourceStreams_STATUS_Values = map[string]KnownOtelTracesDirectDataSourceStreams_STATUS{
+	"microsoft-otel-traces-events":    KnownOtelTracesDirectDataSourceStreams_STATUS_MicrosoftOTelTracesEvents,
+	"microsoft-otel-traces-resources": KnownOtelTracesDirectDataSourceStreams_STATUS_MicrosoftOTelTracesResources,
+	"microsoft-otel-traces-spans":     KnownOtelTracesDirectDataSourceStreams_STATUS_MicrosoftOTelTracesSpans,
+}
+
+type KnownPerformanceCountersOTelDataSourceStreams_STATUS string
+
+const KnownPerformanceCountersOTelDataSourceStreams_STATUS_MicrosoftOtelPerfMetrics = KnownPerformanceCountersOTelDataSourceStreams_STATUS("Microsoft-OtelPerfMetrics")
+
+// Mapping from string to KnownPerformanceCountersOTelDataSourceStreams_STATUS
+var knownPerformanceCountersOTelDataSourceStreams_STATUS_Values = map[string]KnownPerformanceCountersOTelDataSourceStreams_STATUS{
+	"microsoft-otelperfmetrics": KnownPerformanceCountersOTelDataSourceStreams_STATUS_MicrosoftOtelPerfMetrics,
+}
+
+type KnownSyslogDataSourceFacilityNames_STATUS string
+
+const (
+	KnownSyslogDataSourceFacilityNames_STATUS_Alert    = KnownSyslogDataSourceFacilityNames_STATUS("alert")
+	KnownSyslogDataSourceFacilityNames_STATUS_Audit    = KnownSyslogDataSourceFacilityNames_STATUS("audit")
+	KnownSyslogDataSourceFacilityNames_STATUS_Auth     = KnownSyslogDataSourceFacilityNames_STATUS("auth")
+	KnownSyslogDataSourceFacilityNames_STATUS_Authpriv = KnownSyslogDataSourceFacilityNames_STATUS("authpriv")
+	KnownSyslogDataSourceFacilityNames_STATUS_Clock    = KnownSyslogDataSourceFacilityNames_STATUS("clock")
+	KnownSyslogDataSourceFacilityNames_STATUS_Cron     = KnownSyslogDataSourceFacilityNames_STATUS("cron")
+	KnownSyslogDataSourceFacilityNames_STATUS_Daemon   = KnownSyslogDataSourceFacilityNames_STATUS("daemon")
+	KnownSyslogDataSourceFacilityNames_STATUS_Ftp      = KnownSyslogDataSourceFacilityNames_STATUS("ftp")
+	KnownSyslogDataSourceFacilityNames_STATUS_Kern     = KnownSyslogDataSourceFacilityNames_STATUS("kern")
+	KnownSyslogDataSourceFacilityNames_STATUS_Local0   = KnownSyslogDataSourceFacilityNames_STATUS("local0")
+	KnownSyslogDataSourceFacilityNames_STATUS_Local1   = KnownSyslogDataSourceFacilityNames_STATUS("local1")
+	KnownSyslogDataSourceFacilityNames_STATUS_Local2   = KnownSyslogDataSourceFacilityNames_STATUS("local2")
+	KnownSyslogDataSourceFacilityNames_STATUS_Local3   = KnownSyslogDataSourceFacilityNames_STATUS("local3")
+	KnownSyslogDataSourceFacilityNames_STATUS_Local4   = KnownSyslogDataSourceFacilityNames_STATUS("local4")
+	KnownSyslogDataSourceFacilityNames_STATUS_Local5   = KnownSyslogDataSourceFacilityNames_STATUS("local5")
+	KnownSyslogDataSourceFacilityNames_STATUS_Local6   = KnownSyslogDataSourceFacilityNames_STATUS("local6")
+	KnownSyslogDataSourceFacilityNames_STATUS_Local7   = KnownSyslogDataSourceFacilityNames_STATUS("local7")
+	KnownSyslogDataSourceFacilityNames_STATUS_Lpr      = KnownSyslogDataSourceFacilityNames_STATUS("lpr")
+	KnownSyslogDataSourceFacilityNames_STATUS_Mail     = KnownSyslogDataSourceFacilityNames_STATUS("mail")
+	KnownSyslogDataSourceFacilityNames_STATUS_Mark     = KnownSyslogDataSourceFacilityNames_STATUS("mark")
+	KnownSyslogDataSourceFacilityNames_STATUS_News     = KnownSyslogDataSourceFacilityNames_STATUS("news")
+	KnownSyslogDataSourceFacilityNames_STATUS_Nopri    = KnownSyslogDataSourceFacilityNames_STATUS("nopri")
+	KnownSyslogDataSourceFacilityNames_STATUS_Ntp      = KnownSyslogDataSourceFacilityNames_STATUS("ntp")
+	KnownSyslogDataSourceFacilityNames_STATUS_Star     = KnownSyslogDataSourceFacilityNames_STATUS("*")
+	KnownSyslogDataSourceFacilityNames_STATUS_Syslog   = KnownSyslogDataSourceFacilityNames_STATUS("syslog")
+	KnownSyslogDataSourceFacilityNames_STATUS_User     = KnownSyslogDataSourceFacilityNames_STATUS("user")
+	KnownSyslogDataSourceFacilityNames_STATUS_Uucp     = KnownSyslogDataSourceFacilityNames_STATUS("uucp")
+)
+
+// Mapping from string to KnownSyslogDataSourceFacilityNames_STATUS
+var knownSyslogDataSourceFacilityNames_STATUS_Values = map[string]KnownSyslogDataSourceFacilityNames_STATUS{
+	"alert":    KnownSyslogDataSourceFacilityNames_STATUS_Alert,
+	"audit":    KnownSyslogDataSourceFacilityNames_STATUS_Audit,
+	"auth":     KnownSyslogDataSourceFacilityNames_STATUS_Auth,
+	"authpriv": KnownSyslogDataSourceFacilityNames_STATUS_Authpriv,
+	"clock":    KnownSyslogDataSourceFacilityNames_STATUS_Clock,
+	"cron":     KnownSyslogDataSourceFacilityNames_STATUS_Cron,
+	"daemon":   KnownSyslogDataSourceFacilityNames_STATUS_Daemon,
+	"ftp":      KnownSyslogDataSourceFacilityNames_STATUS_Ftp,
+	"kern":     KnownSyslogDataSourceFacilityNames_STATUS_Kern,
+	"local0":   KnownSyslogDataSourceFacilityNames_STATUS_Local0,
+	"local1":   KnownSyslogDataSourceFacilityNames_STATUS_Local1,
+	"local2":   KnownSyslogDataSourceFacilityNames_STATUS_Local2,
+	"local3":   KnownSyslogDataSourceFacilityNames_STATUS_Local3,
+	"local4":   KnownSyslogDataSourceFacilityNames_STATUS_Local4,
+	"local5":   KnownSyslogDataSourceFacilityNames_STATUS_Local5,
+	"local6":   KnownSyslogDataSourceFacilityNames_STATUS_Local6,
+	"local7":   KnownSyslogDataSourceFacilityNames_STATUS_Local7,
+	"lpr":      KnownSyslogDataSourceFacilityNames_STATUS_Lpr,
+	"mail":     KnownSyslogDataSourceFacilityNames_STATUS_Mail,
+	"mark":     KnownSyslogDataSourceFacilityNames_STATUS_Mark,
+	"news":     KnownSyslogDataSourceFacilityNames_STATUS_News,
+	"nopri":    KnownSyslogDataSourceFacilityNames_STATUS_Nopri,
+	"ntp":      KnownSyslogDataSourceFacilityNames_STATUS_Ntp,
+	"*":        KnownSyslogDataSourceFacilityNames_STATUS_Star,
+	"syslog":   KnownSyslogDataSourceFacilityNames_STATUS_Syslog,
+	"user":     KnownSyslogDataSourceFacilityNames_STATUS_User,
+	"uucp":     KnownSyslogDataSourceFacilityNames_STATUS_Uucp,
+}
+
+type KnownSyslogDataSourceLogLevels_STATUS string
+
+const (
+	KnownSyslogDataSourceLogLevels_STATUS_Alert     = KnownSyslogDataSourceLogLevels_STATUS("Alert")
+	KnownSyslogDataSourceLogLevels_STATUS_Critical  = KnownSyslogDataSourceLogLevels_STATUS("Critical")
+	KnownSyslogDataSourceLogLevels_STATUS_Debug     = KnownSyslogDataSourceLogLevels_STATUS("Debug")
+	KnownSyslogDataSourceLogLevels_STATUS_Emergency = KnownSyslogDataSourceLogLevels_STATUS("Emergency")
+	KnownSyslogDataSourceLogLevels_STATUS_Error     = KnownSyslogDataSourceLogLevels_STATUS("Error")
+	KnownSyslogDataSourceLogLevels_STATUS_Info      = KnownSyslogDataSourceLogLevels_STATUS("Info")
+	KnownSyslogDataSourceLogLevels_STATUS_Notice    = KnownSyslogDataSourceLogLevels_STATUS("Notice")
+	KnownSyslogDataSourceLogLevels_STATUS_Star      = KnownSyslogDataSourceLogLevels_STATUS("*")
+	KnownSyslogDataSourceLogLevels_STATUS_Warning   = KnownSyslogDataSourceLogLevels_STATUS("Warning")
+)
+
+// Mapping from string to KnownSyslogDataSourceLogLevels_STATUS
+var knownSyslogDataSourceLogLevels_STATUS_Values = map[string]KnownSyslogDataSourceLogLevels_STATUS{
+	"alert":     KnownSyslogDataSourceLogLevels_STATUS_Alert,
+	"critical":  KnownSyslogDataSourceLogLevels_STATUS_Critical,
+	"debug":     KnownSyslogDataSourceLogLevels_STATUS_Debug,
+	"emergency": KnownSyslogDataSourceLogLevels_STATUS_Emergency,
+	"error":     KnownSyslogDataSourceLogLevels_STATUS_Error,
+	"info":      KnownSyslogDataSourceLogLevels_STATUS_Info,
+	"notice":    KnownSyslogDataSourceLogLevels_STATUS_Notice,
+	"*":         KnownSyslogDataSourceLogLevels_STATUS_Star,
+	"warning":   KnownSyslogDataSourceLogLevels_STATUS_Warning,
+}
+
+type KnownWindowsFirewallLogsDataSourceProfileFilter_STATUS string
+
+const (
+	KnownWindowsFirewallLogsDataSourceProfileFilter_STATUS_Domain  = KnownWindowsFirewallLogsDataSourceProfileFilter_STATUS("Domain")
+	KnownWindowsFirewallLogsDataSourceProfileFilter_STATUS_Private = KnownWindowsFirewallLogsDataSourceProfileFilter_STATUS("Private")
+	KnownWindowsFirewallLogsDataSourceProfileFilter_STATUS_Public  = KnownWindowsFirewallLogsDataSourceProfileFilter_STATUS("Public")
+)
+
+// Mapping from string to KnownWindowsFirewallLogsDataSourceProfileFilter_STATUS
+var knownWindowsFirewallLogsDataSourceProfileFilter_STATUS_Values = map[string]KnownWindowsFirewallLogsDataSourceProfileFilter_STATUS{
+	"domain":  KnownWindowsFirewallLogsDataSourceProfileFilter_STATUS_Domain,
+	"private": KnownWindowsFirewallLogsDataSourceProfileFilter_STATUS_Private,
+	"public":  KnownWindowsFirewallLogsDataSourceProfileFilter_STATUS_Public,
 }
 
 // Settings for different log file formats
@@ -870,69 +1059,12 @@ type OtelDataSourceResourceAttributeRouting_STATUS struct {
 	AttributeValue *string `json:"attributeValue,omitempty"`
 }
 
-type OtelLogsDataSource_Streams_STATUS string
-
-const OtelLogsDataSource_Streams_STATUS_MicrosoftOTelLogs = OtelLogsDataSource_Streams_STATUS("Microsoft-OTel-Logs")
-
-// Mapping from string to OtelLogsDataSource_Streams_STATUS
-var otelLogsDataSource_Streams_STATUS_Values = map[string]OtelLogsDataSource_Streams_STATUS{
-	"microsoft-otel-logs": OtelLogsDataSource_Streams_STATUS_MicrosoftOTelLogs,
-}
-
-type OtelLogsDirectDataSource_Streams_STATUS string
-
-const OtelLogsDirectDataSource_Streams_STATUS_MicrosoftOTelLogs = OtelLogsDirectDataSource_Streams_STATUS("Microsoft-OTel-Logs")
-
-// Mapping from string to OtelLogsDirectDataSource_Streams_STATUS
-var otelLogsDirectDataSource_Streams_STATUS_Values = map[string]OtelLogsDirectDataSource_Streams_STATUS{
-	"microsoft-otel-logs": OtelLogsDirectDataSource_Streams_STATUS_MicrosoftOTelLogs,
-}
-
-type OtelTracesDataSource_Streams_STATUS string
-
-const (
-	OtelTracesDataSource_Streams_STATUS_MicrosoftOTelTracesEvents    = OtelTracesDataSource_Streams_STATUS("Microsoft-OTel-Traces-Events")
-	OtelTracesDataSource_Streams_STATUS_MicrosoftOTelTracesResources = OtelTracesDataSource_Streams_STATUS("Microsoft-OTel-Traces-Resources")
-	OtelTracesDataSource_Streams_STATUS_MicrosoftOTelTracesSpans     = OtelTracesDataSource_Streams_STATUS("Microsoft-OTel-Traces-Spans")
-)
-
-// Mapping from string to OtelTracesDataSource_Streams_STATUS
-var otelTracesDataSource_Streams_STATUS_Values = map[string]OtelTracesDataSource_Streams_STATUS{
-	"microsoft-otel-traces-events":    OtelTracesDataSource_Streams_STATUS_MicrosoftOTelTracesEvents,
-	"microsoft-otel-traces-resources": OtelTracesDataSource_Streams_STATUS_MicrosoftOTelTracesResources,
-	"microsoft-otel-traces-spans":     OtelTracesDataSource_Streams_STATUS_MicrosoftOTelTracesSpans,
-}
-
-type OtelTracesDirectDataSource_Streams_STATUS string
-
-const (
-	OtelTracesDirectDataSource_Streams_STATUS_MicrosoftOTelTracesEvents    = OtelTracesDirectDataSource_Streams_STATUS("Microsoft-OTel-Traces-Events")
-	OtelTracesDirectDataSource_Streams_STATUS_MicrosoftOTelTracesResources = OtelTracesDirectDataSource_Streams_STATUS("Microsoft-OTel-Traces-Resources")
-	OtelTracesDirectDataSource_Streams_STATUS_MicrosoftOTelTracesSpans     = OtelTracesDirectDataSource_Streams_STATUS("Microsoft-OTel-Traces-Spans")
-)
-
-// Mapping from string to OtelTracesDirectDataSource_Streams_STATUS
-var otelTracesDirectDataSource_Streams_STATUS_Values = map[string]OtelTracesDirectDataSource_Streams_STATUS{
-	"microsoft-otel-traces-events":    OtelTracesDirectDataSource_Streams_STATUS_MicrosoftOTelTracesEvents,
-	"microsoft-otel-traces-resources": OtelTracesDirectDataSource_Streams_STATUS_MicrosoftOTelTracesResources,
-	"microsoft-otel-traces-spans":     OtelTracesDirectDataSource_Streams_STATUS_MicrosoftOTelTracesSpans,
-}
-
-type PerformanceCountersOTelDataSource_Streams_STATUS string
-
-const PerformanceCountersOTelDataSource_Streams_STATUS_MicrosoftOtelPerfMetrics = PerformanceCountersOTelDataSource_Streams_STATUS("Microsoft-OtelPerfMetrics")
-
-// Mapping from string to PerformanceCountersOTelDataSource_Streams_STATUS
-var performanceCountersOTelDataSource_Streams_STATUS_Values = map[string]PerformanceCountersOTelDataSource_Streams_STATUS{
-	"microsoft-otelperfmetrics": PerformanceCountersOTelDataSource_Streams_STATUS_MicrosoftOtelPerfMetrics,
-}
-
 type StorageBlob_STATUS struct {
 	// BlobUrl: Url of the storage blob
 	BlobUrl *string `json:"blobUrl,omitempty"`
 
 	// LookupType: The type of lookup to perform on the blob
-	LookupType *StorageBlob_LookupType_STATUS `json:"lookupType,omitempty"`
+	LookupType *KnownStorageBlobLookupType_STATUS `json:"lookupType,omitempty"`
 
 	// Name: The name of the enrichment data source used as an alias when referencing this data source in data flows
 	Name *string `json:"name,omitempty"`
@@ -941,153 +1073,50 @@ type StorageBlob_STATUS struct {
 	ResourceId *string `json:"resourceId,omitempty"`
 }
 
-type SyslogDataSource_FacilityNames_STATUS string
+// The type of lookup to perform on the blob
+type KnownStorageBlobLookupType_STATUS string
 
 const (
-	SyslogDataSource_FacilityNames_STATUS_Alert    = SyslogDataSource_FacilityNames_STATUS("alert")
-	SyslogDataSource_FacilityNames_STATUS_Audit    = SyslogDataSource_FacilityNames_STATUS("audit")
-	SyslogDataSource_FacilityNames_STATUS_Auth     = SyslogDataSource_FacilityNames_STATUS("auth")
-	SyslogDataSource_FacilityNames_STATUS_Authpriv = SyslogDataSource_FacilityNames_STATUS("authpriv")
-	SyslogDataSource_FacilityNames_STATUS_Clock    = SyslogDataSource_FacilityNames_STATUS("clock")
-	SyslogDataSource_FacilityNames_STATUS_Cron     = SyslogDataSource_FacilityNames_STATUS("cron")
-	SyslogDataSource_FacilityNames_STATUS_Daemon   = SyslogDataSource_FacilityNames_STATUS("daemon")
-	SyslogDataSource_FacilityNames_STATUS_Ftp      = SyslogDataSource_FacilityNames_STATUS("ftp")
-	SyslogDataSource_FacilityNames_STATUS_Kern     = SyslogDataSource_FacilityNames_STATUS("kern")
-	SyslogDataSource_FacilityNames_STATUS_Local0   = SyslogDataSource_FacilityNames_STATUS("local0")
-	SyslogDataSource_FacilityNames_STATUS_Local1   = SyslogDataSource_FacilityNames_STATUS("local1")
-	SyslogDataSource_FacilityNames_STATUS_Local2   = SyslogDataSource_FacilityNames_STATUS("local2")
-	SyslogDataSource_FacilityNames_STATUS_Local3   = SyslogDataSource_FacilityNames_STATUS("local3")
-	SyslogDataSource_FacilityNames_STATUS_Local4   = SyslogDataSource_FacilityNames_STATUS("local4")
-	SyslogDataSource_FacilityNames_STATUS_Local5   = SyslogDataSource_FacilityNames_STATUS("local5")
-	SyslogDataSource_FacilityNames_STATUS_Local6   = SyslogDataSource_FacilityNames_STATUS("local6")
-	SyslogDataSource_FacilityNames_STATUS_Local7   = SyslogDataSource_FacilityNames_STATUS("local7")
-	SyslogDataSource_FacilityNames_STATUS_Lpr      = SyslogDataSource_FacilityNames_STATUS("lpr")
-	SyslogDataSource_FacilityNames_STATUS_Mail     = SyslogDataSource_FacilityNames_STATUS("mail")
-	SyslogDataSource_FacilityNames_STATUS_Mark     = SyslogDataSource_FacilityNames_STATUS("mark")
-	SyslogDataSource_FacilityNames_STATUS_News     = SyslogDataSource_FacilityNames_STATUS("news")
-	SyslogDataSource_FacilityNames_STATUS_Nopri    = SyslogDataSource_FacilityNames_STATUS("nopri")
-	SyslogDataSource_FacilityNames_STATUS_Ntp      = SyslogDataSource_FacilityNames_STATUS("ntp")
-	SyslogDataSource_FacilityNames_STATUS_Star     = SyslogDataSource_FacilityNames_STATUS("*")
-	SyslogDataSource_FacilityNames_STATUS_Syslog   = SyslogDataSource_FacilityNames_STATUS("syslog")
-	SyslogDataSource_FacilityNames_STATUS_User     = SyslogDataSource_FacilityNames_STATUS("user")
-	SyslogDataSource_FacilityNames_STATUS_Uucp     = SyslogDataSource_FacilityNames_STATUS("uucp")
+	KnownStorageBlobLookupType_STATUS_Cidr   = KnownStorageBlobLookupType_STATUS("Cidr")
+	KnownStorageBlobLookupType_STATUS_String = KnownStorageBlobLookupType_STATUS("String")
 )
 
-// Mapping from string to SyslogDataSource_FacilityNames_STATUS
-var syslogDataSource_FacilityNames_STATUS_Values = map[string]SyslogDataSource_FacilityNames_STATUS{
-	"alert":    SyslogDataSource_FacilityNames_STATUS_Alert,
-	"audit":    SyslogDataSource_FacilityNames_STATUS_Audit,
-	"auth":     SyslogDataSource_FacilityNames_STATUS_Auth,
-	"authpriv": SyslogDataSource_FacilityNames_STATUS_Authpriv,
-	"clock":    SyslogDataSource_FacilityNames_STATUS_Clock,
-	"cron":     SyslogDataSource_FacilityNames_STATUS_Cron,
-	"daemon":   SyslogDataSource_FacilityNames_STATUS_Daemon,
-	"ftp":      SyslogDataSource_FacilityNames_STATUS_Ftp,
-	"kern":     SyslogDataSource_FacilityNames_STATUS_Kern,
-	"local0":   SyslogDataSource_FacilityNames_STATUS_Local0,
-	"local1":   SyslogDataSource_FacilityNames_STATUS_Local1,
-	"local2":   SyslogDataSource_FacilityNames_STATUS_Local2,
-	"local3":   SyslogDataSource_FacilityNames_STATUS_Local3,
-	"local4":   SyslogDataSource_FacilityNames_STATUS_Local4,
-	"local5":   SyslogDataSource_FacilityNames_STATUS_Local5,
-	"local6":   SyslogDataSource_FacilityNames_STATUS_Local6,
-	"local7":   SyslogDataSource_FacilityNames_STATUS_Local7,
-	"lpr":      SyslogDataSource_FacilityNames_STATUS_Lpr,
-	"mail":     SyslogDataSource_FacilityNames_STATUS_Mail,
-	"mark":     SyslogDataSource_FacilityNames_STATUS_Mark,
-	"news":     SyslogDataSource_FacilityNames_STATUS_News,
-	"nopri":    SyslogDataSource_FacilityNames_STATUS_Nopri,
-	"ntp":      SyslogDataSource_FacilityNames_STATUS_Ntp,
-	"*":        SyslogDataSource_FacilityNames_STATUS_Star,
-	"syslog":   SyslogDataSource_FacilityNames_STATUS_Syslog,
-	"user":     SyslogDataSource_FacilityNames_STATUS_User,
-	"uucp":     SyslogDataSource_FacilityNames_STATUS_Uucp,
-}
-
-type SyslogDataSource_LogLevels_STATUS string
-
-const (
-	SyslogDataSource_LogLevels_STATUS_Alert     = SyslogDataSource_LogLevels_STATUS("Alert")
-	SyslogDataSource_LogLevels_STATUS_Critical  = SyslogDataSource_LogLevels_STATUS("Critical")
-	SyslogDataSource_LogLevels_STATUS_Debug     = SyslogDataSource_LogLevels_STATUS("Debug")
-	SyslogDataSource_LogLevels_STATUS_Emergency = SyslogDataSource_LogLevels_STATUS("Emergency")
-	SyslogDataSource_LogLevels_STATUS_Error     = SyslogDataSource_LogLevels_STATUS("Error")
-	SyslogDataSource_LogLevels_STATUS_Info      = SyslogDataSource_LogLevels_STATUS("Info")
-	SyslogDataSource_LogLevels_STATUS_Notice    = SyslogDataSource_LogLevels_STATUS("Notice")
-	SyslogDataSource_LogLevels_STATUS_Star      = SyslogDataSource_LogLevels_STATUS("*")
-	SyslogDataSource_LogLevels_STATUS_Warning   = SyslogDataSource_LogLevels_STATUS("Warning")
-)
-
-// Mapping from string to SyslogDataSource_LogLevels_STATUS
-var syslogDataSource_LogLevels_STATUS_Values = map[string]SyslogDataSource_LogLevels_STATUS{
-	"alert":     SyslogDataSource_LogLevels_STATUS_Alert,
-	"critical":  SyslogDataSource_LogLevels_STATUS_Critical,
-	"debug":     SyslogDataSource_LogLevels_STATUS_Debug,
-	"emergency": SyslogDataSource_LogLevels_STATUS_Emergency,
-	"error":     SyslogDataSource_LogLevels_STATUS_Error,
-	"info":      SyslogDataSource_LogLevels_STATUS_Info,
-	"notice":    SyslogDataSource_LogLevels_STATUS_Notice,
-	"*":         SyslogDataSource_LogLevels_STATUS_Star,
-	"warning":   SyslogDataSource_LogLevels_STATUS_Warning,
-}
-
-type WindowsFirewallLogsDataSource_ProfileFilter_STATUS string
-
-const (
-	WindowsFirewallLogsDataSource_ProfileFilter_STATUS_Domain  = WindowsFirewallLogsDataSource_ProfileFilter_STATUS("Domain")
-	WindowsFirewallLogsDataSource_ProfileFilter_STATUS_Private = WindowsFirewallLogsDataSource_ProfileFilter_STATUS("Private")
-	WindowsFirewallLogsDataSource_ProfileFilter_STATUS_Public  = WindowsFirewallLogsDataSource_ProfileFilter_STATUS("Public")
-)
-
-// Mapping from string to WindowsFirewallLogsDataSource_ProfileFilter_STATUS
-var windowsFirewallLogsDataSource_ProfileFilter_STATUS_Values = map[string]WindowsFirewallLogsDataSource_ProfileFilter_STATUS{
-	"domain":  WindowsFirewallLogsDataSource_ProfileFilter_STATUS_Domain,
-	"private": WindowsFirewallLogsDataSource_ProfileFilter_STATUS_Private,
-	"public":  WindowsFirewallLogsDataSource_ProfileFilter_STATUS_Public,
+// Mapping from string to KnownStorageBlobLookupType_STATUS
+var knownStorageBlobLookupType_STATUS_Values = map[string]KnownStorageBlobLookupType_STATUS{
+	"cidr":   KnownStorageBlobLookupType_STATUS_Cidr,
+	"string": KnownStorageBlobLookupType_STATUS_String,
 }
 
 // Settings for text log files
 type LogFileTextSettings_STATUS struct {
 	// RecordStartTimestampFormat: One of the supported timestamp formats
-	RecordStartTimestampFormat *LogFileTextSettings_RecordStartTimestampFormat_STATUS `json:"recordStartTimestampFormat,omitempty"`
+	RecordStartTimestampFormat *KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS `json:"recordStartTimestampFormat,omitempty"`
 }
 
-type StorageBlob_LookupType_STATUS string
+// One of the supported timestamp formats
+type KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS string
 
 const (
-	StorageBlob_LookupType_STATUS_Cidr   = StorageBlob_LookupType_STATUS("Cidr")
-	StorageBlob_LookupType_STATUS_String = StorageBlob_LookupType_STATUS("String")
+	KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_DdMMMYyyyHHMmSsZzz = KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS("dd/MMM/yyyy:HH:mm:ss zzz")
+	KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_DdMMyyHHMmSs       = KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS("ddMMyy HH:mm:ss")
+	KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_ISO8601            = KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS("ISO 8601")
+	KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_MDYYYYHHMMSSAMPM   = KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS("M/D/YYYY HH:MM:SS AM/PM")
+	KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_MMMDHhMmSs         = KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS("MMM d hh:mm:ss")
+	KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_MonDDYYYYHHMMSS    = KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS("Mon DD, YYYY HH:MM:SS")
+	KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_YYYYMMDDHHMMSS     = KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS("YYYY-MM-DD HH:MM:SS")
+	KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_YyMMddHHMmSs       = KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS("yyMMdd HH:mm:ss")
+	KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_YyyyMMDdTHHMmSsK   = KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS("yyyy-MM-ddTHH:mm:ssK")
 )
 
-// Mapping from string to StorageBlob_LookupType_STATUS
-var storageBlob_LookupType_STATUS_Values = map[string]StorageBlob_LookupType_STATUS{
-	"cidr":   StorageBlob_LookupType_STATUS_Cidr,
-	"string": StorageBlob_LookupType_STATUS_String,
-}
-
-type LogFileTextSettings_RecordStartTimestampFormat_STATUS string
-
-const (
-	LogFileTextSettings_RecordStartTimestampFormat_STATUS_DdMMMYyyyHHMmSsZzz = LogFileTextSettings_RecordStartTimestampFormat_STATUS("dd/MMM/yyyy:HH:mm:ss zzz")
-	LogFileTextSettings_RecordStartTimestampFormat_STATUS_DdMMyyHHMmSs       = LogFileTextSettings_RecordStartTimestampFormat_STATUS("ddMMyy HH:mm:ss")
-	LogFileTextSettings_RecordStartTimestampFormat_STATUS_ISO8601            = LogFileTextSettings_RecordStartTimestampFormat_STATUS("ISO 8601")
-	LogFileTextSettings_RecordStartTimestampFormat_STATUS_MDYYYYHHMMSSAMPM   = LogFileTextSettings_RecordStartTimestampFormat_STATUS("M/D/YYYY HH:MM:SS AM/PM")
-	LogFileTextSettings_RecordStartTimestampFormat_STATUS_MMMDHhMmSs         = LogFileTextSettings_RecordStartTimestampFormat_STATUS("MMM d hh:mm:ss")
-	LogFileTextSettings_RecordStartTimestampFormat_STATUS_MonDDYYYYHHMMSS    = LogFileTextSettings_RecordStartTimestampFormat_STATUS("Mon DD, YYYY HH:MM:SS")
-	LogFileTextSettings_RecordStartTimestampFormat_STATUS_YYYYMMDDHHMMSS     = LogFileTextSettings_RecordStartTimestampFormat_STATUS("YYYY-MM-DD HH:MM:SS")
-	LogFileTextSettings_RecordStartTimestampFormat_STATUS_YyMMddHHMmSs       = LogFileTextSettings_RecordStartTimestampFormat_STATUS("yyMMdd HH:mm:ss")
-	LogFileTextSettings_RecordStartTimestampFormat_STATUS_YyyyMMDdTHHMmSsK   = LogFileTextSettings_RecordStartTimestampFormat_STATUS("yyyy-MM-ddTHH:mm:ssK")
-)
-
-// Mapping from string to LogFileTextSettings_RecordStartTimestampFormat_STATUS
-var logFileTextSettings_RecordStartTimestampFormat_STATUS_Values = map[string]LogFileTextSettings_RecordStartTimestampFormat_STATUS{
-	"dd/mmm/yyyy:hh:mm:ss zzz": LogFileTextSettings_RecordStartTimestampFormat_STATUS_DdMMMYyyyHHMmSsZzz,
-	"ddmmyy hh:mm:ss":          LogFileTextSettings_RecordStartTimestampFormat_STATUS_DdMMyyHHMmSs,
-	"iso 8601":                 LogFileTextSettings_RecordStartTimestampFormat_STATUS_ISO8601,
-	"m/d/yyyy hh:mm:ss am/pm":  LogFileTextSettings_RecordStartTimestampFormat_STATUS_MDYYYYHHMMSSAMPM,
-	"mmm d hh:mm:ss":           LogFileTextSettings_RecordStartTimestampFormat_STATUS_MMMDHhMmSs,
-	"mon dd, yyyy hh:mm:ss":    LogFileTextSettings_RecordStartTimestampFormat_STATUS_MonDDYYYYHHMMSS,
-	"yyyy-mm-dd hh:mm:ss":      LogFileTextSettings_RecordStartTimestampFormat_STATUS_YYYYMMDDHHMMSS,
-	"yymmdd hh:mm:ss":          LogFileTextSettings_RecordStartTimestampFormat_STATUS_YyMMddHHMmSs,
-	"yyyy-mm-ddthh:mm:ssk":     LogFileTextSettings_RecordStartTimestampFormat_STATUS_YyyyMMDdTHHMmSsK,
+// Mapping from string to KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS
+var knownLogFileTextSettingsRecordStartTimestampFormat_STATUS_Values = map[string]KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS{
+	"dd/mmm/yyyy:hh:mm:ss zzz": KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_DdMMMYyyyHHMmSsZzz,
+	"ddmmyy hh:mm:ss":          KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_DdMMyyHHMmSs,
+	"iso 8601":                 KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_ISO8601,
+	"m/d/yyyy hh:mm:ss am/pm":  KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_MDYYYYHHMMSSAMPM,
+	"mmm d hh:mm:ss":           KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_MMMDHhMmSs,
+	"mon dd, yyyy hh:mm:ss":    KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_MonDDYYYYHHMMSS,
+	"yyyy-mm-dd hh:mm:ss":      KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_YYYYMMDDHHMMSS,
+	"yymmdd hh:mm:ss":          KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_YyMMddHHMmSs,
+	"yyyy-mm-ddthh:mm:ssk":     KnownLogFileTextSettingsRecordStartTimestampFormat_STATUS_YyyyMMDdTHHMmSsK,
 }

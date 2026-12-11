@@ -43,6 +43,19 @@ sshKey: |
   <pubkey>
 ```
 
+For a private API endpoint, add `userProvisionedDNS: Enabled` under `platform.azure` and manage
+the cluster DNS records outside Azure Stack Hub:
+
+```yaml
+platform:
+  azure:
+    userProvisionedDNS: Enabled
+```
+
+The installer will not ask Azure DNS to manage the base-domain zone in this mode. Ensure the API,
+internal API, and application records resolve to the private API and ingress addresses from the
+networks that need to reach the cluster.
+
 We'll be providing the compute machines ourselves, so we set compute replicas to 0.
 
 Azure Stack is not supported by the interactive wizard, but you can use public Azure credentials to create an install config with [the usual approach](install.md#create-configuration) and then edit according to the example above.

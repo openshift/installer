@@ -104,7 +104,6 @@ linters:
     - ^scripts
     - ^terraform
     - ^upi
-    - ^pkg/asset/manifests/azure/stack/v1beta1
     - third_party$
     - builtin$
     - examples$
@@ -140,7 +139,6 @@ formatters:
     - ^scripts
     - ^terraform
     - ^upi
-    - ^pkg/asset/manifests/azure/stack/v1beta1
     - third_party$
     - builtin$
     - examples$

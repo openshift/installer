@@ -2,11 +2,10 @@ package azure
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/binary"
 	"fmt"
 	"net"
 	"sort"
-	"strings"
 
 	aznetwork "github.com/Azure/azure-sdk-for-go/profiles/2020-09-01/network/mgmt/network"
 	"github.com/pkg/errors"
@@ -14,12 +13,10 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/utils/ptr"
 	capz "sigs.k8s.io/cluster-api-provider-azure/api/v1beta1"
-	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	"github.com/openshift/installer/pkg/asset"
 	"github.com/openshift/installer/pkg/asset/installconfig"
 	azic "github.com/openshift/installer/pkg/asset/installconfig/azure"
-	capzash "github.com/openshift/installer/pkg/asset/manifests/azure/stack/v1beta1"
 	"github.com/openshift/installer/pkg/asset/manifests/capiutils"
 	"github.com/openshift/installer/pkg/ipnet"
 	"github.com/openshift/installer/pkg/types"
@@ -358,25 +355,10 @@ func GenerateClusterAssets(installConfig *installconfig.InstallConfig, clusterID
 		},
 	}
 
-	// We are maintaining a fork of CAPZ for azurestack. The only API difference
-	// is the ARMEndpoint field, so we can use the CAPZ cluster object, and if
-	// running on ASH convert to the fork API, and add the field.
-	var cluster client.Object
-	if !strings.EqualFold(azEnv, string(azure.StackCloud)) {
-		azureCluster.SetGroupVersionKind(capz.GroupVersion.WithKind("AzureCluster"))
-		cluster = azureCluster
-	} else {
-		var ashCluster capzash.AzureCluster
-		if err := deepCopy(azureCluster, &ashCluster); err != nil {
-			return nil, fmt.Errorf("failed to convert azureCluster to azure-stack cluster: %w", err)
-		}
-		ashCluster.Spec.ARMEndpoint = installConfig.Config.Azure.ARMEndpoint
-		ashCluster.SetGroupVersionKind(capzash.GroupVersion.WithKind("AzureCluster"))
-		cluster = &ashCluster
-	}
+	azureCluster.SetGroupVersionKind(capz.GroupVersion.WithKind("AzureCluster"))
 
 	manifests = append(manifests, &asset.RuntimeFile{
-		Object: cluster,
+		Object: azureCluster,
 		File:   asset.File{Filename: "02_azure-cluster.yaml"},
 	})
 
@@ -817,12 +799,36 @@ func getNextAvailableIPForLoadBalancer(ctx context.Context, installConfig *insta
 	}
 	// AzureStack does not support the call to CheckIPAddressAvailability.
 	if installConfig.Azure.CloudName == azure.StackCloud {
-		cidr := machineCidr[0]
-		if cidr.CIDR.Contains(net.ParseIP(lbip)) {
-			return lbip, nil
+		lbIP := net.ParseIP(lbip)
+		var fallbackCIDR *net.IPNet
+		for i := range machineCidr {
+			cidr := &machineCidr[i].CIDR.IPNet
+			if cidr.IP.To4() == nil {
+				continue
+			}
+			if cidr.Contains(lbIP) {
+				return lbip, nil
+			}
+			if fallbackCIDR == nil {
+				fallbackCIDR = cidr
+			}
 		}
-		ipSubnets := cidr.CIDR.IP
-		ipSubnets[len(ipSubnets)-1] += 4
+		if fallbackCIDR == nil {
+			return "", errors.New("no IPv4 control plane subnet available for load balancer")
+		}
+		networkIP := fallbackCIDR.IP.To4().Mask(fallbackCIDR.Mask)
+		if networkIP == nil {
+			return "", errors.New("failed to determine IPv4 network address for load balancer")
+		}
+		address := binary.BigEndian.Uint32(networkIP)
+		if address > ^uint32(0)-4 {
+			return "", errors.New("failed to calculate usable IPv4 address for load balancer")
+		}
+		ipSubnets := make(net.IP, net.IPv4len)
+		binary.BigEndian.PutUint32(ipSubnets, address+4)
+		if !fallbackCIDR.Contains(ipSubnets) {
+			return "", errors.New("no usable IPv4 address available for load balancer in control plane subnet")
+		}
 		return ipSubnets.String(), nil
 	}
 	availableIP, err := client.CheckIPAddressAvailability(ctx, networkResourceGroupName, virtualNetworkName, lbip)
@@ -851,12 +857,4 @@ func getNextAvailableIPForLoadBalancer(ctx context.Context, installConfig *insta
 		}
 	}
 	return "", fmt.Errorf("failed to get an IP that's available and in the given machine network: this error may be caused by lack of necessary permissions")
-}
-
-func deepCopy(src, dst interface{}) error {
-	bytes, err := json.Marshal(src)
-	if err != nil {
-		return err
-	}
-	return json.Unmarshal(bytes, dst)
 }

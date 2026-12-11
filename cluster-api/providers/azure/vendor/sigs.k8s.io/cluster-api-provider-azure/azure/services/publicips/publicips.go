@@ -18,6 +18,7 @@ package publicips
 
 import (
 	"context"
+	"strings"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/network/armnetwork/v4"
 	"github.com/pkg/errors"
@@ -133,6 +134,28 @@ func (s *Service) Delete(ctx context.Context) error {
 // isIPManaged returns true if the IP has an owned tag with the cluster name as value,
 // meaning that the IP's lifecycle is managed.
 func (s *Service) isIPManaged(ctx context.Context, spec azure.ResourceSpecGetter) (bool, error) {
+	if strings.EqualFold(s.Scope.CloudEnvironment(), azure.AzureStackCloudName) {
+		// Azure Stack Hub does not support the Tags API lookup by resource scope.
+		// Read the public IP itself and preserve the same cluster ownership check.
+		result, err := s.Getter.Get(ctx, spec)
+		if err != nil {
+			return false, err
+		}
+		var publicIP *armnetwork.PublicIPAddress
+		switch value := result.(type) {
+		case armnetwork.PublicIPAddress:
+			publicIP = &value
+		case *armnetwork.PublicIPAddress:
+			publicIP = value
+		default:
+			return false, errors.Errorf("%T is not an armnetwork.PublicIPAddress", result)
+		}
+		if publicIP == nil {
+			return false, errors.Errorf("%T is not an armnetwork.PublicIPAddress", result)
+		}
+		return converters.MapToTags(publicIP.Tags).HasOwned(s.Scope.ClusterName()), nil
+	}
+
 	scope := azure.PublicIPID(s.Scope.SubscriptionID(), spec.ResourceGroupName(), spec.ResourceName())
 	result, err := s.TagsGetter.GetAtScope(ctx, scope)
 	if err != nil {

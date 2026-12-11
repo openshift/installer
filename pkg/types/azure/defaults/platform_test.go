@@ -47,6 +47,17 @@ func TestSetPlatformDefaults(t *testing.T) {
 			},
 		},
 		{
+			name: "Azure Stack Hub keeps its cloud selector",
+			platform: &azure.Platform{
+				CloudName: azure.StackCloud,
+			},
+			expected: &azure.Platform{
+				CloudName:    azure.StackCloud,
+				OutboundType: azure.LoadbalancerOutboundType,
+				IPFamily:     network.IPv4,
+			},
+		},
+		{
 			name: "default outbound",
 			platform: &azure.Platform{
 				CloudName:    azure.PublicCloud,

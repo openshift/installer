@@ -20,6 +20,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/authorization/armauthorization/v2"
@@ -114,12 +115,12 @@ type MachineCache struct {
 	BootstrapData      string
 	VMImage            *infrav1.Image
 	VMSKU              resourceskus.SKU
-	availabilitySetSKU resourceskus.SKU
+	availabilitySetSKU *resourceskus.SKU
 }
 
 // InitMachineCache sets cached information about the machine to be used in the scope.
 func (m *MachineScope) InitMachineCache(ctx context.Context) error {
-	ctx, _, done := tele.StartSpanWithLogger(ctx, "azure.MachineScope.InitMachineCache")
+	ctx, log, done := tele.StartSpanWithLogger(ctx, "azure.MachineScope.InitMachineCache")
 	defer done()
 
 	if m.cache == nil {
@@ -150,9 +151,14 @@ func (m *MachineScope) InitMachineCache(ctx context.Context) error {
 			return errors.Wrapf(err, "failed to get VM SKU %s in compute api", m.AzureMachine.Spec.VMSize)
 		}
 
-		m.cache.availabilitySetSKU, err = skuCache.Get(ctx, string(armcompute.AvailabilitySetSKUTypesAligned), resourceskus.AvailabilitySets)
-		if err != nil {
+		availabilitySetSKU, err := skuCache.Get(ctx, string(armcompute.AvailabilitySetSKUTypesAligned), resourceskus.AvailabilitySets)
+		if err != nil && !strings.EqualFold(m.CloudEnvironment(), azure.AzureStackCloudName) {
 			return errors.Wrapf(err, "failed to get availability set SKU %s in compute api", string(armcompute.AvailabilitySetSKUTypesAligned))
+		}
+		if err != nil {
+			log.Info("Availability set SKU is unavailable on Azure Stack Hub; using the default fault domain count", "error", err)
+		} else {
+			m.cache.availabilitySetSKU = &availabilitySetSKU
 		}
 	}
 
@@ -499,16 +505,17 @@ func (m *MachineScope) AvailabilitySetSpec() azure.ResourceSpecGetter {
 	}
 
 	spec := &availabilitysets.AvailabilitySetSpec{
-		Name:           availabilitySetName,
-		ResourceGroup:  m.NodeResourceGroup(),
-		ClusterName:    m.ClusterName(),
-		Location:       m.Location(),
-		SKU:            nil,
-		AdditionalTags: m.AdditionalTags(),
+		Name:             availabilitySetName,
+		ResourceGroup:    m.NodeResourceGroup(),
+		ClusterName:      m.ClusterName(),
+		Location:         m.Location(),
+		CloudEnvironment: m.CloudEnvironment(),
+		SKU:              nil,
+		AdditionalTags:   m.AdditionalTags(),
 	}
 
 	if m.cache != nil {
-		spec.SKU = &m.cache.availabilitySetSKU
+		spec.SKU = m.cache.availabilitySetSKU
 	}
 
 	return spec
@@ -658,7 +665,7 @@ func (m *MachineScope) SetAddresses(addrs []corev1.NodeAddress) {
 
 // PatchObject persists the machine spec and status.
 func (m *MachineScope) PatchObject(ctx context.Context) error {
-	v1beta1conditions.SetSummary(m.AzureMachine)
+	v1beta1conditions.SetSummary(m.AzureMachine, v1beta1conditions.WithConditions(readySummaryConditions(m.AzureMachine)...))
 
 	return m.patchHelper.Patch(
 		ctx,
@@ -669,6 +676,25 @@ func (m *MachineScope) PatchObject(ctx context.Context) error {
 			infrav1.AvailabilitySetReadyCondition,
 			infrav1.NetworkInterfaceReadyCondition,
 		}})
+}
+
+// readySummaryConditions returns the condition types to summarize into Ready:
+// VMRunning first, followed by every other condition on the AzureMachine.
+// WithConditions both limits the summary to the listed types and uses their
+// order to pick Ready's reason and message among conditions with the same
+// status and severity, so the list must include every existing condition.
+// Without an order, ties are broken alphabetically and, for example, a generic
+// DisksReady failure would hide a VMProvisionFailed reason on VMRunning.
+func readySummaryConditions(azureMachine *infrav1.AzureMachine) []clusterv1beta1.ConditionType {
+	others := make([]clusterv1beta1.ConditionType, 0, len(azureMachine.GetConditions()))
+	for _, c := range azureMachine.GetConditions() {
+		if c.Type != clusterv1beta1.ReadyCondition && c.Type != infrav1.VMRunningCondition {
+			others = append(others, c.Type)
+		}
+	}
+	// Keep the alphabetical tie-break CAPI applies when no order is given.
+	slices.Sort(others)
+	return append([]clusterv1beta1.ConditionType{infrav1.VMRunningCondition}, others...)
 }
 
 // Close the MachineScope by updating the machine spec, machine status.
@@ -807,7 +833,18 @@ func (m *MachineScope) UpdatePutStatus(condition clusterv1beta1.ConditionType, s
 	case azure.IsOperationNotDoneError(err):
 		v1beta1conditions.MarkFalse(m.AzureMachine, condition, infrav1.CreatingReason, clusterv1beta1.ConditionSeverityInfo, "%s creating or updating", service)
 	default:
-		v1beta1conditions.MarkFalse(m.AzureMachine, condition, infrav1.FailedReason, clusterv1beta1.ConditionSeverityError, "%s failed to create or update. err: %s", service, err.Error())
+		reason := infrav1.FailedReason
+		// VMProvisionFailed marks a non-transient failure to realize the VM. It covers
+		// both failures building or validating the VM parameters before the Azure PUT
+		// and non-retryable failures returned during provisioning. Transient,
+		// retryable errors (throttling, network faults, timeouts, or anything classified
+		// as a transient ReconcileError) keep the generic Failed reason and are retried.
+		// A VM deleted outside of CAPZ was already provisioned, so it is not a
+		// provisioning failure either and keeps the generic Failed reason.
+		if condition == infrav1.VMRunningCondition && !azure.IsTransientError(err) && !errors.As(err, &azure.VMDeletedError{}) {
+			reason = infrav1.VMProvisionFailedReason
+		}
+		v1beta1conditions.MarkFalse(m.AzureMachine, condition, reason, clusterv1beta1.ConditionSeverityError, "%s failed to create or update. err: %s", service, err.Error())
 	}
 }
 

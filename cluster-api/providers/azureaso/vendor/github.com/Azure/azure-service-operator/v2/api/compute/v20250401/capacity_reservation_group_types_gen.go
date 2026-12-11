@@ -26,7 +26,7 @@ import (
 // +kubebuilder:printcolumn:name="Reason",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].reason"
 // +kubebuilder:printcolumn:name="Message",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].message"
 // Generator information:
-// - Generated from: /compute/resource-manager/Microsoft.Compute/ComputeRP/stable/2025-04-01/ComputeRP.json
+// - Generated from: /compute/resource-manager/Microsoft.Compute/Compute/stable/2025-04-01/ComputeRP.json
 // - ARM URI: /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/capacityReservationGroups/{capacityReservationGroupName}
 type CapacityReservationGroup struct {
 	metav1.TypeMeta   `json:",inline"`
@@ -238,7 +238,7 @@ func (group *CapacityReservationGroup) OriginalGVK() *schema.GroupVersionKind {
 
 // +kubebuilder:object:root=true
 // Generator information:
-// - Generated from: /compute/resource-manager/Microsoft.Compute/ComputeRP/stable/2025-04-01/ComputeRP.json
+// - Generated from: /compute/resource-manager/Microsoft.Compute/Compute/stable/2025-04-01/ComputeRP.json
 // - ARM URI: /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/capacityReservationGroups/{capacityReservationGroupName}
 type CapacityReservationGroupList struct {
 	metav1.TypeMeta `json:",inline"`
@@ -266,8 +266,13 @@ type CapacityReservationGroup_Spec struct {
 	Owner *genruntime.KnownResourceReference `group:"resources.azure.com" json:"owner,omitempty" kind:"ResourceGroup"`
 
 	// ReservationType: Indicates the type of capacity reservation. Allowed values are 'Block' for block capacity reservations
-	// and 'Targeted' for reservations that enable a VM to consume a specific capacity reservation when a capacity reservation
-	// group is provided. The reservation type is immutable and cannot be changed after it is assigned.
+	// that enable a VM to consume capacity only from this capacity block when it is associated using a capacity reservation
+	// group, 'Targeted' for reservations that enable a VM to consume capacity from an explicitly associated capacity
+	// reservation group and fall back to the publicly available capacity if the reservation is full, and 'Open' for
+	// reservations that a VM consumes when it is eligible from an implicitly associated capacity reservation group with the
+	// matching VM size and zone without associating that capacity reservation group and fall back to the publicly available
+	// capacity if the reservation is full. The reservation type is immutable and cannot be changed after the capacity
+	// reservation group is created.
 	ReservationType *ReservationType `json:"reservationType,omitempty"`
 
 	// SharingProfile: Specifies the settings to enable sharing across subscriptions for the capacity reservation group
@@ -659,8 +664,13 @@ type CapacityReservationGroup_STATUS struct {
 	Name *string `json:"name,omitempty"`
 
 	// ReservationType: Indicates the type of capacity reservation. Allowed values are 'Block' for block capacity reservations
-	// and 'Targeted' for reservations that enable a VM to consume a specific capacity reservation when a capacity reservation
-	// group is provided. The reservation type is immutable and cannot be changed after it is assigned.
+	// that enable a VM to consume capacity only from this capacity block when it is associated using a capacity reservation
+	// group, 'Targeted' for reservations that enable a VM to consume capacity from an explicitly associated capacity
+	// reservation group and fall back to the publicly available capacity if the reservation is full, and 'Open' for
+	// reservations that a VM consumes when it is eligible from an implicitly associated capacity reservation group with the
+	// matching VM size and zone without associating that capacity reservation group and fall back to the publicly available
+	// capacity if the reservation is full. The reservation type is immutable and cannot be changed after the capacity
+	// reservation group is created.
 	ReservationType *ReservationType_STATUS `json:"reservationType,omitempty"`
 
 	// SharingProfile: Specifies the settings to enable sharing across subscriptions for the capacity reservation group
@@ -1317,9 +1327,14 @@ func (operator *CapacityReservationGroupOperatorSpec) AssignProperties_To_Capaci
 	return nil
 }
 
-// Indicates the type of capacity reservation. Allowed values are 'Block' for block capacity reservations and 'Targeted'
-// for reservations that enable a VM to consume a specific capacity reservation when a capacity reservation group is
-// provided. The reservation type is immutable and cannot be changed after it is assigned.
+// Indicates the type of capacity reservation. Allowed values are 'Block' for block capacity reservations that enable a VM
+// to consume capacity only from this capacity block when it is associated using a capacity reservation group, 'Targeted'
+// for reservations that enable a VM to consume capacity from an explicitly associated capacity reservation group and fall
+// back to the publicly available capacity if the reservation is full, and 'Open' for reservations that a VM consumes when
+// it is eligible from an implicitly associated capacity reservation group with the matching VM size and zone without
+// associating that capacity reservation group and fall back to the publicly available capacity if the reservation is full.
+// Future capacity reservations can be created in 'Targeted' or 'Open' capacity reservation groups. The reservation type is
+// immutable and cannot be changed after the capacity reservation group is created.
 // +kubebuilder:validation:Enum={"Block","Targeted"}
 type ReservationType string
 
@@ -1334,9 +1349,14 @@ var reservationType_Values = map[string]ReservationType{
 	"targeted": ReservationType_Targeted,
 }
 
-// Indicates the type of capacity reservation. Allowed values are 'Block' for block capacity reservations and 'Targeted'
-// for reservations that enable a VM to consume a specific capacity reservation when a capacity reservation group is
-// provided. The reservation type is immutable and cannot be changed after it is assigned.
+// Indicates the type of capacity reservation. Allowed values are 'Block' for block capacity reservations that enable a VM
+// to consume capacity only from this capacity block when it is associated using a capacity reservation group, 'Targeted'
+// for reservations that enable a VM to consume capacity from an explicitly associated capacity reservation group and fall
+// back to the publicly available capacity if the reservation is full, and 'Open' for reservations that a VM consumes when
+// it is eligible from an implicitly associated capacity reservation group with the matching VM size and zone without
+// associating that capacity reservation group and fall back to the publicly available capacity if the reservation is full.
+// Future capacity reservations can be created in 'Targeted' or 'Open' capacity reservation groups. The reservation type is
+// immutable and cannot be changed after the capacity reservation group is created.
 type ReservationType_STATUS string
 
 const (

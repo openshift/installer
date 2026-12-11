@@ -18,6 +18,7 @@ package virtualmachines
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/runtime"
@@ -33,8 +34,9 @@ import (
 type (
 	// AzureClient contains the Azure go-sdk Client.
 	AzureClient struct {
-		virtualmachines *armcompute.VirtualMachinesClient
-		apiCallTimeout  time.Duration
+		virtualmachines  *armcompute.VirtualMachinesClient
+		apiCallTimeout   time.Duration
+		cloudEnvironment string
 	}
 
 	// Client provides operations on Azure virtual machine resources.
@@ -58,7 +60,11 @@ func NewClient(auth azure.Authorizer, apiCallTimeout time.Duration) (*AzureClien
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create armcompute client factory")
 	}
-	return &AzureClient{factory.NewVirtualMachinesClient(), apiCallTimeout}, nil
+	return &AzureClient{
+		virtualmachines:  factory.NewVirtualMachinesClient(),
+		apiCallTimeout:   apiCallTimeout,
+		cloudEnvironment: auth.CloudEnvironment(),
+	}, nil
 }
 
 // Get retrieves information about the model view or the instance view of a virtual machine.
@@ -113,7 +119,7 @@ func (ac *AzureClient) DeleteAsync(ctx context.Context, spec azure.ResourceSpecG
 	ctx, _, done := tele.StartSpanWithLogger(ctx, "virtualmachines.AzureClient.Delete")
 	defer done()
 
-	forceDelete := ptr.To(true)
+	forceDelete := forceDeletionOption(ac.cloudEnvironment)
 	opts := &armcompute.VirtualMachinesClientBeginDeleteOptions{ResumeToken: resumeToken, ForceDeletion: forceDelete}
 	poller, err = ac.virtualmachines.BeginDelete(ctx, spec.ResourceGroupName(), spec.ResourceName(), opts)
 	if err != nil {
@@ -133,6 +139,13 @@ func (ac *AzureClient) DeleteAsync(ctx context.Context, spec azure.ResourceSpecG
 
 	// if the operation completed, return a nil poller.
 	return nil, err
+}
+
+func forceDeletionOption(cloudEnvironment string) *bool {
+	if strings.EqualFold(cloudEnvironment, azure.AzureStackCloudName) {
+		return nil
+	}
+	return ptr.To(true)
 }
 
 // ReapplyAsync reapplies a virtual machine's state asynchronously.

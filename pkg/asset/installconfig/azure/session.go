@@ -94,8 +94,13 @@ func DiscoverEndpointsFromURL(cloudName azure.CloudEnvironment, armEndpoint stri
 	switch {
 	case cloudName == azure.StackCloud:
 		env.Name = hybridEnvironmentName
+		if strings.TrimSpace(env.ResourceManagerVMDNSSuffix) == "" {
+			return nil, fmt.Errorf(
+				"failed to determine Azure Stack Hub VM DNS suffix: endpoint metadata must provide resourceManagerVMDNSSuffix or ARM endpoint %q must use management.<region>.<fqdn>", armEndpoint)
+		}
 	case err != nil:
-		// cloudName not matched, so we override it
+		// Keep the legacy fallback for USSec/USNat metadata that does not name
+		// the requested cloud: use the first returned endpoint and relabel it.
 		env.Name = cloudName.Name()
 	}
 
@@ -182,10 +187,10 @@ func GetSessionWithCredentials(cloudName azure.CloudEnvironment, armEndpoint str
 	switch {
 	case credentials.ClientCertificatePath != "":
 		logrus.Warnf("Using client certs to authenticate. Please be warned cluster does not support certs and only the installer does.")
-		cred, err = newTokenCredentialFromCertificates(credentials, endpoints.CloudConfig)
+		cred, err = newTokenCredentialFromCertificates(credentials, endpoints.CloudConfig, cloudName)
 		authType = ClientCertificateAuth
 	case credentials.ClientSecret != "":
-		cred, err = newTokenCredentialFromCredentials(credentials, endpoints.CloudConfig)
+		cred, err = newTokenCredentialFromCredentials(credentials, endpoints.CloudConfig, cloudName)
 		authType = ClientSecretAuth
 	default:
 		cred, err = newTokenCredentialFromMSI(credentials, endpoints.CloudConfig)
@@ -341,11 +346,12 @@ func saveCredentials(credentials Credentials, filePath string) error {
 	return os.WriteFile(filePath, jsonCreds, 0o600)
 }
 
-func newTokenCredentialFromCredentials(credentials *Credentials, cloudConfig cloud.Configuration) (azcore.TokenCredential, error) {
+func newTokenCredentialFromCredentials(credentials *Credentials, cloudConfig cloud.Configuration, cloudName azure.CloudEnvironment) (azcore.TokenCredential, error) {
 	options := azidentity.ClientSecretCredentialOptions{
 		ClientOptions: azcore.ClientOptions{
 			Cloud: cloudConfig,
 		},
+		DisableInstanceDiscovery: shouldDisableInstanceDiscovery(cloudName),
 	}
 
 	cred, err := azidentity.NewClientSecretCredential(credentials.TenantID, credentials.ClientID, credentials.ClientSecret, &options)
@@ -355,12 +361,13 @@ func newTokenCredentialFromCredentials(credentials *Credentials, cloudConfig clo
 	return cred, nil
 }
 
-func newTokenCredentialFromCertificates(credentials *Credentials, cloudConfig cloud.Configuration) (azcore.TokenCredential, error) {
+func newTokenCredentialFromCertificates(credentials *Credentials, cloudConfig cloud.Configuration, cloudName azure.CloudEnvironment) (azcore.TokenCredential, error) {
 	options := azidentity.ClientCertificateCredentialOptions{
 		ClientOptions: azcore.ClientOptions{
 			Cloud: cloudConfig,
 		},
-		SendCertificateChain: true,
+		SendCertificateChain:     true,
+		DisableInstanceDiscovery: shouldDisableInstanceDiscovery(cloudName),
 	}
 
 	data, err := os.ReadFile(credentials.ClientCertificatePath)
@@ -383,6 +390,12 @@ func newTokenCredentialFromCertificates(credentials *Credentials, cloudConfig cl
 		return nil, fmt.Errorf("failed to get client credentials from certificate: %w", err)
 	}
 	return cred, nil
+}
+
+// shouldDisableInstanceDiscovery avoids contacting Microsoft's public authority
+// metadata endpoint when authenticating to Azure Stack Hub.
+func shouldDisableInstanceDiscovery(cloudName azure.CloudEnvironment) bool {
+	return cloudName == azure.StackCloud
 }
 
 func newTokenCredentialFromMSI(credentials *Credentials, cloudConfig cloud.Configuration) (azcore.TokenCredential, error) {
