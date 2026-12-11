@@ -717,7 +717,61 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.defaultMachinePlatform.settings: Required value: settings should be set when osDisk.securityProfile.securityEncryptionType is defined.$`,
+			expected: `^test-path.settings: Required value: settings with securityType ConfidentialVM should be set when osDisk.securityProfile is defined$`,
+		},
+		{
+			name:          "undefined settings when empty securityProfile is defined",
+			azurePlatform: azure.PublicCloud,
+			pool: &types.MachinePool{
+				Name: "",
+				Platform: types.MachinePoolPlatform{
+					Azure: &azure.MachinePool{
+						OSDisk: azure.OSDisk{
+							DiskSizeGB:      1200,
+							SecurityProfile: &azure.VMDiskSecurityProfile{},
+						},
+					},
+				},
+			},
+			expected: `^test-path.settings: Required value: settings with securityType ConfidentialVM should be set when osDisk.securityProfile is defined$`,
+		},
+		{
+			name:          "undefined settings when securityProfile has only diskEncryptionSet",
+			azurePlatform: azure.PublicCloud,
+			pool: &types.MachinePool{
+				Name: "",
+				Platform: types.MachinePoolPlatform{
+					Azure: &azure.MachinePool{
+						OSDisk: azure.OSDisk{
+							DiskSizeGB: 1200,
+							SecurityProfile: &azure.VMDiskSecurityProfile{
+								DiskEncryptionSet: &azure.DiskEncryptionSet{
+									SubscriptionID: "00000000-0000-0000-0000-000000000000",
+									ResourceGroup:  "test-rg",
+									Name:           "test-des",
+								},
+							},
+						},
+					},
+				},
+			},
+			expected: `^test-path.settings: Required value: settings with securityType ConfidentialVM should be set when osDisk.securityProfile is defined$`,
+		},
+		{
+			name:          "undefined settings when empty securityProfile is defined on AzureStackCloud",
+			azurePlatform: azure.StackCloud,
+			pool: &types.MachinePool{
+				Name: "",
+				Platform: types.MachinePoolPlatform{
+					Azure: &azure.MachinePool{
+						OSDisk: azure.OSDisk{
+							DiskSizeGB:      128,
+							SecurityProfile: &azure.VMDiskSecurityProfile{},
+						},
+					},
+				},
+			},
+			expected: `^test-path.osDisk.securityProfile: Forbidden: osDisk.securityProfile must be removed; security profiles are not supported on AzureStackCloud$`,
 		},
 		{
 			name:          "securityType set to ConfidentialVM and platform to AzureStackCloud",
@@ -738,7 +792,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.defaultMachinePlatform.settings.securityType: Invalid value: "ConfidentialVM": the securityType field is not supported on AzureStackCloud.$`,
+			expected: `^test-path.settings.securityType: Invalid value: "ConfidentialVM": the securityType field is not supported on AzureStackCloud.$`,
 		},
 		{
 			name:          "securityType set to TrustedLaunch and platform to AzureStackCloud",
@@ -756,7 +810,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.defaultMachinePlatform.settings.securityType: Invalid value: "TrustedLaunch": the securityType field is not supported on AzureStackCloud.$`,
+			expected: `^test-path.settings.securityType: Invalid value: "TrustedLaunch": the securityType field is not supported on AzureStackCloud.$`,
 		},
 		{
 			name:          "securityType set to ConfidentialVM but securityEncryptionType is empty",
@@ -774,7 +828,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.defaultMachinePlatform.osDisk.securityProfile.securityEncryptionType: Required value: securityEncryptionType should be set when securityType is set to ConfidentialVM.$`,
+			expected: `^test-path.osDisk.securityProfile.securityEncryptionType: Required value: securityEncryptionType should be set when securityType is set to ConfidentialVM.$`,
 		},
 		{
 			name:          "securityType set to ConfidentialVM but securityEncryptionType is invalid",
@@ -795,7 +849,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.defaultMachinePlatform.osDisk.securityProfile.securityEncryptionType: Unsupported value: "invalidSecurityEncryptionType": supported values: "DiskWithVMGuestState", "VMGuestStateOnly"$`,
+			expected: `^test-path.osDisk.securityProfile.securityEncryptionType: Unsupported value: "invalidSecurityEncryptionType": supported values: "DiskWithVMGuestState", "VMGuestStateOnly"$`,
 		},
 		{
 			name:          "securityType set to ConfidentialVM, securityEncryptionType is set but confidentialVM section is empty",
@@ -816,7 +870,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.defaultMachinePlatform.settings.confidentialVM: Required value: confidentialVM should be set when securityType is set to ConfidentialVM.$`,
+			expected: `^test-path.settings.confidentialVM: Required value: confidentialVM should be set when securityType is set to ConfidentialVM.$`,
 		},
 		{
 			name:          "securityType set to ConfidentialVM, securityEncryptionType is set but uefiSettings is not set",
@@ -838,7 +892,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.defaultMachinePlatform.settings.confidentialVM.uefiSettings: Required value: uefiSettings should be set when securityType is set to ConfidentialVM.$`,
+			expected: `^test-path.settings.confidentialVM.uefiSettings: Required value: uefiSettings should be set when securityType is set to ConfidentialVM.$`,
 		},
 		{
 			name:          "securityType set to ConfidentialVM, securityEncryptionType is set but virtualizedTrustedPlatformModule is not enabled",
@@ -864,7 +918,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.defaultMachinePlatform.settings.confidentialVM.uefiSettings.virtualizedTrustedPlatformModule: Invalid value: "Disabled": virtualizedTrustedPlatformModule should be enabled when securityType is set to ConfidentialVM.$`,
+			expected: `^test-path.settings.confidentialVM.uefiSettings.virtualizedTrustedPlatformModule: Invalid value: "Disabled": virtualizedTrustedPlatformModule should be enabled when securityType is set to ConfidentialVM.$`,
 		},
 		{
 			name:          "encryptionAtHost cannot be true when securityEncryptionType is set to DiskWithVMGuestState",
@@ -891,7 +945,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.defaultMachinePlatform.encryptionAtHost: Invalid value: true: encryptionAtHost cannot be set to true when securityEncryptionType is set to DiskWithVMGuestState.$`,
+			expected: `^test-path.encryptionAtHost: Invalid value: true: encryptionAtHost cannot be set to true when securityEncryptionType is set to DiskWithVMGuestState.$`,
 		},
 		{
 			name:          "encryptionAtHost cannot be true when securityEncryptionType is set to DiskWithVMGuestState",
@@ -918,7 +972,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.defaultMachinePlatform.settings.confidentialVM.uefiSettings.secureBoot: Invalid value: "Disabled": secureBoot should be enabled when securityEncryptionType is set to DiskWithVMGuestState.$`,
+			expected: `^test-path.settings.confidentialVM.uefiSettings.secureBoot: Invalid value: "Disabled": secureBoot should be enabled when securityEncryptionType is set to DiskWithVMGuestState.$`,
 		},
 		{
 			name:          "securityType is TrustedLaunch but trustedLaunch section is not defined",
@@ -936,7 +990,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.defaultMachinePlatform.settings.trustedLaunch: Required value: trustedLaunch should be set when securityType is set to TrustedLaunch.$`,
+			expected: `^test-path.settings.trustedLaunch: Required value: trustedLaunch should be set when securityType is set to TrustedLaunch.$`,
 		},
 		{
 			name:          "securityEncryptionType is set but securityType is not set to ConfidentialVM",
@@ -955,7 +1009,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.defaultMachinePlatform.settings.securityType: Invalid value: "": securityType should be set to ConfidentialVM when securityEncryptionType is defined.$`,
+			expected: `^test-path.settings.securityType: Invalid value: "": securityType should be set to ConfidentialVM when securityEncryptionType is defined.$`,
 		},
 		{
 			name:          "securityEncryptionType is set but securityType is not set to ConfidentialVM",
@@ -977,7 +1031,7 @@ func TestValidateMachinePool(t *testing.T) {
 					},
 				},
 			},
-			expected: `^test-path.defaultMachinePlatform.settings.securityType: Invalid value: "": securityType should be set to TrustedLaunch when uefiSettings are enabled.$`,
+			expected: `^test-path.settings.securityType: Invalid value: "": securityType should be set to TrustedLaunch when uefiSettings are enabled.$`,
 		},
 		{
 			name:          "master data disk without security profile passes",

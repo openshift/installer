@@ -125,12 +125,12 @@ func ValidateMachinePool(p *azure.MachinePool, poolName string, platform *azure.
 		}
 	}
 
-	allErrs = append(allErrs, ValidateEncryptionAtHost(p, platform.CloudName, fldPath.Child("defaultMachinePlatform"))...)
+	allErrs = append(allErrs, ValidateEncryptionAtHost(p, platform.CloudName, fldPath)...)
 	if p.OSDisk.DiskEncryptionSet != nil {
-		allErrs = append(allErrs, ValidateDiskEncryption(p, platform.CloudName, fldPath.Child("defaultMachinePlatform"))...)
+		allErrs = append(allErrs, ValidateDiskEncryption(p, platform.CloudName, fldPath)...)
 	}
 
-	allErrs = append(allErrs, validateSecurityProfile(p, platform.CloudName, fldPath.Child("defaultMachinePlatform"))...)
+	allErrs = append(allErrs, validateSecurityProfile(p, platform.CloudName, fldPath)...)
 
 	if p.VMNetworkingType != "" {
 		acceleratedNetworkingOptions := sets.NewString(string(azure.VMnetworkingTypeAccelerated), string(azure.VMNetworkingTypeBasic))
@@ -294,12 +294,21 @@ func validateOSImage(p *azure.MachinePool, fldPath *field.Path) field.ErrorList 
 func validateSecurityProfile(p *azure.MachinePool, cloudName azure.CloudEnvironment, fieldPath *field.Path) field.ErrorList {
 	var errs field.ErrorList
 
-	if p.Settings == nil && p.OSDisk.SecurityProfile == nil {
-		return errs
-	}
-	if p.Settings == nil && p.OSDisk.SecurityProfile.SecurityEncryptionType != "" {
+	if p.Settings == nil {
+		if p.OSDisk.SecurityProfile == nil {
+			return errs
+		}
+		// securityProfile is set without settings. Avoid nil-dereferencing
+		// settings below (empty securityProfile or diskEncryptionSet-only
+		// previously panicked). On Azure Stack, settings.securityType is
+		// unsupported, so ask the user to remove securityProfile instead.
+		if cloudName == azure.StackCloud {
+			return append(errs, field.Forbidden(fieldPath.Child("osDisk").Child("securityProfile"),
+				fmt.Sprintf("osDisk.securityProfile must be removed; security profiles are not supported on %s", azure.StackCloud)))
+		}
 		return append(errs, field.Required(fieldPath.Child("settings"),
-			"settings should be set when osDisk.securityProfile.securityEncryptionType is defined."))
+			fmt.Sprintf("settings with securityType %s should be set when osDisk.securityProfile is defined",
+				azure.SecurityTypesConfidentialVM)))
 	}
 
 	if cloudName == azure.StackCloud {
