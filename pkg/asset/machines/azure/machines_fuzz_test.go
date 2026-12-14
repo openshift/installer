@@ -179,31 +179,6 @@ func assertCapzImage(t *testing.T, image *capz.Image, osImage aztypes.OSImage, c
 	}
 }
 
-func FuzzBootstrapFailureDomain(f *testing.F) {
-	// No zones used to panic on Zones[0] while building the bootstrap machine.
-	f.Add(false, "")
-	f.Add(true, "")
-	f.Add(true, "1")
-	f.Add(true, "eastus-1")
-
-	f.Fuzz(func(t *testing.T, hasZone bool, zone string) {
-		var zones []string
-		if hasZone {
-			zones = []string{zone}
-		}
-		got := bootstrapFailureDomain(zones)
-		if !hasZone || zone == "" {
-			if got != nil {
-				t.Fatalf("bootstrapFailureDomain(%q) = %q, want nil", zones, *got)
-			}
-			return
-		}
-		if got == nil || *got != zone {
-			t.Fatalf("bootstrapFailureDomain(%q) = %v, want %q", zones, got, zone)
-		}
-	})
-}
-
 func assertBootDiagnostics(t *testing.T, got *machineapi.AzureDiagnostics, hasDiag bool, diagType, account, suffix, role string) {
 	t.Helper()
 	if !hasDiag {

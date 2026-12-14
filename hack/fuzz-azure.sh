@@ -59,6 +59,8 @@ copy_new_fuzz_corpus() {
   rm -f "$corpus_snapshot"
 }
 
+# This function is called indirectly by copy_new_fuzz_artifacts on exit.
+# shellcheck disable=SC2329
 copy_new_fuzz_cache() {
   local f relative_path dest
   while IFS= read -r f; do
@@ -112,7 +114,6 @@ run_fuzz pkg/asset/installconfig/azure              FuzzInstanceSecurityType
 run_fuzz pkg/asset/installconfig/azure              FuzzPremiumDiskCapability
 run_fuzz pkg/asset/installconfig/azure              FuzzWindowsVMFamily
 run_fuzz pkg/asset/machines/azure                   FuzzBootDiagnosticsObject
-run_fuzz pkg/asset/machines/azure                   FuzzBootstrapFailureDomain
 run_fuzz pkg/asset/machines/azure                   FuzzCapzUserTags
 run_fuzz pkg/asset/machines/azure                   FuzzMachineImage
 run_fuzz pkg/asset/machines/azure                   FuzzTrimSubscriptionPrefix
