@@ -515,52 +515,49 @@ func (p Provider) DestroyBootstrap(ctx context.Context, in clusterapi.BootstrapD
 	bootstrapMachineName := capiutils.GenerateBoostrapMachineName(infraID)
 	logrus.Debugf("bootstrap destroy cleanup resources for %s", infraID)
 
-	// Cleanup COS Bucket for bootstrap Ignition Config
-	// Check if user provided an existing COS instance - if so, only clean up the bucket, not the instance
+	// Cleanup COS Bucket for bootstrap Ignition Config.
+	// If the user provided an existing COS Instance, the Ignition Bucket was created within that
+	// Instance, so it must be looked up by CRN, and only the Bucket may be removed; the Instance
+	// itself is not owned by the cluster and must be left in place.
 	userProvidedCOS := in.Metadata.IBMCloud.COSInstanceCRN != ""
-
-	cosInstanceName := ibmcloudic.COSInstanceName(infraID)
 	bucketName := ibmcloudbootstrap.GetIgnitionBucketName(infraID)
-	// Get COS Instance ID
-	logrus.Debugf("bootstrap destroy check cos resources for %s/%s", cosInstanceName, bucketName)
-	cosInstanceDetails, err := client.GetCOSInstanceByName(ctx, cosInstanceName)
-	switch {
-	case err != nil:
-		return fmt.Errorf("failed retrieving cos instance for destroy bootstrap: %w", err)
-	case cosInstanceDetails != nil:
-		err = cleanupIgnitionCOSBucket(ctx, client, *cosInstanceDetails.ID, bucketName, region)
-		if err != nil {
+
+	var cosInstanceDetails *resourcecontrollerv2.ResourceInstance
+	if userProvidedCOS {
+		logrus.Debugf("bootstrap destroy check cos resources for user provided cos instance %s/%s", in.Metadata.IBMCloud.COSInstanceCRN, bucketName)
+		var resourceInstanceNotFoundError *ibmcloudic.ResourceInstanceNotFoundError
+		cosInstanceDetails, err = client.GetResourceInstance(ctx, in.Metadata.IBMCloud.COSInstanceCRN)
+		// The user provided COS Instance already being gone leaves nothing to clean up, so destroy can
+		// continue rather than blocking every subsequent attempt.
+		if err != nil && !errors.As(err, &resourceInstanceNotFoundError) {
+			return fmt.Errorf("failed retrieving user provided cos instance %s for destroy bootstrap: %w", in.Metadata.IBMCloud.COSInstanceCRN, err)
+		}
+	} else {
+		cosInstanceName := ibmcloudic.COSInstanceName(infraID)
+		logrus.Debugf("bootstrap destroy check cos resources for %s/%s", cosInstanceName, bucketName)
+		var cosResourceNotFoundError *ibmcloudic.COSResourceNotFoundError
+		cosInstanceDetails, err = client.GetCOSInstanceByName(ctx, cosInstanceName)
+		// The COS Instance already being gone is the desired result, so its cleanup can be skipped in that case.
+		if err != nil && !errors.As(err, &cosResourceNotFoundError) {
+			return fmt.Errorf("failed retrieving cos instance for destroy bootstrap: %w", err)
+		}
+	}
+
+	if cosInstanceDetails == nil || cosInstanceDetails.ID == nil {
+		logrus.Debugf("no cos instance found for the cluster %s, skipping ignition bucket and cos instance cleanup", infraID)
+	} else {
+		if err = cleanupIgnitionCOSBucket(ctx, client, *cosInstanceDetails.ID, bucketName, region); err != nil {
 			return fmt.Errorf("failed to cleanup bootstrap ignition cos bucket %s: %w", bucketName, err)
 		}
 		logrus.Debugf("cleaned up bootstrap ignition cos bucket: %s/%s", *cosInstanceDetails.ID, bucketName)
-	default:
-		logrus.Debugf("no cos instance found for the cluster as %s, skipping ignition bucket cleanup", cosInstanceName)
-	}
 
-	// If user provided an existing COS instance, skip instance deletion
-	if userProvidedCOS {
-		logrus.Infof("skipping cos instance deletion as it was user-provided: %s", in.Metadata.IBMCloud.COSInstanceCRN)
-	} else {
-		// If there are no additional Buckets within the COS Instance (specifically the Bucket used for the VSI Image), cleanup the COS Instance as well.
-		logrus.Debugf("checking whether cos instance should be cleaned up as well: %s", *cosInstanceDetails.ID)
-		cosBucketsOutput, err := client.ListCOSBuckets(ctx, *cosInstanceDetails.ID, region)
-		switch {
-		case err != nil:
-			return fmt.Errorf("failed listing cos buckets in cos instance %s: %w", *cosInstanceDetails.ID, err)
-		case cosBucketsOutput == nil || len(cosBucketsOutput.Buckets) == 0:
-			logrus.Debugf("no remaining buckets in cos instance %s, attempting to cleanup instance", *cosInstanceDetails.ID)
-			err := client.DeleteCOSInstance(ctx, *cosInstanceDetails.ID)
-			if err != nil {
-				return fmt.Errorf("failed to delete empty cos instance %s: %w", *cosInstanceDetails.ID, err)
+		if userProvidedCOS {
+			logrus.Infof("skipping cos instance deletion as it was user provided: %s", in.Metadata.IBMCloud.COSInstanceCRN)
+		} else {
+			// If there are no additional Buckets within the COS Instance (specifically the Bucket used for the VSI Image), cleanup the COS Instance as well.
+			if err = cleanupIgnitionCOSInstance(ctx, client, *cosInstanceDetails.ID, bucketName, region); err != nil {
+				return err
 			}
-		case len(cosBucketsOutput.Buckets) == 1 && cosBucketsOutput.Buckets[0].Name != nil && *cosBucketsOutput.Buckets[0].Name == bucketName:
-			logrus.Debugf("bootstrap ignition cos bucket %s still listed in cos instance, proceeding to cleanup cos instance: %s", bucketName, *cosInstanceDetails.ID)
-			err := client.DeleteCOSInstance(ctx, *cosInstanceDetails.ID)
-			if err != nil {
-				return fmt.Errorf("failed to delete cos instance %s, with single bucket %s: %w", *cosInstanceDetails.ID, bucketName, err)
-			}
-		default:
-			logrus.Debugf("cos instance contains additional buckets, skipping cos instance %s cleanup", *cosInstanceDetails.ID)
 		}
 	}
 
