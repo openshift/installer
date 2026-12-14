@@ -13,6 +13,7 @@ import (
 	"k8s.io/apimachinery/pkg/util/sets"
 
 	"github.com/openshift/installer/pkg/types/gcp"
+	gcpval "github.com/openshift/installer/pkg/types/gcp/validation"
 )
 
 const (
@@ -125,12 +126,16 @@ func (t *TagManager) validateAndPersistUserTags(ctx context.Context, project str
 		return fmt.Errorf("more than %d user tags is not allowed, configured count: %d", maxUserTagLimit, len(userTags))
 	}
 
+	if dupTags := gcpval.FindRepeatedTagKeys(userTags); len(dupTags) != 0 {
+		return fmt.Errorf("found duplicate tag keys %v in user tags, each key must be unique", dupTags)
+	}
+
 	projectTags, err := t.client.GetProjectTags(ctx, project)
 	if err != nil {
 		return err
 	}
 
-	if dupTags := findDuplicateTags(userTags, projectTags); len(dupTags) != 0 {
+	if dupTags := findTagsExistingOnProject(userTags, projectTags); len(dupTags) != 0 {
 		return fmt.Errorf("found duplicate tags, %v tags already exist on %s project resource", dupTags, project)
 	}
 
@@ -165,9 +170,12 @@ func (t *TagManager) validateAndPersistUserTags(ctx context.Context, project str
 	return nil
 }
 
-// findDuplicateTags returns list of duplicate userTags which are already present
-// in the parentTags list.
-func findDuplicateTags(userTags []gcp.UserTag, parentTags sets.Set[string]) []string {
+// findTagsExistingOnProject returns list of duplicate userTags which are already
+// present in the parentTags list, matched on the full parentID/key/value
+// namespaced name. Unlike findRepeatedTagKeys, this compares complete bindings
+// rather than tag key identity, and it requires the project tags to have been
+// fetched first.
+func findTagsExistingOnProject(userTags []gcp.UserTag, parentTags sets.Set[string]) []string {
 	dupTags := make([]string, 0)
 	for _, tag := range userTags {
 		tagNamespacedName := fmt.Sprintf("%s/%s/%s", tag.ParentID, tag.Key, tag.Value)

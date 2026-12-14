@@ -7155,7 +7155,8 @@ spec:
                       userTags has additional keys and values that the installer will add as
                       tags to all resources that it creates on GCP. Resources created by the
                       cluster itself may not include these tags. Tag key and tag value should
-                      be the shortnames of the tag key and tag value resource.
+                      be the shortnames of the tag key and tag value resource. Each entry must
+                      have a unique key, duplicate entries are rejected.
                     items:
                       description: UserTag is a tag to apply to GCP resources created
                         for the cluster.
@@ -7190,6 +7191,9 @@ spec:
                       - value
                       type: object
                     type: array
+                    x-kubernetes-validations:
+                    - message: userTags entries must have a unique key
+                      rule: self.all(t, self.exists_one(o, o.key == t.key))
                 required:
                 - projectID
                 - region
