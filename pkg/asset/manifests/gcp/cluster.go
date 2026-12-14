@@ -29,6 +29,21 @@ import (
 // group name to maintain compatibility between MAPI & CAPI.
 const InstanceGroupRoleTag = "master"
 
+// Load balancer health check values matching legacy Terraform IPI. The CAPG defaults
+// are too lax: they allow an API server to stay in the backend pool for roughly 30s
+// after it stops being ready. Worst-case unhealthy detection here is
+// interval * threshold = 2s * 3 = 6s, well within the 30s requirement from
+// docs/dev/kube-apiserver-health-check.md.
+//
+// The protocol and request path are left unset so that CAPG applies its defaults,
+// an HTTPS probe of /readyz on the load balancer backend port (6443).
+const (
+	hcCheckIntervalSec   = int64(2)
+	hcTimeoutSec         = int64(2)
+	hcHealthyThreshold   = int64(3)
+	hcUnhealthyThreshold = int64(3)
+)
+
 // GenerateClusterAssets generates the manifests for the cluster-api.
 func GenerateClusterAssets(installConfig *installconfig.InstallConfig, clusterID *installconfig.ClusterID) (*capiutils.GenerateClusterAssetsOutput, error) {
 	manifests := []*asset.RuntimeFile{}
@@ -162,6 +177,12 @@ func GenerateClusterAssets(installConfig *installconfig.InstallConfig, clusterID
 			LoadBalancer: capg.LoadBalancerSpec{
 				APIServerInstanceGroupTagOverride: ptr.To(InstanceGroupRoleTag),
 				LoadBalancerType:                  ptr.To(capgLoadBalancerType),
+				HealthCheck: &capg.LoadBalancerHealthCheck{
+					CheckIntervalSec:   hcCheckIntervalSec,
+					TimeoutSec:         hcTimeoutSec,
+					HealthyThreshold:   hcHealthyThreshold,
+					UnhealthyThreshold: hcUnhealthyThreshold,
+				},
 			},
 			ResourceManagerTags: GetTagsFromInstallConfig(installConfig),
 		},
