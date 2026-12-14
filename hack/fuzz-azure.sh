@@ -21,6 +21,7 @@ FUZZ_DIRS=(
   pkg/asset/manifests/azure
   pkg/rhcos/marketplace/azure
 )
+FUZZ_CACHE_ROOT="$(go env GOCACHE)/fuzz/github.com/openshift/installer"
 
 find_fuzz_corpus() {
   local dir
@@ -29,10 +30,22 @@ find_fuzz_corpus() {
   done
 }
 
+find_fuzz_cache() {
+  local dir cache_dir
+  for dir in "${FUZZ_DIRS[@]}"; do
+    cache_dir="$FUZZ_CACHE_ROOT/$dir"
+    if [[ -d "$cache_dir" ]]; then
+      find "$cache_dir" -type f -print
+    fi
+  done
+}
+
 corpus_snapshot=$(mktemp)
 find_fuzz_corpus > "$corpus_snapshot"
+fuzz_cache_snapshot=$(mktemp)
+find_fuzz_cache > "$fuzz_cache_snapshot"
 
-# This function is invoked by the EXIT trap below.
+# This function is called by copy_new_fuzz_artifacts on exit.
 # shellcheck disable=SC2329
 copy_new_fuzz_corpus() {
   local f dest
@@ -45,7 +58,27 @@ copy_new_fuzz_corpus() {
   done < <(find_fuzz_corpus)
   rm -f "$corpus_snapshot"
 }
-trap copy_new_fuzz_corpus EXIT
+
+copy_new_fuzz_cache() {
+  local f relative_path dest
+  while IFS= read -r f; do
+    if ! grep -Fqx -- "$f" "$fuzz_cache_snapshot"; then
+      relative_path="${f#"$FUZZ_CACHE_ROOT"/}"
+      dest="$ARTIFACT_DIR/fuzz-cache/$relative_path"
+      mkdir -p "$(dirname "$dest")"
+      cp "$f" "$dest"
+    fi
+  done < <(find_fuzz_cache)
+  rm -f "$fuzz_cache_snapshot"
+}
+
+# This function is invoked by the EXIT trap below.
+# shellcheck disable=SC2329
+copy_new_fuzz_artifacts() {
+  copy_new_fuzz_corpus
+  copy_new_fuzz_cache
+}
+trap copy_new_fuzz_artifacts EXIT
 
 run_fuzz() {
   local pkg="$1" fn="$2" out
