@@ -1338,7 +1338,7 @@ github.com/opencontainers/image-spec/specs-go/v1
 # github.com/opencontainers/runtime-spec v1.2.1
 ## explicit
 github.com/opencontainers/runtime-spec/specs-go
-# github.com/openshift/api v0.0.0-20261031042726-f677639a402f
+# github.com/openshift/api v0.0.0-20261109181719-0a8bc04b7618
 ## explicit; go 1.26.0
 github.com/openshift/api/annotations
 github.com/openshift/api/config/v1
@@ -1380,7 +1380,7 @@ github.com/openshift/assisted-service/client/versions
 ## explicit; go 1.26.0
 github.com/openshift/assisted-service/models
 github.com/openshift/assisted-service/models/validations
-# github.com/openshift/client-go v0.0.0-20261027103500-48133ed95dad
+# github.com/openshift/client-go v0.0.0-20261109191322-505de3dc15d7
 ## explicit; go 1.26.0
 github.com/openshift/client-go/config/applyconfigurations
 github.com/openshift/client-go/config/applyconfigurations/config/v1
@@ -1477,7 +1477,7 @@ github.com/openshift/hive/apis/hive/v1/nutanix
 github.com/openshift/hive/apis/hive/v1/openstack
 github.com/openshift/hive/apis/hive/v1/vsphere
 github.com/openshift/hive/apis/scheme
-# github.com/openshift/library-go v0.0.0-20261001144932-192662696fc7
+# github.com/openshift/library-go v0.0.0-20261204193326-b4b59726a7c4
 ## explicit; go 1.26.0
 github.com/openshift/library-go/pkg/cloudprovider/vsphere
 github.com/openshift/library-go/pkg/config/clusteroperator/v1helpers

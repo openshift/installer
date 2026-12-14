@@ -4055,6 +4055,7 @@ func TestValidateInstallConfig(t *testing.T) {
 			installConfig: func() *types.InstallConfig {
 				c := validInstallConfig()
 				c.FeatureSet = configv1.TechPreviewNoUpgrade
+				c.PQC = ptr.Bool(false)
 				c.PKI = &types.PKIConfig{
 					SignerCertificates: types.CertificateConfig{
 						Key: types.KeyConfig{
@@ -4065,6 +4066,23 @@ func TestValidateInstallConfig(t *testing.T) {
 				}
 				return c
 			}(),
+		},
+		{
+			name: "PKI with PQC enabled by default",
+			installConfig: func() *types.InstallConfig {
+				c := validInstallConfig()
+				c.FeatureSet = configv1.TechPreviewNoUpgrade
+				c.PKI = &types.PKIConfig{
+					SignerCertificates: types.CertificateConfig{
+						Key: types.KeyConfig{
+							Algorithm: types.KeyAlgorithmECDSA,
+							ECDSA:     &types.ECDSAKeyConfig{Curve: types.ECDSACurveP384},
+						},
+					},
+				}
+				return c
+			}(),
+			expectedError: `^pqc: Invalid value: true: pqc generates ML-DSA keys for all certificates and cannot be combined with pki; set pqc: false to use the pki signer settings$`,
 		},
 		{
 			name: "invalid PKI signer with unsupported algorithm",

@@ -33,6 +33,17 @@ type SignerKeyParams struct {
 	// that an explicitly configured profile stays pinned even when it matches
 	// the current default. Only meaningful when ConfigurablePKIEnabled is true.
 	UserProvidedProfile bool
+
+	// PQCEnabled indicates whether install-config enables post-quantum
+	// cryptography. When true, every certificate resolved through
+	// ResolveKeyGen gets an ML-DSA key, regardless of the PKI profile.
+	PQCEnabled bool
+}
+
+// KeyGenEnabled reports whether cert assets should resolve their keys through
+// ResolveKeyGen instead of taking the legacy RSA-2048 path.
+func (s *SignerKeyParams) KeyGenEnabled() bool {
+	return s.ConfigurablePKIEnabled || s.PQCEnabled
 }
 
 var _ asset.WritableAsset = (*SignerKeyParams)(nil)
@@ -77,25 +88,59 @@ func (s *SignerKeyParams) Load(f asset.FileFetcher) (bool, error) {
 	}
 	s.Profile, s.ConfigurablePKIEnabled = pkidefaults.EffectiveProfile(base.Config)
 	s.UserProvidedProfile = s.ConfigurablePKIEnabled && base.Config.PKI != nil
+	s.PQCEnabled = base.Config.PQCEnabled()
 	return true, nil
+}
+
+// Spec returns the PKI resource spec the installer writes to the cluster.
+//
+// It still uses the deprecated certificateManagement shape: library-go
+// translates it into spec.certificates for consumers on the new shape, while
+// consumers that haven't migrated can still read it. Install-time
+// certificates are resolved from this same spec (see ResolveKeyGen), so they
+// match what operators resolve after install.
+//
+//nolint:staticcheck // the old shape stays until all PKI consumers read spec.certificates
+func (s *SignerKeyParams) Spec() configv1alpha1.PKISpec {
+	// A user-provided pki stanza selects Custom management so the configured
+	// profile stays pinned across releases; otherwise Default is used, allowing
+	// the profile to track OpenShift best practices as they evolve.
+	certMgmt := configv1alpha1.PKICertificateManagement{
+		Mode: configv1alpha1.PKICertificateManagementModeDefault,
+	}
+	if s.UserProvidedProfile {
+		certMgmt = configv1alpha1.PKICertificateManagement{
+			Mode: configv1alpha1.PKICertificateManagementModeCustom,
+			Custom: configv1alpha1.CustomPKIPolicy{
+				PKIProfile: s.Profile,
+			},
+		}
+	}
+	return configv1alpha1.PKISpec{CertificateManagement: certMgmt}
 }
 
 // ResolveSignerKeyGen resolves the KeyPairGenerator for a signer certificate
 // from the profile.
 func (s *SignerKeyParams) ResolveSignerKeyGen(certName string) (libcrypto.KeyPairGenerator, error) {
-	return s.ResolveKeyGen(libpki.CertificateTypeSigner, certName)
+	return s.ResolveKeyGen(libpki.CertificateTypeCA, certName)
 }
 
 // ResolveKeyGen resolves the KeyPairGenerator for a certificate of the given
-// type from the profile.
+// type from the profile, or returns the ML-DSA generator when PQC is enabled.
 func (s *SignerKeyParams) ResolveKeyGen(certType libpki.CertificateType, certName string) (libcrypto.KeyPairGenerator, error) {
-	provider := libpki.NewStaticPKIProfileProvider(&s.Profile)
-	resolved, err := libpki.ResolveCertificateConfig(provider, certType, certName)
+	if s.PQCEnabled {
+		return pqcKeyGen, nil
+	}
+	spec, err := libpki.NewStaticConfigProvider(s.Spec()).Config()
+	if err != nil {
+		return nil, fmt.Errorf("failed to read PKI config for %s certificate %q: %w", certType, certName, err)
+	}
+	resolved, err := libpki.ResolveCertificateConfig(spec.Certificates, certType, certName)
 	if err != nil {
 		return nil, fmt.Errorf("failed to resolve PKI config for %s certificate %q: %w", certType, certName, err)
 	}
-	if resolved == nil {
-		return nil, fmt.Errorf("no PKI config resolved for %s certificate %q", certType, certName)
+	if resolved.Key == nil {
+		return nil, fmt.Errorf("no key configuration resolved for %s certificate %q", certType, certName)
 	}
 	return resolved.Key, nil
 }

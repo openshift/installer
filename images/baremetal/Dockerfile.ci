@@ -5,7 +5,7 @@
 FROM registry.ci.openshift.org/ocp/5.0:etcd AS etcd
 FROM registry.ci.openshift.org/ocp/5.0:hyperkube AS kas
 
-FROM registry.ci.openshift.org/ocp/builder:rhel-9-golang-1.26-openshift-5.0 AS builder
+FROM registry.ci.openshift.org/ocp/builder:rhel-9-golang-1.27-openshift-5.2 AS builder
 ARG TAGS="baremetal fipscapable"
 ARG SKIP_ENVTEST="y"
 ARG BUILD_VERSION=""

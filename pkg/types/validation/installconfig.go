@@ -309,6 +309,10 @@ func ValidateInstallConfig(c *types.InstallConfig, usingAgentMethod bool) field.
 
 	if c.PKI != nil {
 		allErrs = append(allErrs, pkivalidation.ValidatePKIConfig(c.PKI, field.NewPath("pki"))...)
+		if c.PQCEnabled() {
+			allErrs = append(allErrs, field.Invalid(field.NewPath("pqc"), true,
+				"pqc generates ML-DSA keys for all certificates and cannot be combined with pki; set pqc: false to use the pki signer settings"))
+		}
 	}
 
 	allErrs = append(allErrs, featureSetErrs...)

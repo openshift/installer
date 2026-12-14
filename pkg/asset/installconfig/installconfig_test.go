@@ -10,6 +10,7 @@ import (
 	"go.uber.org/mock/gomock"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/utils/pointer"
+	"k8s.io/utils/ptr"
 
 	"github.com/openshift/installer/pkg/asset"
 	"github.com/openshift/installer/pkg/asset/mock"
@@ -80,6 +81,7 @@ func TestInstallConfigGenerate_FillsInDefaults(t *testing.T) {
 		},
 		PullSecret:    `{"auths":{"example.com":{"auth":"authorization value"}}}`,
 		Publish:       types.ExternalPublishingStrategy,
+		PQC:           ptr.To(true),
 		OSImageStream: rhcos.BuildDefaultOSImageStream(),
 	}
 	assert.Equal(t, expected, installConfig.Config, "unexpected config generated")
@@ -148,6 +150,7 @@ pullSecret: "{\"auths\":{\"example.com\":{\"auth\":\"authorization value\"}}}"
 				},
 				PullSecret:    `{"auths":{"example.com":{"auth":"authorization value"}}}`,
 				Publish:       types.ExternalPublishingStrategy,
+				PQC:           ptr.To(true),
 				OSImageStream: rhcos.BuildDefaultOSImageStream(),
 			},
 		},
@@ -249,6 +252,7 @@ wrong_key: wrong_value
 				},
 				PullSecret:    `{"auths":{"example.com":{"auth":"authorization value"}}}`,
 				Publish:       types.ExternalPublishingStrategy,
+				PQC:           ptr.To(true),
 				OSImageStream: rhcos.BuildDefaultOSImageStream(),
 			},
 		},
@@ -305,6 +309,7 @@ pullSecret: "{\"auths\":{\"example.com\":{\"auth\":\"authorization value\"}}}"
 				},
 				PullSecret:    `{"auths":{"example.com":{"auth":"authorization value"}}}`,
 				Publish:       types.ExternalPublishingStrategy,
+				PQC:           ptr.To(true),
 				OSImageStream: rhcos.BuildDefaultOSImageStream(),
 			},
 		},

@@ -466,6 +466,11 @@ func (in *InstallConfig) DeepCopyInto(out *InstallConfig) {
 		*out = new(OperatorPublishingStrategy)
 		**out = **in
 	}
+	if in.PQC != nil {
+		in, out := &in.PQC, &out.PQC
+		*out = new(bool)
+		**out = **in
+	}
 	if in.BootstrapInPlace != nil {
 		in, out := &in.BootstrapInPlace, &out.BootstrapInPlace
 		*out = new(BootstrapInPlace)

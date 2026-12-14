@@ -173,6 +173,15 @@ type InstallConfig struct {
 	// +optional
 	FIPS bool `json:"fips,omitempty"`
 
+	// PQC enables post-quantum cryptography for the cluster PKI. When enabled,
+	// the installer generates ML-DSA keys for its certificate authorities, the
+	// certificates they sign, and the service account signing key.
+	// Cannot be combined with pki.
+	//
+	// +kubebuilder:default=true
+	// +optional
+	PQC *bool `json:"pqc,omitempty"`
+
 	// CPUPartitioning determines if a cluster should be setup for CPU workload partitioning at install time.
 	// When this field is set the cluster will be flagged for CPU Partitioning allowing users to segregate workloads to
 	// specific CPU Sets. This does not make any decisions on workloads it only configures the nodes to allow CPU Partitioning.
@@ -341,6 +350,11 @@ const (
 // ClusterDomain returns the DNS domain that all records for a cluster must belong to.
 func (c *InstallConfig) ClusterDomain() string {
 	return fmt.Sprintf("%s.%s", c.ObjectMeta.Name, strings.TrimSuffix(c.BaseDomain, "."))
+}
+
+// PQCEnabled returns true if post-quantum cryptography is enabled. Unset means enabled.
+func (c *InstallConfig) PQCEnabled() bool {
+	return c.PQC == nil || *c.PQC
 }
 
 // IsSCOS returns true if CentOs Stream CoreOS-only modifications are enabled

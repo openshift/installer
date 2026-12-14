@@ -6,7 +6,7 @@
 FROM registry.ci.openshift.org/ocp/4.17:etcd AS etcd
 FROM registry.ci.openshift.org/ocp/4.17:hyperkube AS kas
 
-FROM registry.ci.openshift.org/ocp/builder:rhel-9-golang-1.26-openshift-5.0 AS builder
+FROM registry.ci.openshift.org/ocp/builder:rhel-9-golang-1.27-openshift-5.2 as builder
 ARG TAGS="libvirt fipscapable"
 ARG SKIP_ENVTEST="y"
 ARG BUILD_VERSION=""
