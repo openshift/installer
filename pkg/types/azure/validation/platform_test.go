@@ -538,6 +538,20 @@ func TestValidatePlatform(t *testing.T) {
 			},
 			expected: `^\Qnetworking.machineNetwork[2].cidr: Invalid value: "fd00::1/128": in dual-stack configurations, IPv6 machine network CIDRs require prefix lengths shorter than /64 on nibble boundaries (e.g., /48, /52, /56, /60). Azure recommends /56 to allow splitting into multiple /64 subnets\E$`,
 		},
+		{
+			name: "default machine pool security profile without settings",
+			platform: func() *azure.Platform {
+				p := validPlatform()
+				p.DefaultMachinePlatform = &azure.MachinePool{
+					OSDisk: azure.OSDisk{
+						DiskSizeGB:      128,
+						SecurityProfile: &azure.VMDiskSecurityProfile{},
+					},
+				}
+				return p
+			}(),
+			expected: `^test-path\.defaultMachinePlatform\.settings: Required value: settings with securityType ConfidentialVM should be set when osDisk.securityProfile is defined$`,
+		},
 	}
 	ic := types.InstallConfig{}
 	for _, tc := range cases {
