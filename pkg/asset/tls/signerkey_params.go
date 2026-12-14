@@ -20,19 +20,13 @@ import (
 // ConfigurablePKIEnabled false, which causes all cert assets to take the
 // legacy RSA-2048 code path.
 type SignerKeyParams struct {
-	// Profile is the resolved PKI profile. Only meaningful when
+	// Profile is the resolved PKI spec. Only meaningful when
 	// ConfigurablePKIEnabled is true.
-	Profile configv1alpha1.PKIProfile //nolint:staticcheck // deprecated shape, emitted via certificateManagement
+	Profile configv1alpha1.PKISpec
 
 	// ConfigurablePKIEnabled indicates whether the ConfigurablePKI feature
 	// gate is active. When false, cert assets take the legacy code path.
 	ConfigurablePKIEnabled bool
-
-	// UserProvidedProfile indicates whether the user specified a pki stanza in
-	// install-config. It selects Custom over Default certificate management so
-	// that an explicitly configured profile stays pinned even when it matches
-	// the current default. Only meaningful when ConfigurablePKIEnabled is true.
-	UserProvidedProfile bool
 }
 
 var _ asset.WritableAsset = (*SignerKeyParams)(nil)
@@ -75,27 +69,22 @@ func (s *SignerKeyParams) Load(f asset.FileFetcher) (bool, error) {
 	if !found || err != nil {
 		return found, err
 	}
-	s.Profile, s.ConfigurablePKIEnabled = pkidefaults.EffectiveProfile(base.Config)
-	s.UserProvidedProfile = s.ConfigurablePKIEnabled && base.Config.PKI != nil
-	return true, nil
+	s.Profile, s.ConfigurablePKIEnabled, err = pkidefaults.EffectivePKISpec(base.Config)
+	return true, err
 }
 
 // ResolveSignerKeyGen resolves the KeyPairGenerator for a signer certificate
 // from the profile.
 func (s *SignerKeyParams) ResolveSignerKeyGen(certName string) (libcrypto.KeyPairGenerator, error) {
-	return s.ResolveKeyGen(libpki.CertificateTypeSigner, certName)
+	return s.ResolveKeyGen(libpki.CertificateTypeCA, certName)
 }
 
 // ResolveKeyGen resolves the KeyPairGenerator for a certificate of the given
 // type from the profile.
 func (s *SignerKeyParams) ResolveKeyGen(certType libpki.CertificateType, certName string) (libcrypto.KeyPairGenerator, error) {
-	provider := libpki.NewStaticPKIProfileProvider(&s.Profile)
-	resolved, err := libpki.ResolveCertificateConfig(provider, certType, certName)
+	resolved, err := libpki.ResolveCertificateConfig(s.Profile.Certificates, certType, certName)
 	if err != nil {
 		return nil, fmt.Errorf("failed to resolve PKI config for %s certificate %q: %w", certType, certName, err)
-	}
-	if resolved == nil {
-		return nil, fmt.Errorf("no PKI config resolved for %s certificate %q", certType, certName)
 	}
 	return resolved.Key, nil
 }

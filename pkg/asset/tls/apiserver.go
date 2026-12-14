@@ -260,7 +260,7 @@ func (a *KubeAPIServerLocalhostServerCertKey) Generate(ctx context.Context, depe
 		return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-localhost-server", AppendParent, nil)
 	}
 
-	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServing, "kube-apiserver.localhost-serving")
+	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServer, "kube-apiserver.localhost-serving")
 	if err != nil {
 		return err
 	}
@@ -272,7 +272,7 @@ func (a *KubeAPIServerLocalhostServerCertKey) Generate(ctx context.Context, depe
 			"localhost",
 		},
 		IPAddresses: []net.IP{net.ParseIP("127.0.0.1"), net.ParseIP("::1")},
-		CertType:    libpki.CertificateTypeServing,
+		CertType:    libpki.CertificateTypeServer,
 	}
 	return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-localhost-server", AppendParent, keyGen)
 }
@@ -412,7 +412,7 @@ func (a *KubeAPIServerServiceNetworkServerCertKey) Generate(ctx context.Context,
 		return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-service-network-server", AppendParent, nil)
 	}
 
-	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServing, "kube-apiserver.service-network-serving")
+	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServer, "kube-apiserver.service-network-serving")
 	if err != nil {
 		return err
 	}
@@ -429,7 +429,7 @@ func (a *KubeAPIServerServiceNetworkServerCertKey) Generate(ctx context.Context,
 			"openshift.default.svc.cluster.local",
 		},
 		IPAddresses: []net.IP{net.ParseIP(serviceAddress)},
-		CertType:    libpki.CertificateTypeServing,
+		CertType:    libpki.CertificateTypeServer,
 	}
 	return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-service-network-server", AppendParent, keyGen)
 }
@@ -559,7 +559,7 @@ func (a *KubeAPIServerExternalLBServerCertKey) Generate(ctx context.Context, dep
 		return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-lb-server", AppendParent, nil)
 	}
 
-	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServing, "kube-apiserver.external-loadbalancer-serving")
+	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServer, "kube-apiserver.external-loadbalancer-serving")
 	if err != nil {
 		return err
 	}
@@ -570,7 +570,7 @@ func (a *KubeAPIServerExternalLBServerCertKey) Generate(ctx context.Context, dep
 		DNSNames: []string{
 			apiAddress(installConfig.Config),
 		},
-		CertType: libpki.CertificateTypeServing,
+		CertType: libpki.CertificateTypeServer,
 	}
 	return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-lb-server", AppendParent, keyGen)
 }
@@ -616,7 +616,7 @@ func (a *KubeAPIServerInternalLBServerCertKey) Generate(ctx context.Context, dep
 		return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-internal-lb-server", AppendParent, nil)
 	}
 
-	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServing, "kube-apiserver.internal-loadbalancer-serving")
+	keyGen, err := pkiCfg.ResolveKeyGen(libpki.CertificateTypeServer, "kube-apiserver.internal-loadbalancer-serving")
 	if err != nil {
 		return err
 	}
@@ -627,7 +627,7 @@ func (a *KubeAPIServerInternalLBServerCertKey) Generate(ctx context.Context, dep
 		DNSNames: []string{
 			internalAPIAddress(installConfig.Config),
 		},
-		CertType: libpki.CertificateTypeServing,
+		CertType: libpki.CertificateTypeServer,
 	}
 	return a.SignedCertKey.Generate(ctx, cfg, ca, "kube-apiserver-internal-lb-server", AppendParent, keyGen)
 }

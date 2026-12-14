@@ -44,7 +44,7 @@ type PrivateKeyParams struct {
 // PKIConfigToKeyParams converts PKI config to key generation parameters.
 // If pkiConfig is nil, returns default RSA 2048 parameters.
 func PKIConfigToKeyParams(pkiConfig *types.PKIConfig) PrivateKeyParams {
-	if pkiConfig == nil {
+	if pkiConfig == nil || pkiConfig.SignerCertificates == nil {
 		return PrivateKeyParams{
 			Algorithm:  DefaultKeyAlgorithm,
 			RSAKeySize: DefaultRSAKeySize,
@@ -291,20 +291,30 @@ func GenerateSelfSignedCertificate(cfg *CertCfg, params PrivateKeyParams) (crypt
 		return nil, nil, errors.Wrap(err, "failed to generate private key")
 	}
 
+	crt, err := selfSignedCertificateForKey(cfg, key.(crypto.Signer), params.Algorithm)
+	if err != nil {
+		return nil, nil, err
+	}
+	return key, crt, nil
+}
+
+// selfSignedCertificateForKey creates a self-signed certificate for an existing
+// key, setting KeyUsage based on the key algorithm.
+func selfSignedCertificateForKey(cfg *CertCfg, key crypto.Signer, algorithm types.KeyAlgorithm) (*x509.Certificate, error) {
 	// Set KeyUsage based on algorithm — ECDSA keys cannot perform key encipherment
 	adjustedCfg := *cfg
-	baseUsage := keyUsageForAlgorithm(params.Algorithm)
+	baseUsage := keyUsageForAlgorithm(algorithm)
 	if cfg.IsCA {
 		adjustedCfg.KeyUsages = baseUsage | x509.KeyUsageCertSign
 	} else {
 		adjustedCfg.KeyUsages = baseUsage
 	}
 
-	crt, err := SelfSignedCertificate(&adjustedCfg, key.(crypto.Signer))
+	crt, err := SelfSignedCertificate(&adjustedCfg, key)
 	if err != nil {
-		return nil, nil, errors.Wrap(err, "failed to create self-signed certificate")
+		return nil, errors.Wrap(err, "failed to create self-signed certificate")
 	}
-	return key, crt, nil
+	return crt, nil
 }
 
 // hasShortCertRotationEnabled returns true if ShortCertRotation featuregate is enabled.

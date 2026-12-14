@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto"
+	"crypto/ecdsa"
 	"fmt"
 	"os"
 
@@ -185,7 +186,7 @@ func (c *SignedCertKey) Generate(_ context.Context,
 	// ClientAuth, peer -> both), so cfg.KeyUsages and cfg.ExtKeyUsages are not
 	// applied on this path.
 	switch cfg.CertType {
-	case libpki.CertificateTypeServing:
+	case libpki.CertificateTypeServer:
 		hostnames := hostnamesFromCfg(cfg)
 		if hostnames.Len() == 0 {
 			return fmt.Errorf("serving certificate %q requires at least one DNS name or IP address", filenameBase)
@@ -293,12 +294,20 @@ func (c *SelfSignedCertKey) generateSigningCert(cfg *CertCfg, filenameBase strin
 
 // generateSelfSignedCert generates a self-signed non-CA certificate using the legacy path.
 func (c *SelfSignedCertKey) generateSelfSignedCert(cfg *CertCfg, filenameBase string, keyGen libcrypto.KeyPairGenerator) error {
-	params, err := keyGenToParams(keyGen)
+	_, key, err := keyGen.GenerateKeyPair()
 	if err != nil {
-		return fmt.Errorf("failed to convert keyGen to PrivateKeyParams: %w", err)
+		return fmt.Errorf("failed to generate private key: %w", err)
+	}
+	signer, ok := key.(crypto.Signer)
+	if !ok {
+		return fmt.Errorf("unsupported private key type: %T", key)
+	}
+	algorithm := types.KeyAlgorithmRSA
+	if _, isECDSA := key.(*ecdsa.PrivateKey); isECDSA {
+		algorithm = types.KeyAlgorithmECDSA
 	}
 
-	key, crt, err := GenerateSelfSignedCertificate(cfg, params)
+	crt, err := selfSignedCertificateForKey(cfg, signer, algorithm)
 	if err != nil {
 		return fmt.Errorf("failed to generate self-signed cert/key pair: %w", err)
 	}
@@ -382,34 +391,5 @@ func userInfoFromCfg(cfg *CertCfg) user.Info {
 	return &user.DefaultInfo{
 		Name:   cfg.Subject.CommonName,
 		Groups: cfg.Subject.Organization,
-	}
-}
-
-// keyGenToParams converts a libcrypto.KeyPairGenerator to PrivateKeyParams.
-func keyGenToParams(keyGen libcrypto.KeyPairGenerator) (PrivateKeyParams, error) {
-	switch kg := keyGen.(type) {
-	case libcrypto.RSAKeyPairGenerator:
-		return PrivateKeyParams{
-			Algorithm:  types.KeyAlgorithmRSA,
-			RSAKeySize: int32(kg.Bits),
-		}, nil
-	case libcrypto.ECDSAKeyPairGenerator:
-		var curve types.ECDSACurve
-		switch kg.Curve {
-		case libcrypto.P256:
-			curve = types.ECDSACurveP256
-		case libcrypto.P384:
-			curve = types.ECDSACurveP384
-		case libcrypto.P521:
-			curve = types.ECDSACurveP521
-		default:
-			return PrivateKeyParams{}, fmt.Errorf("unsupported ECDSA curve: %v", kg.Curve)
-		}
-		return PrivateKeyParams{
-			Algorithm:  types.KeyAlgorithmECDSA,
-			ECDSACurve: curve,
-		}, nil
-	default:
-		return PrivateKeyParams{}, fmt.Errorf("unsupported KeyPairGenerator type: %T", keyGen)
 	}
 }

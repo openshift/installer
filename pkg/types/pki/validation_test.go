@@ -27,7 +27,7 @@ func TestValidatePKIConfig(t *testing.T) {
 		{
 			name: "valid RSA signer config",
 			pkiConfig: &types.PKIConfig{
-				SignerCertificates: types.CertificateConfig{
+				SignerCertificates: &types.CertificateConfig{
 					Key: types.KeyConfig{
 						Algorithm: types.KeyAlgorithmRSA,
 						RSA:       &types.RSAKeyConfig{KeySize: 4096},
@@ -39,7 +39,7 @@ func TestValidatePKIConfig(t *testing.T) {
 		{
 			name: "valid ECDSA signer config",
 			pkiConfig: &types.PKIConfig{
-				SignerCertificates: types.CertificateConfig{
+				SignerCertificates: &types.CertificateConfig{
 					Key: types.KeyConfig{
 						Algorithm: types.KeyAlgorithmECDSA,
 						ECDSA:     &types.ECDSAKeyConfig{Curve: types.ECDSACurveP384},
@@ -49,8 +49,50 @@ func TestValidatePKIConfig(t *testing.T) {
 			expectError: false,
 		},
 		{
-			name:        "empty PKI config - algorithm required",
-			pkiConfig:   &types.PKIConfig{},
+			name:      "empty PKI config is valid",
+			pkiConfig: &types.PKIConfig{},
+		},
+		{
+			name:      "valid profile",
+			pkiConfig: &types.PKIConfig{Profile: types.PKIProfileLegacy},
+		},
+		{
+			name:        "unsupported profile",
+			pkiConfig:   &types.PKIConfig{Profile: "Bogus"},
+			expectError: true,
+			errorCount:  1,
+			errorMsg:    "Unsupported value",
+		},
+		{
+			name:        "unknown profile",
+			pkiConfig:   &types.PKIConfig{Profile: "PostQuantum"},
+			expectError: true,
+			errorCount:  1,
+			errorMsg:    "Unsupported value",
+		},
+		{
+			name: "signerCertificates with Default profile",
+			pkiConfig: &types.PKIConfig{
+				Profile: types.PKIProfileDefault,
+				SignerCertificates: &types.CertificateConfig{
+					Key: types.KeyConfig{Algorithm: types.KeyAlgorithmECDSA, ECDSA: &types.ECDSAKeyConfig{Curve: types.ECDSACurveP384}},
+				},
+			},
+		},
+		{
+			name: "signerCertificates with Legacy profile",
+			pkiConfig: &types.PKIConfig{
+				Profile: types.PKIProfileLegacy,
+				SignerCertificates: &types.CertificateConfig{
+					Key: types.KeyConfig{Algorithm: types.KeyAlgorithmECDSA, ECDSA: &types.ECDSAKeyConfig{Curve: types.ECDSACurveP384}},
+				},
+			},
+		},
+		{
+			name: "signerCertificates - algorithm required",
+			pkiConfig: &types.PKIConfig{
+				SignerCertificates: &types.CertificateConfig{},
+			},
 			expectError: true,
 			errorCount:  1,
 			errorMsg:    "algorithm must be specified",
@@ -58,7 +100,7 @@ func TestValidatePKIConfig(t *testing.T) {
 		{
 			name: "invalid RSA key size",
 			pkiConfig: &types.PKIConfig{
-				SignerCertificates: types.CertificateConfig{
+				SignerCertificates: &types.CertificateConfig{
 					Key: types.KeyConfig{
 						Algorithm: types.KeyAlgorithmRSA,
 						RSA:       &types.RSAKeyConfig{KeySize: 1024},
@@ -67,12 +109,12 @@ func TestValidatePKIConfig(t *testing.T) {
 			},
 			expectError: true,
 			errorCount:  1,
-			errorMsg:    "must be a multiple of 1024 from 2048 to 8192",
+			errorMsg:    "must be a multiple of 1024 from 2048 to 4096",
 		},
 		{
 			name: "invalid ECDSA curve",
 			pkiConfig: &types.PKIConfig{
-				SignerCertificates: types.CertificateConfig{
+				SignerCertificates: &types.CertificateConfig{
 					Key: types.KeyConfig{
 						Algorithm: types.KeyAlgorithmECDSA,
 						ECDSA:     &types.ECDSAKeyConfig{Curve: "P224"},
@@ -131,13 +173,6 @@ func TestValidateKeyConfig(t *testing.T) {
 				RSA:       &types.RSAKeyConfig{KeySize: 4096},
 			},
 		},
-		{
-			name: "valid RSA 8192",
-			config: types.KeyConfig{
-				Algorithm: types.KeyAlgorithmRSA,
-				RSA:       &types.RSAKeyConfig{KeySize: 8192},
-			},
-		},
 		// Valid ECDSA configs
 		{
 			name: "valid ECDSA P256",
@@ -189,17 +224,17 @@ func TestValidateKeyConfig(t *testing.T) {
 			},
 			expectError: true,
 			errorCount:  1,
-			errorMsg:    "must be a multiple of 1024 from 2048 to 8192",
+			errorMsg:    "must be a multiple of 1024 from 2048 to 4096",
 		},
 		{
 			name: "RSA key size too large",
 			config: types.KeyConfig{
 				Algorithm: types.KeyAlgorithmRSA,
-				RSA:       &types.RSAKeyConfig{KeySize: 9216},
+				RSA:       &types.RSAKeyConfig{KeySize: 8192},
 			},
 			expectError: true,
 			errorCount:  1,
-			errorMsg:    "must be a multiple of 1024 from 2048 to 8192",
+			errorMsg:    "must be a multiple of 1024 from 2048 to 4096",
 		},
 		{
 			name: "RSA key size not multiple of 1024",
@@ -209,7 +244,7 @@ func TestValidateKeyConfig(t *testing.T) {
 			},
 			expectError: true,
 			errorCount:  1,
-			errorMsg:    "must be a multiple of 1024 from 2048 to 8192",
+			errorMsg:    "must be a multiple of 1024 from 2048 to 4096",
 		},
 		{
 			name: "RSA missing rsa config",
