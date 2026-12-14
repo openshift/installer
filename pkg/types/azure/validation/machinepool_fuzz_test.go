@@ -18,6 +18,7 @@ func FuzzValidateDataDisk(f *testing.F) {
 	f.Add("master", "etcd", "etcd", int32(-1), int32(0), int32(0), int32(1), true, true, "", "", "", "")
 	f.Add("worker", "disk", "other", int32(64), int32(63), int32(-1), int32(1), false, true, "Disabled", "UltraSSD_LRS", "ReadWrite", "")
 	f.Add("worker", "disk", "disk2", int32(0), int32(1), int32(1), int32(1), true, true, "", "UltraSSD_LRS", "", "Enabled")
+	f.Add("worker", "must have lun id between 0 and 63", "disk2", int32(0), int32(1), int32(1), int32(1), false, true, "", "", "", "")
 	f.Add("edge", "disk", "disk2", int32(0), int32(1), int32(1), int32(1), true, true, "", "", "", "")
 	f.Add("", "a", "b", int32(0), int32(0), int32(0), int32(0), false, false, "", "", "", "")
 	f.Add("worker", "a", "b", int32(1), int32(1), int32(1), int32(1), true, true, "", "", "", "")
@@ -269,10 +270,10 @@ func countDataDiskKinds(errs field.ErrorList) dataDiskKindCounts {
 			got.duplicateLun++
 		case err.Type == field.ErrorTypeDuplicate:
 			got.duplicateName++
-		case strings.Contains(err.Detail, "must have lun id between 0 and 63"):
-			got.lunRange++
-		case strings.Contains(err.Detail, "must have lun id"):
+		case strings.HasSuffix(err.Field, ".lun") && err.Type == field.ErrorTypeRequired:
 			got.missingLun++
+		case strings.HasSuffix(err.Field, ".lun") && err.Type == field.ErrorTypeInvalid:
+			got.lunRange++
 		case err.Detail == "diskSizeGB must be greater than zero":
 			got.badSize++
 		case strings.Contains(err.Detail, "ultraSSDCapability must be"):

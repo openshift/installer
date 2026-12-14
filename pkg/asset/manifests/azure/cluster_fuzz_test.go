@@ -20,54 +20,47 @@ func FuzzGetIPWithinCIDR(f *testing.F) {
 	f.Fuzz(func(t *testing.T, cidr1, cidr2, ip string, firstNil bool) {
 		subnets := subnetNets(cidr1, cidr2, firstNil)
 		got := getIPWithinCIDR(subnets, ip)
-
-		parsedInput := net.ParseIP(ip)
-		for _, subnet := range subnets {
-			if subnet != nil && len(subnet.IP) > 0 && parsedInput != nil && subnet.Contains(parsedInput) {
-				if got != ip {
-					t.Fatalf("getIPWithinCIDR(%q, %q, firstNil=%t) = %q, want the in-subnet IP %q", cidr1, cidr2, firstNil, got, ip)
-				}
-				return
-			}
+		want := expectedIPWithinCIDR(subnets, ip)
+		if got != want {
+			t.Fatalf("getIPWithinCIDR(%q, %q, firstNil=%t) = %q, want %q", cidr1, cidr2, firstNil, got, want)
 		}
-
-		if got == "" {
-			if ip != "" && hasFallbackIP(subnets) {
-				t.Fatalf("getIPWithinCIDR(%q, %q, firstNil=%t) returned empty despite an available fallback IP", cidr1, cidr2, firstNil)
-			}
-			return
-		}
-		parsed := net.ParseIP(got)
-		if parsed == nil {
-			t.Fatalf("getIPWithinCIDR(%q, %q, firstNil=%t) returned invalid IP %q", cidr1, cidr2, firstNil, got)
-		}
-		for _, subnet := range subnets {
-			if subnet != nil && len(subnet.IP) > 0 && subnet.Contains(parsed) {
-				return
-			}
-		}
-		t.Fatalf("getIPWithinCIDR(%q, %q, firstNil=%t) returned %q outside every subnet", cidr1, cidr2, firstNil, got)
 	})
 }
 
-func hasFallbackIP(subnets []*net.IPNet) bool {
+func expectedIPWithinCIDR(subnets []*net.IPNet, ip string) string {
+	if len(subnets) == 0 || ip == "" {
+		return ""
+	}
+
+	parsedInput := net.ParseIP(ip)
+	var firstUsableSubnet *net.IPNet
 	for _, subnet := range subnets {
 		if subnet == nil || len(subnet.IP) == 0 {
 			continue
 		}
-
-		// Use big.Int to independently check whether the first usable subnet
-		// contains the Azure-reserved-address offset (+4).
-		candidate := new(big.Int).SetBytes(subnet.IP)
-		candidate.Add(candidate, big.NewInt(4))
-		if candidate.BitLen() > len(subnet.IP)*8 {
-			return false
+		if firstUsableSubnet == nil {
+			firstUsableSubnet = subnet
 		}
-		candidateIP := make(net.IP, len(subnet.IP))
-		candidate.FillBytes(candidateIP)
-		return subnet.Contains(candidateIP)
+		if parsedInput != nil && subnet.Contains(parsedInput) {
+			return ip
+		}
 	}
-	return false
+	if firstUsableSubnet == nil {
+		return ""
+	}
+
+	// Use big.Int to independently compute the Azure-reserved-address offset (+4).
+	candidate := new(big.Int).SetBytes(firstUsableSubnet.IP)
+	candidate.Add(candidate, big.NewInt(4))
+	if candidate.BitLen() > len(firstUsableSubnet.IP)*8 {
+		return ""
+	}
+	candidateIP := make(net.IP, len(firstUsableSubnet.IP))
+	candidate.FillBytes(candidateIP)
+	if !firstUsableSubnet.Contains(candidateIP) {
+		return ""
+	}
+	return candidateIP.String()
 }
 
 func FuzzSubnetAddressPrefixes(f *testing.F) {

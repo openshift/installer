@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the installer's Azure fuzz targets. Override FUZZ_DURATION for shorter
 # local runs, for example: FUZZ_DURATION=5s ./hack/fuzz-azure.sh
-set -uo pipefail
+set -euo pipefail
 
 rc=0
 FUZZ_WORKERS="${FUZZ_WORKERS:-2}"

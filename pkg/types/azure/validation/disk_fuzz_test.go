@@ -67,6 +67,7 @@ func FuzzDiskEncryptionSetID(f *testing.F) {
 	f.Add("invalid", resourceGroup, diskEncryptionSetName)
 	f.Add(subscriptionID, "", diskEncryptionSetName)
 	f.Add(subscriptionID, resourceGroup, "")
+	f.Add(subscriptionID, "\u212A", diskEncryptionSetName)
 	f.Add(strings.Repeat("a", 8)+"-bbbb-cccc-dddd-eeeeeeeeeeee", strings.Repeat("r", 90), strings.Repeat("n", 80))
 	f.Add(subscriptionID, "a.", "-name")
 	f.Add(subscriptionID, "group/extra", "name/extra")
