@@ -10,7 +10,7 @@ import (
 
 var (
 	// RxDiskEncryptionSetID is a regular expression that validates a disk encryption set ID.
-	RxDiskEncryptionSetID = regexp.MustCompile(`(?i:^/subscriptions/)([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})(?i:/resourceGroups/)([-a-zA-Z0-9_().]{0,89}[-a-zA-Z0-9_()])(?i:/providers/Microsoft\.Compute/diskEncryptionSets/)([-a-zA-Z0-9_]{1,80})$`)
+	RxDiskEncryptionSetID = regexp.MustCompile(`(?i)^/subscriptions/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})/resourceGroups/([-a-zA-Z0-9_().]{0,89}[-a-zA-Z0-9_()])/providers/Microsoft\.Compute/diskEncryptionSets/([-a-zA-Z0-9_]{1,80})$`)
 
 	// RxSubscriptionID is a regular expression that validates a subscription ID.
 	RxSubscriptionID = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)

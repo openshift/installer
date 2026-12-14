@@ -639,11 +639,7 @@ func createAccountOnStack(ctx context.Context, in *CreateBlockBlobInput) error {
 	if err != nil {
 		return fmt.Errorf("error fetching storage account: %w", err)
 	}
-	if acct.ID == nil {
-		logrus.Debugf("Created storage account %s", in.StorageAccountName)
-	} else {
-		logrus.Debugf("Created storage account %s", *acct.ID)
-	}
+	logrus.Debugf("Created storage account %s", *acct.ID)
 	return nil
 }
 
@@ -654,13 +650,9 @@ func getStorageAccountKey(ctx context.Context, in *CreateBlockBlobInput) (string
 	if err != nil {
 		return "", fmt.Errorf("error listing stack storage account keys: %w", err)
 	}
-	if res.Keys == nil {
-		return "", fmt.Errorf("no storage account key found")
-	}
-	for _, key := range *res.Keys {
-		if key.Value != nil {
-			return *key.Value, nil
-		}
+	keys := *res.Keys
+	if len(keys) > 0 {
+		return *keys[0].Value, nil
 	}
 	return "", fmt.Errorf("no storage account key found")
 }
