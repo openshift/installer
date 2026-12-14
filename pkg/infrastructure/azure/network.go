@@ -560,7 +560,7 @@ func associateVMToBackendPool(ctx context.Context, in vmInput) error {
 			}
 			for _, pool := range in.backendAddressPools {
 				if pool == nil {
-					continue
+					return fmt.Errorf("vm %s: backend address pool entry is nil", vmName)
 				}
 				poolAddressVersion := armnetwork.IPVersionIPv4
 				if pool.Name != nil && strings.HasSuffix(strings.ToLower(*pool.Name), "-ipv6") {

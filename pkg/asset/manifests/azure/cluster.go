@@ -656,6 +656,9 @@ func getLBIP(subnets []*net.IPNet, installConfig *installconfig.InstallConfig) (
 			}
 			subnetList = append(subnetList, ipnet)
 		}
+		if lbip == "" {
+			lbip = defaultInternalLBIPAddress
+		}
 		lbip = getIPWithinCIDR(subnetList, lbip)
 	}
 	return lbip, nil

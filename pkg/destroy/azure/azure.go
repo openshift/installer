@@ -581,28 +581,41 @@ func deletePublicRecordsMatchingZoneName(ctx context.Context, dnsClient dns.Zone
 	if err != nil {
 		return fmt.Errorf("failed to find shared zone for %s: %w", zoneName, err)
 	}
+	var errorList []error
 	for _, sharedZone := range sharedZones {
+		if sharedZone.Group == "" {
+			errorList = append(errorList, fmt.Errorf("shared DNS zone %s has an invalid resource ID %q: resource group is empty", sharedZone.Name, sharedZone.ID))
+			continue
+		}
 		logger.Debugf("removing matching private records from %s", sharedZone.Name)
-		for recordPages, err := recordsClient.ListByDNSZone(ctx, sharedZone.Group, sharedZone.Name, to.Int32Ptr(100), ""); recordPages.NotDone(); err = recordPages.NextWithContext(ctx) {
-			if err != nil {
-				return err
-			}
+		recordPages, err := recordsClient.ListByDNSZone(ctx, sharedZone.Group, sharedZone.Name, to.Int32Ptr(100), "")
+		if err != nil {
+			errorList = append(errorList, fmt.Errorf("failed to list records in zone %s: %w", sharedZone.Name, err))
+			continue
+		}
+		for recordPages.NotDone() {
 			for _, record := range recordPages.Values() {
-				if privateRecords.Has(fmt.Sprintf("%s.%s", to.String(record.Name), sharedZone.Name)) {
-					resp, err := recordsClient.Delete(ctx, sharedZone.Group, sharedZone.Name, to.String(record.Name), toRecordType(to.String(record.Type)), "")
-					if err != nil {
-						if wasNotFound(resp.Response) {
-							logger.WithField("record", to.String(record.Name)).Debug("already deleted")
-							continue
-						}
-						return fmt.Errorf("failed to delete record %s in zone %s: %w", to.String(record.Name), sharedZone.Name, err)
-					}
-					logger.WithField("record", to.String(record.Name)).Info("deleted")
+				if !privateRecords.Has(fmt.Sprintf("%s.%s", to.String(record.Name), sharedZone.Name)) {
+					continue
 				}
+				resp, err := recordsClient.Delete(ctx, sharedZone.Group, sharedZone.Name, to.String(record.Name), toRecordType(to.String(record.Type)), "")
+				if err != nil {
+					if wasNotFound(resp.Response) {
+						logger.WithField("record", to.String(record.Name)).Debug("already deleted")
+						continue
+					}
+					errorList = append(errorList, fmt.Errorf("failed to delete record %s in zone %s: %w", to.String(record.Name), sharedZone.Name, err))
+					continue
+				}
+				logger.WithField("record", to.String(record.Name)).Info("deleted")
+			}
+			if err := recordPages.NextWithContext(ctx); err != nil {
+				errorList = append(errorList, fmt.Errorf("failed to list records in zone %s: %w", sharedZone.Name, err))
+				break
 			}
 		}
 	}
-	return nil
+	return utilerrors.NewAggregate(errorList)
 }
 
 // getSharedDNSZones returns the all parent public dns zones for privZoneName in decreasing order of closeness.
@@ -783,14 +796,18 @@ func deleteApplicationRegistrations(ctx context.Context, graphClient *msgraphsdk
 	}
 
 	var errorList []error
-	for _, sp := range servicePrincipals {
+	for i, sp := range servicePrincipals {
 		if isNilInterface(sp) {
-			logger.Warn("Skipping nil Service Principal entry while deleting Application registrations")
+			err := fmt.Errorf("service principal entry at index %d is nil", i)
+			errorList = append(errorList, err)
+			logger.WithError(err).Warn("Skipping nil Service Principal entry while deleting Application registrations")
 			continue
 		}
 		appIDValue := sp.GetAppId()
-		if appIDValue == nil {
-			logger.Warn("Skipping Service Principal without an AppID while deleting Application registrations")
+		if appIDValue == nil || *appIDValue == "" {
+			err := fmt.Errorf("service principal entry at index %d has no AppID", i)
+			errorList = append(errorList, err)
+			logger.WithError(err).Warn("Skipping Service Principal without an AppID while deleting Application registrations")
 			continue
 		}
 		appID := *appIDValue

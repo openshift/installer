@@ -294,6 +294,14 @@ func validateOSImage(p *azure.MachinePool, fldPath *field.Path) field.ErrorList 
 func validateSecurityProfile(p *azure.MachinePool, cloudName azure.CloudEnvironment, fieldPath *field.Path) field.ErrorList {
 	var errs field.ErrorList
 
+	if p.OSDisk.SecurityProfile != nil &&
+		p.OSDisk.SecurityProfile.DiskEncryptionSet != nil &&
+		p.OSDisk.SecurityProfile.SecurityEncryptionType == "" {
+		securityProfileFieldPath := fieldPath.Child("osDisk").Child("securityProfile")
+		return append(errs, field.Required(securityProfileFieldPath.Child("securityEncryptionType"),
+			"securityEncryptionType should be set when diskEncryptionSet is configured."))
+	}
+
 	if p.Settings == nil {
 		// A security profile with no encryption type does not enable confidential
 		// disk encryption, so there is nothing further to validate. Dereferencing
