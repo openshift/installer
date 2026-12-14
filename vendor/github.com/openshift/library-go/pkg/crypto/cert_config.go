@@ -1,7 +1,6 @@
 package crypto
 
 import (
-	"crypto"
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"fmt"
@@ -10,11 +9,6 @@ import (
 	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/apiserver/pkg/authentication/user"
 )
-
-// KeyPairGenerator generates a cryptographic key pair.
-type KeyPairGenerator interface {
-	GenerateKeyPair() (crypto.PublicKey, crypto.PrivateKey, error)
-}
 
 // NewSigningCertificate creates a CA certificate.
 // By default it creates a self-signed root CA. Use WithSigner to create an
