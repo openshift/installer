@@ -22,7 +22,7 @@ import (
 type SignerKeyParams struct {
 	// Profile is the resolved PKI profile. Only meaningful when
 	// ConfigurablePKIEnabled is true.
-	Profile configv1alpha1.PKIProfile
+	Profile configv1alpha1.PKIProfile //nolint:staticcheck // deprecated shape, emitted via certificateManagement
 
 	// ConfigurablePKIEnabled indicates whether the ConfigurablePKI feature
 	// gate is active. When false, cert assets take the legacy code path.

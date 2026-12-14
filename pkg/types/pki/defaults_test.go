@@ -1,3 +1,4 @@
+//nolint:staticcheck // Tests the deprecated PKIProfile shape still emitted via certificateManagement.
 package pki
 
 import (
