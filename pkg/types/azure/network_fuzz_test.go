@@ -36,6 +36,7 @@ func FuzzAddressFamilySubnets(f *testing.F) {
 			splitCount = (splitCount % 8) + 1
 		}
 		lengthBefore := subnets.length
+		hasDualStackComputeSubnet := lengthBefore == 2 && subnets.isDualStack && subnets.addressFamilySubnets[1].IPv6Subnet != nil
 		var controlPlane string
 		if lengthBefore > 0 && subnets.addressFamilySubnets[0].IPv4Subnet != nil {
 			controlPlane = subnets.addressFamilySubnets[0].IPv4Subnet.String()
@@ -58,6 +59,21 @@ func FuzzAddressFamilySubnets(f *testing.F) {
 		}
 		if subnets.length > lengthBefore+splitCount {
 			t.Fatalf("split length %d exceeds bound %d", subnets.length, lengthBefore+splitCount)
+		}
+		assertAddressFamilySubnets(t, subnets)
+		if hasDualStackComputeSubnet {
+			wantLength := splitCount + 1
+			if subnets.length != wantLength || subnets.ipv4Count != wantLength || subnets.ipv6Count != wantLength {
+				t.Fatalf("dual-stack split length/IPv4/IPv6 counts = %d/%d/%d, want %d/%d/%d", subnets.length, subnets.ipv4Count, subnets.ipv6Count, wantLength, wantLength, wantLength)
+			}
+			for i, subnet := range subnets.addressFamilySubnets {
+				if subnet.IPv4Subnet == nil || subnet.IPv6Subnet == nil {
+					t.Fatalf("dual-stack split entry %d lost an address family: %+v", i, subnet)
+				}
+				if i > 0 && (subnet.SubnetRole == nil || *subnet.SubnetRole != capz.SubnetNode) {
+					t.Fatalf("split entry %d role = %v, want compute", i, subnet.SubnetRole)
+				}
+			}
 		}
 	})
 }
@@ -82,6 +98,7 @@ func assertAddressFamilySubnets(t *testing.T, subnets AddressFamilySubnets) {
 	if subnets.length < 2 || subnets.length != len(subnets.addressFamilySubnets) || subnets.ipv4Count != subnets.length {
 		t.Fatalf("length=%d slice=%d ipv4=%d", subnets.length, len(subnets.addressFamilySubnets), subnets.ipv4Count)
 	}
+	var ipv4Count, ipv6Count int
 	if subnets.ipv6Count > subnets.ipv4Count {
 		t.Fatalf("ipv6 count %d exceeds ipv4 count %d", subnets.ipv6Count, subnets.ipv4Count)
 	}
@@ -89,6 +106,13 @@ func assertAddressFamilySubnets(t *testing.T, subnets AddressFamilySubnets) {
 		if subnet.IPv4Subnet == nil || subnet.IPv4Subnet.IP == nil || subnet.IPv4Subnet.Mask == nil {
 			t.Fatalf("subnet %d is missing an IPv4 network", i)
 		}
+		ipv4Count++
+		if subnet.IPv6Subnet != nil {
+			ipv6Count++
+		}
+	}
+	if ipv4Count != subnets.ipv4Count || ipv6Count != subnets.ipv6Count {
+		t.Fatalf("stored IPv4/IPv6 counts = %d/%d, actual counts = %d/%d", subnets.ipv4Count, subnets.ipv6Count, ipv4Count, ipv6Count)
 	}
 	if subnets.addressFamilySubnets[0].SubnetRole == nil || *subnets.addressFamilySubnets[0].SubnetRole != capz.SubnetControlPlane {
 		t.Fatalf("first subnet role = %v, want control plane", subnets.addressFamilySubnets[0].SubnetRole)
