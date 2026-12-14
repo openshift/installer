@@ -615,7 +615,16 @@ func deletePublicRecordsMatchingZoneName(ctx context.Context, dnsClient dns.Zone
 			}
 		}
 	}
-	return utilerrors.NewAggregate(errorList)
+	return aggregateDNSErrors(errorList)
+}
+
+func aggregateDNSErrors(errs []error) error {
+	for _, err := range errs {
+		if isAuthError(err) {
+			return err
+		}
+	}
+	return utilerrors.NewAggregate(errs)
 }
 
 // getSharedDNSZones returns the all parent public dns zones for privZoneName in decreasing order of closeness.
