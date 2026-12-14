@@ -4056,7 +4056,7 @@ func TestValidateInstallConfig(t *testing.T) {
 				c := validInstallConfig()
 				c.FeatureSet = configv1.TechPreviewNoUpgrade
 				c.PKI = &types.PKIConfig{
-					SignerCertificates: types.CertificateConfig{
+					SignerCertificates: &types.CertificateConfig{
 						Key: types.KeyConfig{
 							Algorithm: types.KeyAlgorithmECDSA,
 							ECDSA:     &types.ECDSAKeyConfig{Curve: types.ECDSACurveP384},
@@ -4072,7 +4072,7 @@ func TestValidateInstallConfig(t *testing.T) {
 				c := validInstallConfig()
 				c.FeatureSet = configv1.TechPreviewNoUpgrade
 				c.PKI = &types.PKIConfig{
-					SignerCertificates: types.CertificateConfig{
+					SignerCertificates: &types.CertificateConfig{
 						Key: types.KeyConfig{
 							Algorithm: "EdDSA",
 						},
@@ -4088,7 +4088,7 @@ func TestValidateInstallConfig(t *testing.T) {
 				c := validInstallConfig()
 				c.FeatureSet = configv1.TechPreviewNoUpgrade
 				c.PKI = &types.PKIConfig{
-					SignerCertificates: types.CertificateConfig{
+					SignerCertificates: &types.CertificateConfig{
 						Key: types.KeyConfig{
 							Algorithm: types.KeyAlgorithmRSA,
 							RSA:       &types.RSAKeyConfig{KeySize: 1024},
@@ -4115,6 +4115,25 @@ func TestValidateInstallConfig(t *testing.T) {
 				return c
 			}(),
 			expectedError: `tlsProfileType: Unsupported value: "bogus"`,
+		},
+		{
+			name: "valid PKI profile",
+			installConfig: func() *types.InstallConfig {
+				c := validInstallConfig()
+				c.FeatureSet = configv1.TechPreviewNoUpgrade
+				c.PKI = &types.PKIConfig{Profile: types.PKIProfileLegacy}
+				return c
+			}(),
+		},
+		{
+			name: "invalid PKI profile",
+			installConfig: func() *types.InstallConfig {
+				c := validInstallConfig()
+				c.FeatureSet = configv1.TechPreviewNoUpgrade
+				c.PKI = &types.PKIConfig{Profile: "PostQuantum"}
+				return c
+			}(),
+			expectedError: `pki\.profile: Unsupported value: "PostQuantum"`,
 		},
 	}
 	for _, tc := range cases {

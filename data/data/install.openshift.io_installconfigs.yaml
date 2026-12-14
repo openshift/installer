@@ -5303,11 +5303,20 @@ spec:
               signer certificates.
               Feature gated by ConfigurablePKI.
             properties:
+              profile:
+                description: |-
+                  profile selects a named set of certificate key parameters. The resolved
+                  parameters are used for all installer-generated certificates and seed
+                  the cluster PKI resource. When omitted, Default is used.
+                enum:
+                - Default
+                - Legacy
+                type: string
               signerCertificates:
                 description: |-
                   signerCertificates specifies key parameters for all installer-generated
                   certificate authority (CA) certificates.
-                  This field is deprecated and ignored; the Default PKI profile is always used.
+                  This field is deprecated and ignored, use profile instead.
                 minProperties: 1
                 properties:
                   key:
@@ -5347,9 +5356,9 @@ spec:
                           keySize:
                             description: |-
                               keySize specifies the size of RSA keys in bits.
-                              Valid values are multiples of 1024 from 2048 to 8192.
+                              Valid values are multiples of 1024 from 2048 to 4096.
                             format: int32
-                            maximum: 8192
+                            maximum: 4096
                             minimum: 2048
                             multipleOf: 1024
                             type: integer
@@ -5369,8 +5378,6 @@ spec:
                       rule: 'has(self.algorithm) && self.algorithm == ''ECDSA'' ?  has(self.ecdsa)
                         : !has(self.ecdsa)'
                 type: object
-            required:
-            - signerCertificates
             type: object
           platform:
             description: |-

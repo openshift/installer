@@ -45,14 +45,6 @@ func (p *PKIConfiguration) Generate(_ context.Context, dependencies asset.Parent
 		return nil
 	}
 
-	// The certificateManagement shape is deprecated in favour of
-	// spec.certificates; library-go still reads it through a compatibility
-	// shim until the installer is switched over.
-	//nolint:staticcheck // deprecated certificateManagement shape, see above
-	certMgmt := configv1alpha1.PKICertificateManagement{
-		Mode: configv1alpha1.PKICertificateManagementModeDefault,
-	}
-
 	config := &configv1alpha1.PKI{
 		TypeMeta: metav1.TypeMeta{
 			APIVersion: configv1alpha1.SchemeGroupVersion.String(),
@@ -61,9 +53,7 @@ func (p *PKIConfiguration) Generate(_ context.Context, dependencies asset.Parent
 		ObjectMeta: metav1.ObjectMeta{
 			Name: "cluster",
 		},
-		Spec: configv1alpha1.PKISpec{
-			CertificateManagement: certMgmt, //nolint:staticcheck // deprecated certificateManagement shape, see above
-		},
+		Spec: signerKeyParams.Profile,
 	}
 
 	configData, err := yaml.Marshal(config)

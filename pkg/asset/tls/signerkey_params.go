@@ -20,9 +20,9 @@ import (
 // ConfigurablePKIEnabled false, which causes all cert assets to take the
 // legacy RSA-2048 code path.
 type SignerKeyParams struct {
-	// Profile is the resolved PKI profile. Only meaningful when
+	// Profile is the resolved PKI spec. Only meaningful when
 	// ConfigurablePKIEnabled is true.
-	Profile configv1alpha1.PKIProfile //nolint:staticcheck // deprecated shape, emitted via certificateManagement
+	Profile configv1alpha1.PKISpec
 
 	// ConfigurablePKIEnabled indicates whether the ConfigurablePKI feature
 	// gate is active. When false, cert assets take the legacy code path.
@@ -43,12 +43,9 @@ func (*SignerKeyParams) Dependencies() []asset.Asset {
 }
 
 // Generate is the fallback when Load() finds no install-config on disk
-// (e.g. agent flow). It resolves the profile the same way Load() does for a
-// nil InstallConfig, leaving ConfigurablePKIEnabled false so other cert
-// assets take the legacy RSA-2048 path, while still populating Profile so
-// SignerCertificates.Key reflects that same legacy default.
+// (e.g. agent flow). It leaves ConfigurablePKIEnabled false so all cert
+// assets take the legacy RSA-2048 path.
 func (s *SignerKeyParams) Generate(_ context.Context, _ asset.Parents) error {
-	s.Profile, s.ConfigurablePKIEnabled = pkidefaults.EffectiveProfile(nil)
 	return nil
 }
 
@@ -59,11 +56,18 @@ func (*SignerKeyParams) Files() []*asset.File {
 
 // KeyConfig returns the resolved key generation parameters for signer
 // certificates, for runtime scripts that need to pick a matching algorithm
-// without parsing a certificate. SignerCertificates.Key is already fully
-// resolved by EffectiveProfile — called by both Load and Generate — so it
-// can be returned directly.
+// without parsing a certificate.
 func (s *SignerKeyParams) KeyConfig() configv1alpha1.PKIKeyConfig {
-	return s.Profile.SignerCertificates.Key //nolint:staticcheck // deprecated PKIProfile shape, see Profile field above
+	if !s.ConfigurablePKIEnabled {
+		return configv1alpha1.PKIKeyConfig{
+			Algorithm: configv1alpha1.PKIKeyAlgorithmRSA,
+			RSA:       configv1alpha1.PKIRSAKeyConfig{KeySize: 2048},
+		}
+	}
+	if key := s.Profile.Certificates.CACertificates.Key; key.Algorithm != "" {
+		return key
+	}
+	return s.Profile.Certificates.Defaults.Key
 }
 
 // Load reads install-config.yaml through the standard LoadFromFile pipeline
@@ -81,26 +85,22 @@ func (s *SignerKeyParams) Load(f asset.FileFetcher) (bool, error) {
 	if !found || err != nil {
 		return found, err
 	}
-	s.Profile, s.ConfigurablePKIEnabled = pkidefaults.EffectiveProfile(base.Config)
-	return true, nil
+	s.Profile, s.ConfigurablePKIEnabled, err = pkidefaults.EffectivePKISpec(base.Config)
+	return true, err
 }
 
 // ResolveSignerKeyGen resolves the KeyPairGenerator for a signer certificate
 // from the profile.
 func (s *SignerKeyParams) ResolveSignerKeyGen(certName string) (libcrypto.KeyPairGenerator, error) {
-	return s.ResolveKeyGen(libpki.CertificateTypeSigner, certName)
+	return s.ResolveKeyGen(libpki.CertificateTypeCA, certName)
 }
 
 // ResolveKeyGen resolves the KeyPairGenerator for a certificate of the given
 // type from the profile.
 func (s *SignerKeyParams) ResolveKeyGen(certType libpki.CertificateType, certName string) (libcrypto.KeyPairGenerator, error) {
-	provider := libpki.NewStaticPKIProfileProvider(&s.Profile)
-	resolved, err := libpki.ResolveCertificateConfig(provider, certType, certName)
+	resolved, err := libpki.ResolveCertificateConfig(s.Profile.Certificates, certType, certName)
 	if err != nil {
 		return nil, fmt.Errorf("failed to resolve PKI config for %s certificate %q: %w", certType, certName, err)
 	}
-	if resolved == nil {
-		return nil, fmt.Errorf("no PKI config resolved for %s certificate %q", certType, certName)
-	}
-	return resolved.Key, nil
+	return resolved.Key.KeyPairGenerator()
 }

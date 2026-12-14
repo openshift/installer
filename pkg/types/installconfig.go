@@ -250,15 +250,28 @@ type InstallConfig struct {
 }
 
 // PKIConfig configures cryptographic parameters for installer-generated
-// signer certificates. When pki is present in the install config,
-// signerCertificates must be fully specified with algorithm and key parameters.
+// signer certificates. When signerCertificates is present in the install config,
+// it must be fully specified with algorithm and key parameters.
 type PKIConfig struct {
+	// profile selects a named set of certificate key parameters. The resolved
+	// parameters are used for all installer-generated certificates and seed
+	// the cluster PKI resource. When omitted, Default is used.
+	// +kubebuilder:validation:Enum=Default;Legacy
+	// +optional
+	Profile string `json:"profile,omitempty"`
+
 	// signerCertificates specifies key parameters for all installer-generated
 	// certificate authority (CA) certificates.
-	// This field is deprecated and ignored; the Default PKI profile is always used.
-	// +required
-	SignerCertificates CertificateConfig `json:"signerCertificates"`
+	// This field is deprecated and ignored, use profile instead.
+	// +optional
+	SignerCertificates *CertificateConfig `json:"signerCertificates,omitempty"`
 }
+
+// PKI profile names.
+const (
+	PKIProfileDefault = "Default"
+	PKIProfileLegacy  = "Legacy"
+)
 
 // The types below (CertificateConfig, KeyConfig, RSAKeyConfig, ECDSAKeyConfig,
 // KeyAlgorithm, ECDSACurve) mirror configv1alpha1 types from openshift/api.
@@ -303,10 +316,10 @@ type KeyConfig struct {
 // RSAKeyConfig specifies parameters for RSA key generation.
 type RSAKeyConfig struct {
 	// keySize specifies the size of RSA keys in bits.
-	// Valid values are multiples of 1024 from 2048 to 8192.
+	// Valid values are multiples of 1024 from 2048 to 4096.
 	// +required
 	// +kubebuilder:validation:Minimum=2048
-	// +kubebuilder:validation:Maximum=8192
+	// +kubebuilder:validation:Maximum=4096
 	// +kubebuilder:validation:MultipleOf=1024
 	KeySize int32 `json:"keySize,omitempty"`
 }

@@ -1,4 +1,3 @@
-//nolint:staticcheck // Tests the deprecated certificateManagement shape still emitted by PKIConfiguration.
 package manifests
 
 import (
@@ -11,15 +10,23 @@ import (
 	configv1alpha1 "github.com/openshift/api/config/v1alpha1"
 	"github.com/openshift/installer/pkg/asset"
 	"github.com/openshift/installer/pkg/asset/tls"
-	libpki "github.com/openshift/library-go/pkg/pki"
+	"github.com/openshift/installer/pkg/types"
+	pkidefaults "github.com/openshift/installer/pkg/types/pki"
 )
 
 func TestPKIConfigurationGenerate(t *testing.T) {
+	specFor := func(profile string) configv1alpha1.PKISpec {
+		p, err := pkidefaults.SpecForProfile(profile)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+
 	testCases := []struct {
 		name            string
 		signerKeyParams *tls.SignerKeyParams
 		expectEmpty     bool
-		expectMode      configv1alpha1.PKICertificateManagementMode
 	}{
 		{
 			name: "feature gate disabled - no manifest generated",
@@ -29,13 +36,18 @@ func TestPKIConfigurationGenerate(t *testing.T) {
 			expectEmpty: true,
 		},
 		{
-			name: "feature gate enabled, no user profile - mode Default",
+			name: "feature gate enabled, Default profile",
 			signerKeyParams: &tls.SignerKeyParams{
-				Profile:                libpki.DefaultPKIProfile(),
+				Profile:                specFor(types.PKIProfileDefault),
 				ConfigurablePKIEnabled: true,
 			},
-			expectEmpty: false,
-			expectMode:  configv1alpha1.PKICertificateManagementModeDefault,
+		},
+		{
+			name: "feature gate enabled, Legacy profile",
+			signerKeyParams: &tls.SignerKeyParams{
+				Profile:                specFor(types.PKIProfileLegacy),
+				ConfigurablePKIEnabled: true,
+			},
 		},
 	}
 
@@ -70,7 +82,8 @@ func TestPKIConfigurationGenerate(t *testing.T) {
 			assert.Equal(t, "config.openshift.io/v1alpha1", pkiCR.APIVersion)
 			assert.Equal(t, "PKI", pkiCR.Kind)
 			assert.Equal(t, "cluster", pkiCR.Name)
-			assert.Equal(t, tc.expectMode, pkiCR.Spec.CertificateManagement.Mode)
+			// The expanded profile is emitted as-is; the deprecated certificateManagement stays empty.
+			assert.Equal(t, tc.signerKeyParams.Profile, pkiCR.Spec)
 		})
 	}
 }
