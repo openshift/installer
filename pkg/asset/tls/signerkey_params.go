@@ -22,7 +22,7 @@ import (
 type SignerKeyParams struct {
 	// Profile is the resolved PKI profile. Only meaningful when
 	// ConfigurablePKIEnabled is true.
-	Profile configv1alpha1.PKIProfile
+	Profile configv1alpha1.PKIProfile //nolint:staticcheck // deprecated shape, emitted via certificateManagement
 
 	// ConfigurablePKIEnabled indicates whether the ConfigurablePKI feature
 	// gate is active. When false, cert assets take the legacy code path.
@@ -68,8 +68,8 @@ func (*SignerKeyParams) Files() []*asset.File {
 // without parsing a certificate. SignerCertificates.Key is already fully
 // resolved by EffectiveProfile — called by both Load and Generate — so it
 // can be returned directly.
-func (s *SignerKeyParams) KeyConfig() configv1alpha1.KeyConfig {
-	return s.Profile.SignerCertificates.Key
+func (s *SignerKeyParams) KeyConfig() configv1alpha1.KeyConfig { //nolint:staticcheck // deprecated PKIProfile shape, see Profile field above
+	return s.Profile.SignerCertificates.Key //nolint:staticcheck
 }
 
 // Load reads install-config.yaml through the standard LoadFromFile pipeline
