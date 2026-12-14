@@ -49,8 +49,17 @@ var _ cloud.Reconciler = &Service{}
 
 // New returns Service from given scope.
 func New(scope Scope) *Service {
+	// A firewall rule belongs to the project that owns the network it applies to.
+	// GCP rejects a rule created in the service project of a shared VPC with
+	// "Cross project referencing is not allowed for this resource", so the rules of
+	// such a cluster are created in the host project instead.
+	cloudScope := scope.Cloud()
+	if scope.IsSharedVpc() {
+		cloudScope = scope.NetworkCloud()
+	}
+
 	return &Service{
 		scope:     scope,
-		firewalls: scope.Cloud().Firewalls(),
+		firewalls: cloudScope.Firewalls(),
 	}
 }

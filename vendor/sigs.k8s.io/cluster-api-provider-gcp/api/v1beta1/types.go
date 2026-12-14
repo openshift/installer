@@ -276,19 +276,23 @@ type FirewallRule struct {
 type FirewallSpec struct {
 	// DefaultRulesManagement determines the management policy for the default firewall rules
 	// created by the controller. DefaultRulesManagement has no effect on user specified firewall
-	// rules. DefaultRulesManagement has no effect when a HostProject is specified.
-	// "Managed": The controller will create and manage firewall rules.
-	// "Unmanaged": The controller will not create or modify any firewall rules. If
-	// the RulesManagement is changed from Managed to Unmanaged after the firewall rules
-	// have been created, then the firewall rules will not be deleted.
+	// rules. DefaultRulesManagement has no effect when a HostProject is specified, because the
+	// controller never creates default firewall rules for a shared VPC network.
+	// "Managed": The controller creates and manages the default firewall rules.
+	// "Unmanaged": The controller does not create or modify the default firewall rules.
+	// Changing DefaultRulesManagement from Managed to Unmanaged after the default rules have
+	// been created deletes them: the rules the controller created are recorded in
+	// status.network.firewallRules, and every recorded rule the spec no longer asks for is
+	// deleted on the next reconcile.
 	//
 	// Defaults to "Managed".
 	// +optional
 	// +kubebuilder:default:="Managed"
 	DefaultRulesManagement RulesManagementPolicy `json:"defaultRulesManagement,omitempty"`
 
-	// FirewallRules is a list of additional firewall rules to create. FirewallRules has no effect
-	// when a HostProject is specified.
+	// FirewallRules is a list of additional firewall rules to create. When a HostProject is
+	// specified, the rules are created in the host project, which owns the shared network, so
+	// the controller requires permission to manage firewall rules in that project.
 	// +kubebuilder:validation:MaxItems=50
 	// +optional
 	FirewallRules []FirewallRule `json:"firewallRules,omitempty"`
@@ -412,6 +416,73 @@ type LoadBalancerSpec struct {
 	// InternalLoadBalancer is the configuration for an Internal Passthrough Network Load Balancer.
 	// +optional
 	InternalLoadBalancer *LoadBalancer `json:"internalLoadBalancer,omitempty"`
+
+	// HealthCheck defines health check configuration for the load balancer.
+	// This configuration applies to health checks for both the external and
+	// internal load balancers. The health check always probes the load balancer
+	// backend port, which is configured via network.loadBalancerBackendPort and
+	// defaults to 6443.
+	// +optional
+	HealthCheck *LoadBalancerHealthCheck `json:"healthCheck,omitempty"`
+}
+
+// HealthCheckProtocol defines the protocol used to probe the API server
+// backends.
+// +kubebuilder:validation:Enum=HTTPS;TCP
+type HealthCheckProtocol string
+
+const (
+	// HealthCheckProtocolHTTPS probes the API server with an HTTPS request. This
+	// is the default and requires the API server to serve the configured request
+	// path to unauthenticated clients.
+	HealthCheckProtocolHTTPS = HealthCheckProtocol("HTTPS")
+
+	// HealthCheckProtocolTCP probes the API server by establishing a TCP
+	// connection. Use this for Kubernetes distributions that do not allow
+	// anonymous requests to the API server health endpoints.
+	HealthCheckProtocolTCP = HealthCheckProtocol("TCP")
+)
+
+// LoadBalancerHealthCheck defines the configuration for the health check
+// used by the API server load balancer(s).
+// +kubebuilder:validation:XValidation:rule="self.timeoutSec <= self.checkIntervalSec",message="timeoutSec must be less than or equal to checkIntervalSec"
+// +kubebuilder:validation:XValidation:rule="!has(self.requestPath) || self.protocol == 'HTTPS'",message="requestPath may only be set when protocol is HTTPS"
+type LoadBalancerHealthCheck struct {
+	// Protocol is the protocol used to probe the API server backends.
+	// Supported values are HTTPS and TCP. Defaults to HTTPS.
+	// +kubebuilder:default=HTTPS
+	// +optional
+	Protocol *HealthCheckProtocol `json:"protocol,omitempty"`
+
+	// RequestPath is the request path of the HTTPS health check request.
+	// May only be set when protocol is HTTPS. Defaults to /readyz.
+	// +kubebuilder:validation:MaxLength=1024
+	// +kubebuilder:validation:Pattern=`^/.*$`
+	// +optional
+	RequestPath *string `json:"requestPath,omitempty"`
+
+	// CheckIntervalSec is the time interval between health check probes, in seconds.
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=300
+	CheckIntervalSec int64 `json:"checkIntervalSec"`
+
+	// TimeoutSec is the maximum time to wait for a health check response, in seconds.
+	// Must be less than or equal to checkIntervalSec.
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=300
+	TimeoutSec int64 `json:"timeoutSec"`
+
+	// HealthyThreshold is the number of consecutive successful health checks
+	// before an unhealthy instance is marked healthy.
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=10
+	HealthyThreshold int64 `json:"healthyThreshold"`
+
+	// UnhealthyThreshold is the number of consecutive failed health checks
+	// before a healthy instance is marked unhealthy.
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=10
+	UnhealthyThreshold int64 `json:"unhealthyThreshold"`
 }
 
 // SubnetSpec configures an GCP Subnet.

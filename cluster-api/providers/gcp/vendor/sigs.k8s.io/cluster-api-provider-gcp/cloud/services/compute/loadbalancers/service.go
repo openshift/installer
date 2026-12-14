@@ -83,7 +83,8 @@ type Scope interface {
 	AddressSpec(name string) *compute.Address
 	BackendServiceSpec(name string) *compute.BackendService
 	ForwardingRuleSpec(name string) *compute.ForwardingRule
-	HealthCheckSpec(name string) *compute.HealthCheck
+	HealthCheckName(name string) string
+	HealthCheckSpec(name string) (*compute.HealthCheck, error)
 	InstanceGroupSpec(zone string) *compute.InstanceGroup
 	TargetTCPProxySpec() *compute.TargetTcpProxy
 	SubnetSpecs() []*compute.Subnetwork
@@ -115,8 +116,17 @@ func New(scope Scope) *Service {
 	}
 
 	return &Service{
-		scope:                   scope,
-		addresses:               scope.Cloud().GlobalAddresses(),
+		scope:     scope,
+		addresses: scope.Cloud().GlobalAddresses(),
+		// An INTERNAL forwarding rule can only reference an address reserved in its
+		// own project: GCP rejects a service project rule pointing at a host project
+		// address with "IP address ... is reserved by another project". The address is
+		// therefore created in the service project, alongside the forwarding rule,
+		// backend service and instance groups that make up the same load balancer.
+		// createOrGetInternalAddress still points its Subnetwork at the host project
+		// subnet, so the IP itself is allocated out of the host project subnet range
+		// even though the address resource lives in the service project, which is the
+		// supported shared VPC arrangement.
 		internaladdresses:       scope.Cloud().Addresses(),
 		backendservices:         scope.Cloud().BackendServices(),
 		regionalbackendservices: scope.Cloud().RegionBackendServices(),

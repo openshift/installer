@@ -295,7 +295,10 @@ func (s *Service) createOrGetInstanceGroups(ctx context.Context) ([]*compute.Ins
 
 func (s *Service) createOrGetHealthCheck(ctx context.Context, lbname string) (*compute.HealthCheck, error) {
 	log := log.FromContext(ctx)
-	healthcheckSpec := s.scope.HealthCheckSpec(lbname)
+	healthcheckSpec, err := s.scope.HealthCheckSpec(lbname)
+	if err != nil {
+		return nil, fmt.Errorf("building health check spec: %w", err)
+	}
 	log.V(2).Info("Looking for healthcheck", "name", healthcheckSpec.Name)
 	key := meta.GlobalKey(healthcheckSpec.Name)
 	healthcheck, err := s.healthchecks.Get(ctx, key)
@@ -322,7 +325,10 @@ func (s *Service) createOrGetHealthCheck(ctx context.Context, lbname string) (*c
 
 func (s *Service) createOrGetRegionalHealthCheck(ctx context.Context, lbname string) (*compute.HealthCheck, error) {
 	log := log.FromContext(ctx)
-	healthcheckSpec := s.scope.HealthCheckSpec(lbname)
+	healthcheckSpec, err := s.scope.HealthCheckSpec(lbname)
+	if err != nil {
+		return nil, fmt.Errorf("building regional health check spec: %w", err)
+	}
 	healthcheckSpec.Region = s.scope.Region()
 	log.V(2).Info("Looking for regional healthcheck", "name", healthcheckSpec.Name)
 	key := meta.RegionalKey(healthcheckSpec.Name, s.scope.Region())
@@ -615,12 +621,22 @@ func (s *Service) createOrGetRegionalForwardingRule(ctx context.Context, lbname 
 	ports = append(ports, "22623")
 	spec.Ports = ports
 	spec.PortRange = ""
+	// An INTERNAL forwarding rule has to name a subnet whenever its network is in
+	// custom subnet mode, which is what CAPG expects of a shared VPC network, so the
+	// subnet is set for shared VPC clusters too. The network is only set for a shared
+	// VPC, where it lives in the host project and cannot be inferred from the service
+	// project.
 	subnet, err := s.getSubnet(ctx)
 	if err != nil {
 		log.Error(err, "Error getting subnet for regional forwardingrule")
 		return nil, err
 	}
 	spec.Subnetwork = subnet.SelfLink
+	if s.scope.IsSharedVpc() {
+		if network := s.scope.Network(); network.SelfLink != nil {
+			spec.Network = *network.SelfLink
+		}
+	}
 	spec.IPAddress = addr.SelfLink
 
 	key := meta.RegionalKey(spec.Name, s.scope.Region())
@@ -750,11 +766,11 @@ func (s *Service) deleteRegionalBackendService(ctx context.Context, lbname strin
 
 func (s *Service) deleteHealthCheck(ctx context.Context, lbname string) error {
 	log := log.FromContext(ctx)
-	spec := s.scope.HealthCheckSpec(lbname)
-	key := meta.GlobalKey(spec.Name)
-	log.V(2).Info("Deleting a healthcheck", "name", spec.Name)
+	name := s.scope.HealthCheckName(lbname)
+	key := meta.GlobalKey(name)
+	log.V(2).Info("Deleting a healthcheck", "name", name)
 	if err := s.healthchecks.Delete(ctx, key); err != nil && !gcperrors.IsNotFound(err) {
-		log.Error(err, "Error deleting a healthcheck", "name", spec.Name)
+		log.Error(err, "Error deleting a healthcheck", "name", name)
 		return err
 	}
 
@@ -763,11 +779,11 @@ func (s *Service) deleteHealthCheck(ctx context.Context, lbname string) error {
 
 func (s *Service) deleteRegionalHealthCheck(ctx context.Context, lbname string) error {
 	log := log.FromContext(ctx)
-	spec := s.scope.HealthCheckSpec(lbname)
-	key := meta.RegionalKey(spec.Name, s.scope.Region())
-	log.V(2).Info("Deleting a regional healthcheck", "name", spec.Name)
+	name := s.scope.HealthCheckName(lbname)
+	key := meta.RegionalKey(name, s.scope.Region())
+	log.V(2).Info("Deleting a regional healthcheck", "name", name)
 	if err := s.regionalhealthchecks.Delete(ctx, key); err != nil && !gcperrors.IsNotFound(err) {
-		log.Error(err, "Error deleting a regional healthcheck", "name", spec.Name)
+		log.Error(err, "Error deleting a regional healthcheck", "name", name)
 		return err
 	}
 

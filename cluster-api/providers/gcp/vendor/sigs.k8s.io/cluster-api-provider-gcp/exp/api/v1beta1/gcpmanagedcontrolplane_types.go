@@ -23,6 +23,7 @@ import (
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/utils/ptr"
+
 	clusterv1beta1 "sigs.k8s.io/cluster-api/api/core/v1beta1"
 	v1beta1conditions "sigs.k8s.io/cluster-api/util/deprecated/v1beta1/conditions"
 )
@@ -68,6 +69,12 @@ type ClusterNetworkPod struct {
 	// This setting is permanent.
 	// +optional
 	CidrBlock string `json:"cidrBlock,omitempty"`
+
+	// SecondaryRangeName is the name of the existing secondary range in the cluster's subnetwork to
+	// use for pod IP addresses. The range must already exist on the subnet. Only applicable if
+	// UseIPAliases is true. Mutually exclusive with CidrBlock. This setting is permanent.
+	// +optional
+	SecondaryRangeName *string `json:"secondaryRangeName,omitempty"`
 }
 
 // ClusterNetworkService defines the range of CIDRBlock list from where it gets the IP address.
@@ -77,6 +84,12 @@ type ClusterNetworkService struct {
 	// This setting is permanent.
 	// +optional
 	CidrBlock string `json:"cidrBlock,omitempty"`
+
+	// SecondaryRangeName is the name of the existing secondary range in the cluster's subnetwork to
+	// use for service cluster IPs. The range must already exist on the subnet. Only applicable if
+	// UseIPAliases is true. Mutually exclusive with CidrBlock. This setting is permanent.
+	// +optional
+	SecondaryRangeName *string `json:"secondaryRangeName,omitempty"`
 }
 
 // ClusterNetwork define the cluster network.
@@ -261,6 +274,7 @@ type GCPManagedControlPlaneStatus struct {
 	Initialized bool `json:"initialized,omitempty"`
 
 	// Conditions specifies the conditions for the managed control plane
+	// +optional
 	Conditions clusterv1beta1.Conditions `json:"conditions,omitempty"`
 
 	// CurrentVersion shows the current version of the GKE control plane.
@@ -273,6 +287,20 @@ type GCPManagedControlPlaneStatus struct {
 	// Version represents the version of the GKE control plane.
 	// +optional
 	Version *string `json:"version,omitempty"`
+
+	// v1beta2 groups all the fields that will be added or modified in GCPManagedControlPlane's status with the v1beta2 contract.
+	// +optional
+	V1Beta2 *GCPManagedControlPlaneV1Beta2Status `json:"v1beta2,omitempty"`
+}
+
+// GCPManagedControlPlaneV1Beta2Status groups the v1beta2 fields of GCPManagedControlPlaneStatus.
+type GCPManagedControlPlaneV1Beta2Status struct {
+	// conditions represents the observations of a GCPManagedControlPlane's current state.
+	// +optional
+	// +listType=map
+	// +listMapKey=type
+	// +kubebuilder:validation:MaxItems=32
+	Conditions []metav1.Condition `json:"conditions,omitempty"`
 }
 
 // +kubebuilder:object:root=true
@@ -341,6 +369,84 @@ type MasterAuthorizedNetworksConfigCidrBlock struct {
 	CidrBlock string `json:"cidr_block,omitempty"`
 }
 
+// MonitoringConfig represents the monitoring configuration of the GKE cluster.
+type MonitoringConfig struct {
+	// ManagedPrometheusConfig configures Google Cloud Managed Service for Prometheus for the cluster.
+	// +optional
+	ManagedPrometheusConfig *ManagedPrometheusConfig `json:"managedPrometheusConfig,omitempty"`
+}
+
+// ManagedPrometheusConfig configures Google Cloud Managed Service for Prometheus.
+type ManagedPrometheusConfig struct {
+	// Enabled controls whether Google Cloud Managed Service for Prometheus is enabled for the cluster.
+	// GKE enables this by default; set to false to disable it. This field cannot be set on Autopilot clusters.
+	// +optional
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
+// SecretManagerConfig configures the GKE Secret Manager add-on, which lets
+// workloads mount secrets from Google Secret Manager via a CSI driver.
+// +kubebuilder:validation:XValidation:rule="!has(self.rotationConfig) || (has(self.enabled) && self.enabled)",message="rotationConfig requires enabled: true"
+type SecretManagerConfig struct {
+	// Enabled indicates whether the Secret Manager add-on is enabled for this
+	// GKE cluster.
+	// +optional
+	Enabled bool `json:"enabled"`
+
+	// RotationConfig configures automatic rotation of secrets cached by the
+	// Secret Manager add-on.
+	// +optional
+	RotationConfig *SecretManagerRotationConfig `json:"rotationConfig,omitempty"`
+}
+
+// SecretManagerRotationConfig configures automatic rotation of secrets
+// cached by the Secret Manager add-on.
+// +kubebuilder:validation:XValidation:rule="!has(self.rotationInterval) || (has(self.enabled) && self.enabled)",message="rotationInterval requires enabled: true"
+type SecretManagerRotationConfig struct {
+	// Enabled indicates whether automatic rotation of cached secrets is
+	// enabled.
+	// +optional
+	Enabled bool `json:"enabled"`
+
+	// RotationInterval is how often cached secrets are refreshed from Secret
+	// Manager. GKE defaults to 2 minutes if unset.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="duration(self) >= duration('60s')",message="rotationInterval must be at least 60s"
+	RotationInterval *metav1.Duration `json:"rotationInterval,omitempty"`
+}
+
+// SecretSyncConfig configures the GKE Secret Manager sync feature, which
+// synchronizes secrets from Google Secret Manager into native Kubernetes
+// Secrets.
+// +kubebuilder:validation:XValidation:rule="!has(self.rotationConfig) || (has(self.enabled) && self.enabled)",message="rotationConfig requires enabled: true"
+type SecretSyncConfig struct {
+	// Enabled indicates whether Secret Manager sync is enabled for this GKE
+	// cluster.
+	// +optional
+	Enabled bool `json:"enabled"`
+
+	// RotationConfig configures automatic re-sync of secrets synced by
+	// Secret Manager sync.
+	// +optional
+	RotationConfig *SecretSyncRotationConfig `json:"rotationConfig,omitempty"`
+}
+
+// SecretSyncRotationConfig configures automatic re-sync of secrets synced
+// by Secret Manager sync.
+// +kubebuilder:validation:XValidation:rule="!has(self.rotationInterval) || (has(self.enabled) && self.enabled)",message="rotationInterval requires enabled: true"
+type SecretSyncRotationConfig struct {
+	// Enabled indicates whether automatic re-sync of synced secrets is
+	// enabled.
+	// +optional
+	Enabled bool `json:"enabled"`
+
+	// RotationInterval is how often synced secrets are checked for new
+	// versions in Secret Manager. GKE defaults to 2 minutes if unset.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="duration(self) >= duration('60s')",message="rotationInterval must be at least 60s"
+	RotationInterval *metav1.Duration `json:"rotationInterval,omitempty"`
+}
+
 // LoggingService is GKE logging service configuration.
 type LoggingService string
 
@@ -391,6 +497,22 @@ func (r *GCPManagedControlPlane) SetConditions(conditions clusterv1beta1.Conditi
 func (r *GCPManagedControlPlane) IsDeleted() bool {
 	condition := ptr.Deref(v1beta1conditions.Get(r, GKEControlPlaneDeletingCondition), clusterv1beta1.Condition{})
 	return condition.Reason == GKEControlPlaneDeletedReason
+}
+
+// GetV1Beta2Conditions returns the set of conditions for this object.
+func (r *GCPManagedControlPlane) GetV1Beta2Conditions() []metav1.Condition {
+	if r.Status.V1Beta2 == nil {
+		return nil
+	}
+	return r.Status.V1Beta2.Conditions
+}
+
+// SetV1Beta2Conditions sets the conditions on this object.
+func (r *GCPManagedControlPlane) SetV1Beta2Conditions(conditions []metav1.Condition) {
+	if r.Status.V1Beta2 == nil {
+		r.Status.V1Beta2 = &GCPManagedControlPlaneV1Beta2Status{}
+	}
+	r.Status.V1Beta2.Conditions = conditions
 }
 
 func init() {

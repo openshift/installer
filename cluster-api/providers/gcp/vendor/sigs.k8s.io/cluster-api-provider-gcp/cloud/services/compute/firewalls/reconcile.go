@@ -30,11 +30,6 @@ import (
 // Reconcile reconcile cluster firewall compoenents.
 func (s *Service) Reconcile(ctx context.Context) error {
 	log := log.FromContext(ctx)
-	if s.scope.SkipFirewallRulesManagement() {
-		log.Info("Skipping firewall rule reconciliation: the cluster uses a shared VPC, so CAPG will not create, modify or delete any firewall rule",
-			"project", s.scope.Project(), "hostProject", s.scope.NetworkProject())
-		return nil
-	}
 	log.Info("Reconciling firewall resources")
 	specs, err := s.scope.FirewallRulesSpec()
 	if err != nil {
@@ -119,6 +114,15 @@ func legacyRuleNames(clusterName string) []string {
 func (s *Service) legacyRules(ctx context.Context) (sets.Set[string], error) {
 	log := log.FromContext(ctx)
 	found := sets.New[string]()
+	// A shared VPC cluster has no rule of an earlier version to find: those versions
+	// skipped firewall reconciliation for such a cluster altogether, so they created
+	// none. The lookup would also run against the host project, while a rule old enough
+	// to predate the skip was created in the service project, so it can only cost the
+	// host project permissions that a cluster without firewall rules never needs.
+	if s.scope.IsSharedVpc() {
+		return found, nil
+	}
+
 	if len(s.scope.Network().FirewallRules) > 0 {
 		return found, nil
 	}
@@ -180,11 +184,6 @@ func (s *Service) recordFirewallRule(name, selfLink string) {
 // Delete delete cluster firewall compoenents.
 func (s *Service) Delete(ctx context.Context) error {
 	log := log.FromContext(ctx)
-	if s.scope.SkipFirewallRulesManagement() {
-		log.Info("Skipping firewall rule deletion: the cluster uses a shared VPC, so CAPG will not create, modify or delete any firewall rule",
-			"project", s.scope.Project(), "hostProject", s.scope.NetworkProject())
-		return nil
-	}
 	log.Info("Deleting firewall resources")
 	recorded := s.scope.Network().FirewallRules
 
@@ -194,7 +193,13 @@ func (s *Service) Delete(ctx context.Context) error {
 	// version gave the rules that did not carry one. A rule left behind would block
 	// the deletion of a network CAPG created.
 	names := sets.KeySet(recorded)
-	names.Insert(legacyRuleNames(s.scope.Name())...)
+	// Skipped for the same reason the lookup in legacyRules is: an earlier version
+	// created no firewall rule for a shared VPC cluster, so there is none to delete,
+	// and asking the host project to delete one fails the deletion of a cluster whose
+	// credentials were never given firewall permissions there.
+	if !s.scope.IsSharedVpc() {
+		names.Insert(legacyRuleNames(s.scope.Name())...)
+	}
 	specs, err := s.scope.FirewallRulesSpec()
 	if err != nil {
 		log.Error(err, "Error building the firewall rule specs")

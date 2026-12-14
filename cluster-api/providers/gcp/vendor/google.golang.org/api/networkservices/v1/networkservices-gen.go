@@ -502,7 +502,7 @@ type ProjectsLocationsWasmPluginsVersionsService struct {
 // AgentConnectivityTemplate: AgentConnectivityTemplate represents a reusable
 // network configuration.
 type AgentConnectivityTemplate struct {
-	// AccessPath: Required. Immutable. The path of the access. Maps roughly to
+	// AccessPath: Optional. Immutable. The path of the access. Maps roughly to
 	// ingress/egress, though we keep CLIENT_TO_AGENT and AGENT_TO_ANYWHERE as
 	// carryovers from Agent Gateway's original resource model. The path is
 	// immutable once set. Exactly one path can be set.
@@ -528,10 +528,11 @@ type AgentConnectivityTemplate struct {
 	//   "GKE" - Google Kubernetes Engine.
 	//   "CLOUD_RUN" - Google Cloud Run.
 	//   "BORG" - Google Borg (for 1P producers).
+	//   "GCE_VM" - Google Compute Engine VM.
 	AgentCompute string `json:"agentCompute,omitempty"`
 	// CreateTime: Output only. The timestamp when the resource was created.
 	CreateTime string `json:"createTime,omitempty"`
-	// DeploymentModel: Required. The deployment model for the gateway.
+	// DeploymentModel: Optional. The deployment model for the gateway.
 	//
 	// Possible values:
 	//   "DEPLOYMENT_MODEL_UNSPECIFIED" - Unspecified deployment model.
@@ -948,21 +949,21 @@ type AuthzExtension struct {
 	// `projects/{project}/locations/{location}/authzExtensions/{authz_extension}`.
 	Name string `json:"name,omitempty"`
 	// Service: Required. The reference to the service that runs the extension. To
-	// configure a callout extension: For global AuthzExtension, `service` must be
-	// a fully-qualified reference to a backend service
+	// configure a callout extension: For a global AuthzExtension, `service` must
+	// be a fully qualified reference to a backend service
 	// (https://cloud.google.com/compute/docs/reference/rest/v1/backendServices) in
 	// the format:
 	// `https://www.googleapis.com/compute/v1/projects/{project}/global/backendServi
-	// ces/{backendService}`. For regional AuthzExtension, `service` must be a
-	// fully-qualified reference to one of the following: * a backend service
+	// ces/{backendService}`. For a regional AuthzExtension, `service` must be a
+	// fully qualified reference to one of the following: * A backend service
 	// (https://cloud.google.com/compute/docs/reference/rest/v1/backendServices) in
 	// the format:
 	// `https://www.googleapis.com/compute/v1/projects/{project}/regions/{region}/ba
-	// ckendServices/{backendService}`. * a fully qualified domain name that can be
-	// resolved by the Google Cloud DNS. * `iap.googleapis.com` and it can only be
-	// referenced by an AuthzPolicy with the policyProfile set to REQUEST_AUTHZ. *
+	// ckendServices/{backendService}`. * A fully qualified domain name that can be
+	// resolved by Cloud DNS. * `iap.googleapis.com` and can be referenced only by
+	// an `AuthzPolicy` with the `policyProfile` set to `REQUEST_AUTHZ`. *
 	// `modelarmor..rep.googleapis.com` and it can only be referenced by an
-	// AuthzPolicy with the policyProfile set to CONTENT_AUTHZ.
+	// `AuthzPolicy` with the `policyProfile` set to `CONTENT_AUTHZ`.
 	Service string `json:"service,omitempty"`
 	// Timeout: Required. Specifies the timeout for each individual message on the
 	// stream. The timeout must be between 10-10000 milliseconds.
@@ -1112,8 +1113,10 @@ type CancelOperationRequest struct {
 
 // DnsPeeringConfig: DNS Peering configuration.
 type DnsPeeringConfig struct {
-	// Domain: Optional. The domain to peer.
+	// Domain: Optional. Deprecated: Use `domains` instead. The domain to peer.
 	Domain string `json:"domain,omitempty"`
+	// Domains: Optional. The domains to peer.
+	Domains []string `json:"domains,omitempty"`
 	// TargetNetwork: Optional. The target network resource name for DNS peering.
 	// Format: projects/{project}/global/networks/{network_id}
 	TargetNetwork string `json:"targetNetwork,omitempty"`
@@ -1135,6 +1138,7 @@ func (s DnsPeeringConfig) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// EgressNetworkConfig: Egress network config
 type EgressNetworkConfig struct {
 	// DnsPeeringConfig: Optional. DNS Peering configuration.
 	DnsPeeringConfig *DnsPeeringConfig `json:"dnsPeeringConfig,omitempty"`
@@ -1142,6 +1146,8 @@ type EgressNetworkConfig struct {
 	// projects/{project}/regions/{region}/networkAttachments/{network_attachment_id
 	// }
 	NetworkAttachment string `json:"networkAttachment,omitempty"`
+	// TlsConfig: Optional. The TLS configuration for the egress traffic.
+	TlsConfig *EgressNetworkConfigTlsConfig `json:"tlsConfig,omitempty"`
 	// TrustConfig: Optional. Deprecated: Use tls_config instead. The trust config
 	// resource name. Format:
 	// projects/{project}/locations/{location}/trustConfigs/{trust_config}
@@ -1169,6 +1175,38 @@ type EgressNetworkConfig struct {
 
 func (s EgressNetworkConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod EgressNetworkConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// EgressNetworkConfigTlsConfig: Configuration for TLS connections.
+type EgressNetworkConfigTlsConfig struct {
+	// AdditionalRoots: Optional. The additional roots to trust.
+	//
+	// Possible values:
+	//   "ADDITIONAL_ROOTS_UNSPECIFIED" - Unspecified additional roots.
+	//   "NO_ADDITIONAL_ROOTS" - Trust only the certificates provided in
+	// `trust_config`.
+	//   "PUBLICLY_TRUSTED_ROOTS" - Trust certificates provided in `trust_config`
+	// and publicly trusted roots.
+	AdditionalRoots string `json:"additionalRoots,omitempty"`
+	// TrustConfig: Optional. The trust config resource name. Format:
+	// projects/{project}/locations/{location}/trustConfigs/{trust_config}
+	TrustConfig string `json:"trustConfig,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AdditionalRoots") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AdditionalRoots") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EgressNetworkConfigTlsConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod EgressNetworkConfigTlsConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -1412,38 +1450,40 @@ type ExtensionBinding struct {
 	// request will fail with a 409 ABORTED error.
 	Etag string `json:"etag,omitempty"`
 	// FailOpen: Optional. Determines the behavior of the extension binding when
-	// the call to the extension fails or times out. Default value is `FALSE`. When
-	// set to `TRUE`, failures of the extension are silently ignored.
+	// the call to the extension fails or times out. Default value is `false`. When
+	// set to `true`, failures of the extension are silently ignored.
 	FailOpen bool `json:"failOpen,omitempty"`
 	// Labels: Optional. Set of labels associated with the `ExtensionBinding`
 	// resource. The format must comply with the following requirements
 	// (https://cloud.google.com/compute/docs/labeling-resources#requirements).
 	Labels map[string]string `json:"labels,omitempty"`
-	// MatchConditions: Optional. A list of match conditions to match against the
-	// incoming request. The extension will be invoked if at least one condition
-	// matches the request, or if no match conditions are specified. Limited to 5
-	// conditions.
+	// MatchConditions: Optional. A list of match conditions to evaluate against
+	// the incoming request. The extension is invoked if the request matches at
+	// least one condition, or if no match conditions are specified. A request
+	// matches a condition only if it matches every field that is set in that
+	// condition. Limited to 5 conditions.
 	MatchConditions []*ExtensionBindingMatchCondition `json:"matchConditions,omitempty"`
 	// Name: Identifier. Name of the `ExtensionBinding` resource in the following
 	// format:
 	// `projects/{project}/locations/{location}/extensionBindings/{extension_binding
 	// }`.
 	Name string `json:"name,omitempty"`
-	// Priority: Optional. Priority of the extension binding. Lower numbers
-	// indicate higher priority. Priority of extension bindings are used to
-	// determine the order in which extension bindings are applied to a request.
+	// Priority: Optional. This field is not supported.
 	Priority int64 `json:"priority,omitempty"`
 	// ProducerExtension: Required. The name of the extension that this binding
-	// should attach to target resources. Format: For Google-provided extensions,
-	// specify the service endpoint (see Model Armor integration
-	// (https://docs.cloud.google.com/model-armor/integrations))
+	// should attach to target resources. Format: * For Google-provided extensions,
+	// specify the service endpoint, for example
+	// `modelarmor.us-central1.rep.googleapis.com`.
 	ProducerExtension string `json:"producerExtension,omitempty"`
 	// ProducerMetadata: Optional. Additional metadata that should be passed to the
-	// attached extension with each request.
+	// attached extension with each request. This field is subject to the following
+	// limitations: * The total size of the metadata must be less than 1 KiB. * The
+	// total number of keys must be less than 16. * The length of each key must be
+	// less than 64 characters. * The length of each value must be less than 1024
+	// characters.
 	ProducerMetadata map[string]string `json:"producerMetadata,omitempty"`
 	// Target: Required. Specifies a target to which this `ExtensionBinding` should
-	// be attached. The target can be either a single resource or a scope of
-	// resources.
+	// be attached.
 	Target *ExtensionBindingTarget `json:"target,omitempty"`
 	// UpdateTime: Output only. The timestamp when the resource was updated.
 	UpdateTime string `json:"updateTime,omitempty"`
@@ -1521,24 +1561,22 @@ func (s ExtensionBindingMatchConditionHeaderMatch) MarshalJSON() ([]byte, error)
 // ExtensionBindingMatchConditionStringMatch: Specifies matching logic for
 // string values.
 type ExtensionBindingMatchConditionStringMatch struct {
-	// Contains: Optional. The input string must have the substring specified here.
-	// Note: empty contains match is not allowed, please use regex instead.
-	// Examples: * ``abc`` matches the value ``xyz.abc.def``
+	// Contains: Optional. The input string must contain the substring specified
+	// here. An empty substring is not allowed. Examples: * `abc` matches the value
+	// `xyz.abc.def`.
 	Contains string `json:"contains,omitempty"`
 	// Exact: Optional. The input string must match exactly the string specified
-	// here. Examples: * ``abc`` only matches the value ``abc``.
+	// here. Examples: * `abc` matches only the value `abc`.
 	Exact string `json:"exact,omitempty"`
-	// IgnoreCase: Optional. If true, indicates the exact/prefix/suffix/contains
-	// matching should be case insensitive. For example, the matcher ``data`` will
-	// match both input string ``Data`` and ``data`` if set to true.
+	// IgnoreCase: Optional. If true, the `exact`, `prefix`, `suffix`, or
+	// `contains` match is case insensitive. For example, the matcher `data`
+	// matches both `Data` and `data` when set to true.
 	IgnoreCase bool `json:"ignoreCase,omitempty"`
-	// Prefix: Optional. The input string must have the prefix specified here.
-	// Note: empty prefix is not allowed. Examples: * ``abc`` matches the value
-	// ``abc.xyz``
+	// Prefix: Optional. The input string must have the prefix specified here. An
+	// empty prefix is not allowed. Examples: * `abc` matches the value `abc.xyz`.
 	Prefix string `json:"prefix,omitempty"`
-	// Suffix: Optional. The input string must have the suffix specified here.
-	// Note: empty prefix is not allowed, please use regex instead. Examples: *
-	// ``abc`` matches the value ``xyz.abc``
+	// Suffix: Optional. The input string must have the suffix specified here. An
+	// empty suffix is not allowed. Examples: * `abc` matches the value `xyz.abc`.
 	Suffix string `json:"suffix,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Contains") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -1561,16 +1599,17 @@ func (s ExtensionBindingMatchConditionStringMatch) MarshalJSON() ([]byte, error)
 // ExtensionBindingMatchConditionTo: Describes properties of one or more
 // destinations of a request.
 type ExtensionBindingMatchConditionTo struct {
-	// Destination: Optional. Describes properties of destination of a request.
-	// Within a destination, the match follows AND semantics across fields and OR
-	// semantics within a field, i.e. a match occurs when ANY path matches AND ANY
-	// header matches and ANY method matches. At least one of destination or
-	// not_destination must be specified.
+	// Destination: Optional. Describes properties of the destination of a request.
+	// A request matches the destination only if it matches every field that is
+	// set. Fields that are not set are always considered a match. For example, if
+	// only `hosts` and `paths` are set, a request matches when any host matches
+	// and any path matches. At least one of `destination` or `not_destination`
+	// must be specified.
 	Destination *ExtensionBindingMatchConditionToDestination `json:"destination,omitempty"`
 	// NotDestination: Optional. Describes the negated properties of the request
-	// destination. Extension will not be invoked on requests that match the
-	// criteria specified in this field. At least one of destination or
-	// not_destination must be specified.
+	// destination. The extension will not be invoked on requests that match the
+	// criteria specified in this field. At least one of `destination` or
+	// `not_destination` must be specified.
 	NotDestination *ExtensionBindingMatchConditionToDestination `json:"notDestination,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Destination") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -1596,21 +1635,21 @@ type ExtensionBindingMatchConditionToDestination struct {
 	// HeaderSet: Optional. A set of HTTP headers to match against. If not
 	// specified, requests with any headers are matched.
 	HeaderSet *ExtensionBindingMatchConditionToDestinationHeaderSet `json:"headerSet,omitempty"`
-	// Hosts: Optional. A list of HTTP Hosts to match against. Limited to 10 hosts.
+	// Hosts: Optional. A list of HTTP hosts to match against. Limited to 10 hosts.
 	// If not specified, any host is allowed. If specified, a match occurs if any
 	// of the hosts matches the host value in the request.
 	Hosts []*ExtensionBindingMatchConditionStringMatch `json:"hosts,omitempty"`
 	// Paths: Optional. A list of paths to match against. Limited to 10 paths. If
 	// not specified, any path is allowed. Note that this path match includes the
-	// query parameters. For gRPC services, this should be a fully-qualified name
-	// of the form /package.service/method.
+	// query parameters. For gRPC services, this should be a fully qualified name
+	// of the form `/package.service/method`.
 	Paths []*ExtensionBindingMatchConditionStringMatch `json:"paths,omitempty"`
 	// Resources: Optional. A list of non-empty strings whose value is matched
-	// against the resource to which a request is sent (e.g., an Agent in
-	// AiApplication). If not specified, any resource is allowed. If specified, a
+	// against the resource to which a request is sent (for example, an `Agent` in
+	// `AiApplication`). If not specified, any resource is allowed. If specified, a
 	// match occurs if any of the resources matches the resource value in the
 	// request. Limited to 5 resources. When matching against resources in the
-	// AgentRegistry, use the URNs of the registry resources.
+	// Agent Registry, use the URNs of the registry resources.
 	Resources []*ExtensionBindingMatchConditionStringMatch `json:"resources,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "HeaderSet") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -1633,9 +1672,9 @@ func (s ExtensionBindingMatchConditionToDestination) MarshalJSON() ([]byte, erro
 // ExtensionBindingMatchConditionToDestinationHeaderSet: Describes a set of
 // HTTP headers to match against.
 type ExtensionBindingMatchConditionToDestinationHeaderSet struct {
-	// Headers: Required. A list of headers to match against in http header. If
-	// multiple header matches are provided, they will be evaluated as an AND, i.e.
-	// all header matches must match for the request to match.
+	// Headers: Required. A list of HTTP headers to match against. If multiple
+	// header matches are provided, they are evaluated as an AND, meaning that all
+	// header matches must match for the request to match. Limited to 10 headers.
 	Headers []*ExtensionBindingMatchConditionHeaderMatch `json:"headers,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Headers") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -1658,8 +1697,11 @@ func (s ExtensionBindingMatchConditionToDestinationHeaderSet) MarshalJSON() ([]b
 // ExtensionBindingTarget: Specifies a list of targets to which this
 // `ExtensionBinding` should attach.
 type ExtensionBindingTarget struct {
-	// Resources: Optional. The reference to the target resource, to which this
+	// Resources: Optional. The references to the target resources to which this
 	// binding should attach. Exactly one of `resources` or `scope` must be set.
+	// For AI Application resources, specify the full resource name in the format:
+	// `projects/{project}/locations/{location}/applications/{application}`.
+	// Limited to 1 resource.
 	Resources []string `json:"resources,omitempty"`
 	// Scope: Optional. Specifies the scope of resources to which this binding
 	// should attach. Exactly one of `resources` or `scope` must be set.
@@ -1685,10 +1727,14 @@ func (s ExtensionBindingTarget) MarshalJSON() ([]byte, error) {
 // ExtensionBindingTargetScope: Specifies the scope of resources to which this
 // binding should attach.
 type ExtensionBindingTargetScope struct {
-	// Parent: Required. Parent resource name specification, in the format:
-	// `projects/{project_number}`.
+	// Parent: Required. The parent resource that defines the scope, in the format
+	// `projects/{project_number}`. When the scope is a project, the binding
+	// applies to the resources that meet all of the following conditions: * The
+	// resource belongs to the specified project. * The resource is in the same
+	// location as the `ExtensionBinding`. * The resource type is listed in
+	// `resource_types`.
 	Parent string `json:"parent,omitempty"`
-	// ResourceTypes: Required. Type of the resource to which the binding should
+	// ResourceTypes: Required. The types of resources to which the binding should
 	// attach. Limited to 1 resource type.
 	//
 	// Possible values:
@@ -1717,11 +1763,12 @@ func (s ExtensionBindingTargetScope) MarshalJSON() ([]byte, error) {
 // ExtensionChain: A single extension chain wrapper that contains the match
 // conditions and extensions to execute.
 type ExtensionChain struct {
-	// Extensions: Required. A set of extensions to execute for the matching
-	// request. At least one extension is required. Up to 3 extensions can be
-	// defined for each extension chain for `LbTrafficExtension` resource.
-	// `LbRouteExtension` and `LbEdgeExtension` chains are limited to 1 extension
-	// per extension chain.
+	// Extensions: Required. A set of extensions to run for the matching request.
+	// Up to three extensions can be defined for each extension chain for the
+	// `LbTrafficExtension` resource. You can define a maximum of two extensions
+	// for each extension chain for the `CdnEdgeExtension` resource.
+	// `LbRouteExtension`, `LbEdgeExtension`, and `LbTcpExtension` chains are
+	// limited to one extension per extension chain.
 	Extensions []*ExtensionChainExtension `json:"extensions,omitempty"`
 	// MatchCondition: Required. Conditions under which this chain is invoked for a
 	// request.
@@ -1861,7 +1908,7 @@ type ExtensionChainExtension struct {
 	// extension in the chain or the upstream will receive an empty body.
 	ResponseBodySendMode string `json:"responseBodySendMode,omitempty"`
 	// Service: Required. The reference to the service that runs the extension. To
-	// configure a callout extension, `service` must be a fully-qualified reference
+	// configure a callout extension, `service` must be a fully qualified reference
 	// to a backend service
 	// (https://cloud.google.com/compute/docs/reference/rest/v1/backendServices) in
 	// the format:
@@ -1874,9 +1921,8 @@ type ExtensionChainExtension struct {
 	// in the format:
 	// `projects/{project}/locations/{location}/wasmPlugins/{plugin}` or
 	// `//networkservices.googleapis.com/projects/{project}/locations/{location}/was
-	// mPlugins/{wasmPlugin}`. Plugin extensions are currently supported for the
-	// `LbTrafficExtension`, the `LbRouteExtension`, and the `LbEdgeExtension`
-	// resources.
+	// mPlugins/{wasmPlugin}`. Supports plugin extensions for `LbTrafficExtension`,
+	// `LbRouteExtension`, `LbEdgeExtension`, and `CdnEdgeExtension` resources.
 	Service string `json:"service,omitempty"`
 	// SupportedEvents: Optional. A set of events during request or response
 	// processing for which this extension is called. For the `LbTrafficExtension`
@@ -1885,7 +1931,10 @@ type ExtensionChainExtension struct {
 	// supported. For the `LbEdgeExtension` resource, this field is required and
 	// must only contain `REQUEST_HEADERS` event. For the `AuthzExtension`
 	// resource, this field is optional. `REQUEST_HEADERS` is the only supported
-	// event. If unspecified, `REQUEST_HEADERS` event is assumed as supported.
+	// event. If unspecified, `REQUEST_HEADERS` event is assumed as supported. For
+	// the `CdnEdgeExtension` resource, this field is optional. Eligible values are
+	// `REQUEST_HEADERS` and `RESPONSE_HEADERS`. If unspecified, both are assumed
+	// as supported.
 	//
 	// Possible values:
 	//   "EVENT_TYPE_UNSPECIFIED" - Unspecified value. Do not use.
@@ -1898,9 +1947,9 @@ type ExtensionChainExtension struct {
 	//   "RESPONSE_BODY" - If included in `supported_events`, the extension is
 	// called when the HTTP response body arrives.
 	//   "REQUEST_TRAILERS" - If included in `supported_events`, the extension is
-	// called when the HTTP request trailers arrives.
+	// called when the HTTP request trailers arrive.
 	//   "RESPONSE_TRAILERS" - If included in `supported_events`, the extension is
-	// called when the HTTP response trailers arrives.
+	// called when the HTTP response trailers arrive.
 	SupportedEvents []string `json:"supportedEvents,omitempty"`
 	// Timeout: Optional. Specifies the timeout for each individual message on the
 	// stream. The timeout must be between `10`-`10000` milliseconds. Required for
@@ -4550,7 +4599,7 @@ type MulticastConsumerAssociation struct {
 	// Description: Optional. An optional text description of the multicast
 	// consumer association.
 	Description string `json:"description,omitempty"`
-	// Labels: Optional. Labels as key-value pairs
+	// Labels: Optional. Labels as key-value pairs.
 	Labels map[string]string `json:"labels,omitempty"`
 	// MulticastDomainActivation: Optional. The resource name of the multicast
 	// domain activation that is in the same zone as this multicast consumer
@@ -4585,9 +4634,9 @@ type MulticastConsumerAssociation struct {
 	State *MulticastResourceState `json:"state,omitempty"`
 	// UniqueId: Output only. [Output only] The Google-generated UUID for the
 	// resource. This value is unique across all multicast consumer association
-	// resources. If a consumer association is deleted and another with the same
-	// name is created, the new consumer association is assigned a different
-	// unique_id.
+	// resources. If a multicast consumer association is deleted and another with
+	// the same name is created, the new multicast consumer association is assigned
+	// a different unique_id.
 	UniqueId string `json:"uniqueId,omitempty"`
 	// UpdateTime: Output only. [Output only] The timestamp when the Multicast
 	// Consumer Association was most recently updated.
@@ -4622,7 +4671,7 @@ type MulticastGroupConsumerActivation struct {
 	// Description: Optional. An optional text description of the multicast group
 	// consumer activation.
 	Description string `json:"description,omitempty"`
-	// Labels: Optional. Labels as key-value pairs
+	// Labels: Optional. Labels as key-value pairs.
 	Labels map[string]string `json:"labels,omitempty"`
 	// LogConfig: Optional. Specifies the logging options for the activities
 	// performed related to the multicast group consumer activation. Defaults to
@@ -4633,14 +4682,9 @@ type MulticastGroupConsumerActivation struct {
 	// consumer activation. Use the following format:
 	// `projects/*/locations/*/multicastConsumerAssociations/*`.
 	MulticastConsumerAssociation string `json:"multicastConsumerAssociation,omitempty"`
-	// MulticastGroup: Optional. The resource name of the multicast group created
-	// by the admin in the same zone as this multicast group consumer activation.
-	// Use the following format: // `projects/*/locations/*/multicastGroups/*`.
-	// This field is deprecated. Use multicast_group_range_activation instead.
-	MulticastGroup string `json:"multicastGroup,omitempty"`
 	// MulticastGroupRangeActivation: Required. The resource name of the multicast
 	// group range activation created by the admin in the same zone as this
-	// multicast group consumer activation. Use the following format: //
+	// multicast group consumer activation. Use the following format:
 	// `projects/*/locations/*/multicastGroupRangeActivations/*`.
 	MulticastGroupRangeActivation string `json:"multicastGroupRangeActivation,omitempty"`
 	// Name: Identifier. The resource name of the multicast group consumer
@@ -4661,9 +4705,9 @@ type MulticastGroupConsumerActivation struct {
 	State *MulticastResourceState `json:"state,omitempty"`
 	// UniqueId: Output only. [Output only] The Google-generated UUID for the
 	// resource. This value is unique across all multicast group consumer
-	// activation resources. If a group consumer activation is deleted and another
-	// with the same name is created, the new group consumer activation is assigned
-	// a different unique_id.
+	// activation resources. If a multicast group consumer activation is deleted
+	// and another with the same name is created, the new multicast group consumer
+	// activation is assigned a different unique_id.
 	UniqueId string `json:"uniqueId,omitempty"`
 	// UpdateTime: Output only. [Output only] The timestamp when the multicast
 	// group consumer activation was most recently updated.
@@ -4923,16 +4967,16 @@ func (s Policy) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// ProducerExtension: `ProducerExtension` is a resource representing producer
-// defined configuration for their service extension.
+// ProducerExtension: `ProducerExtension` is a resource that represents a
+// producer-defined configuration for its service extension.
 type ProducerExtension struct {
 	// CreateTime: Output only. The timestamp when the resource was created.
 	CreateTime string `json:"createTime,omitempty"`
 	// Description: Optional. A human-readable description of the resource.
 	Description string `json:"description,omitempty"`
-	// Etag: Optional. Etag of the resource. If this is provided, it must match the
-	// server's etag. If the provided etag does not match the server's etag, the
-	// request will fail with a 409 ABORTED error.
+	// Etag: Optional. ETag of the resource. If this is provided, it must match the
+	// server's ETag. If the provided ETag doesn't match the server's ETag, then
+	// the request fails with a `409 ABORTED` error.
 	Etag string `json:"etag,omitempty"`
 	// ExtensionSettings: Required. The configuration for the service that this
 	// `ProducerExtension` offers.
@@ -4946,12 +4990,11 @@ type ProducerExtension struct {
 	// `projects/{project}/locations/{location}/producerExtensions/{producer_extensi
 	// on}`.
 	Name string `json:"name,omitempty"`
-	// Phase: Required. The phase in which this `ProducerExtension` should execute.
+	// Phase: Required. The phase in which this `ProducerExtension` runs.
 	//
 	// Possible values:
 	//   "PHASE_UNSPECIFIED" - Unspecified phase.
-	//   "TRAFFIC" - The `ProducerExtension` will be executed during the traffic
-	// phase.
+	//   "TRAFFIC" - Not supported.
 	//   "AUTHZ" - The `ProducerExtension` will be executed during the
 	// authorization phase.
 	Phase string `json:"phase,omitempty"`
@@ -4978,16 +5021,76 @@ func (s ProducerExtension) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ProducerExtensionExtensionBehavior: Specifies how the `ProducerExtension`
+// acts on events. This information is required to parallelize the execution of
+// `ProducerExtension` resources.
+type ProducerExtensionExtensionBehavior struct {
+	// RequestBodyAction: Optional. Specifies how the `ProducerExtension` acts on
+	// the request body event. This can be used to determine whether the
+	// `ProducerExtension` can run in parallel with other extensions in the request
+	// direction.
+	//
+	// Possible values:
+	//   "ACTION_UNSPECIFIED" - Default value. When set, the strictest action
+	// (`BODY_ACTION_MUTATOR`) is assumed. Extensions that modify the body execute
+	// in sequence.
+	//   "OBSERVER" - The extension observes the body without modifying it and does
+	// not respond with an allow or deny verdict via `immediate_response`. These
+	// extensions can run in parallel with other extensions where appropriate.
+	//   "READONLY" - The extension reads the body without modifying it, and can
+	// respond with an allow or deny verdict via `immediate_response`. These
+	// extensions can run in parallel with other extensions where appropriate.
+	//   "MUTATOR" - The extension can modify the body (for example, for PII
+	// redaction or prompt sanitization). These extensions execute in sequence.
+	RequestBodyAction string `json:"requestBodyAction,omitempty"`
+	// ResponseBodyAction: Optional. Specifies how the `ProducerExtension` acts on
+	// the response body event. This can be used to determine whether the
+	// `ProducerExtension` can run in parallel with other extensions in the
+	// response direction.
+	//
+	// Possible values:
+	//   "ACTION_UNSPECIFIED" - Default value. When set, the strictest action
+	// (`BODY_ACTION_MUTATOR`) is assumed. Extensions that modify the body execute
+	// in sequence.
+	//   "OBSERVER" - The extension observes the body without modifying it and does
+	// not respond with an allow or deny verdict via `immediate_response`. These
+	// extensions can run in parallel with other extensions where appropriate.
+	//   "READONLY" - The extension reads the body without modifying it, and can
+	// respond with an allow or deny verdict via `immediate_response`. These
+	// extensions can run in parallel with other extensions where appropriate.
+	//   "MUTATOR" - The extension can modify the body (for example, for PII
+	// redaction or prompt sanitization). These extensions execute in sequence.
+	ResponseBodyAction string `json:"responseBodyAction,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "RequestBodyAction") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "RequestBodyAction") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ProducerExtensionExtensionBehavior) MarshalJSON() ([]byte, error) {
+	type NoMethod ProducerExtensionExtensionBehavior
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // ProducerExtensionExtensionSettings: The configuration for the service that
 // this `ProducerExtension` offers.
 type ProducerExtensionExtensionSettings struct {
 	// Authority: Optional. The `:authority` header in the request sent to the
 	// extension service.
 	Authority string `json:"authority,omitempty"`
-	// ObservabilityMode: Optional. Whether the extension should function in
-	// observability mode.
+	// ExtensionBehavior: Optional. Specifies how the extension is expected to act
+	// on events.
+	ExtensionBehavior *ProducerExtensionExtensionBehavior `json:"extensionBehavior,omitempty"`
+	// ObservabilityMode: Optional. This field is not supported.
 	ObservabilityMode bool `json:"observabilityMode,omitempty"`
-	// Service: Required. URI of the PSC attachment.
+	// Service: Required. The URI of the Private Service Connect (PSC) attachment.
 	Service string `json:"service,omitempty"`
 	// SupportedEvents: Required. The event types supported by the extension.
 	//
@@ -5002,9 +5105,9 @@ type ProducerExtensionExtensionSettings struct {
 	//   "RESPONSE_BODY" - If included in `supported_events`, the extension is
 	// called when the HTTP response body arrives.
 	//   "REQUEST_TRAILERS" - If included in `supported_events`, the extension is
-	// called when the HTTP request trailers arrives.
+	// called when the HTTP request trailers arrive.
 	//   "RESPONSE_TRAILERS" - If included in `supported_events`, the extension is
-	// called when the HTTP response trailers arrives.
+	// called when the HTTP response trailers arrive.
 	SupportedEvents []string `json:"supportedEvents,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Authority") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -5096,8 +5199,9 @@ func (s ServiceBinding) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// ServiceLbPolicy: ServiceLbPolicy holds global load balancing and traffic
-// distribution configuration that can be applied to a BackendService.
+// ServiceLbPolicy: ServiceLbPolicy holds load balancing and traffic
+// distribution configuration that can be applied to a global or regional
+// BackendService.
 type ServiceLbPolicy struct {
 	// AutoCapacityDrain: Optional. Configuration to automatically move traffic
 	// away for unhealthy IG/NEG for the associated Backend Service.
@@ -5122,16 +5226,23 @@ type ServiceLbPolicy struct {
 	//   "LOAD_BALANCING_ALGORITHM_UNSPECIFIED" - The type of the loadbalancing
 	// algorithm is unspecified.
 	//   "SPRAY_TO_WORLD" - Balance traffic across all backends across the world
-	// proportionally based on capacity.
+	// proportionally based on capacity. Only supported for global ServiceLbPolicy
+	// with Cloud Service Mesh, not supported for regional ServiceLbPolicy.
 	//   "SPRAY_TO_REGION" - Direct traffic to the nearest region with endpoints
 	// and capacity before spilling over to other regions and spread the traffic
-	// from each client to all the MIGs/NEGs in a region.
+	// from each client to all the MIGs/NEGs in a region. For regional
+	// ServiceLbPolicy, traffic stays within the configured region and does not
+	// spill over to other regions.
 	//   "WATERFALL_BY_REGION" - Direct traffic to the nearest region with
 	// endpoints and capacity before spilling over to other regions. All MIGs/NEGs
 	// within a region are evenly loaded but each client might not spread the
-	// traffic to all the MIGs/NEGs in the region.
+	// traffic to all the MIGs/NEGs in the region. For regional ServiceLbPolicy,
+	// traffic stays within the configured region and does not spill over to other
+	// regions.
 	//   "WATERFALL_BY_ZONE" - Attempt to keep traffic in a single zone closest to
-	// the client, before spilling over to other zones.
+	// the client, before spilling over to other zones. For regional
+	// ServiceLbPolicy, traffic only spills over to other zones within the same
+	// region.
 	LoadBalancingAlgorithm string `json:"loadBalancingAlgorithm,omitempty"`
 	// Name: Identifier. Name of the ServiceLbPolicy resource. It matches pattern
 	// `projects/{project}/locations/{location}/serviceLbPolicies/{service_lb_policy
@@ -5161,7 +5272,7 @@ func (s ServiceLbPolicy) MarshalJSON() ([]byte, error) {
 }
 
 // ServiceLbPolicyAutoCapacityDrain: Option to specify if an unhealthy IG/NEG
-// should be considered for global load balancing and traffic routing.
+// should be considered for load balancing and traffic routing.
 type ServiceLbPolicyAutoCapacityDrain struct {
 	// Enable: Optional. If set to 'True', an unhealthy IG/NEG will be set as
 	// drained. - An IG/NEG is considered unhealthy if less than 25% of the
@@ -5756,6 +5867,29 @@ type WasmPlugin struct {
 	CreateTime string `json:"createTime,omitempty"`
 	// Description: Optional. A human-readable description of the resource.
 	Description string `json:"description,omitempty"`
+	// KmsKeyName: Optional. The name of the customer-managed CryptoKey
+	// (https://cloud.google.com/kms/docs/reference/rest/v1/projects.locations.keyRings.cryptoKeys)
+	// to be used to encrypt the `WasmPlugin` image (provided by image_uri) and
+	// configuration (provided by plugin_config_data or plugin_config_uri) that are
+	// stored by the `Service Extensions` product at rest. Format:
+	// `projects/{project}/locations/{location}/keyRings/{keyring}/cryptoKeys/{key}`
+	//  By default, Google Cloud automatically encrypts all data at rest using
+	// Google-owned and Google-managed encryption keys. If you need ownership and
+	// control of the keys that protect your data at rest, you can specify a
+	// customer-managed encryption key (CMEK) to encrypt your `WasmPlugin` data.
+	// For more information, see Using customer-managed encryption keys
+	// (https://cloud.google.com/service-extensions/docs/cmek).
+	KmsKeyName string `json:"kmsKeyName,omitempty"`
+	// KmsKeyVersion: Output only. The name of the specific CryptoKeyVersion
+	// (https://cloud.google.com/kms/docs/reference/rest/v1/projects.locations.keyRings.cryptoKeys.cryptoKeyVersions)
+	// used to encrypt the `WasmPlugin` data, if the kms_key_name field is set.
+	// Format:
+	// `projects/{project}/locations/{location}/keyRings/{keyring}/cryptoKeys/{key}/
+	// cryptoKeyVersions/{version}` This is a read-only field. `WasmPlugin` data is
+	// automatically encrypted using the most recent `CryptoKeyVersion` of the
+	// `CryptoKey` provided in the `kms_key_name` field. See Cloud KMS resources
+	// (https://cloud.google.com/kms/docs/resource-hierarchy) for more information.
+	KmsKeyVersion string `json:"kmsKeyVersion,omitempty"`
 	// Labels: Optional. Set of labels associated with the `WasmPlugin` resource.
 	// The format must comply with the following requirements
 	// (/compute/docs/labeling-resources#requirements).
@@ -5820,8 +5954,8 @@ type WasmPluginLogConfig struct {
 	Enable bool `json:"enable,omitempty"`
 	// MinLogLevel: Optional. Non-empty default. Specifies the lowest level of the
 	// plugin logs that are exported to Cloud Logging. This setting relates to the
-	// logs generated by using logging statements in your Wasm code. This field is
-	// can be set only if logging is enabled for the plugin. If the field is not
+	// logs generated by using logging statements in your Wasm code. This field can
+	// be set only if logging is enabled for the plugin. If the field is not
 	// provided when logging is enabled, it is set to `INFO` by default.
 	//
 	// Possible values:
@@ -8098,11 +8232,11 @@ func (c *ProjectsLocationsAuthzExtensionsPatchCall) RequestId(requestId string) 
 	return c
 }
 
-// UpdateMask sets the optional parameter "updateMask": Required. Used to
-// specify the fields to be overwritten in the `AuthzExtension` resource by the
-// update. The fields specified in the `update_mask` are relative to the
-// resource, not the full request. A field is overwritten if it is in the mask.
-// If the user does not specify a mask, then all fields are overwritten.
+// UpdateMask sets the optional parameter "updateMask": Used to specify the
+// fields to be overwritten in the `AuthzExtension` resource by the update. The
+// fields specified in the `update_mask` are relative to the resource, not the
+// full request. A field is overwritten if it is in the mask. If the user does
+// not specify a mask, then all fields are overwritten.
 func (c *ProjectsLocationsAuthzExtensionsPatchCall) UpdateMask(updateMask string) *ProjectsLocationsAuthzExtensionsPatchCall {
 	c.urlParams_.Set("updateMask", updateMask)
 	return c
@@ -9946,8 +10080,8 @@ type ProjectsLocationsExtensionBindingsDeleteCall struct {
 
 // Delete: Deletes the specified `ExtensionBinding` resource.
 //
-//   - name: A name of the `ExtensionBinding` resource to delete. Must be in the
-//     format
+//   - name: The name of the `ExtensionBinding` resource to delete. Must be in
+//     the format
 //     `projects/{project}/locations/{location}/extensionBindings/{extension_bindi
 //     ng}`.
 func (r *ProjectsLocationsExtensionBindingsService) Delete(name string) *ProjectsLocationsExtensionBindingsDeleteCall {
@@ -9956,8 +10090,8 @@ func (r *ProjectsLocationsExtensionBindingsService) Delete(name string) *Project
 	return c
 }
 
-// Etag sets the optional parameter "etag": The etag of the ExtensionBinding to
-// delete.
+// Etag sets the optional parameter "etag": The ETag of the `ExtensionBinding`
+// to delete.
 func (c *ProjectsLocationsExtensionBindingsDeleteCall) Etag(etag string) *ProjectsLocationsExtensionBindingsDeleteCall {
 	c.urlParams_.Set("etag", etag)
 	return c
@@ -10054,7 +10188,7 @@ type ProjectsLocationsExtensionBindingsGetCall struct {
 
 // Get: Gets details of the specified `ExtensionBinding` resource.
 //
-//   - name: A name of the `ExtensionBinding` resource to get. Must be in the
+//   - name: The name of the `ExtensionBinding` resource to get. Must be in the
 //     format
 //     `projects/{project}/locations/{location}/extensionBindings/{extension_bindi
 //     ng}`.
@@ -10184,7 +10318,7 @@ func (c *ProjectsLocationsExtensionBindingsListCall) PageSize(pageSize int64) *P
 }
 
 // PageToken sets the optional parameter "pageToken": The value returned by the
-// last `ListExtensionBindingsResponse` Indicates that this is a continuation
+// last `ListExtensionBindingsResponse`. Indicates that this is a continuation
 // of a prior `ListExtensionBindings` call, and that the system should return
 // the next page of data.
 func (c *ProjectsLocationsExtensionBindingsListCall) PageToken(pageToken string) *ProjectsLocationsExtensionBindingsListCall {
@@ -10329,10 +10463,9 @@ func (r *ProjectsLocationsExtensionBindingsService) Patch(name string, extension
 
 // UpdateMask sets the optional parameter "updateMask": Field mask is used to
 // specify the fields to be overwritten in the `ExtensionBinding` resource by
-// the update. The fields specified in the update_mask are relative to the
-// resource, not the full request. A field will be overwritten if it is in the
-// mask. If the user does not provide a mask then all fields will be
-// overwritten.
+// the update. The fields specified in the `update_mask` are relative to the
+// resource, not the full request. A field is overwritten if it is in the mask.
+// If the user does not provide a mask then all fields are overwritten.
 func (c *ProjectsLocationsExtensionBindingsPatchCall) UpdateMask(updateMask string) *ProjectsLocationsExtensionBindingsPatchCall {
 	c.urlParams_.Set("updateMask", updateMask)
 	return c
@@ -17074,7 +17207,7 @@ func (r *ProjectsLocationsProducerExtensionsService) Create(parent string, produ
 }
 
 // ProducerExtensionId sets the optional parameter "producerExtensionId":
-// Required. Short name of the `ProducerExtension` resource to be created.
+// Required. The short name of the `ProducerExtension` resource to be created.
 func (c *ProjectsLocationsProducerExtensionsCreateCall) ProducerExtensionId(producerExtensionId string) *ProjectsLocationsProducerExtensionsCreateCall {
 	c.urlParams_.Set("producerExtensionId", producerExtensionId)
 	return c
@@ -17174,8 +17307,8 @@ type ProjectsLocationsProducerExtensionsDeleteCall struct {
 
 // Delete: Deletes the specified `ProducerExtension` resource.
 //
-//   - name: A name of the `ProducerExtension` resource to delete. Must be in the
-//     format
+//   - name: The name of the `ProducerExtension` resource to delete. It must be
+//     in this format:
 //     `projects/{project}/locations/{location}/producerExtensions/{producer_exten
 //     sion}`.
 func (r *ProjectsLocationsProducerExtensionsService) Delete(name string) *ProjectsLocationsProducerExtensionsDeleteCall {
@@ -17184,7 +17317,7 @@ func (r *ProjectsLocationsProducerExtensionsService) Delete(name string) *Projec
 	return c
 }
 
-// Etag sets the optional parameter "etag": The etag of the ProducerExtension
+// Etag sets the optional parameter "etag": The ETag of the `ProducerExtension`
 // to delete.
 func (c *ProjectsLocationsProducerExtensionsDeleteCall) Etag(etag string) *ProjectsLocationsProducerExtensionsDeleteCall {
 	c.urlParams_.Set("etag", etag)
@@ -17282,8 +17415,8 @@ type ProjectsLocationsProducerExtensionsGetCall struct {
 
 // Get: Gets details of the specified `ProducerExtension` resource.
 //
-//   - name: A name of the `ProducerExtension` resource to get. Must be in the
-//     format
+//   - name: The name of the `ProducerExtension` resource to get. It must be in
+//     this format:
 //     `projects/{project}/locations/{location}/producerExtensions/{producer_exten
 //     sion}`.
 func (r *ProjectsLocationsProducerExtensionsService) Get(name string) *ProjectsLocationsProducerExtensionsGetCall {
@@ -17396,7 +17529,7 @@ type ProjectsLocationsProducerExtensionsListCall struct {
 // List: Lists `ProducerExtension` resources in a given project and location.
 //
 //   - parent: The project and location from which the `ProducerExtension`
-//     resources should be listed, specified in the format
+//     resources should be listed, specified in this format:
 //     `projects/{project}/locations/{location}`.
 func (r *ProjectsLocationsProducerExtensionsService) List(parent string) *ProjectsLocationsProducerExtensionsListCall {
 	c := &ProjectsLocationsProducerExtensionsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
@@ -17412,9 +17545,9 @@ func (c *ProjectsLocationsProducerExtensionsListCall) PageSize(pageSize int64) *
 }
 
 // PageToken sets the optional parameter "pageToken": The value returned by the
-// last `ListProducerExtensionsResponse` Indicates that this is a continuation
-// of a prior `ListProducerExtensions` call, and that the system should return
-// the next page of data.
+// last `ListProducerExtensionsResponse`. It indicates that this is a
+// continuation of a prior `ListProducerExtensions` call, and that the system
+// should return the next page of data.
 func (c *ProjectsLocationsProducerExtensionsListCall) PageToken(pageToken string) *ProjectsLocationsProducerExtensionsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
@@ -17553,6 +17686,21 @@ func (r *ProjectsLocationsServiceBindingsService) Create(parent string, serviceb
 	return c
 }
 
+// RequestId sets the optional parameter "requestId": An optional request ID to
+// identify requests. Specify a unique request ID so that if you must retry
+// your request, the server can ignore the request if it has already been
+// completed. The server guarantees this for 60 minutes after the first
+// request. For example, consider a situation where you make an initial request
+// and the request times out. If you make the request again with the same
+// request ID, the server ignores the second request. This prevents clients
+// from accidentally creating duplicate commitments. The request ID must be a
+// valid UUID version 4 with the exception that zero UUID is not supported
+// (00000000-0000-0000-0000-000000000000).
+func (c *ProjectsLocationsServiceBindingsCreateCall) RequestId(requestId string) *ProjectsLocationsServiceBindingsCreateCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
 // ServiceBindingId sets the optional parameter "serviceBindingId": Required.
 // Short name of the ServiceBinding resource to be created.
 func (c *ProjectsLocationsServiceBindingsCreateCall) ServiceBindingId(serviceBindingId string) *ProjectsLocationsServiceBindingsCreateCall {
@@ -17659,6 +17807,21 @@ type ProjectsLocationsServiceBindingsDeleteCall struct {
 func (r *ProjectsLocationsServiceBindingsService) Delete(name string) *ProjectsLocationsServiceBindingsDeleteCall {
 	c := &ProjectsLocationsServiceBindingsDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.name = name
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional request ID to
+// identify requests. Specify a unique request ID so that if you must retry
+// your request, the server can ignore the request if it has already been
+// completed. The server guarantees this for 60 minutes after the first
+// request. For example, consider a situation where you make an initial request
+// and the request times out. If you make the request again with the same
+// request ID, the server ignores the second request. This prevents clients
+// from accidentally creating duplicate commitments. The request ID must be a
+// valid UUID version 4 with the exception that zero UUID is not supported
+// (00000000-0000-0000-0000-000000000000).
+func (c *ProjectsLocationsServiceBindingsDeleteCall) RequestId(requestId string) *ProjectsLocationsServiceBindingsDeleteCall {
+	c.urlParams_.Set("requestId", requestId)
 	return c
 }
 
@@ -18017,6 +18180,21 @@ func (r *ProjectsLocationsServiceBindingsService) Patch(name string, servicebind
 	c := &ProjectsLocationsServiceBindingsPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.name = name
 	c.servicebinding = servicebinding
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional request ID to
+// identify requests. Specify a unique request ID so that if you must retry
+// your request, the server can ignore the request if it has already been
+// completed. The server guarantees this for 60 minutes after the first
+// request. For example, consider a situation where you make an initial request
+// and the request times out. If you make the request again with the same
+// request ID, the server ignores the second request. This prevents clients
+// from accidentally creating duplicate commitments. The request ID must be a
+// valid UUID version 4 with the exception that zero UUID is not supported
+// (00000000-0000-0000-0000-000000000000).
+func (c *ProjectsLocationsServiceBindingsPatchCall) RequestId(requestId string) *ProjectsLocationsServiceBindingsPatchCall {
+	c.urlParams_.Set("requestId", requestId)
 	return c
 }
 
