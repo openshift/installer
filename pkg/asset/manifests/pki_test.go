@@ -1,3 +1,4 @@
+//nolint:staticcheck // Tests the deprecated certificateManagement shape still emitted by PKIConfiguration.
 package manifests
 
 import (

@@ -323,7 +323,7 @@ The rest of this document applies unchanged: the same load balancers, DNS record
 ### Prerequisites
 
 * The four component accounts (`machineManagement`, `storage`, `cloudControllerManager`, `vsphereProblemDetector`) created in vCenter for every configured vCenter server, with the privileges described in the [candidate component privilege matrix](component-privileges.md). The accounts must exist before you run the installer: the installer connects to each vCenter with the machine-management account when it generates the manifests, and it checks the privileges of all four component accounts during installer-provisioned installations, reporting a wrong password as a connection failure attributed to that component and server. In a UPI installation the `storage`, `cloudControllerManager`, and `vsphereProblemDetector` accounts are first used by the cluster components themselves; verify them after the installation as described in [Verifying the installation](#verifying-the-installation).
-* An installer release that includes the `VSpherePerComponentScopedCreds` feature gate.
+* An installer release that includes the `VSpherePerComponentScopedCredsInstall` feature gate.
 
 ### Setting up the install config
 
@@ -342,7 +342,7 @@ metadata:
   name: test
 featureSet: CustomNoUpgrade
 featureGates:
-- VSpherePerComponentScopedCreds=true
+- VSpherePerComponentScopedCredsInstall=true
 credentialsMode: Manual
 platform:
   vsphere:
@@ -382,7 +382,7 @@ sshKey: ssh-ed25519 AAAA...
 
 Notes on the credential-related fields:
 
-* The `VSpherePerComponentScopedCreds` gate is only read by the installer, when it validates the install config; nothing in the running cluster consumes it. The gate can be enabled either through the minimal `CustomNoUpgrade` feature set shown above, or through the `DevPreviewNoUpgrade` feature set, which enables the entire development preview set. As with any feature set, the value is also rendered into the cluster's FeatureGate manifest, so the cluster reports the feature set until it is changed.
+* The `VSpherePerComponentScopedCredsInstall` gate is only read by the installer, when it validates the install config; nothing in the running cluster consumes it. The gate can be enabled either through the minimal `CustomNoUpgrade` feature set shown above, or through the `DevPreviewNoUpgrade` feature set, which enables the entire development preview set. As with any feature set, the value is also rendered into the cluster's FeatureGate manifest, so the cluster reports the feature set until it is changed.
 * `credentialsMode: Manual` is required: the installer rejects component-scoped credentials in any other mode, because the scoped credentials are delivered to the cluster through pre-created Secrets that the Cloud Credential Operator must not reconcile.
 * The `machineManagement` account backs the in-cluster Machine API and Machine Config Operator. The installer uses it to connect to each vCenter when generating the manifests, and validates its privileges against the installer provisioning privileges described in [Privileges](privileges.md) during installer-provisioned installations. Provisioning the UPI VMs themselves uses your own vCenter credentials, not any of the component accounts; for example, the Terraform example below takes `vsphere_user` and `vsphere_password` for the account that creates the VMs.
 
