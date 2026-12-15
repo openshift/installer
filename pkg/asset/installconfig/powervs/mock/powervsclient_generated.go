@@ -162,6 +162,21 @@ func (mr *MockAPIMockRecorder) EnableDNSCustomResolver(ctx, dnsID, resolverID an
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "EnableDNSCustomResolver", reflect.TypeOf((*MockAPI)(nil).EnableDNSCustomResolver), ctx, dnsID, resolverID)
 }
 
+// EnsureVPCRoutingTableDelegateRoute mocks base method.
+func (m *MockAPI) EnsureVPCRoutingTableDelegateRoute(ctx context.Context, vpcID, region, routingTableID, routeName, destination, zone string) (bool, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "EnsureVPCRoutingTableDelegateRoute", ctx, vpcID, region, routingTableID, routeName, destination, zone)
+	ret0, _ := ret[0].(bool)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// EnsureVPCRoutingTableDelegateRoute indicates an expected call of EnsureVPCRoutingTableDelegateRoute.
+func (mr *MockAPIMockRecorder) EnsureVPCRoutingTableDelegateRoute(ctx, vpcID, region, routingTableID, routeName, destination, zone any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "EnsureVPCRoutingTableDelegateRoute", reflect.TypeOf((*MockAPI)(nil).EnsureVPCRoutingTableDelegateRoute), ctx, vpcID, region, routingTableID, routeName, destination, zone)
+}
+
 // GetAPIKey mocks base method.
 func (m *MockAPI) GetAPIKey() string {
 	m.ctrl.T.Helper()
@@ -519,6 +534,20 @@ func (m *MockAPI) ListVPCRoutingTables(ctx context.Context, vpcID, region string
 func (mr *MockAPIMockRecorder) ListVPCRoutingTables(ctx, vpcID, region any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListVPCRoutingTables", reflect.TypeOf((*MockAPI)(nil).ListVPCRoutingTables), ctx, vpcID, region)
+}
+
+// RemoveIPFromLoadBalancerPools mocks base method.
+func (m *MockAPI) RemoveIPFromLoadBalancerPools(ctx context.Context, lbID, ip string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RemoveIPFromLoadBalancerPools", ctx, lbID, ip)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// RemoveIPFromLoadBalancerPools indicates an expected call of RemoveIPFromLoadBalancerPools.
+func (mr *MockAPIMockRecorder) RemoveIPFromLoadBalancerPools(ctx, lbID, ip any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoveIPFromLoadBalancerPools", reflect.TypeOf((*MockAPI)(nil).RemoveIPFromLoadBalancerPools), ctx, lbID, ip)
 }
 
 // ServiceInstanceGUIDToName mocks base method.

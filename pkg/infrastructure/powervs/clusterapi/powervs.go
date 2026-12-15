@@ -6,6 +6,7 @@ import (
 	"math"
 	"reflect"
 	"regexp"
+	"strings"
 	"time"
 
 	"github.com/IBM/vpc-go-sdk/vpcv1"
@@ -38,6 +39,7 @@ var _ clusterapi.InfraReadyProvider = (*Provider)(nil)
 var _ clusterapi.Provider = (*Provider)(nil)
 var _ clusterapi.PostProvider = (*Provider)(nil)
 var _ clusterapi.PreProvider = (*Provider)(nil)
+var _ clusterapi.BootstrapDestroyer = (*Provider)(nil)
 
 // Name returns the PowerVS provider name.
 func (p Provider) Name() string {
@@ -61,6 +63,9 @@ func leftInContext(ctx context.Context) time.Duration {
 
 const privatePrefix = "api-int."
 const publicPrefix = "api."
+
+// additionalPoolName is the internal load balancer pool that the bootstrap IP is added to.
+const additionalPoolName = "additional-pool-22623"
 
 // NetworkTimeout allows platform provider to override the timeout
 // when waiting for the network infrastructure to become ready.
@@ -176,6 +181,11 @@ func (p Provider) InfraReady(ctx context.Context, in clusterapi.InfraReadyInput)
 	// route-mode load balancer.
 	if err = ensureEgressRouteNextHop(ctx, in, powerVSCluster, vpcRegion); err != nil {
 		return fmt.Errorf("failed to set the egress route next hop: %w", err)
+	}
+
+	// Step 1c: Keep traffic that is addressed to the VPC itself off the default route.
+	if err = ensureVPCSubnetDelegateRoutes(ctx, in, powerVSCluster, vpcRegion); err != nil {
+		return fmt.Errorf("failed to add the VPC subnet delegate routes: %w", err)
 	}
 
 	// Step 2: See which ports are already allowed.
@@ -300,6 +310,57 @@ func ensureEgressRouteNextHop(ctx context.Context, in clusterapi.InfraReadyInput
 	}
 	return nil
 }
+
+// delegateRouteName returns the name of the route that delegates the given CIDR.
+// It is derived from the CIDR so that retrying an install produces the same name.
+func delegateRouteName(infraID, cidr string) string {
+	return fmt.Sprintf("%s-rt-delegate-%s", infraID, strings.NewReplacer(".", "-", "/", "-").Replace(cidr))
+}
+
+// ensureVPCSubnetDelegateRoutes adds a delegate route for every VPC subnet CIDR to the
+// cluster routing table, in the zone of the default route.
+func ensureVPCSubnetDelegateRoutes(ctx context.Context, in clusterapi.InfraReadyInput, cluster *capibm.IBMPowerVSCluster, vpcRegion string) error {
+	rtName := fmt.Sprintf("%s-rt", in.InfraID)
+	var rtID string
+	for _, rt := range cluster.Status.VPCRoutingTables {
+		if rt.Name == rtName {
+			rtID = rt.ID
+			break
+		}
+	}
+	if rtID == "" {
+		// The installer did not create the table (for example the VPC already has one that
+		// ingests Transit Gateway traffic), so there is nothing of ours to fix.
+		return nil
+	}
+
+	zones, err := powervstypes.VPCZonesForVPCRegion(vpcRegion)
+	if err != nil {
+		return fmt.Errorf("failed to get VPC zones for region %s: %w", vpcRegion, err)
+	}
+	zone := zones[0]
+
+	subnets, err := in.InstallConfig.PowerVS.GetVPCSubnets(ctx, &vpcv1.VPC{ID: ptr.To(cluster.Status.VPC.ID)})
+	if err != nil {
+		return err
+	}
+	for _, subnet := range subnets {
+		cidr := ptr.Deref(subnet.Ipv4CIDRBlock, "")
+		if cidr == "" {
+			continue
+		}
+		routeName := delegateRouteName(in.InfraID, cidr)
+		created, err := in.InstallConfig.PowerVS.EnsureVPCRoutingTableDelegateRoute(ctx, cluster.Status.VPC.ID, vpcRegion, rtID, routeName, cidr, zone)
+		if err != nil {
+			return err
+		}
+		if created {
+			logrus.Infof("Added route %s in routing table %s to delegate %s in zone %s", routeName, rtName, cidr, zone)
+		}
+	}
+	return nil
+}
+
 func createLoadBalancerDNSRecords(ctx context.Context, in clusterapi.InfraReadyInput, loadBalancers []capibm.LoadBalancerStatus) error {
 	lbExtExp := regexp.MustCompile(`\b-loadbalancer\b$`)
 	lbIntExp := regexp.MustCompile(`\b-loadbalancer-int\b$`)
@@ -381,7 +442,7 @@ func findMissingSecurityGroupRules(ctx context.Context, in clusterapi.InfraReady
 	return missingPorts, nil
 }
 
-func findMachineAddress(ctx context.Context, in clusterapi.PostProvisionInput, key crclient.ObjectKey) (string, error) {
+func findMachineAddress(ctx context.Context, cl crclient.Client, key crclient.ObjectKey) (string, error) {
 	powerVSMachine := &capibm.IBMPowerVSMachine{}
 
 	// Get the machine address
@@ -390,7 +451,7 @@ func findMachineAddress(ctx context.Context, in clusterapi.PostProvisionInput, k
 	if err := wait.PollUntilContextCancel(ctx, time.Second*10,
 		false,
 		func(ctx context.Context) (bool, error) {
-			if err := in.Client.Get(ctx, key, powerVSMachine); err != nil {
+			if err := cl.Get(ctx, key, powerVSMachine); err != nil {
 				return false, fmt.Errorf("failed to get PowerVS machine in PostProvision: %w", err)
 			}
 
@@ -407,7 +468,7 @@ func findMachineAddress(ctx context.Context, in clusterapi.PostProvisionInput, k
 		return "", err
 	}
 
-	if err := in.Client.Get(ctx, key, powerVSMachine); err != nil {
+	if err := cl.Get(ctx, key, powerVSMachine); err != nil {
 		return "", fmt.Errorf("failed to get PowerVS machine in PostProvision: %w", err)
 	}
 
@@ -468,7 +529,7 @@ func (p Provider) PostProvision(ctx context.Context, in clusterapi.PostProvision
 			Name:      fmt.Sprintf("%s-master-%d", in.InfraID, i),
 			Namespace: capiutils.Namespace,
 		}
-		if ipAddr, err = findMachineAddress(ctx, in, key); err != nil {
+		if ipAddr, err = findMachineAddress(ctx, in.Client, key); err != nil {
 			return err
 		}
 		logrus.Debugf("PostProvision: %s ipAddr = %v", key.Name, ipAddr)
@@ -482,7 +543,7 @@ func (p Provider) PostProvision(ctx context.Context, in clusterapi.PostProvision
 	logrus.Debugf("PostProvision: machine key = %+v", key)
 
 	// Find its address
-	if ipAddr, err = findMachineAddress(ctx, in, key); err != nil {
+	if ipAddr, err = findMachineAddress(ctx, in.Client, key); err != nil {
 		return err
 	}
 	logrus.Debugf("PostProvision: ipAddr = %v", ipAddr)
@@ -581,12 +642,57 @@ func (p Provider) PostProvision(ctx context.Context, in clusterapi.PostProvision
 
 		if err = client.AddIPToLoadBalancerPool(ctx,
 			loadBalancerStatus.ID,
-			"additional-pool-22623",
+			additionalPoolName,
 			22623,
 			ipAddr); err != nil {
 			return fmt.Errorf("failed to add the bootstrap IP to the load balancer pool: %w", err)
 		}
 	}
 
+	return nil
+}
+
+// DestroyBootstrap removes the bootstrap IP from every pool of every load balancer, it would
+// otherwise stay behind as a permanently unhealthy member.
+func (p Provider) DestroyBootstrap(ctx context.Context, in clusterapi.BootstrapDestroyInput) error {
+	meta := in.Metadata.ClusterPlatformMetadata.PowerVS
+	if meta == nil {
+		return fmt.Errorf("PowerVS metadata is missing")
+	}
+
+	client, err := powervsconfig.NewClientWithEndpoints(meta.ServiceEndpoints)
+	if err != nil {
+		return fmt.Errorf("failed to create PowerVS client in DestroyBootstrap: %w", err)
+	}
+
+	vpcRegion := meta.VPCRegion
+	if vpcRegion == "" {
+		if vpcRegion, err = powervstypes.VPCRegionForPowerVSRegion(meta.Region); err != nil {
+			return fmt.Errorf("failed to get VPC region for %s in DestroyBootstrap: %w", meta.Region, err)
+		}
+	}
+	if err = client.SetVPCServiceURLForRegion(ctx, vpcRegion); err != nil {
+		return fmt.Errorf("failed to set the VPC service region (%s) in DestroyBootstrap: %w", vpcRegion, err)
+	}
+
+	ipAddr, err := findMachineAddress(ctx, in.Client, crclient.ObjectKey{
+		Name:      fmt.Sprintf("%s-bootstrap", in.Metadata.InfraID),
+		Namespace: capiutils.Namespace,
+	})
+	if err != nil {
+		return err
+	}
+
+	powerVSCluster := &capibm.IBMPowerVSCluster{}
+	if err = in.Client.Get(ctx, crclient.ObjectKey{Name: in.Metadata.InfraID, Namespace: capiutils.Namespace}, powerVSCluster); err != nil {
+		return fmt.Errorf("failed to get PowerVS cluster in DestroyBootstrap: %w", err)
+	}
+
+	for _, loadBalancerStatus := range powerVSCluster.Status.LoadBalancers {
+		logrus.Debugf("DestroyBootstrap: removing bootstrap IP %s from load balancer %s", ipAddr, loadBalancerStatus.Name)
+		if err = client.RemoveIPFromLoadBalancerPools(ctx, loadBalancerStatus.ID, ipAddr); err != nil {
+			return fmt.Errorf("failed to remove the bootstrap IP from load balancer %s: %w", loadBalancerStatus.Name, err)
+		}
+	}
 	return nil
 }
