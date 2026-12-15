@@ -147,6 +147,14 @@ func (e *COSResourceNotFoundError) Error() string {
 	return "COS Resource Not Found"
 }
 
+// ResourceInstanceNotFoundError represents an error for a Resource Instance that is not found.
+type ResourceInstanceNotFoundError struct{}
+
+// Error returns the error message for the ResourceInstanceNotFoundError error type.
+func (e *ResourceInstanceNotFoundError) Error() string {
+	return "Resource Instance Not Found"
+}
+
 // VPCResourceNotFoundError represents an error for a VPC resoruce that is not found.
 type VPCResourceNotFoundError struct{}
 
@@ -665,7 +673,7 @@ func (c *Client) GetCOSBucketByName(ctx context.Context, cosInstanceID string, b
 		}
 	}
 
-	return nil, fmt.Errorf("failed to find bucket '%s' in instance %s", bucketName, cosInstanceID)
+	return nil, fmt.Errorf("failed to find bucket '%s' in instance %s: %w", bucketName, cosInstanceID, &COSResourceNotFoundError{})
 }
 
 // getCOSClient returns a new IBM Cloud COS client session.
@@ -698,13 +706,16 @@ func (c *Client) GetCOSInstanceByName(ctx context.Context, cosName string) (*res
 
 	options := c.controllerAPI.NewListResourceInstancesOptions()
 	options.SetResourceID(cosServiceID)
+	// Filter on the name within the request, as the response is paginated and the COS Instance could be
+	// missed if the account contains enough COS Instances to push it beyond the first page of results.
+	options.SetName(cosName)
 
 	listResourceInstanceResponse, _, err := c.controllerAPI.ListResourceInstancesWithContext(localContext, options)
 	if err != nil {
 		return nil, fmt.Errorf("failed to list cos instances: %w", err)
 	}
 	for _, instance := range listResourceInstanceResponse.Resources {
-		if *instance.Name == cosName {
+		if instance.Name != nil && *instance.Name == cosName {
 			return &instance, nil
 		}
 	}
@@ -718,17 +729,34 @@ func (c *Client) GetDNSInstance(ctx context.Context, crnstr string) (*resourceco
 }
 
 // GetResourceInstance gets a specific resource instance by its CRN.
+//
+// A Resource Instance that is either missing or no longer usable is reported as a
+// ResourceInstanceNotFoundError. A 404 alone is not enough to spot one: a deleted Instance
+// keeps being returned with HTTP 200, in state pending_reclamation and later removed, until
+// its reclamation is processed, which can take days. Only the states that
+// ListResourceInstances returns by default are accepted.
 func (c *Client) GetResourceInstance(ctx context.Context, crnstr string) (*resourcecontrollerv2.ResourceInstance, error) {
 	localContext, cancel := context.WithTimeout(ctx, 1*time.Minute)
 	defer cancel()
 
 	options := c.controllerAPI.NewGetResourceInstanceOptions(crnstr)
-	resourceInstance, _, err := c.controllerAPI.GetResourceInstanceWithContext(localContext, options)
+	resourceInstance, response, err := c.controllerAPI.GetResourceInstanceWithContext(localContext, options)
 	if err != nil {
+		if response != nil && response.StatusCode == http.StatusNotFound {
+			return nil, fmt.Errorf("resource instance %s not found: %w", crnstr, &ResourceInstanceNotFoundError{})
+		}
 		return nil, fmt.Errorf("failed to get resource instance: %w", err)
 	}
+	if resourceInstance == nil {
+		return nil, fmt.Errorf("resource instance %s not found: %w", crnstr, &ResourceInstanceNotFoundError{})
+	}
 
-	return resourceInstance, nil
+	switch state := ptr.Deref(resourceInstance.State, ""); state {
+	case resourcecontrollerv2.ResourceInstanceStateActiveConst, resourcecontrollerv2.ResourceInstanceStateProvisioningConst:
+		return resourceInstance, nil
+	default:
+		return nil, fmt.Errorf("resource instance %s is in state %q: %w", crnstr, state, &ResourceInstanceNotFoundError{})
+	}
 }
 
 // GetDNSInstancePermittedNetworks gets the permitted VPC networks for a DNS Services instance
