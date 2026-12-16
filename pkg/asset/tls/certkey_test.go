@@ -13,7 +13,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/openshift/installer/pkg/types"
 	libcrypto "github.com/openshift/library-go/pkg/crypto"
 	libpki "github.com/openshift/library-go/pkg/pki"
 )
@@ -105,8 +104,7 @@ func TestSignedCertKeyGenerate(t *testing.T) {
 }
 
 func TestSelfSignedCertKeyGenerateLegacyPath(t *testing.T) {
-	// Test the legacy path (keyGen = nil) which uses PKIConfigToKeyParams(nil)
-	// and generates RSA 2048 by default.
+	// Test the legacy path (keyGen = nil) which generates RSA 2048 by default.
 	cfg := &CertCfg{
 		Subject:  pkix.Name{CommonName: "test-legacy-ca", OrganizationalUnit: []string{"openshift"}},
 		Validity: ValidityTenYears(),
@@ -338,9 +336,11 @@ func TestSelfSignedCertKeyGenerateWithKeyGen(t *testing.T) {
 func TestRegenerateSignedCertKeyReusesExistingKey(t *testing.T) {
 	// keyPEM builds a PEM-encoded private key of the given params, standing in
 	// for the existing MCS key that regeneration reads from the ignition config.
-	keyPEM := func(t *testing.T, params PrivateKeyParams) []byte {
+	keyPEM := func(t *testing.T, params libcrypto.KeySpec) []byte {
 		t.Helper()
-		key, err := GeneratePrivateKeyWithParams(params)
+		keyGen, err := params.KeyPairGenerator()
+		assert.NoError(t, err)
+		_, key, err := keyGen.GenerateKeyPair()
 		assert.NoError(t, err)
 		pemBytes, err := PrivateKeyToPem(key)
 		assert.NoError(t, err)
@@ -349,30 +349,30 @@ func TestRegenerateSignedCertKeyReusesExistingKey(t *testing.T) {
 
 	testCases := []struct {
 		name            string
-		existingParams  PrivateKeyParams
+		existingParams  libcrypto.KeySpec
 		expectPubKeyAlg x509.PublicKeyAlgorithm
 	}{
 		{
 			name: "reuses existing RSA 4096 key",
-			existingParams: PrivateKeyParams{
-				Algorithm:  types.KeyAlgorithmRSA,
-				RSAKeySize: 4096,
+			existingParams: libcrypto.KeySpec{
+				Algorithm: libcrypto.RSAKeyAlgorithm,
+				RSABits:   4096,
 			},
 			expectPubKeyAlg: x509.RSA,
 		},
 		{
 			name: "reuses existing ECDSA P256 key",
-			existingParams: PrivateKeyParams{
-				Algorithm:  types.KeyAlgorithmECDSA,
-				ECDSACurve: types.ECDSACurveP256,
+			existingParams: libcrypto.KeySpec{
+				Algorithm:  libcrypto.ECDSAKeyAlgorithm,
+				ECDSACurve: libcrypto.P256,
 			},
 			expectPubKeyAlg: x509.ECDSA,
 		},
 		{
 			name: "reuses existing ECDSA P384 key",
-			existingParams: PrivateKeyParams{
-				Algorithm:  types.KeyAlgorithmECDSA,
-				ECDSACurve: types.ECDSACurveP384,
+			existingParams: libcrypto.KeySpec{
+				Algorithm:  libcrypto.ECDSAKeyAlgorithm,
+				ECDSACurve: libcrypto.P384,
 			},
 			expectPubKeyAlg: x509.ECDSA,
 		},
