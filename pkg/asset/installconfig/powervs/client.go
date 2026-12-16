@@ -60,6 +60,7 @@ type API interface {
 	ListPublicGatewaysByVPC(ctx context.Context, vpcID string, region string) ([]vpcv1.PublicGateway, error)
 	ListVPCRoutingTables(ctx context.Context, vpcID string, region string) ([]vpcv1.RoutingTable, error)
 	SetVPCRoutingTableRouteNextHop(ctx context.Context, vpcID, region, routingTableID, routeName, nextHop string) (bool, error)
+	EnsureVPCRoutingTableDelegateRoute(ctx context.Context, vpcID, region, routingTableID, routeName, destination, zone string) (bool, error)
 
 	// TG
 	TransitGatewayNameToID(ctx context.Context, name string) (string, error)
@@ -96,6 +97,7 @@ type API interface {
 
 	// Load Balancer
 	AddIPToLoadBalancerPool(ctx context.Context, lbID string, poolName string, port int64, ip string) error
+	RemoveIPFromLoadBalancerPools(ctx context.Context, lbID string, ip string) error
 
 	// Virtual Private Endpoint Gateway
 	CreateVirtualPrivateEndpointGateway(ctx context.Context, name string, vpcID string, subnetID string, rgID string, targetCRN string) (*vpcv1.EndpointGateway, error)
@@ -874,16 +876,76 @@ func (c *Client) SetVPCRoutingTableRouteNextHop(ctx context.Context, vpcID, regi
 	return true, nil
 }
 
+// EnsureVPCRoutingTableDelegateRoute makes sure the routing table has a route in the
+// given zone that delegates packets for destination to the VPC's own routing. It
+// returns true when the route was created.
+func (c *Client) EnsureVPCRoutingTableDelegateRoute(ctx context.Context, vpcID, region, routingTableID, routeName, destination, zone string) (bool, error) {
+	ctx, cancel := context.WithTimeout(ctx, 1*time.Minute)
+	defer cancel()
+
+	if err := c.SetVPCServiceURLForRegion(ctx, region); err != nil {
+		return false, fmt.Errorf("failed to set vpc api service url: %w", err)
+	}
+
+	options := c.vpcAPI.NewListVPCRoutingTableRoutesOptions(vpcID, routingTableID)
+	for {
+		page, _, err := c.vpcAPI.ListVPCRoutingTableRoutesWithContext(ctx, options)
+		if err != nil {
+			return false, fmt.Errorf("failed to list routes of routing table %s: %w", routingTableID, err)
+		}
+		for _, route := range page.Routes {
+			if ptr.Deref(route.Destination, "") == destination &&
+				route.Zone != nil && ptr.Deref(route.Zone.Name, "") == zone {
+				return false, nil
+			}
+		}
+		next, err := page.GetNextStart()
+		if err != nil {
+			return false, err
+		}
+		if next == nil {
+			break
+		}
+		options.SetStart(*next)
+	}
+
+	zoneIdentity, err := c.vpcAPI.NewZoneIdentityByName(zone)
+	if err != nil {
+		return false, fmt.Errorf("failed to build zone identity %s: %w", zone, err)
+	}
+	createOptions := c.vpcAPI.NewCreateVPCRoutingTableRouteOptions(vpcID, routingTableID, destination, zoneIdentity)
+	createOptions.SetAction(vpcv1.CreateVPCRoutingTableRouteOptionsActionDelegateConst)
+	createOptions.SetName(routeName)
+	if _, _, err := c.vpcAPI.CreateVPCRoutingTableRouteWithContext(ctx, createOptions); err != nil {
+		return false, fmt.Errorf("failed to create route %s: %w", routeName, err)
+	}
+	return true, nil
+}
+
 // GetVPCSubnets retrieves all subnets in the given VPC.
 func (c *Client) GetVPCSubnets(ctx context.Context, vpcID string) ([]vpcv1.Subnet, error) {
 	listSubnetsOptions := c.vpcAPI.NewListSubnetsOptions()
 	listSubnetsOptions.VPCID = &vpcID
-	subnets, _, err := c.vpcAPI.ListSubnetsWithContext(ctx, listSubnetsOptions)
-	if err != nil {
-		return nil, err
+
+	var allSubnets []vpcv1.Subnet
+	for {
+		page, _, err := c.vpcAPI.ListSubnetsWithContext(ctx, listSubnetsOptions)
+		if err != nil {
+			return nil, err
+		}
+		allSubnets = append(allSubnets, page.Subnets...)
+
+		next, err := page.GetNextStart()
+		if err != nil {
+			return nil, err
+		}
+		if next == nil {
+			break
+		}
+		listSubnetsOptions.SetStart(*next)
 	}
 
-	return subnets.Subnets, nil
+	return allSubnets, nil
 }
 
 // GetSubnetByName gets a VPC Subnet by its name and region.
@@ -1828,6 +1890,62 @@ func (c *Client) AddIPToLoadBalancerPool(ctx context.Context, lbID string, poolN
 
 			return true, nil
 		})
+}
+
+// RemoveIPFromLoadBalancerPools removes every member with the given IP from all pools of a
+// load balancer. Cluster API adds a machine to each pool but does not remove it when the
+// machine is deleted. It succeeds when no member matches.
+func (c *Client) RemoveIPFromLoadBalancerPools(ctx context.Context, lbID string, ip string) error {
+	lbPools, response, err := c.vpcAPI.ListLoadBalancerPoolsWithContext(ctx, c.vpcAPI.NewListLoadBalancerPoolsOptions(lbID))
+	if err != nil {
+		return fmt.Errorf("failed to list the load balancer pools and the response = %+v, err = %w", response, err)
+	}
+
+	for _, pool := range lbPools.Pools {
+		poolID := ptr.Deref(pool.ID, "")
+		poolName := ptr.Deref(pool.Name, poolID)
+		members, response, err := c.vpcAPI.ListLoadBalancerPoolMembersWithContext(ctx, c.vpcAPI.NewListLoadBalancerPoolMembersOptions(lbID, poolID))
+		if err != nil {
+			return fmt.Errorf("failed to list members of load balancer pool %s and the response = %+v, err = %w", poolName, response, err)
+		}
+
+		for _, member := range members.Members {
+			target, ok := member.Target.(*vpcv1.LoadBalancerPoolMemberTarget)
+			if !ok || ptr.Deref(target.Address, "") != ip {
+				continue
+			}
+			deleteOptions := c.vpcAPI.NewDeleteLoadBalancerPoolMemberOptions(lbID, poolID, ptr.Deref(member.ID, ""))
+			// The load balancer rejects changes while it is updating, so retry transient
+			// errors for a bounded time. Any other error is permanent and returned.
+			retryCtx, cancel := context.WithTimeout(ctx, 10*time.Minute)
+			err := wait.PollUntilContextCancel(retryCtx, time.Second*10, true, func(ctx context.Context) (bool, error) {
+				resp, err := c.vpcAPI.DeleteLoadBalancerPoolMemberWithContext(ctx, deleteOptions)
+				if err == nil {
+					return true, nil
+				}
+				if resp != nil && resp.StatusCode == http.StatusNotFound {
+					// Already removed, e.g. by an earlier retried attempt.
+					return true, nil
+				}
+				if resp != nil && isTransientDeleteStatus(resp.StatusCode) {
+					logrus.Debugf("RemoveIPFromLoadBalancerPools: could not remove %s from pool %s yet, err = %v", ip, poolName, err)
+					return false, nil
+				}
+				return false, err
+			})
+			cancel()
+			if err != nil {
+				return fmt.Errorf("failed to remove %s from load balancer pool %s: %w", ip, poolName, err)
+			}
+			logrus.Debugf("RemoveIPFromLoadBalancerPools: removed %s from pool %s of load balancer %s", ip, poolName, lbID)
+		}
+	}
+	return nil
+}
+
+// isTransientDeleteStatus reports whether an HTTP status from a delete call is worth retrying.
+func isTransientDeleteStatus(status int) bool {
+	return status == http.StatusConflict || status == http.StatusTooManyRequests || status >= http.StatusInternalServerError
 }
 
 // CreateVirtualPrivateEndpointGateway creates a VPE gateway with given target resource type and CRN.
