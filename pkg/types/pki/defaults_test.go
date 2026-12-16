@@ -45,25 +45,6 @@ func TestEffectiveProfile(t *testing.T) {
 			expectSignerAlgo:    configv1alpha1.KeyAlgorithmECDSA,
 			expectSignerCurve:   configv1alpha1.ECDSACurveP384,
 		},
-		{
-			name: "feature gate on, user RSA-4096 signers",
-			ic: &types.InstallConfig{
-				FeatureSet: configv1.TechPreviewNoUpgrade,
-				PKI: &types.PKIConfig{
-					SignerCertificates: types.CertificateConfig{
-						Key: types.KeyConfig{
-							Algorithm: types.KeyAlgorithmRSA,
-							RSA:       &types.RSAKeyConfig{KeySize: 4096},
-						},
-					},
-				},
-			},
-			expectEnabled:       true,
-			expectDefaultsAlgo:  configv1alpha1.KeyAlgorithmECDSA,
-			expectDefaultsCurve: configv1alpha1.ECDSACurveP256,
-			expectSignerAlgo:    configv1alpha1.KeyAlgorithmRSA,
-			expectSignerRSASize: 4096,
-		},
 	}
 
 	for _, tc := range testCases {

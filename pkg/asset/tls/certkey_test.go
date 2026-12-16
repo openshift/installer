@@ -105,8 +105,7 @@ func TestSignedCertKeyGenerate(t *testing.T) {
 }
 
 func TestSelfSignedCertKeyGenerateLegacyPath(t *testing.T) {
-	// Test the legacy path (keyGen = nil) which uses PKIConfigToKeyParams(nil)
-	// and generates RSA 2048 by default.
+	// Test the legacy path (keyGen = nil) which generates RSA 2048 by default.
 	cfg := &CertCfg{
 		Subject:  pkix.Name{CommonName: "test-legacy-ca", OrganizationalUnit: []string{"openshift"}},
 		Validity: ValidityTenYears(),

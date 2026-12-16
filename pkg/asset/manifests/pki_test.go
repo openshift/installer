@@ -16,15 +16,10 @@ import (
 
 func TestPKIConfigurationGenerate(t *testing.T) {
 	testCases := []struct {
-		name                string
-		signerKeyParams     *tls.SignerKeyParams
-		expectEmpty         bool
-		expectMode          configv1alpha1.PKICertificateManagementMode
-		expectSignerAlgo    configv1alpha1.KeyAlgorithm
-		expectSignerRSA     int32
-		expectSignerCurve   configv1alpha1.ECDSACurve
-		expectDefaultsAlgo  configv1alpha1.KeyAlgorithm
-		expectDefaultsCurve configv1alpha1.ECDSACurve
+		name            string
+		signerKeyParams *tls.SignerKeyParams
+		expectEmpty     bool
+		expectMode      configv1alpha1.PKICertificateManagementMode
 	}{
 		{
 			name: "feature gate disabled - no manifest generated",
@@ -38,105 +33,9 @@ func TestPKIConfigurationGenerate(t *testing.T) {
 			signerKeyParams: &tls.SignerKeyParams{
 				Profile:                libpki.DefaultPKIProfile(),
 				ConfigurablePKIEnabled: true,
-				UserProvidedProfile:    false,
 			},
 			expectEmpty: false,
 			expectMode:  configv1alpha1.PKICertificateManagementModeDefault,
-		},
-		{
-			name: "feature gate enabled, user profile equals default - mode Custom",
-			signerKeyParams: &tls.SignerKeyParams{
-				Profile:                libpki.DefaultPKIProfile(),
-				ConfigurablePKIEnabled: true,
-				UserProvidedProfile:    true,
-			},
-			expectEmpty:         false,
-			expectMode:          configv1alpha1.PKICertificateManagementModeCustom,
-			expectSignerAlgo:    configv1alpha1.KeyAlgorithmECDSA,
-			expectSignerCurve:   configv1alpha1.ECDSACurveP384,
-			expectDefaultsAlgo:  configv1alpha1.KeyAlgorithmECDSA,
-			expectDefaultsCurve: configv1alpha1.ECDSACurveP256,
-		},
-		{
-			name: "feature gate enabled, pki RSA-4096",
-			signerKeyParams: &tls.SignerKeyParams{
-				Profile: configv1alpha1.PKIProfile{
-					Defaults: configv1alpha1.DefaultCertificateConfig{
-						Key: configv1alpha1.KeyConfig{
-							Algorithm: configv1alpha1.KeyAlgorithmECDSA,
-							ECDSA:     configv1alpha1.ECDSAKeyConfig{Curve: configv1alpha1.ECDSACurveP256},
-						},
-					},
-					SignerCertificates: configv1alpha1.CertificateConfig{
-						Key: configv1alpha1.KeyConfig{
-							Algorithm: configv1alpha1.KeyAlgorithmRSA,
-							RSA:       configv1alpha1.RSAKeyConfig{KeySize: 4096},
-						},
-					},
-				},
-				ConfigurablePKIEnabled: true,
-				UserProvidedProfile:    true,
-			},
-			expectEmpty:         false,
-			expectMode:          configv1alpha1.PKICertificateManagementModeCustom,
-			expectSignerAlgo:    configv1alpha1.KeyAlgorithmRSA,
-			expectSignerRSA:     4096,
-			expectDefaultsAlgo:  configv1alpha1.KeyAlgorithmECDSA,
-			expectDefaultsCurve: configv1alpha1.ECDSACurveP256,
-		},
-		{
-			name: "feature gate enabled, pki ECDSA P-384",
-			signerKeyParams: &tls.SignerKeyParams{
-				Profile: configv1alpha1.PKIProfile{
-					Defaults: configv1alpha1.DefaultCertificateConfig{
-						Key: configv1alpha1.KeyConfig{
-							Algorithm: configv1alpha1.KeyAlgorithmECDSA,
-							ECDSA:     configv1alpha1.ECDSAKeyConfig{Curve: configv1alpha1.ECDSACurveP256},
-						},
-					},
-					SignerCertificates: configv1alpha1.CertificateConfig{
-						Key: configv1alpha1.KeyConfig{
-							Algorithm: configv1alpha1.KeyAlgorithmECDSA,
-							ECDSA:     configv1alpha1.ECDSAKeyConfig{Curve: configv1alpha1.ECDSACurveP384},
-						},
-					},
-				},
-				ConfigurablePKIEnabled: true,
-				UserProvidedProfile:    true,
-			},
-			expectEmpty:         false,
-			expectMode:          configv1alpha1.PKICertificateManagementModeCustom,
-			expectSignerAlgo:    configv1alpha1.KeyAlgorithmECDSA,
-			expectSignerCurve:   configv1alpha1.ECDSACurveP384,
-			expectDefaultsAlgo:  configv1alpha1.KeyAlgorithmECDSA,
-			expectDefaultsCurve: configv1alpha1.ECDSACurveP256,
-		},
-		{
-			name: "feature gate enabled, pki RSA-2048 explicit",
-			signerKeyParams: &tls.SignerKeyParams{
-				Profile: configv1alpha1.PKIProfile{
-					Defaults: configv1alpha1.DefaultCertificateConfig{
-						Key: configv1alpha1.KeyConfig{
-							Algorithm: configv1alpha1.KeyAlgorithmECDSA,
-							ECDSA:     configv1alpha1.ECDSAKeyConfig{Curve: configv1alpha1.ECDSACurveP256},
-						},
-					},
-					SignerCertificates: configv1alpha1.CertificateConfig{
-						Key: configv1alpha1.KeyConfig{
-							Algorithm: configv1alpha1.KeyAlgorithmRSA,
-							RSA:       configv1alpha1.RSAKeyConfig{KeySize: 2048},
-						},
-					},
-				},
-				ConfigurablePKIEnabled: true,
-				UserProvidedProfile:    true,
-			},
-			expectEmpty:         false,
-			expectMode:          configv1alpha1.PKICertificateManagementModeCustom,
-			expectSignerAlgo:    configv1alpha1.KeyAlgorithmRSA,
-			expectSignerRSA:     2048,
-			expectDefaultsAlgo:  configv1alpha1.KeyAlgorithmECDSA,
-			expectDefaultsCurve: configv1alpha1.ECDSACurveP256,
 		},
 	}
 
@@ -172,26 +71,6 @@ func TestPKIConfigurationGenerate(t *testing.T) {
 			assert.Equal(t, "PKI", pkiCR.Kind)
 			assert.Equal(t, "cluster", pkiCR.Name)
 			assert.Equal(t, tc.expectMode, pkiCR.Spec.CertificateManagement.Mode)
-
-			if tc.expectMode != configv1alpha1.PKICertificateManagementModeCustom {
-				return
-			}
-
-			profile := pkiCR.Spec.CertificateManagement.Custom.PKIProfile
-
-			// Verify defaults. The user cannot configure the defaults section, so
-			// it is always the ECDSA library-go default when the CR is emitted.
-			assert.Equal(t, tc.expectDefaultsAlgo, profile.Defaults.Key.Algorithm)
-			assert.Equal(t, tc.expectDefaultsCurve, profile.Defaults.Key.ECDSA.Curve)
-
-			// Verify signerCertificates
-			assert.Equal(t, tc.expectSignerAlgo, profile.SignerCertificates.Key.Algorithm)
-			if tc.expectSignerAlgo == configv1alpha1.KeyAlgorithmRSA {
-				assert.Equal(t, tc.expectSignerRSA, profile.SignerCertificates.Key.RSA.KeySize)
-			}
-			if tc.expectSignerAlgo == configv1alpha1.KeyAlgorithmECDSA {
-				assert.Equal(t, tc.expectSignerCurve, profile.SignerCertificates.Key.ECDSA.Curve)
-			}
 		})
 	}
 }

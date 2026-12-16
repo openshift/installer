@@ -141,8 +141,7 @@ the cluster.
 
     pki <object>
       PKI configures cryptographic parameters for installer-generated
-signer certificates. When specified, all signer certificates use the
-algorithm and parameters from signerCertificates.
+certificates.
 Feature gated by ConfigurablePKI.
 
     platform <object> -required-

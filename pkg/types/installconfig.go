@@ -233,8 +233,7 @@ type InstallConfig struct {
 	OSImageStream OSImageStream `json:"osImageStream,omitempty"`
 
 	// PKI configures cryptographic parameters for installer-generated
-	// signer certificates. When specified, all signer certificates use the
-	// algorithm and parameters from signerCertificates.
+	// certificates.
 	// Feature gated by ConfigurablePKI.
 	// +openshift:enable:FeatureGate=ConfigurablePKI
 	// +optional
@@ -251,74 +250,19 @@ type InstallConfig struct {
 }
 
 // PKIConfig configures cryptographic parameters for installer-generated
-// signer certificates. When pki is present in the install config,
-// signerCertificates must be fully specified with algorithm and key parameters.
+// certificates.
 type PKIConfig struct {
-	// signerCertificates specifies key parameters for all installer-generated
-	// certificate authority (CA) certificates.
-	// When set, all signer certificates use the specified algorithm and parameters.
+	// --- TOMBSTONE ---
+	// signerCertificates specified key parameters for installer-generated CA
+	// certificates. It was only available in TechPreview and has been removed.
+	// The field name is reserved to prevent reuse.
+	//
 	// +required
-	SignerCertificates CertificateConfig `json:"signerCertificates"`
+	// SignerCertificates CertificateConfig `json:"signerCertificates"`
 }
 
-// The types below (CertificateConfig, KeyConfig, RSAKeyConfig, ECDSAKeyConfig,
-// KeyAlgorithm, ECDSACurve) mirror configv1alpha1 types from openshift/api.
-// We maintain local copies so that new fields added in openshift/api do not
-// silently appear in the install-config YAML API without explicit opt-in and
-// validation by the installer. Conversion to the openshift/api type happens at
-// the manifest boundary (see pkg/types/pki/conversion.go).
-
-// CertificateConfig specifies configuration parameters for certificates.
-// +kubebuilder:validation:MinProperties=1
-type CertificateConfig struct {
-	// key specifies the cryptographic parameters for the certificate's key pair.
-	// +optional
-	Key KeyConfig `json:"key,omitzero"`
-}
-
-// KeyConfig specifies cryptographic parameters for key generation.
-//
-// +union
-// +kubebuilder:validation:XValidation:rule="has(self.algorithm) && self.algorithm == 'RSA' ?  has(self.rsa) : !has(self.rsa)",message="rsa is required when algorithm is RSA, and forbidden otherwise"
-// +kubebuilder:validation:XValidation:rule="has(self.algorithm) && self.algorithm == 'ECDSA' ?  has(self.ecdsa) : !has(self.ecdsa)",message="ecdsa is required when algorithm is ECDSA, and forbidden otherwise"
-type KeyConfig struct {
-	// algorithm specifies the key generation algorithm.
-	// Valid values are "RSA" and "ECDSA".
-	// +required
-	// +unionDiscriminator
-	Algorithm KeyAlgorithm `json:"algorithm,omitempty"`
-
-	// rsa specifies RSA key parameters.
-	// Required when algorithm is RSA, and forbidden otherwise.
-	// +optional
-	// +unionMember
-	RSA *RSAKeyConfig `json:"rsa,omitzero"`
-
-	// ecdsa specifies ECDSA key parameters.
-	// Required when algorithm is ECDSA, and forbidden otherwise.
-	// +optional
-	// +unionMember
-	ECDSA *ECDSAKeyConfig `json:"ecdsa,omitzero"`
-}
-
-// RSAKeyConfig specifies parameters for RSA key generation.
-type RSAKeyConfig struct {
-	// keySize specifies the size of RSA keys in bits.
-	// Valid values are multiples of 1024 from 2048 to 8192.
-	// +required
-	// +kubebuilder:validation:Minimum=2048
-	// +kubebuilder:validation:Maximum=8192
-	// +kubebuilder:validation:MultipleOf=1024
-	KeySize int32 `json:"keySize,omitempty"`
-}
-
-// ECDSAKeyConfig specifies parameters for ECDSA key generation.
-type ECDSAKeyConfig struct {
-	// curve specifies the NIST elliptic curve for ECDSA keys.
-	// Valid values are "P256", "P384", and "P521".
-	// +required
-	Curve ECDSACurve `json:"curve,omitempty"`
-}
+// The types below (KeyAlgorithm, ECDSACurve) mirror configv1alpha1 types from
+// openshift/api and are used by the installer's certificate generation.
 
 // KeyAlgorithm specifies the cryptographic algorithm used for key generation.
 // +kubebuilder:validation:Enum=RSA;ECDSA

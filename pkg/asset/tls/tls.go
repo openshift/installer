@@ -41,37 +41,6 @@ type PrivateKeyParams struct {
 	ECDSACurve types.ECDSACurve
 }
 
-// PKIConfigToKeyParams converts PKI config to key generation parameters.
-// If pkiConfig is nil, returns default RSA 2048 parameters.
-func PKIConfigToKeyParams(pkiConfig *types.PKIConfig) PrivateKeyParams {
-	if pkiConfig == nil {
-		return PrivateKeyParams{
-			Algorithm:  DefaultKeyAlgorithm,
-			RSAKeySize: DefaultRSAKeySize,
-		}
-	}
-
-	keyConfig := pkiConfig.SignerCertificates.Key
-	params := PrivateKeyParams{
-		Algorithm: keyConfig.Algorithm,
-	}
-
-	switch keyConfig.Algorithm {
-	case types.KeyAlgorithmRSA:
-		params.RSAKeySize = DefaultRSAKeySize
-		if keyConfig.RSA != nil {
-			params.RSAKeySize = keyConfig.RSA.KeySize
-		}
-	case types.KeyAlgorithmECDSA:
-		params.ECDSACurve = DefaultECDSACurve
-		if keyConfig.ECDSA != nil {
-			params.ECDSACurve = keyConfig.ECDSA.Curve
-		}
-	}
-
-	return params
-}
-
 // GeneratePrivateKeyWithParams generates a private key with the specified parameters.
 func GeneratePrivateKeyWithParams(params PrivateKeyParams) (crypto.PrivateKey, error) {
 	switch params.Algorithm {
