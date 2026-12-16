@@ -926,12 +926,26 @@ func (c *Client) EnsureVPCRoutingTableDelegateRoute(ctx context.Context, vpcID, 
 func (c *Client) GetVPCSubnets(ctx context.Context, vpcID string) ([]vpcv1.Subnet, error) {
 	listSubnetsOptions := c.vpcAPI.NewListSubnetsOptions()
 	listSubnetsOptions.VPCID = &vpcID
-	subnets, _, err := c.vpcAPI.ListSubnetsWithContext(ctx, listSubnetsOptions)
-	if err != nil {
-		return nil, err
+
+	var allSubnets []vpcv1.Subnet
+	for {
+		page, _, err := c.vpcAPI.ListSubnetsWithContext(ctx, listSubnetsOptions)
+		if err != nil {
+			return nil, err
+		}
+		allSubnets = append(allSubnets, page.Subnets...)
+
+		next, err := page.GetNextStart()
+		if err != nil {
+			return nil, err
+		}
+		if next == nil {
+			break
+		}
+		listSubnetsOptions.SetStart(*next)
 	}
 
-	return subnets.Subnets, nil
+	return allSubnets, nil
 }
 
 // GetSubnetByName gets a VPC Subnet by its name and region.
@@ -1901,14 +1915,25 @@ func (c *Client) RemoveIPFromLoadBalancerPools(ctx context.Context, lbID string,
 				continue
 			}
 			deleteOptions := c.vpcAPI.NewDeleteLoadBalancerPoolMemberOptions(lbID, poolID, ptr.Deref(member.ID, ""))
-			// The load balancer rejects changes while it is updating, so retry.
-			err := wait.PollUntilContextCancel(ctx, time.Second*10, true, func(ctx context.Context) (bool, error) {
-				if _, err := c.vpcAPI.DeleteLoadBalancerPoolMemberWithContext(ctx, deleteOptions); err != nil {
+			// The load balancer rejects changes while it is updating, so retry transient
+			// errors for a bounded time. Any other error is permanent and returned.
+			retryCtx, cancel := context.WithTimeout(ctx, 10*time.Minute)
+			err := wait.PollUntilContextCancel(retryCtx, time.Second*10, true, func(ctx context.Context) (bool, error) {
+				resp, err := c.vpcAPI.DeleteLoadBalancerPoolMemberWithContext(ctx, deleteOptions)
+				if err == nil {
+					return true, nil
+				}
+				if resp != nil && resp.StatusCode == http.StatusNotFound {
+					// Already removed, e.g. by an earlier retried attempt.
+					return true, nil
+				}
+				if resp != nil && isTransientDeleteStatus(resp.StatusCode) {
 					logrus.Debugf("RemoveIPFromLoadBalancerPools: could not remove %s from pool %s yet, err = %v", ip, poolName, err)
 					return false, nil
 				}
-				return true, nil
+				return false, err
 			})
+			cancel()
 			if err != nil {
 				return fmt.Errorf("failed to remove %s from load balancer pool %s: %w", ip, poolName, err)
 			}
@@ -1916,6 +1941,11 @@ func (c *Client) RemoveIPFromLoadBalancerPools(ctx context.Context, lbID string,
 		}
 	}
 	return nil
+}
+
+// isTransientDeleteStatus reports whether an HTTP status from a delete call is worth retrying.
+func isTransientDeleteStatus(status int) bool {
+	return status == http.StatusConflict || status == http.StatusTooManyRequests || status >= http.StatusInternalServerError
 }
 
 // CreateVirtualPrivateEndpointGateway creates a VPE gateway with given target resource type and CRN.

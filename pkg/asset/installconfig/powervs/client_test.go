@@ -364,3 +364,43 @@ func TestRemoveIPFromLoadBalancerPools(t *testing.T) {
 		})
 	}
 }
+
+func TestRemoveIPFromLoadBalancerPoolsPermanentError(t *testing.T) {
+	calls := 0
+	c := newTestVPCClient(t, func(string) map[string]http.HandlerFunc {
+		return map[string]http.HandlerFunc{
+			"/v1/load_balancers/lb-1/pools": func(w http.ResponseWriter, _ *http.Request) {
+				writeJSON(t, w, `{"pools":[{"id":"pool-1","name":"lb-pool-6443"}]}`)
+			},
+			"/v1/load_balancers/lb-1/pools/pool-1/members": func(w http.ResponseWriter, _ *http.Request) {
+				writeJSON(t, w, `{"members":[{"id":"m-1","target":{"address":"192.168.0.5"}}]}`)
+			},
+			"/v1/load_balancers/lb-1/pools/pool-1/members/m-1": func(w http.ResponseWriter, _ *http.Request) {
+				calls++
+				w.WriteHeader(http.StatusForbidden)
+			},
+		}
+	})
+	err := c.RemoveIPFromLoadBalancerPools(context.Background(), "lb-1", "192.168.0.5")
+	assert.Error(t, err)
+	assert.Equal(t, 1, calls, "a permanent error must not be retried")
+}
+
+func TestGetVPCSubnetsFollowsPages(t *testing.T) {
+	c := newTestVPCClient(t, func(baseURL string) map[string]http.HandlerFunc {
+		return map[string]http.HandlerFunc{
+			"/v1/subnets": func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Query().Get("start") == "page2" {
+					writeJSON(t, w, `{"limit":1,"total_count":2,"subnets":[{"id":"subnet-2","ipv4_cidr_block":"10.0.1.0/24"}]}`)
+					return
+				}
+				writeJSON(t, w, fmt.Sprintf(`{"limit":1,"total_count":2,
+				"next":{"href":"%s/v1/subnets?start=page2"},
+				"subnets":[{"id":"subnet-1","ipv4_cidr_block":"10.0.0.0/24"}]}`, baseURL))
+			},
+		}
+	})
+	subnets, err := c.GetVPCSubnets(context.Background(), "vpc-a")
+	assert.NoError(t, err)
+	assert.Len(t, subnets, 2)
+}

@@ -318,7 +318,8 @@ func delegateRouteName(infraID, cidr string) string {
 }
 
 // ensureVPCSubnetDelegateRoutes adds a delegate route for every VPC subnet CIDR to the
-// cluster routing table, in the zone of the default route.
+// cluster routing table, in the zone of the default route. Each route covers exactly its
+// subnet so that no destination outside the subnets is delegated.
 func ensureVPCSubnetDelegateRoutes(ctx context.Context, in clusterapi.InfraReadyInput, cluster *capibm.IBMPowerVSCluster, vpcRegion string) error {
 	rtName := fmt.Sprintf("%s-rt", in.InfraID)
 	var rtID string
@@ -652,8 +653,8 @@ func (p Provider) PostProvision(ctx context.Context, in clusterapi.PostProvision
 	return nil
 }
 
-// DestroyBootstrap removes the bootstrap IP from every pool of every load balancer, it would
-// otherwise stay behind as a permanently unhealthy member.
+// DestroyBootstrap removes the bootstrap IP from every pool of every load balancer.
+// It would otherwise stay behind as a permanently unhealthy member.
 func (p Provider) DestroyBootstrap(ctx context.Context, in clusterapi.BootstrapDestroyInput) error {
 	meta := in.Metadata.ClusterPlatformMetadata.PowerVS
 	if meta == nil {
