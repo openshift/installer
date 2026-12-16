@@ -77,7 +77,7 @@ func TestFeatureGates(t *testing.T) {
 				c.VSphere.CredentialType = vsphere.CredentialTypeComponentScoped
 				return c
 			}(),
-			expected: `^platform.vsphere.credentialType: Forbidden: this field is protected by the VSpherePerComponentScopedCreds feature gate which must be enabled through either the DevPreviewNoUpgrade or CustomNoUpgrade feature set$`,
+			expected: `^platform.vsphere.credentialType: Forbidden: this field is protected by the VSpherePerComponentScopedCredsInstall feature gate which must be enabled through either the DevPreviewNoUpgrade or CustomNoUpgrade feature set$`,
 		},
 		{
 			name: "vSphere component-scoped credentials are allowed with DevPreviewNoUpgrade",
@@ -98,7 +98,7 @@ func TestFeatureGates(t *testing.T) {
 				c.VSphere = validVSpherePlatform()
 				c.VSphere.CredentialType = vsphere.CredentialTypeComponentScoped
 				c.FeatureSet = v1.CustomNoUpgrade
-				c.FeatureGates = []string{"VSpherePerComponentScopedCreds=true"}
+				c.FeatureGates = []string{"VSpherePerComponentScopedCredsInstall=true"}
 				return c
 			}(),
 		},
@@ -110,10 +110,10 @@ func TestFeatureGates(t *testing.T) {
 				c.VSphere = validVSpherePlatform()
 				c.VSphere.CredentialType = vsphere.CredentialTypeComponentScoped
 				c.FeatureSet = v1.CustomNoUpgrade
-				c.FeatureGates = []string{"VSpherePerComponentScopedCreds=false"}
+				c.FeatureGates = []string{"VSpherePerComponentScopedCredsInstall=false"}
 				return c
 			}(),
-			expected: `^platform.vsphere.credentialType: Forbidden: this field is protected by the VSpherePerComponentScopedCreds feature gate which must be enabled through either the DevPreviewNoUpgrade or CustomNoUpgrade feature set$`,
+			expected: `^platform.vsphere.credentialType: Forbidden: this field is protected by the VSpherePerComponentScopedCredsInstall feature gate which must be enabled through either the DevPreviewNoUpgrade or CustomNoUpgrade feature set$`,
 		},
 		{
 			name: "vSphere hosts is allowed with custom Feature Gates",
