@@ -1045,23 +1045,125 @@ func TestCheckAzureStackClusterOSImageSet(t *testing.T) {
 	}
 }
 
-func TestValidateAzureStackClusterOSImage(t *testing.T) {
+func TestValidateARM64InstanceTypes(t *testing.T) {
+	arm64Pool := func(instanceType string) types.MachinePool {
+		pool := types.MachinePool{Architecture: types.ArchitectureARM64}
+		if instanceType != "" {
+			pool.Platform.Azure = &azure.MachinePool{InstanceType: instanceType}
+		}
+		return pool
+	}
+
 	cases := []struct {
+		name                string
+		cloudName           azure.CloudEnvironment
+		defaultInstanceType string
+		controlPlane        types.MachinePool
+		compute             types.MachinePool
+		expected            string
+	}{{
+		name:         "public cloud arm64 without instance type",
+		cloudName:    azure.PublicCloud,
+		controlPlane: arm64Pool(""),
+		compute:      arm64Pool(""),
+	}, {
+		name:         "AzureUSSecCloud amd64 without instance type",
+		cloudName:    azure.USSecCloud,
+		controlPlane: types.MachinePool{Architecture: types.ArchitectureAMD64},
+		compute:      types.MachinePool{Architecture: types.ArchitectureAMD64},
+	}, {
+		name:         "AzureUSSecCloud arm64 with instance types",
+		cloudName:    azure.USSecCloud,
+		controlPlane: arm64Pool("Standard_D8ps_v5"),
+		compute:      arm64Pool("Standard_D4ps_v5"),
+	}, {
+		name:                "AzureUSNatCloud arm64 with default instance type",
+		cloudName:           azure.USNatCloud,
+		defaultInstanceType: "Standard_D8ps_v5",
+		controlPlane:        arm64Pool(""),
+		compute:             arm64Pool(""),
+	}, {
+		name:         "AzureUSSecCloud arm64 without instance types",
+		cloudName:    azure.USSecCloud,
+		controlPlane: arm64Pool(""),
+		compute:      arm64Pool(""),
+		expected:     `^\[controlPlane.platform.azure.type: Required value: an instance type must be set for arm64 machines on AzureUSSecCloud, compute\[0\].platform.azure.type: Required value: an instance type must be set for arm64 machines on AzureUSSecCloud\]$`,
+	}, {
+		name:         "AzureUSNatCloud arm64 compute without instance type",
+		cloudName:    azure.USNatCloud,
+		controlPlane: arm64Pool("Standard_D8ps_v5"),
+		compute:      arm64Pool(""),
+		expected:     `^compute\[0\].platform.azure.type: Required value: an instance type must be set for arm64 machines on AzureUSNatCloud$`,
+	}}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ic := &types.InstallConfig{
+				ControlPlane: &tc.controlPlane,
+				Compute:      []types.MachinePool{tc.compute},
+				Platform: types.Platform{
+					Azure: &azure.Platform{CloudName: tc.cloudName},
+				},
+			}
+			if tc.defaultInstanceType != "" {
+				ic.Azure.DefaultMachinePlatform = &azure.MachinePool{InstanceType: tc.defaultInstanceType}
+			}
+			err := validateARM64InstanceTypes(ic).ToAggregate()
+			if tc.expected == "" {
+				assert.NoError(t, err)
+			} else {
+				assert.Regexp(t, tc.expected, err)
+			}
+		})
+	}
+}
+
+func TestValidateClusterOSImageURL(t *testing.T) {
+	cases := []struct {
+		name                  string
+		cloudName             azure.CloudEnvironment
 		StorageEndpointSuffix string
 		ClusterOSImage        string
 		err                   string
 	}{{
+		name:                  "Azure Stack image in environment",
+		cloudName:             azure.StackCloud,
 		StorageEndpointSuffix: "storage.test-endpoint.com",
 		ClusterOSImage:        "https://storage.test-endpoint.com/rhcos-image",
 		err:                   "",
 	}, {
+		name:                  "Azure Stack image outside environment",
+		cloudName:             azure.StackCloud,
 		StorageEndpointSuffix: "storage.test-endpoint.com",
 		ClusterOSImage:        "https://storage.not-in-the-cluster.com/rhcos-image",
-		err:                   `^platform.azure.clusterOSImage: Invalid value: "https://storage.not-in-the-cluster.com/rhcos-image": clusterOSImage must be in the Azure Stack environment$`,
+		err:                   `^platform.azure.clusterOSImage: Invalid value: "https://storage.not-in-the-cluster.com/rhcos-image": clusterOSImage must be in the AzureStackCloud environment$`,
+	}, {
+		name:                  "AzureUSSecCloud image in environment",
+		cloudName:             azure.USSecCloud,
+		StorageEndpointSuffix: "core.example.scloud",
+		ClusterOSImage:        "https://account.blob.core.example.scloud/vhd/rhcos.vhd",
+		err:                   "",
+	}, {
+		name:                  "AzureUSSecCloud image outside environment",
+		cloudName:             azure.USSecCloud,
+		StorageEndpointSuffix: "core.example.scloud",
+		ClusterOSImage:        "https://account.blob.core.windows.net/vhd/rhcos.vhd",
+		err:                   `^platform.azure.clusterOSImage: Invalid value: "https://account.blob.core.windows.net/vhd/rhcos.vhd": clusterOSImage must be in the AzureUSSecCloud environment$`,
+	}, {
+		name:                  "AzureUSNatCloud resource ID instead of URL",
+		cloudName:             azure.USNatCloud,
+		StorageEndpointSuffix: "core.example.eaglex.ic.gov",
+		ClusterOSImage:        "/subscriptions/sub/resourceGroups/rg/providers/Microsoft.Compute/images/rhcos",
+		err:                   `^platform.azure.clusterOSImage: Invalid value: "/subscriptions/sub/resourceGroups/rg/providers/Microsoft.Compute/images/rhcos": clusterOSImage must be in the AzureUSNatCloud environment$`,
+	}, {
+		name:                  "unparsable URL",
+		cloudName:             azure.USNatCloud,
+		StorageEndpointSuffix: "core.example.eaglex.ic.gov",
+		ClusterOSImage:        "https://[::1",
+		err:                   `^platform.azure.clusterOSImage: Invalid value: "https://\[::1": clusterOSImage URL is invalid: .*$`,
 	}}
 	for _, test := range cases {
-		t.Run("", func(t *testing.T) {
-			err := validateAzureStackClusterOSImage(test.StorageEndpointSuffix, test.ClusterOSImage, field.NewPath("platform").Child("azure"))
+		t.Run(test.name, func(t *testing.T) {
+			err := validateClusterOSImageURL(test.cloudName, test.StorageEndpointSuffix, test.ClusterOSImage, field.NewPath("platform").Child("azure"))
 			if test.err != "" {
 				assert.Regexp(t, test.err, err.ToAggregate())
 			} else {
