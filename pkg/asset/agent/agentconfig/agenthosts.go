@@ -91,7 +91,9 @@ func (a *AgentHosts) Generate(_ context.Context, dependencies asset.Parents) err
 		}
 
 	case workflow.AgentWorkflowTypeAddNodes:
-		a.Hosts = append(a.Hosts, addNodesConfig.Config.Hosts...)
+		for _, host := range addNodesConfig.Config.Hosts {
+			a.Hosts = append(a.Hosts, host.ToAgentHost())
+		}
 
 	default:
 		return fmt.Errorf("AgentWorkflowType value not supported: %s", agentWorkflow.Workflow)
