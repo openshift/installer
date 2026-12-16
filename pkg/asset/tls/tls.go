@@ -22,6 +22,7 @@ import (
 	features "github.com/openshift/api/features"
 	"github.com/openshift/installer/pkg/asset/installconfig"
 	"github.com/openshift/installer/pkg/types"
+	libcrypto "github.com/openshift/library-go/pkg/crypto"
 	libpki "github.com/openshift/library-go/pkg/pki"
 )
 
@@ -39,37 +40,6 @@ type PrivateKeyParams struct {
 	Algorithm  types.KeyAlgorithm
 	RSAKeySize int32
 	ECDSACurve types.ECDSACurve
-}
-
-// PKIConfigToKeyParams converts PKI config to key generation parameters.
-// If pkiConfig is nil, returns default RSA 2048 parameters.
-func PKIConfigToKeyParams(pkiConfig *types.PKIConfig) PrivateKeyParams {
-	if pkiConfig == nil || pkiConfig.SignerCertificates == nil {
-		return PrivateKeyParams{
-			Algorithm:  DefaultKeyAlgorithm,
-			RSAKeySize: DefaultRSAKeySize,
-		}
-	}
-
-	keyConfig := pkiConfig.SignerCertificates.Key
-	params := PrivateKeyParams{
-		Algorithm: keyConfig.Algorithm,
-	}
-
-	switch keyConfig.Algorithm {
-	case types.KeyAlgorithmRSA:
-		params.RSAKeySize = DefaultRSAKeySize
-		if keyConfig.RSA != nil {
-			params.RSAKeySize = keyConfig.RSA.KeySize
-		}
-	case types.KeyAlgorithmECDSA:
-		params.ECDSACurve = DefaultECDSACurve
-		if keyConfig.ECDSA != nil {
-			params.ECDSACurve = keyConfig.ECDSA.Curve
-		}
-	}
-
-	return params
 }
 
 // GeneratePrivateKeyWithParams generates a private key with the specified parameters.
@@ -113,18 +83,6 @@ func GenerateECDSAPrivateKey(curve types.ECDSACurve) (*ecdsa.PrivateKey, error) 
 		return nil, fmt.Errorf("error generating ECDSA private key: %w", err)
 	}
 	return ecdsaKey, nil
-}
-
-// keyUsageForAlgorithm returns appropriate x509.KeyUsage flags for the given algorithm.
-// ECDSA keys can only perform digital signatures — they cannot perform key encipherment.
-// RSA keys support both digital signatures and key encipherment.
-func keyUsageForAlgorithm(algorithm types.KeyAlgorithm) x509.KeyUsage {
-	switch algorithm {
-	case types.KeyAlgorithmECDSA:
-		return x509.KeyUsageDigitalSignature
-	default: // RSA
-		return x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature
-	}
 }
 
 // CertCfg contains all needed fields to configure a new certificate
@@ -291,7 +249,7 @@ func GenerateSelfSignedCertificate(cfg *CertCfg, params PrivateKeyParams) (crypt
 		return nil, nil, errors.Wrap(err, "failed to generate private key")
 	}
 
-	crt, err := selfSignedCertificateForKey(cfg, key.(crypto.Signer), params.Algorithm)
+	crt, err := selfSignedCertificateForKey(cfg, key)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -300,17 +258,20 @@ func GenerateSelfSignedCertificate(cfg *CertCfg, params PrivateKeyParams) (crypt
 
 // selfSignedCertificateForKey creates a self-signed certificate for an existing
 // key, setting KeyUsage based on the key algorithm.
-func selfSignedCertificateForKey(cfg *CertCfg, key crypto.Signer, algorithm types.KeyAlgorithm) (*x509.Certificate, error) {
-	// Set KeyUsage based on algorithm — ECDSA keys cannot perform key encipherment
-	adjustedCfg := *cfg
-	baseUsage := keyUsageForAlgorithm(algorithm)
-	if cfg.IsCA {
-		adjustedCfg.KeyUsages = baseUsage | x509.KeyUsageCertSign
-	} else {
-		adjustedCfg.KeyUsages = baseUsage
+func selfSignedCertificateForKey(cfg *CertCfg, key crypto.PrivateKey) (*x509.Certificate, error) {
+	signer, ok := key.(crypto.Signer)
+	if !ok {
+		return nil, fmt.Errorf("unsupported private key type: %T", key)
 	}
 
-	crt, err := SelfSignedCertificate(&adjustedCfg, key)
+	// Set KeyUsage based on algorithm — ECDSA keys cannot perform key encipherment
+	adjustedCfg := *cfg
+	adjustedCfg.KeyUsages = libcrypto.KeyUsageForPublicKey(signer.Public())
+	if cfg.IsCA {
+		adjustedCfg.KeyUsages |= x509.KeyUsageCertSign
+	}
+
+	crt, err := SelfSignedCertificate(&adjustedCfg, signer)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create self-signed certificate")
 	}
