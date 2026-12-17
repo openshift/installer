@@ -18,7 +18,6 @@ import (
 	"time"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
-	"github.com/pkg/errors"
 	"github.com/sirupsen/logrus"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
@@ -220,7 +219,9 @@ func (c *system) Run(ctx context.Context) error { //nolint:gocyclo
 		azProvider := Azure
 		azFeatureGates := "MachinePool=false"
 		var envFP string
-		if cloudName == azure.StackCloud {
+
+		switch cloudName {
+		case azure.StackCloud:
 			// Set provider so that the Azure Stack (forked) controller and CRDs are used.
 			azProvider = AzureStack
 
@@ -228,16 +229,17 @@ func (c *system) Run(ctx context.Context) error { //nolint:gocyclo
 			// forked provider watches ASO containerservice types at API versions the
 			// ASO release installed from the azureaso manifest no longer serves.
 			azFeatureGates += ",ASOAPI=false"
-
+			fallthrough
+		case azure.USSecCloud, azure.USNatCloud:
 			// Lay down the environment file so that cloud-provider-azure running in
 			// CAPZ & ASO controllers can load the environment.
 			b, err := json.Marshal(session.Environment)
 			if err != nil {
-				return errors.Wrap(err, "could not serialize Azure Stack endpoints")
+				return fmt.Errorf("could not serialize %s endpoints: %w", cloudName, err)
 			}
-			envFP = filepath.Join(c.componentDir, "azurestackcloud.json")
+			envFP = filepath.Join(c.componentDir, fmt.Sprintf("%s.json", strings.ToLower(string(cloudName))))
 			if err = os.WriteFile(envFP, b, 0600); err != nil {
-				return fmt.Errorf("failed to write Azure Stack environment file: %w", err)
+				return fmt.Errorf("failed to write %s environment file: %w", cloudName, err)
 			}
 		}
 
@@ -298,6 +300,7 @@ func (c *system) Run(ctx context.Context) error { //nolint:gocyclo
 					"AZURE_SUBSCRIPTION_ID":             session.Credentials.SubscriptionID,
 					"AZURE_RESOURCE_MANAGER_ENDPOINT":   session.Environment.ResourceManagerEndpoint,
 					"AZURE_RESOURCE_MANAGER_AUDIENCE":   session.Environment.TokenAudience,
+					"AZURE_AUTHORITY_HOST":              session.Environment.ActiveDirectoryEndpoint,
 					"AZURE_ENVIRONMENT_FILEPATH":        envFP,
 				},
 			),
