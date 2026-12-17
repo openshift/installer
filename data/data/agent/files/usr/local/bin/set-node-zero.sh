@@ -56,6 +56,8 @@ if [ "${IS_NODE_ZERO}" = "true" ]; then
        cp /tmp/tls/* $AGENT_TLS_DIR
     fi
 
+    /usr/local/bin/generate-service-tls.sh
+
     NODE0_PATH=/etc/assisted/node0
     mkdir -p "$(dirname "${NODE0_PATH}")"
 
