@@ -10,7 +10,7 @@ cluster_id=""
 while [[ "${cluster_id}" = "" ]]
 do
     # Get cluster id
-    cluster_id=$(curl -s -S "${BASE_URL}/clusters" | jq -r .[].id)
+    cluster_id=$(curl -s -S --cacert /etc/assisted-service/service-ca-cert.crt "${BASE_URL}/clusters" | jq -r .[].id)
     if [[ "${cluster_id}" = "" ]]; then
         sleep 2
     fi
@@ -28,7 +28,7 @@ status_issue="90_start-install"
 num_known_hosts() {
     local known_hosts=0
     local insufficient_hosts=0
-    host_status=$(curl -s -S "${BASE_URL}/infra-envs/${INFRA_ENV_ID}/hosts" | jq -r .[].status)
+    host_status=$(curl -s -S --cacert /etc/assisted-service/service-ca-cert.crt "${BASE_URL}/infra-envs/${INFRA_ENV_ID}/hosts" | jq -r .[].status)
     if [[ -n ${host_status} ]]; then
         for status in ${host_status}; do
             if [[ "${status}" == "known" ]]; then
@@ -58,14 +58,14 @@ clear_issue "${status_issue}"
 while [[ "${cluster_status}" != "installed" ]]
 do
     sleep 5
-    cluster_status=$(curl -s -S "${BASE_URL}/clusters" | jq -r .[].status)
+    cluster_status=$(curl -s -S --cacert /etc/assisted-service/service-ca-cert.crt "${BASE_URL}/clusters" | jq -r .[].status)
     echo "Cluster status: ${cluster_status}" 1>&2
     # Start the cluster install, if it transitions back to Ready due to a failure,
     # then it will be restarted
     case "${cluster_status}" in
         "ready")
             echo "Starting cluster installation..." 1>&2
-            curl -s -S -X POST "${BASE_URL}/clusters/${cluster_id}/actions/install" \
+            curl -s -S --cacert /etc/assisted-service/service-ca-cert.crt -X POST "${BASE_URL}/clusters/${cluster_id}/actions/install" \
                 -H 'accept: application/json' \
                 -d ''
             echo "Cluster installation started" 1>&2
