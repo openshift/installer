@@ -8,6 +8,7 @@ curl_assisted_service() {
 
     headers=(
         -s -S
+        --cacert /etc/assisted-service/service-ca-cert.crt
         -H "Authorization: ${USER_AUTH_TOKEN}"
         -H "accept: application/json"
     )
