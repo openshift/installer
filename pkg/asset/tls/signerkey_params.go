@@ -43,6 +43,12 @@ func (*SignerKeyParams) Files() []*asset.File {
 	return nil
 }
 
+// KeyParams returns the resolved key generation parameters, applying
+// defaults via PKIConfigToKeyParams when PKIConfig is nil.
+func (s *SignerKeyParams) KeyParams() PrivateKeyParams {
+	return PKIConfigToKeyParams(s.PKIConfig)
+}
+
 // Load reads install-config.yaml through the standard LoadFromFile pipeline
 // (strict YAML, deprecated field conversion, defaults) and extracts the
 // effective PKI config. Returns (false, nil) when the file is missing,

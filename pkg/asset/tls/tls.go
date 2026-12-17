@@ -35,9 +35,9 @@ const (
 
 // PrivateKeyParams specifies parameters for private key generation.
 type PrivateKeyParams struct {
-	Algorithm  types.KeyAlgorithm
-	RSAKeySize int32
-	ECDSACurve types.ECDSACurve
+	Algorithm  types.KeyAlgorithm `json:"algorithm"`
+	RSAKeySize int32              `json:"rsaKeySize,omitempty"`
+	ECDSACurve types.ECDSACurve   `json:"ecdsaCurve,omitempty"`
 }
 
 // PKIConfigToKeyParams converts PKI config to key generation parameters.
