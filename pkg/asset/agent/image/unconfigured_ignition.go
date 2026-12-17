@@ -16,6 +16,7 @@ import (
 	"github.com/openshift/installer/pkg/asset/agent/mirror"
 	"github.com/openshift/installer/pkg/asset/ignition"
 	"github.com/openshift/installer/pkg/asset/ignition/bootstrap"
+	"github.com/openshift/installer/pkg/asset/tls"
 	"github.com/openshift/installer/pkg/types"
 )
 
@@ -51,6 +52,8 @@ func GetConfigImageFiles() []string {
 		"/opt/agent/tls/kube-apiserver-localhost-signer.crt",
 		"/opt/agent/tls/kube-apiserver-service-network-signer.key",
 		"/opt/agent/tls/kube-apiserver-service-network-signer.crt",
+		"/etc/assisted-service/agent-service-ca.key",
+		"/etc/assisted-service/service-ca-cert.crt",
 		rendezvousHostEnvPath, // This file must be last in the list
 	}
 }
@@ -77,6 +80,7 @@ func (a *UnconfiguredIgnition) Dependencies() []asset.Asset {
 		&manifests.NMStateConfig{},
 		&mirror.RegistriesConf{},
 		&mirror.CaBundle{},
+		&tls.AgentServiceCASignerCertKey{},
 	}
 }
 
@@ -86,7 +90,8 @@ func (a *UnconfiguredIgnition) Generate(dependencies asset.Parents) error {
 	clusterImageSetAsset := &manifests.ClusterImageSet{}
 	pullSecretAsset := &manifests.AgentPullSecret{}
 	nmStateConfigs := &manifests.NMStateConfig{}
-	dependencies.Get(infraEnvAsset, clusterImageSetAsset, pullSecretAsset, nmStateConfigs)
+	agentServiceCA := &tls.AgentServiceCASignerCertKey{}
+	dependencies.Get(infraEnvAsset, clusterImageSetAsset, pullSecretAsset, nmStateConfigs, agentServiceCA)
 
 	infraEnv := infraEnvAsset.Config
 	clusterImageSet := clusterImageSetAsset.Config
@@ -157,6 +162,9 @@ func (a *UnconfiguredIgnition) Generate(dependencies asset.Parents) error {
 	}
 
 	enabledServices := getDefaultEnabledServices()
+
+	addAgentServiceCAFiles(&config, agentServiceCA)
+
 	if len(nmStateConfigs.StaticNetworkConfig) > 0 {
 		err = addStaticNetworkConfig(&config, nmStateConfigs.StaticNetworkConfig)
 		if err != nil {
