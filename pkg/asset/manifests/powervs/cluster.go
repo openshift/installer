@@ -517,7 +517,8 @@ func planVPCEgress(infraID string, zone string, subnets []vpcv1.Subnet, pgws []v
 		plan.warnings = append(plan.warnings,
 			"An existing VPC routing table already has Transit Gateway ingress enabled and only one is allowed per VPC; "+
 				"not creating the cluster's routing table. Make sure that table routes 0.0.0.0/0 to the cluster's route-mode load balancer, "+
-				"or the cluster will have no outbound access")
+				"or the cluster will have no outbound access. It must also have a route with action delegate for each VPC subnet CIDR, "+
+				"or replies from the control plane to the API load balancer health checks can be sent to the route-mode load balancer instead")
 		break
 	}
 

@@ -49,3 +49,7 @@ func TestRouteModeLoadBalancerIP(t *testing.T) {
 		})
 	}
 }
+
+func TestDelegateRouteName(t *testing.T) {
+	assert.Equal(t, "infra-rt-delegate-10-242-0-0-26", delegateRouteName("infra", "10.242.0.0/26"))
+}

@@ -400,6 +400,20 @@ func (m *Metadata) SetVPCRoutingTableRouteNextHop(ctx context.Context, vpcID, re
 	return client.SetVPCRoutingTableRouteNextHop(ctx, vpcID, region, routingTableID, routeName, nextHop)
 }
 
+// EnsureVPCRoutingTableDelegateRoute makes sure the routing table has a delegate route for
+// destination in the zone. It returns true if the route was created.
+func (m *Metadata) EnsureVPCRoutingTableDelegateRoute(ctx context.Context, vpcID, region, routingTableID, routeName, destination, zone string) (bool, error) {
+	m.mutex.Lock()
+	defer m.mutex.Unlock()
+
+	client, err := m.client()
+	if err != nil {
+		return false, err
+	}
+
+	return client.EnsureVPCRoutingTableDelegateRoute(ctx, vpcID, region, routingTableID, routeName, destination, zone)
+}
+
 // GetDNSServerIP gets the IP of a custom resolver for DNS use.
 func (m *Metadata) GetDNSServerIP(ctx context.Context, vpcName string) (string, error) {
 	if m.dnsInstanceCRN == "" {
