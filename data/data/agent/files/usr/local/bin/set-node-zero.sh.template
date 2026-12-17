@@ -16,6 +16,8 @@ done
 if [ "${IS_NODE_ZERO}" = "true" ]; then
     echo "Node 0 IP {{.NodeZeroIP}} found on this host" 1>&2
 
+    /usr/local/bin/generate-service-tls.sh
+
     NODE0_PATH=/etc/assisted-service/node0
     mkdir -p "$(dirname "${NODE0_PATH}")"
 
