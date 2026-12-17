@@ -54,6 +54,16 @@ const registryCABundlePath = "/etc/pki/ca-trust/source/anchors/domain.crt"
 const clusterConfigPath = "/etc/assisted/clusterconfig"
 const chronyConfPath = "/etc/chrony.conf"
 
+// agentServiceCADir and agentServiceCACertFilename must match
+// assisted-service's common.HostCACertPath ("/etc/assisted-service/service-ca-cert.crt").
+// assisted-service embeds whatever it finds at SERVICE_CA_CERT_PATH into that
+// fixed location in every node's ignition, and assisted-installer-controller's
+// Job later hostPath-mounts that same fixed path from the node it lands on. If
+// our runtime copy of the CA lived anywhere else, the controller would find
+// nothing there once the live ISO environment is gone.
+const agentServiceCADir = "/etc/assisted-service"
+const agentServiceCACertFilename = "service-ca-cert.crt"
+
 // Ignition is an asset that generates the agent installer ignition file.
 type Ignition struct {
 	Config       *igntypes.Config
@@ -113,6 +123,8 @@ func (a *Ignition) Dependencies() []asset.Asset {
 		&tls.KubeAPIServerLocalhostSignerCertKey{},
 		&tls.KubeAPIServerServiceNetworkSignerCertKey{},
 		&tls.AdminKubeConfigSignerCertKey{},
+		&tls.SignerKeyParams{},
+		&tls.AgentServiceCASignerCertKey{},
 		&password.KubeadminPassword{},
 		&agentconfig.AgentConfig{},
 		&agentconfig.AgentHosts{},
@@ -354,7 +366,10 @@ func (a *Ignition) Generate(ctx context.Context, dependencies asset.Parents) err
 		return err
 	}
 
-	addTLSData(&config, dependencies)
+	err = addTLSData(&config, dependencies)
+	if err != nil {
+		return err
+	}
 
 	addMirrorData(&config, registriesConfig, registryCABundle)
 
@@ -454,7 +469,7 @@ func getTemplateData(name, pullSecret, releaseImageList, releaseImage, releaseIm
 	osImage *models.OsImage,
 	proxy *v1beta1.Proxy) *agentTemplateData {
 	return &agentTemplateData{
-		ServiceProtocol:           "http",
+		ServiceProtocol:           "https",
 		PullSecret:                pullSecret,
 		ControlPlaneAgents:        numMasters,
 		ArbiterAgents:             numArbiters,
@@ -483,7 +498,7 @@ func getRendezvousHostEnvTemplate(data *agentTemplateData, workflowType workflow
 	host := "{{ if $isIPv6 }}{{ printf \"[%s]\" .RendezvousIP }}{{ else }}{{ .RendezvousIP }}{{ end }}"
 	serviceBaseURL := fmt.Sprintf("%s://%s:8090/", data.ServiceProtocol, host)
 	imageServiceBaseURL := fmt.Sprintf("%s://%s:8888/", data.ServiceProtocol, host)
-	uiBaseURL := fmt.Sprintf("%s://%s:3001/", data.ServiceProtocol, host)
+	uiBaseURL := fmt.Sprintf("http://%s:3001/", host)
 
 	// USER_AUTH_TOKEN is required to authenticate API requests against agent-installer-local auth type
 	// and for the endpoints marked with userAuth security definition in assisted-service swagger.yaml.
@@ -577,14 +592,31 @@ func addStaticNetworkConfig(config *igntypes.Config, staticNetworkConfig []*mode
 	return nil
 }
 
-func addTLSData(config *igntypes.Config, dependencies asset.Parents) {
+// addAgentServiceCAFiles writes the agent-service CA cert and key into the
+// ignition. The cert is renamed to agentServiceCACertFilename so its full
+// path matches assisted-service's fixed destination for the CA on every
+// installed node; see the comment on agentServiceCADir.
+func addAgentServiceCAFiles(config *igntypes.Config, agentServiceCA *tls.AgentServiceCASignerCertKey) {
+	for _, d := range agentServiceCA.Files() {
+		name := filepath.Base(d.Filename)
+		if filepath.Ext(name) == ".crt" {
+			name = agentServiceCACertFilename
+		}
+		f := ignition.FileFromBytes(path.Join(agentServiceCADir, name), "root", 0600, d.Data)
+		config.Storage.Files = append(config.Storage.Files, f)
+	}
+}
+
+func addTLSData(config *igntypes.Config, dependencies asset.Parents) error {
 	certKeys := []asset.Asset{
 		&tls.KubeAPIServerLBSignerCertKey{},
 		&tls.KubeAPIServerLocalhostSignerCertKey{},
 		&tls.KubeAPIServerServiceNetworkSignerCertKey{},
 		&tls.AdminKubeConfigSignerCertKey{},
 	}
-	dependencies.Get(certKeys...)
+	agentServiceCA := &tls.AgentServiceCASignerCertKey{}
+	signerKeyParams := &tls.SignerKeyParams{}
+	dependencies.Get(append(certKeys, agentServiceCA, signerKeyParams)...)
 
 	for _, ck := range certKeys {
 		for _, d := range ck.(asset.WritableAsset).Files() {
@@ -592,11 +624,20 @@ func addTLSData(config *igntypes.Config, dependencies asset.Parents) {
 			config.Storage.Files = append(config.Storage.Files, f)
 		}
 	}
+	addAgentServiceCAFiles(config, agentServiceCA)
+
+	pkiJSON, err := json.Marshal(signerKeyParams.KeyConfig())
+	if err != nil {
+		return err
+	}
+	config.Storage.Files = append(config.Storage.Files,
+		ignition.FileFromBytes("/opt/agent/pki-config.json", "root", 0644, pkiJSON))
 
 	pwd := &password.KubeadminPassword{}
 	dependencies.Get(pwd)
 	config.Storage.Files = append(config.Storage.Files,
 		ignition.FileFromBytes("/opt/agent/tls/kubeadmin-password.hash", "root", 0600, pwd.PasswordHash))
+	return nil
 }
 
 func addMirrorData(config *igntypes.Config, registriesConfig *mirror.RegistriesConf, registryCABundle *mirror.CaBundle) {
