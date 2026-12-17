@@ -1,7 +1,7 @@
 [Unit]
 Description=Identify node zero to run OpenShift Assisted Installation Service on
 Wants=network-online.target
-After=network-online.target
+After=network-online.target start-local-registry.service
 
 [Service]
 Type=oneshot
