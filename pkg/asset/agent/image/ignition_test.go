@@ -89,8 +89,8 @@ func TestIgnition_getTemplateData(t *testing.T) {
 
 	templateData := getTemplateData(clusterName, pullSecret, nodeZeroIP, releaseImageList, releaseImage, releaseImageMirror, haveMirrorConfig, publicContainerRegistries, agentClusterInstall, infraEnvID, osImage, proxy)
 	assert.Equal(t, clusterName, templateData.ClusterName)
-	assert.Equal(t, "http", templateData.ServiceProtocol)
-	assert.Equal(t, "http://"+nodeZeroIP+":8090/", templateData.ServiceBaseURL)
+	assert.Equal(t, "https", templateData.ServiceProtocol)
+	assert.Equal(t, "https://"+nodeZeroIP+":8090/", templateData.ServiceBaseURL)
 	assert.Equal(t, pullSecret, templateData.PullSecret)
 	assert.Equal(t, nodeZeroIP, templateData.NodeZeroIP)
 	assert.Equal(t, nodeZeroIP+":8090", templateData.AssistedServiceHost)
@@ -360,6 +360,7 @@ func defaultGeneratedFiles() []string {
 		"/etc/assisted/network/host0/mac_interface.ini",
 		"/usr/local/bin/pre-network-manager-config.sh",
 		"/opt/agent/tls/kubeadmin-password.hash",
+		"/usr/local/bin/generate-service-tls.sh",
 	}
 }
 
@@ -619,6 +620,7 @@ func buildIgnitionAssetDefaultDependencies() []asset.Asset {
 		&tls.KubeAPIServerServiceNetworkSignerCertKey{},
 		&tls.AdminKubeConfigSignerCertKey{},
 		&tls.AdminKubeConfigClientCertKey{},
+		&tls.AgentServiceCASignerCertKey{},
 	}
 }
 
