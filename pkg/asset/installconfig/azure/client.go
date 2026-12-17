@@ -48,6 +48,7 @@ type API interface {
 	GetLocationInfo(ctx context.Context, region string, instanceType string) (*azenc.ResourceSkuLocationInfo, error)
 	CheckIfExistsStorageAccount(ctx context.Context, resourceGroup, storageAccountName, region string) error
 	GetRegionAvailabilityZones(ctx context.Context, region string) ([]string, error)
+	GetComputeAvailabilityZones(ctx context.Context, region string) ([]string, error)
 	CheckSubnetNatgateway(ctx context.Context, resourceGroup, virtualNetwork, subnet string) (bool, error)
 	GetUserAssignedIdentity(ctx context.Context, subscriptionID, resourceGroup, name string) error
 }
@@ -547,6 +548,53 @@ func (c *Client) GetRegionAvailabilityZones(ctx context.Context, region string) 
 	}
 
 	return nil, fmt.Errorf("natGateways resource type not found in Microsoft.Network provider")
+}
+
+// GetComputeAvailabilityZones checks if a given region has availability zones
+// by querying Microsoft.Compute virtualMachines zone mappings.
+func (c *Client) GetComputeAvailabilityZones(ctx context.Context, region string) ([]string, error) {
+	clientOptions := arm.ClientOptions{
+		ClientOptions: policy.ClientOptions{
+			APIVersion: APIVersion,
+			Cloud:      c.ssn.CloudConfig,
+		},
+	}
+	providersClient, err := armresources.NewProvidersClient(c.ssn.Credentials.SubscriptionID, c.ssn.TokenCreds, &clientOptions)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create providers client: %w", err)
+	}
+
+	provider, err := providersClient.Get(ctx, "Microsoft.Compute", nil)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get Microsoft.Compute provider: %w", err)
+	}
+
+	if provider.ResourceTypes == nil {
+		return nil, fmt.Errorf("no resource types found in Microsoft.Compute provider")
+	}
+
+	for _, rt := range provider.ResourceTypes {
+		if rt.ResourceType == nil || *rt.ResourceType != "virtualMachines" {
+			continue
+		}
+		if rt.ZoneMappings != nil {
+			for _, zm := range rt.ZoneMappings {
+				if zones := getZoneMappings(zm, region); zones != nil {
+					return zones, nil
+				}
+			}
+		}
+		if rt.Locations != nil {
+			for _, loc := range rt.Locations {
+				if loc != nil && strings.EqualFold(*loc, region) {
+					return nil, nil
+				}
+			}
+		}
+		return nil, fmt.Errorf("compute not available in region %s", region)
+	}
+
+	return nil, fmt.Errorf("virtualMachines resource type not found in Microsoft.Compute provider")
 }
 
 func getZoneMappings(zm *armresources.ZoneMapping, region string) []string {
