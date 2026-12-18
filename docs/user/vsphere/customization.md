@@ -89,7 +89,7 @@ sshKey: ssh-ed25519 AAAA...
 
 `platform.vSphere.credentialType` accepts `global` or `component-scoped`. If it is omitted, `global` is used for backward compatibility.
 
-`component-scoped` is protected by the `VSpherePerComponentScopedCreds` feature gate. Enable the gate through the `DevPreviewNoUpgrade` feature set or explicitly in a `CustomNoUpgrade` feature set before using component-scoped credentials. Component-scoped credentials also require `credentialsMode: Manual`: the installer rejects the combination otherwise, because the scoped credentials are only delivered to the cluster through the pre-created Secrets described below.
+`component-scoped` is protected by the `VSpherePerComponentScopedCredsInstall` feature gate. Enable the gate through the `DevPreviewNoUpgrade` feature set or explicitly in a `CustomNoUpgrade` feature set before using component-scoped credentials. Component-scoped credentials also require `credentialsMode: Manual`: the installer rejects the combination otherwise, because the scoped credentials are only delivered to the cluster through the pre-created Secrets described below.
 
 With `global`, each `vcenters` entry must contain `user` and `password`; `componentCredentials` must not be set. These credentials are used by the installer and by the generated vSphere credential Secret.
 
