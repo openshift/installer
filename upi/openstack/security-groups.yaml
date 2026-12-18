@@ -39,6 +39,17 @@
       port_range_min: 22623
       port_range_max: 22623
 
+  # Konnectivity agents on the control plane reach the proxy server on the
+  # bootstrap node, which also runs in the master security group. Only needed
+  # until the bootstrap node is destroyed.
+  - name: 'Create master-sg rule "konnectivity"'
+    openstack.cloud.security_group_rule:
+      security_group: "{{ os_sg_master }}"
+      protocol: tcp
+      remote_group: "{{ os_sg_master }}"
+      port_range_min: 8091
+      port_range_max: 8091
+
   - name: 'Create master-sg rule "SSH"'
     openstack.cloud.security_group_rule:
       security_group: "{{ os_sg_master }}"
@@ -371,6 +382,15 @@
         port_range_min: 1936
         port_range_max: 1936
       when: os_master_schedulable is defined and os_master_schedulable
+
+    - name: 'Create master-sg IPv6 rule "konnectivity"'
+      openstack.cloud.security_group_rule:
+        security_group: "{{ os_sg_master }}"
+        ethertype: IPv6
+        protocol: tcp
+        remote_group: "{{ os_sg_master }}"
+        port_range_min: 8091
+        port_range_max: 8091
 
     - name: 'Create master-sg IPv6 rule "master ingress services (TCP)"'
       openstack.cloud.security_group_rule:
