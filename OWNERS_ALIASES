@@ -24,9 +24,7 @@ aliases:
   libvirt-approvers:
     - praveenkumar
     - cfergeau
-  libvirt-reviewers:
-    - praveenkumar
-    - cfergeau
+  libvirt-reviewers: []
   openstack-approvers:
     - gryf
     - mandre
@@ -36,113 +34,69 @@ aliases:
     - danchild
     - dlaw4608
     - IlanZuckerman
-    - gryf
-    - mandre
-    - stephenfin
     - winiciusallan
   powervc-approvers:
     - hamzy
     - mjturek
     - prb112
     - Prashanth684
-  powervc-reviewers:
-    - hamzy
-    - mjturek
-    - prb112
-    - Prashanth684
+  powervc-reviewers: []
   powervs-approvers:
     - clnperez
     - mjturek
     - hamzy
     - mkumatag
     - Prashanth684
-  powervs-reviewers:
-    - clnperez
-    - hamzy
-    - mkumatag
-    - Prashanth684
-    - mjturek
+  powervs-reviewers: []
   vsphere-approvers:
     - dav1x
     - jcpowermac
     - patrickdillon
     - rvanderp3
     - vr4manta
-  vsphere-reviewers:
-    - jcpowermac
-    - patrickdillon
-    - rvanderp3
-    - vr4manta
+  vsphere-reviewers: []
   baremetal-approvers:
     - dtantsur
     - elfosardo
     - honza
     - iurygregory
-  baremetal-reviewers:
-    - dtantsur
-    - elfosardo
-    - honza
-    - iurygregory
+  baremetal-reviewers: []
   aws-approvers:
     - mtulio
     - patrickdillon
     - rh-cbent
     - tthvo
-  aws-reviewers:
-    - mtulio
-    - patrickdillon
-    - rh-cbent
-    - tthvo
+  aws-reviewers: []
   gcp-approvers:
     - patrickdillon
     - barbacbd
     - rochacbruno
-  gcp-reviewers:
-    - patrickdillon
-    - barbacbd
-    - rochacbruno
+  gcp-reviewers: []
   azure-approvers:
     - jhixson74
     - mdeore
     - rasrivastava
     - rna-afk
     - sadasu
-  azure-reviewers:
-    - jhixson74
-    - mdeore
-    - rasrivastava
-    - rna-afk
-    - sadasu
+  azure-reviewers: []
   ovirt-approvers:
     - janosdebugs
     - eslutsky
     - mmartinv
     - bkhizgiy
-  ovirt-reviewers:
-    - janosdebugs
-    - eslutsky
-    - mmartinv
-    - bkhizgiy
+  ovirt-reviewers: []
   ibmcloud-approvers:
     - TwoDCube
     - Pacho20
     - hasueki
-  ibmcloud-reviewers:
-    - TwoDCube
-    - Pacho20
-    - hasueki
+  ibmcloud-reviewers: []
   nutanix-approvers:
     - adiantum
     - rvanderp3
     - jcpowermac
     - thunderboltsid
     - yanhua121
-  nutanix-reviewers:
-    - adiantum
-    - rvanderp3
-    - jcpowermac
-    - thunderboltsid
-    - yanhua121
+  nutanix-reviewers: []
   # Keep in sync with the `coreos-approvers` and `coreos-reviewers` lists in https://github.com/openshift/release/blob/master/OWNERS_ALIASES
   coreos-approvers:
     - c4rt0
@@ -171,53 +125,19 @@ aliases:
     - PeaceRebel
     - angelcerveraroldan
     - Rolv-Apneseth
-  coreos-reviewers:
-    - c4rt0
-    - cgwalters
-    - dustymabe
-    - mike-nguyen
-    - jlebon
-    - travier
-    - HuijingHei
-    - jmarrero
-    - aaradhak
-    - ravanelli
-    - gursewak1997
-    - prestist
-    - marmijo
-    - RishabhSaini
-    - Adam0Brien
-    - lukewarmtemp
-    - yasminvalim
-    - jbtrystram
-    - madhu-pillai
-    - Johan-Liebert1
-    - tlbueno
-    - joelcapitao
-    - Roshan-R
-    - PeaceRebel
-    - angelcerveraroldan
-    - Rolv-Apneseth
-  agent-reviewers:
-    - andfasano
-    - bfournie
-    - pawanpinjarkar
-    - rwsu
-    - zaneb
+  coreos-reviewers: []
   agent-approvers:
     - andfasano
     - bfournie
     - pawanpinjarkar
     - rwsu
     - zaneb
-  imagebased-reviewers:
-    - eranco74
-    - javipolo
-    - mresvanis
-    - tsorya
+  agent-reviewers: []
   imagebased-approvers:
     - eranco74
     - patrickdillon
     - tsorya
     - zaneb
     - mresvanis
+  imagebased-reviewers:
+    - javipolo
