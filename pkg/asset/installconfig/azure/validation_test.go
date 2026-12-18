@@ -1058,6 +1058,14 @@ func TestValidateAzureStackClusterOSImage(t *testing.T) {
 		StorageEndpointSuffix: "storage.test-endpoint.com",
 		ClusterOSImage:        "https://storage.not-in-the-cluster.com/rhcos-image",
 		err:                   `^platform.azure.clusterOSImage: Invalid value: "https://storage.not-in-the-cluster.com/rhcos-image": clusterOSImage must be in the Azure Stack environment$`,
+	}, {
+		StorageEndpointSuffix: "storage.test-endpoint.com",
+		ClusterOSImage:        "%",
+		err:                   `^platform.azure.clusterOSImage: Invalid value: "%": clusterOSImage URL is invalid: parse "%": invalid URL escape`,
+	}, {
+		StorageEndpointSuffix: "storage.test-endpoint.com",
+		ClusterOSImage:        "",
+		err:                   `^platform.azure.clusterOSImage: Invalid value: "": clusterOSImage must be in the Azure Stack environment$`,
 	}}
 	for _, test := range cases {
 		t.Run("", func(t *testing.T) {

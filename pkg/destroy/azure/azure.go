@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"reflect"
 	"sort"
 	"strings"
 	"time"
@@ -580,28 +581,41 @@ func deletePublicRecordsMatchingZoneName(ctx context.Context, dnsClient dns.Zone
 	if err != nil {
 		return fmt.Errorf("failed to find shared zone for %s: %w", zoneName, err)
 	}
+	var errorList []error
 	for _, sharedZone := range sharedZones {
+		if sharedZone.Group == "" {
+			errorList = append(errorList, fmt.Errorf("shared DNS zone %s has an invalid resource ID %q: resource group is empty", sharedZone.Name, sharedZone.ID))
+			continue
+		}
 		logger.Debugf("removing matching private records from %s", sharedZone.Name)
-		for recordPages, err := recordsClient.ListByDNSZone(ctx, sharedZone.Group, sharedZone.Name, to.Int32Ptr(100), ""); recordPages.NotDone(); err = recordPages.NextWithContext(ctx) {
-			if err != nil {
-				return err
-			}
+		recordPages, err := recordsClient.ListByDNSZone(ctx, sharedZone.Group, sharedZone.Name, to.Int32Ptr(100), "")
+		if err != nil {
+			errorList = append(errorList, fmt.Errorf("failed to list records in zone %s: %w", sharedZone.Name, err))
+			continue
+		}
+		for recordPages.NotDone() {
 			for _, record := range recordPages.Values() {
-				if privateRecords.Has(fmt.Sprintf("%s.%s", to.String(record.Name), sharedZone.Name)) {
-					resp, err := recordsClient.Delete(ctx, sharedZone.Group, sharedZone.Name, to.String(record.Name), toRecordType(to.String(record.Type)), "")
-					if err != nil {
-						if wasNotFound(resp.Response) {
-							logger.WithField("record", to.String(record.Name)).Debug("already deleted")
-							continue
-						}
-						return fmt.Errorf("failed to delete record %s in zone %s: %w", to.String(record.Name), sharedZone.Name, err)
-					}
-					logger.WithField("record", to.String(record.Name)).Info("deleted")
+				if !privateRecords.Has(fmt.Sprintf("%s.%s", to.String(record.Name), sharedZone.Name)) {
+					continue
 				}
+				resp, err := recordsClient.Delete(ctx, sharedZone.Group, sharedZone.Name, to.String(record.Name), toRecordType(to.String(record.Type)), "")
+				if err != nil {
+					if wasNotFound(resp.Response) {
+						logger.WithField("record", to.String(record.Name)).Debug("already deleted")
+						continue
+					}
+					errorList = append(errorList, fmt.Errorf("failed to delete record %s in zone %s: %w", to.String(record.Name), sharedZone.Name, err))
+					continue
+				}
+				logger.WithField("record", to.String(record.Name)).Info("deleted")
+			}
+			if err := recordPages.NextWithContext(ctx); err != nil {
+				errorList = append(errorList, fmt.Errorf("failed to list records in zone %s: %w", sharedZone.Name, err))
+				break
 			}
 		}
 	}
-	return nil
+	return errors.Join(errorList...)
 }
 
 // getSharedDNSZones returns the all parent public dns zones for privZoneName in decreasing order of closeness.
@@ -643,7 +657,13 @@ type dnsZone struct {
 }
 
 func groupFromID(id string) string {
-	return strings.Split(id, "/")[4]
+	parts := strings.Split(id, "/")
+	// Azure resource IDs are /subscriptions/<sub>/resourceGroups/<group>/...
+	// A short or empty ID used to panic on parts[4].
+	if len(parts) < 5 {
+		return ""
+	}
+	return parts[4]
 }
 
 func toRecordType(t string) dns.RecordType {
@@ -704,6 +724,14 @@ func isAuthError(err error) bool {
 	if err == nil {
 		return false
 	}
+	if joined, ok := err.(interface{ Unwrap() []error }); ok {
+		for _, child := range joined.Unwrap() {
+			if isAuthError(child) {
+				return true
+			}
+		}
+		return false
+	}
 
 	var dErr autorest.DetailedError
 	if errors.As(err, &dErr) {
@@ -726,6 +754,12 @@ func isAuthError(err error) bool {
 		} else if authErr.RawResponse.StatusCode >= 400 && authErr.RawResponse.StatusCode <= 403 {
 			return true
 		}
+	}
+	// A wrapper around a joined error is not itself a multi-error, and errors.As
+	// can stop at the first DetailedError in that joined tree. Inspect its child
+	// as well so later authorization failures are not hidden by earlier errors.
+	if wrapped, ok := err.(interface{ Unwrap() error }); ok {
+		return isAuthError(wrapped.Unwrap())
 	}
 
 	return false
@@ -776,8 +810,21 @@ func deleteApplicationRegistrations(ctx context.Context, graphClient *msgraphsdk
 	}
 
 	var errorList []error
-	for _, sp := range servicePrincipals {
-		appID := *sp.GetAppId()
+	for i, sp := range servicePrincipals {
+		if isNilInterface(sp) {
+			err := fmt.Errorf("service principal entry at index %d is nil", i)
+			errorList = append(errorList, err)
+			logger.WithError(err).Warn("Skipping nil Service Principal entry while deleting Application registrations")
+			continue
+		}
+		appIDValue := sp.GetAppId()
+		if appIDValue == nil || *appIDValue == "" {
+			err := fmt.Errorf("service principal entry at index %d has no AppID", i)
+			errorList = append(errorList, err)
+			logger.WithError(err).Warn("Skipping Service Principal without an AppID while deleting Application registrations")
+			continue
+		}
+		appID := *appIDValue
 		logger := logger.WithField("appID", appID)
 
 		filter := fmt.Sprintf("appId eq '%s'", appID)
@@ -794,16 +841,20 @@ func deleteApplicationRegistrations(ctx context.Context, graphClient *msgraphsdk
 		}
 		// msgraphsdk can return a `nil` response even if no errors occurred
 		if resp == nil {
-			logger.Debugf("Empty response getting Application from Service Principal %s", *sp.GetDisplayName())
+			logger.Debug("Empty response getting Application from Service Principal")
 			continue
 		}
-		apps := resp.GetValue()
-		if len(apps) != 1 {
-			err = fmt.Errorf("should have received only a single matching AppID, received %d instead", len(apps))
+		app, err := applicationToDelete(resp.GetValue())
+		if err != nil {
 			errorList = append(errorList, err)
+			continue
+		}
+		if app == nil {
+			logger.Debug("No Application found for Service Principal; nothing to delete")
+			continue
 		}
 
-		err = graphClient.ApplicationsById(*apps[0].GetId()).Delete(ctx, nil)
+		err = graphClient.ApplicationsById(*app.GetId()).Delete(ctx, nil)
 		if err != nil {
 			errorList = append(errorList, err)
 		}
@@ -811,6 +862,33 @@ func deleteApplicationRegistrations(ctx context.Context, graphClient *msgraphsdk
 	}
 
 	return utilerrors.NewAggregate(errorList)
+}
+
+func isNilInterface(value interface{}) bool {
+	if value == nil {
+		return true
+	}
+	reflected := reflect.ValueOf(value)
+	switch reflected.Kind() {
+	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Ptr, reflect.Slice:
+		return reflected.IsNil()
+	default:
+		return false
+	}
+}
+
+func applicationToDelete(apps []models.Applicationable) (models.Applicationable, error) {
+	switch len(apps) {
+	case 0:
+		return nil, nil
+	case 1:
+		if isNilInterface(apps[0]) || apps[0].GetId() == nil || *apps[0].GetId() == "" {
+			return nil, errors.New("matching app entry is nil or has no ID")
+		}
+		return apps[0], nil
+	default:
+		return nil, fmt.Errorf("expected one matching AppID, got %d", len(apps))
+	}
 }
 
 func getServicePrincipalsByTag(ctx context.Context, graphClient *msgraphsdk.GraphServiceClient, matchTag, infraID string) ([]models.ServicePrincipalable, error) {

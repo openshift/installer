@@ -656,6 +656,9 @@ func getLBIP(subnets []*net.IPNet, installConfig *installconfig.InstallConfig) (
 			}
 			subnetList = append(subnetList, ipnet)
 		}
+		if lbip == "" {
+			lbip = defaultInternalLBIPAddress
+		}
 		lbip = getIPWithinCIDR(subnetList, lbip)
 	}
 	return lbip, nil
@@ -736,32 +739,69 @@ func getVirtualNetworkAddressPrefixes(cidrs []ipnet.IPNet) []string {
 	return virtualNetworkAddressPrefixes
 }
 
+// getIPWithinCIDR returns a non-reserved address from a subnet matching ip's
+// address family, or an empty string when no matching subnet can provide one.
 func getIPWithinCIDR(subnets []*net.IPNet, ip string) string {
-	if len(subnets) == 0 || ip == "" {
+	parsed := net.ParseIP(ip)
+	if len(subnets) == 0 || parsed == nil {
 		return ""
 	}
 	// Check if default lbip is within control plane network.
 	// If not in control plane network, assign the first non-reserved IP in the CIDR to lbip.
+	var network *net.IPNet
 	for _, subnet := range subnets {
-		if subnet == nil {
+		if subnet == nil || len(subnet.IP) == 0 || !sameIPFamily(parsed, subnet.IP) {
 			continue
 		}
-		if subnet.Contains(net.ParseIP(ip)) {
+		if network == nil {
+			network = subnet
+		}
+		if subnet.Contains(parsed) {
 			return ip
 		}
 	}
-	ipSubnets := make(net.IP, len(subnets[0].IP))
-	copy(ipSubnets, subnets[0].IP)
+	if network == nil {
+		return ""
+	}
 	// Since the first 4 IP of the subnets are usually reserved[1], pick the next one that's available in the CIDR.
 	// [1] - https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/private-ip-addresses#allocation-method
-	ipSubnets[len(ipSubnets)-1] += 4
+	ipSubnets, ok := addIPOffset(network.IP, 4)
+	if !ok || !network.Contains(ipSubnets) {
+		return ""
+	}
 	return ipSubnets.String()
+}
+
+func sameIPFamily(first, second net.IP) bool {
+	if first == nil || second == nil {
+		return false
+	}
+	return (first.To4() != nil) == (second.To4() != nil)
+}
+
+func addIPOffset(ip net.IP, offset uint64) (net.IP, bool) {
+	if len(ip) == 0 {
+		return nil, false
+	}
+	result := append(net.IP(nil), ip...)
+	remaining := offset
+	for i := len(result) - 1; i >= 0 && remaining > 0; i-- {
+		sum := uint64(result[i]) + remaining
+		result[i] = byte(sum)
+		remaining = sum >> 8
+	}
+	return result, remaining == 0
 }
 
 // getNextAvailableIPForLoadBalancer returns the next available IP address
 // for the internal load balancer, based on the control plane subnet's
 // address prefixes and the existing load balancer IP.
 func getNextAvailableIPForLoadBalancer(ctx context.Context, installConfig *installconfig.InstallConfig, cidrs []ipnet.IPNet, lbip string) (string, error) {
+	parsedLBIP := net.ParseIP(lbip)
+	if parsedLBIP == nil {
+		return "", fmt.Errorf("invalid load balancer IP %q", lbip)
+	}
+
 	client, err := installConfig.Azure.Client()
 	if err != nil {
 		return "", fmt.Errorf("failed to get azure client: %w", err)
@@ -815,14 +855,27 @@ func getNextAvailableIPForLoadBalancer(ctx context.Context, installConfig *insta
 	if len(machineCidr) == 0 {
 		return "", errors.New("no machine network CIDRs available for load balancer selection")
 	}
+	sameFamilyCIDRs := make([]types.MachineNetworkEntry, 0, len(machineCidr))
+	for _, cidr := range machineCidr {
+		if sameIPFamily(parsedLBIP, cidr.CIDR.IP) {
+			sameFamilyCIDRs = append(sameFamilyCIDRs, cidr)
+		}
+	}
+	if len(sameFamilyCIDRs) == 0 {
+		return "", fmt.Errorf("no machine network CIDRs match the address family of load balancer IP %s", lbip)
+	}
+	machineCidr = sameFamilyCIDRs
+
 	// AzureStack does not support the call to CheckIPAddressAvailability.
 	if installConfig.Azure.CloudName == azure.StackCloud {
 		cidr := machineCidr[0]
 		if cidr.CIDR.Contains(net.ParseIP(lbip)) {
 			return lbip, nil
 		}
-		ipSubnets := cidr.CIDR.IP
-		ipSubnets[len(ipSubnets)-1] += 4
+		ipSubnets, ok := addIPOffset(cidr.CIDR.IP, 4)
+		if !ok || !cidr.CIDR.Contains(ipSubnets) {
+			return "", fmt.Errorf("unable to select an Azure Stack load balancer IP from machine network CIDR %s", cidr.CIDR.String())
+		}
 		return ipSubnets.String(), nil
 	}
 	availableIP, err := client.CheckIPAddressAvailability(ctx, networkResourceGroupName, virtualNetworkName, lbip)
@@ -844,8 +897,12 @@ func getNextAvailableIPForLoadBalancer(ctx context.Context, installConfig *insta
 		return "", fmt.Errorf("failed to get an available IP in given virtual network for LB: this error may be caused by lack of necessary permissions")
 	}
 	for _, ip := range *ipAvail.AvailableIPAddresses {
+		parsedIP := net.ParseIP(ip)
+		if !sameIPFamily(parsedLBIP, parsedIP) {
+			continue
+		}
 		for _, cidrRange := range machineCidr {
-			if cidrRange.CIDR.Contains(net.ParseIP(ip)) {
+			if cidrRange.CIDR.Contains(parsedIP) {
 				return ip, nil
 			}
 		}
