@@ -308,6 +308,14 @@ func validateSecurityProfile(p *azure.MachinePool, cloudName azure.CloudEnvironm
 				azure.SecurityTypesConfidentialVM)))
 	}
 
+	if p.OSDisk.SecurityProfile != nil &&
+		p.OSDisk.SecurityProfile.DiskEncryptionSet != nil &&
+		p.OSDisk.SecurityProfile.SecurityEncryptionType == "" {
+		securityProfileFieldPath := fieldPath.Child("osDisk").Child("securityProfile")
+		return append(errs, field.Required(securityProfileFieldPath.Child("securityEncryptionType"),
+			"securityEncryptionType should be set when diskEncryptionSet is configured."))
+	}
+
 	if cloudName == azure.StackCloud {
 		return append(errs, field.Invalid(fieldPath.Child("settings").Child("securityType"),
 			p.Settings.SecurityType,

@@ -10,6 +10,33 @@ import (
 	aztypes "github.com/openshift/installer/pkg/types/azure"
 )
 
+func TestBootstrapFailureDomain(t *testing.T) {
+	firstZone := "eastus-1"
+	tests := []struct {
+		name  string
+		zones []string
+		want  *string
+	}{
+		{name: "nil zones"},
+		{name: "empty zones", zones: []string{}},
+		{name: "empty first zone", zones: []string{""}},
+		{name: "first zone", zones: []string{"eastus-1", "eastus-2"}, want: &firstZone},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := bootstrapFailureDomain(tt.zones)
+			if tt.want == nil {
+				assert.Nil(t, got)
+				return
+			}
+			if assert.NotNil(t, got) {
+				assert.Equal(t, *tt.want, *got)
+			}
+		})
+	}
+}
+
 func TestGenerateMachinesWithCapacityReservationGroup(t *testing.T) {
 	replicas := int64(1)
 	group := &aztypes.CapacityReservationGroup{

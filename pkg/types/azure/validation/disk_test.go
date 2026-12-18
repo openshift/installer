@@ -29,6 +29,30 @@ func validDiskEncryptionMachinePool() *azure.MachinePool {
 	}
 }
 
+func TestDiskEncryptionSetIDMatchMatchesASCIIComponentRules(t *testing.T) {
+	tests := []struct {
+		name string
+		rg   string
+		want bool
+	}{
+		{name: "valid resource group", rg: resourceGroup, want: true},
+		{name: "Unicode case-folding character is rejected", rg: "K", want: false},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			id := (&azure.DiskEncryptionSet{
+				SubscriptionID: subscriptionID,
+				ResourceGroup:  tc.rg,
+				Name:           diskEncryptionSetName,
+			}).ToID()
+			if got := RxDiskEncryptionSetID.MatchString(id); got != tc.want {
+				t.Fatalf("RxDiskEncryptionSetID.MatchString(%q) = %t, want %t", id, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestValidateDiskEncryption(t *testing.T) {
 	cases := []struct {
 		name      string

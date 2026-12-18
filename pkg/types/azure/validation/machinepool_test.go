@@ -702,6 +702,21 @@ func TestValidateMachinePool(t *testing.T) {
 			},
 		},
 		{
+			name:          "empty security profile and nil settings",
+			azurePlatform: azure.PublicCloud,
+			pool: &types.MachinePool{
+				Name: "",
+				Platform: types.MachinePoolPlatform{
+					Azure: &azure.MachinePool{
+						OSDisk: azure.OSDisk{
+							SecurityProfile: &azure.VMDiskSecurityProfile{},
+						},
+					},
+				},
+			},
+			expected: `^test-path.settings: Required value: settings with securityType ConfidentialVM should be set when osDisk.securityProfile is defined$`,
+		},
+		{
 			name:          "undefined settings when securityEncryptionType is defined",
 			azurePlatform: azure.PublicCloud,
 			pool: &types.MachinePool{
@@ -756,6 +771,29 @@ func TestValidateMachinePool(t *testing.T) {
 				},
 			},
 			expected: `^test-path.settings: Required value: settings with securityType ConfidentialVM should be set when osDisk.securityProfile is defined$`,
+		},
+		{
+			name:          "diskEncryptionSet requires securityEncryptionType when settings are defined",
+			azurePlatform: azure.PublicCloud,
+			pool: &types.MachinePool{
+				Name: "",
+				Platform: types.MachinePoolPlatform{
+					Azure: &azure.MachinePool{
+						Settings: &azure.SecuritySettings{},
+						OSDisk: azure.OSDisk{
+							DiskSizeGB: 1200,
+							SecurityProfile: &azure.VMDiskSecurityProfile{
+								DiskEncryptionSet: &azure.DiskEncryptionSet{
+									SubscriptionID: "00000000-0000-0000-0000-000000000000",
+									ResourceGroup:  "test-rg",
+									Name:           "test-des",
+								},
+							},
+						},
+					},
+				},
+			},
+			expected: `^test-path.osDisk.securityProfile.securityEncryptionType: Required value: securityEncryptionType should be set when diskEncryptionSet is configured\.$`,
 		},
 		{
 			name:          "undefined settings when empty securityProfile is defined on AzureStackCloud",
