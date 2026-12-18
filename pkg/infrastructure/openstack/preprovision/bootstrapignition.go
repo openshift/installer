@@ -77,6 +77,18 @@ func ReplaceBootstrapIgnitionInTFVars(ctx context.Context, tfvarsFile *asset.Fil
 
 // UploadIgnitionAndBuildShim uploads the bootstrap Ignition config in Glance.
 func UploadIgnitionAndBuildShim(ctx context.Context, cloud string, infraID string, proxy *types.Proxy, bootstrapIgn []byte, useGlance bool) ([]byte, error) {
+	return UploadIgnitionAndBuildShimWithAdditionalTrustBundle(ctx, cloud, infraID, proxy, bootstrapIgn, useGlance, "")
+}
+
+// UploadIgnitionAndBuildShimWithAdditionalTrustBundle uploads the bootstrap Ignition
+// config to Glance or Swift and builds a shim trusting both the cloud CA bundle and
+// additionalTrustBundle. The additional bundle is needed before fetching the full
+// config, for example when connecting through an HTTPS proxy with a private CA.
+// If the combined shim exceeds Nova's user-data limit, it falls back to the cloud
+// CA bundle alone with a warning, provided that shim fits.
+// TODO(OSASINFRA-4743): Fold this into UploadIgnitionAndBuildShim once we remove
+// the stale Terraform logic.
+func UploadIgnitionAndBuildShimWithAdditionalTrustBundle(ctx context.Context, cloud string, infraID string, proxy *types.Proxy, bootstrapIgn []byte, useGlance bool, additionalTrustBundle string) ([]byte, error) {
 	var (
 		opts *clientconfig.ClientOpts
 		conn *gophercloud.ServiceClient
@@ -223,10 +235,33 @@ func UploadIgnitionAndBuildShim(ctx context.Context, cloud string, infraID strin
 		return nil, fmt.Errorf("unable to extract an OpenStack token: %w", err)
 	}
 
+	return buildBootstrapIgnitionShim(bootstrapConfigURL, tokenID, infraID, proxy, userCA, additionalTrustBundle)
+}
+
+// buildBootstrapIgnitionShim keeps fetch-time trust separate from the cloud CA
+// file, which must continue to contain only the cloud's cacert bundle.
+func buildBootstrapIgnitionShim(bootstrapConfigURL, tokenID, infraID string, proxy *types.Proxy, userCA []byte, additionalTrustBundle string) ([]byte, error) {
 	caRefs, err := parseCertificateBundle(userCA)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to parse clouds.yaml cacert bundle: %w", err)
 	}
+	additionalCARefs, err := parseCertificateBundle([]byte(additionalTrustBundle))
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse additionalTrustBundle: %w", err)
+	}
+	caRefs = append(caRefs, additionalCARefs...)
+	// Ignition requires unique CA resource sources. PEM re-encoding in
+	// parseCertificateBundle normalizes line endings before building data URLs.
+	seen := make(map[string]struct{}, len(caRefs))
+	uniqueCARefs := caRefs[:0]
+	for _, ref := range caRefs {
+		if _, exists := seen[*ref.Source]; exists {
+			continue
+		}
+		seen[*ref.Source] = struct{}{}
+		uniqueCARefs = append(uniqueCARefs, ref)
+	}
+	caRefs = uniqueCARefs
 
 	var ignProxy igntypes.Proxy
 	if proxy != nil {
@@ -307,7 +342,17 @@ func UploadIgnitionAndBuildShim(ctx context.Context, cloud string, infraID strin
 	// Check the size of the base64-rendered ignition shim isn't to big for nova
 	// https://docs.openstack.org/nova/latest/user/metadata.html#user-data
 	if len(base64.StdEncoding.EncodeToString(data)) > 65535 {
-		return nil, fmt.Errorf("rendered bootstrap ignition shim exceeds the 64KB limit for nova user data -- try reducing the size of your CA cert bundle")
+		if len(additionalCARefs) > 0 {
+			// Preserve the pre-additionalTrustBundle behavior if it still fits.
+			// The empty additional bundle ensures this retry cannot recurse again.
+			fallback, err := buildBootstrapIgnitionShim(bootstrapConfigURL, tokenID, infraID, proxy, userCA, "")
+			if err != nil {
+				return nil, err
+			}
+			logrus.Warn("Bootstrap Ignition shim exceeds Nova's user-data limit when including additionalTrustBundle; falling back to the clouds.yaml cacert bundle only. Certificates from additionalTrustBundle that are not in cacert will be omitted from the shim. Bootstrap may fail to fetch its Ignition configuration from Glance or Swift, including through an HTTPS proxy, if those certificates are required. Reduce the cacert bundle in clouds.yaml or additionalTrustBundle in install-config.yaml to include only the required certificates.")
+			return fallback, nil
+		}
+		return nil, fmt.Errorf("rendered bootstrap ignition shim exceeds the 64KB limit for nova user data -- try reducing the size of the cacert bundle in clouds.yaml or additionalTrustBundle in install-config.yaml")
 	}
 	return data, nil
 }
@@ -322,7 +367,7 @@ func parseCertificateBundle(userCA []byte) ([]igntypes.Resource, error) {
 		var block *pem.Block
 		block, userCA = pem.Decode(userCA)
 		if block == nil {
-			return nil, fmt.Errorf("unable to parse certificate, please check the cacert section of clouds.yaml")
+			return nil, fmt.Errorf("unable to parse certificate bundle")
 		}
 		caRefs = append(caRefs, igntypes.Resource{Source: ptr.To(dataurl.EncodeBytes(pem.EncodeToMemory(block)))})
 		userCA = bytes.TrimSpace(userCA)
