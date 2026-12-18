@@ -29,10 +29,6 @@ func Metadata(infraID string, config *types.InstallConfig) *openstack.Metadata {
 // happen before Terraform creates the remaining infrastructure.
 func PreTerraform(ctx context.Context, tfvarsFile *asset.File, installConfig *installconfig.InstallConfig, clusterID *installconfig.ClusterID, rhcosImage *rhcos_asset.Image) error {
 	if !capiutils.IsEnabled(installConfig) {
-		if err := preprovision.ReplaceBootstrapIgnitionInTFVars(ctx, tfvarsFile, installConfig, clusterID); err != nil {
-			return err
-		}
-
 		if err := preprovision.TagVIPPorts(ctx, installConfig, clusterID.InfraID); err != nil {
 			return err
 		}
