@@ -112,13 +112,13 @@ ManagedCluster: Resource
 │   │   ├── Managed: *bool
 │   │   ├── PropertyBag: genruntime.PropertyBag
 │   │   ├── ServerAppID: *string
-│   │   ├── ServerAppSecret: *string
+│   │   ├── ServerAppSecret: *genruntime.SecretReference
 │   │   └── TenantID: *string
 │   ├── AddonProfiles: map[string]Object (3 properties)
 │   │   ├── Config: map[string]string
 │   │   ├── Enabled: *bool
 │   │   └── PropertyBag: genruntime.PropertyBag
-│   ├── AgentPoolProfiles: Object (56 properties)[]
+│   ├── AgentPoolProfiles: Object (57 properties)[]
 │   │   ├── ArtifactStreamingProfile: *Object (2 properties)
 │   │   │   ├── Enabled: *bool
 │   │   │   └── PropertyBag: genruntime.PropertyBag
@@ -236,6 +236,7 @@ ManagedCluster: Resource
 │   │   ├── NodeCustomizationProfile: *Object (2 properties)
 │   │   │   ├── NodeCustomizationReference: *genruntime.ResourceReference
 │   │   │   └── PropertyBag: genruntime.PropertyBag
+│   │   ├── NodeImageVersion: *string
 │   │   ├── NodeInitializationTaints: string[]
 │   │   ├── NodeLabels: map[string]string
 │   │   ├── NodePublicIPPrefixReference: *genruntime.ResourceReference
@@ -707,14 +708,13 @@ ManagedCluster: Resource
 │           ├── Enabled: *bool
 │           └── PropertyBag: genruntime.PropertyBag
 └── Status: Object (62 properties)
-    ├── AadProfile: *Object (8 properties)
+    ├── AadProfile: *Object (7 properties)
     │   ├── AdminGroupObjectIDs: string[]
     │   ├── ClientAppID: *string
     │   ├── EnableAzureRBAC: *bool
     │   ├── Managed: *bool
     │   ├── PropertyBag: genruntime.PropertyBag
     │   ├── ServerAppID: *string
-    │   ├── ServerAppSecret: *string
     │   └── TenantID: *string
     ├── AddonProfiles: map[string]Object (4 properties)
     │   ├── Config: map[string]string
@@ -1400,7 +1400,7 @@ ManagedCluster: Resource
 
 ManagedClustersAgentPool: Resource
 ├── Owner: containerservice/v20251002preview.ManagedCluster
-├── Spec: Object (59 properties)
+├── Spec: Object (60 properties)
 │   ├── ArtifactStreamingProfile: *Object (2 properties)
 │   │   ├── Enabled: *bool
 │   │   └── PropertyBag: genruntime.PropertyBag
@@ -1518,6 +1518,7 @@ ManagedClustersAgentPool: Resource
 │   ├── NodeCustomizationProfile: *Object (2 properties)
 │   │   ├── NodeCustomizationReference: *genruntime.ResourceReference
 │   │   └── PropertyBag: genruntime.PropertyBag
+│   ├── NodeImageVersion: *string
 │   ├── NodeInitializationTaints: string[]
 │   ├── NodeLabels: map[string]string
 │   ├── NodePublicIPPrefixReference: *genruntime.ResourceReference
@@ -1850,11 +1851,23 @@ augmentConversionForAdvancedNetworkingObservability: Interface
 
 augmentConversionForAdvancedNetworkingObservability_STATUS: Interface
 
+augmentConversionForAdvancedNetworkingPerformance: Interface
+
+augmentConversionForAdvancedNetworkingPerformance_STATUS: Interface
+
 augmentConversionForAdvancedNetworkingSecurity: Interface
+
+augmentConversionForAdvancedNetworkingSecurityTransitEncryption: Interface
+
+augmentConversionForAdvancedNetworkingSecurityTransitEncryption_STATUS: Interface
 
 augmentConversionForAdvancedNetworkingSecurity_STATUS: Interface
 
 augmentConversionForAdvancedNetworking_STATUS: Interface
+
+augmentConversionForAgentPoolArtifactStreamingProfile: Interface
+
+augmentConversionForAgentPoolArtifactStreamingProfile_STATUS: Interface
 
 augmentConversionForAgentPoolGatewayProfile: Interface
 
@@ -1877,6 +1890,10 @@ augmentConversionForAgentPoolUpgradeSettings_STATUS: Interface
 augmentConversionForAgentPoolWindowsProfile: Interface
 
 augmentConversionForAgentPoolWindowsProfile_STATUS: Interface
+
+augmentConversionForAutoScaleProfile: Interface
+
+augmentConversionForAutoScaleProfile_STATUS: Interface
 
 augmentConversionForAzureKeyVaultKms: Interface
 
@@ -1968,6 +1985,14 @@ augmentConversionForLinuxOSConfig: Interface
 
 augmentConversionForLinuxOSConfig_STATUS: Interface
 
+augmentConversionForLocalDNSOverride: Interface
+
+augmentConversionForLocalDNSOverride_STATUS: Interface
+
+augmentConversionForLocalDNSProfile: Interface
+
+augmentConversionForLocalDNSProfile_STATUS: Interface
+
 augmentConversionForMaintenanceConfiguration: Interface
 
 augmentConversionForMaintenanceConfigurationOperatorSpec: Interface
@@ -2008,6 +2033,22 @@ augmentConversionForManagedClusterAutoUpgradeProfile_STATUS: Interface
 
 augmentConversionForManagedClusterAzureMonitorProfile: Interface
 
+augmentConversionForManagedClusterAzureMonitorProfileAppMonitoring: Interface
+
+augmentConversionForManagedClusterAzureMonitorProfileAppMonitoringAutoInstrumentation: Interface
+
+augmentConversionForManagedClusterAzureMonitorProfileAppMonitoringAutoInstrumentation_STATUS: Interface
+
+augmentConversionForManagedClusterAzureMonitorProfileAppMonitoringOpenTelemetryLogs: Interface
+
+augmentConversionForManagedClusterAzureMonitorProfileAppMonitoringOpenTelemetryLogs_STATUS: Interface
+
+augmentConversionForManagedClusterAzureMonitorProfileAppMonitoringOpenTelemetryMetrics: Interface
+
+augmentConversionForManagedClusterAzureMonitorProfileAppMonitoringOpenTelemetryMetrics_STATUS: Interface
+
+augmentConversionForManagedClusterAzureMonitorProfileAppMonitoring_STATUS: Interface
+
 augmentConversionForManagedClusterAzureMonitorProfileKubeStateMetrics: Interface
 
 augmentConversionForManagedClusterAzureMonitorProfileKubeStateMetrics_STATUS: Interface
@@ -2030,11 +2071,19 @@ augmentConversionForManagedClusterHTTPProxyConfig: Interface
 
 augmentConversionForManagedClusterHTTPProxyConfig_STATUS: Interface
 
+augmentConversionForManagedClusterHostedSystemProfile: Interface
+
+augmentConversionForManagedClusterHostedSystemProfile_STATUS: Interface
+
 augmentConversionForManagedClusterIdentity: Interface
 
 augmentConversionForManagedClusterIdentity_STATUS: Interface
 
 augmentConversionForManagedClusterIngressProfile: Interface
+
+augmentConversionForManagedClusterIngressProfileGatewayConfiguration: Interface
+
+augmentConversionForManagedClusterIngressProfileGatewayConfiguration_STATUS: Interface
 
 augmentConversionForManagedClusterIngressProfileNginx: Interface
 
@@ -2123,6 +2172,14 @@ augmentConversionForManagedClusterSKU_STATUS: Interface
 augmentConversionForManagedClusterSecurityProfile: Interface
 
 augmentConversionForManagedClusterSecurityProfileDefender: Interface
+
+augmentConversionForManagedClusterSecurityProfileDefenderSecurityGating: Interface
+
+augmentConversionForManagedClusterSecurityProfileDefenderSecurityGatingIdentitiesItem: Interface
+
+augmentConversionForManagedClusterSecurityProfileDefenderSecurityGatingIdentitiesItem_STATUS: Interface
+
+augmentConversionForManagedClusterSecurityProfileDefenderSecurityGating_STATUS: Interface
 
 augmentConversionForManagedClusterSecurityProfileDefenderSecurityMonitoring: Interface
 
@@ -2231,6 +2288,18 @@ augmentConversionForScaleProfile_STATUS: Interface
 augmentConversionForSchedule: Interface
 
 augmentConversionForSchedule_STATUS: Interface
+
+augmentConversionForSchedulerInstanceProfile: Interface
+
+augmentConversionForSchedulerInstanceProfile_STATUS: Interface
+
+augmentConversionForSchedulerProfile: Interface
+
+augmentConversionForSchedulerProfileSchedulerInstanceProfiles: Interface
+
+augmentConversionForSchedulerProfileSchedulerInstanceProfiles_STATUS: Interface
+
+augmentConversionForSchedulerProfile_STATUS: Interface
 
 augmentConversionForServiceMeshProfile: Interface
 

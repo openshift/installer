@@ -26,7 +26,7 @@ import (
 // +kubebuilder:printcolumn:name="Message",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].message"
 // Storage version of v1api20230501.FluxConfiguration
 // Generator information:
-// - Generated from: /kubernetesconfiguration/resource-manager/Microsoft.KubernetesConfiguration/stable/2023-05-01/fluxconfiguration.json
+// - Generated from: /kubernetesconfiguration/resource-manager/Microsoft.KubernetesConfiguration/legacy/stable/2023-05-01/fluxconfiguration.json
 // - ARM URI: /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{clusterRp}/{clusterResourceName}/{clusterName}/providers/Microsoft.KubernetesConfiguration/fluxConfigurations/{fluxConfigurationName}
 type FluxConfiguration struct {
 	metav1.TypeMeta   `json:",inline"`
@@ -245,7 +245,7 @@ func (configuration *FluxConfiguration) OriginalGVK() *schema.GroupVersionKind {
 // +kubebuilder:object:root=true
 // Storage version of v1api20230501.FluxConfiguration
 // Generator information:
-// - Generated from: /kubernetesconfiguration/resource-manager/Microsoft.KubernetesConfiguration/stable/2023-05-01/fluxconfiguration.json
+// - Generated from: /kubernetesconfiguration/resource-manager/Microsoft.KubernetesConfiguration/legacy/stable/2023-05-01/fluxconfiguration.json
 // - ARM URI: /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{clusterRp}/{clusterResourceName}/{clusterName}/providers/Microsoft.KubernetesConfiguration/fluxConfigurations/{fluxConfigurationName}
 type FluxConfigurationList struct {
 	metav1.TypeMeta `json:",inline"`
@@ -659,6 +659,7 @@ type FluxConfiguration_STATUS struct {
 	StatusUpdatedAt                *string                                   `json:"statusUpdatedAt,omitempty"`
 	Statuses                       []ObjectStatusDefinition_STATUS           `json:"statuses,omitempty"`
 	Suspend                        *bool                                     `json:"suspend,omitempty"`
+	SystemData                     *SystemData_STATUS                        `json:"systemData,omitempty"`
 	Type                           *string                                   `json:"type,omitempty"`
 	WaitForReconciliation          *bool                                     `json:"waitForReconciliation,omitempty"`
 }
@@ -799,17 +800,7 @@ func (configuration *FluxConfiguration_STATUS) AssignProperties_From_FluxConfigu
 	}
 
 	// ProvisioningState
-	if propertyBag.Contains("ProvisioningState") {
-		var provisioningState string
-		err := propertyBag.Pull("ProvisioningState", &provisioningState)
-		if err != nil {
-			return eris.Wrap(err, "pulling 'ProvisioningState' from propertyBag")
-		}
-
-		configuration.ProvisioningState = &provisioningState
-	} else {
-		configuration.ProvisioningState = nil
-	}
+	configuration.ProvisioningState = genruntime.ClonePointerToString(source.ProvisioningState)
 
 	// ReconciliationWaitDuration
 	configuration.ReconciliationWaitDuration = genruntime.ClonePointerToString(source.ReconciliationWaitDuration)
@@ -854,6 +845,18 @@ func (configuration *FluxConfiguration_STATUS) AssignProperties_From_FluxConfigu
 		configuration.Suspend = &suspend
 	} else {
 		configuration.Suspend = nil
+	}
+
+	// SystemData
+	if source.SystemData != nil {
+		var systemDatum SystemData_STATUS
+		err := systemDatum.AssignProperties_From_SystemData_STATUS(source.SystemData)
+		if err != nil {
+			return eris.Wrap(err, "calling AssignProperties_From_SystemData_STATUS() to populate field SystemData")
+		}
+		configuration.SystemData = &systemDatum
+	} else {
+		configuration.SystemData = nil
 	}
 
 	// Type
@@ -979,11 +982,7 @@ func (configuration *FluxConfiguration_STATUS) AssignProperties_To_FluxConfigura
 	}
 
 	// ProvisioningState
-	if configuration.ProvisioningState != nil {
-		propertyBag.Add("ProvisioningState", *configuration.ProvisioningState)
-	} else {
-		propertyBag.Remove("ProvisioningState")
-	}
+	destination.ProvisioningState = genruntime.ClonePointerToString(configuration.ProvisioningState)
 
 	// ReconciliationWaitDuration
 	destination.ReconciliationWaitDuration = genruntime.ClonePointerToString(configuration.ReconciliationWaitDuration)
@@ -1028,6 +1027,18 @@ func (configuration *FluxConfiguration_STATUS) AssignProperties_To_FluxConfigura
 		destination.Suspend = &suspend
 	} else {
 		destination.Suspend = nil
+	}
+
+	// SystemData
+	if configuration.SystemData != nil {
+		var systemDatum storage.SystemData_STATUS
+		err := configuration.SystemData.AssignProperties_To_SystemData_STATUS(&systemDatum)
+		if err != nil {
+			return eris.Wrap(err, "calling AssignProperties_To_SystemData_STATUS() to populate field SystemData")
+		}
+		destination.SystemData = &systemDatum
+	} else {
+		destination.SystemData = nil
 	}
 
 	// Type

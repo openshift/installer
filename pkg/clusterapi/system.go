@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/x509"
-	"encoding/json"
 	"encoding/pem"
 	"fmt"
 	"io"
@@ -18,7 +17,6 @@ import (
 	"time"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
-	"github.com/pkg/errors"
 	"github.com/sirupsen/logrus"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
@@ -221,23 +219,20 @@ func (c *system) Run(ctx context.Context) error { //nolint:gocyclo
 		azFeatureGates := "MachinePool=false"
 		var envFP string
 		if cloudName == azure.StackCloud {
-			// Set provider so that the Azure Stack (forked) controller and CRDs are used.
-			azProvider = AzureStack
-
-			// The AKS controllers behind ASOAPI are unused by the installer, and the
-			// forked provider watches ASO containerservice types at API versions the
-			// ASO release installed from the azureaso manifest no longer serves.
+			// Azure Stack Hub installs use the self-managed AzureCluster path and do not
+			// create the AKS resources managed by the ASOAPI controllers.
 			azFeatureGates += ",ASOAPI=false"
+		}
 
-			// Lay down the environment file so that cloud-provider-azure running in
-			// CAPZ & ASO controllers can load the environment.
-			b, err := json.Marshal(session.Environment)
+		if requiresAzureStackCloudEnvironmentFile(cloudName) {
+			// CAPZ reads Azure Stack Hub endpoints from this file. The cloud selector
+			// on AzureCluster selects the Azure Stack Hub-specific behavior.
+			envFP, err = writeAzureStackCloudEnvironmentFile(
+				c.componentDir,
+				session.Environment,
+			)
 			if err != nil {
-				return errors.Wrap(err, "could not serialize Azure Stack endpoints")
-			}
-			envFP = filepath.Join(c.componentDir, "azurestackcloud.json")
-			if err = os.WriteFile(envFP, b, 0600); err != nil {
-				return fmt.Errorf("failed to write Azure Stack environment file: %w", err)
+				return fmt.Errorf("failed to write Azure Stack Hub environment file: %w", err)
 			}
 		}
 
@@ -262,6 +257,22 @@ func (c *system) Run(ctx context.Context) error { //nolint:gocyclo
 			if err != nil {
 				return fmt.Errorf("failed to convert certificate to PEM: %w", err)
 			}
+		}
+		asoEnvVars := map[string]string{
+			"POD_NAMESPACE":                     "capz-system",
+			"AZURE_CLIENT_ID":                   session.Credentials.ClientID,
+			"AZURE_CLIENT_SECRET":               session.Credentials.ClientSecret,
+			"AZURE_CLIENT_CERTIFICATE":          certPEM,
+			"AZURE_CLIENT_CERTIFICATE_PASSWORD": session.Credentials.ClientCertificatePassword,
+			"AZURE_TENANT_ID":                   session.Credentials.TenantID,
+			"AZURE_SUBSCRIPTION_ID":             session.Credentials.SubscriptionID,
+			"AZURE_RESOURCE_MANAGER_ENDPOINT":   session.Environment.ResourceManagerEndpoint,
+			"AZURE_RESOURCE_MANAGER_AUDIENCE":   session.Environment.TokenAudience,
+			"AZURE_ENVIRONMENT_FILEPATH":        envFP,
+		}
+		// ASO does not read CAPZ's environment file, so give it the discovered authority separately.
+		if err := addAzureStackAuthorityHost(asoEnvVars, cloudName, session.Environment); err != nil {
+			return fmt.Errorf("failed to configure Azure Service Operator authority: %w", err)
 		}
 		controllers = append(controllers,
 			c.getInfrastructureController(
@@ -288,18 +299,7 @@ func (c *system) Run(ctx context.Context) error { //nolint:gocyclo
 					"-webhook-cert-dir={{.WebhookCertDir}}",
 					"-crd-pattern=",
 					"-crd-management=none",
-				}, map[string]string{
-					"POD_NAMESPACE":                     "capz-system",
-					"AZURE_CLIENT_ID":                   session.Credentials.ClientID,
-					"AZURE_CLIENT_SECRET":               session.Credentials.ClientSecret,
-					"AZURE_CLIENT_CERTIFICATE":          certPEM,
-					"AZURE_CLIENT_CERTIFICATE_PASSWORD": session.Credentials.ClientCertificatePassword,
-					"AZURE_TENANT_ID":                   session.Credentials.TenantID,
-					"AZURE_SUBSCRIPTION_ID":             session.Credentials.SubscriptionID,
-					"AZURE_RESOURCE_MANAGER_ENDPOINT":   session.Environment.ResourceManagerEndpoint,
-					"AZURE_RESOURCE_MANAGER_AUDIENCE":   session.Environment.TokenAudience,
-					"AZURE_ENVIRONMENT_FILEPATH":        envFP,
-				},
+				}, asoEnvVars,
 			),
 		)
 	case gcp.Name:
@@ -537,6 +537,10 @@ func (c *system) Client() client.Client {
 func (c *system) Teardown() {
 	c.Lock()
 	defer c.Unlock()
+
+	if c.componentDir != "" {
+		defer os.RemoveAll(c.componentDir)
+	}
 
 	if c.lcp == nil {
 		return

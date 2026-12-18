@@ -125,7 +125,6 @@ func ValidatePlatform(p *azure.Platform, publish types.PublishingStrategy, fldPa
 	if !validCloudNames[p.CloudName] {
 		allErrs = append(allErrs, field.NotSupported(fldPath.Child("cloudName"), p.CloudName, validCloudNameValues))
 	}
-
 	if _, ok := validOutboundTypes[p.OutboundType]; !ok {
 		allErrs = append(allErrs, field.NotSupported(fldPath.Child("outboundType"), p.OutboundType, validOutboundTypeValues))
 	}
@@ -423,9 +422,6 @@ func validateAzureStack(p *azure.Platform, fldPath *field.Path) field.ErrorList 
 	}
 	if p.OutboundType != azure.LoadbalancerOutboundType {
 		allErrs = append(allErrs, field.Invalid(fldPath.Child("outboundType"), p.OutboundType, "Azure Stack does not support this routing currently"))
-	}
-	if p.UserProvisionedDNS != "" {
-		allErrs = append(allErrs, field.Invalid(fldPath.Child("userProvisionedDNS"), p.UserProvisionedDNS, "userProvisionedDNS is not supported on Azure Stack Hub"))
 	}
 	return allErrs
 }

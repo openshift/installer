@@ -19,24 +19,27 @@ package availabilitysets
 import (
 	"context"
 	"strconv"
+	"strings"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/compute/armcompute/v5"
 	"github.com/pkg/errors"
 	"k8s.io/utils/ptr"
 
 	infrav1 "sigs.k8s.io/cluster-api-provider-azure/api/v1beta1"
+	"sigs.k8s.io/cluster-api-provider-azure/azure"
 	"sigs.k8s.io/cluster-api-provider-azure/azure/converters"
 	"sigs.k8s.io/cluster-api-provider-azure/azure/services/resourceskus"
 )
 
 // AvailabilitySetSpec defines the specification for an availability set.
 type AvailabilitySetSpec struct {
-	Name           string
-	ResourceGroup  string
-	ClusterName    string
-	Location       string
-	SKU            *resourceskus.SKU
-	AdditionalTags infrav1.Tags
+	Name             string
+	ResourceGroup    string
+	ClusterName      string
+	Location         string
+	CloudEnvironment string
+	SKU              *resourceskus.SKU
+	AdditionalTags   infrav1.Tags
 }
 
 // ResourceName returns the name of the availability set.
@@ -64,20 +67,28 @@ func (s *AvailabilitySetSpec) Parameters(_ context.Context, existing any) (param
 		return nil, nil
 	}
 
-	if s.SKU == nil {
+	var faultDomainCount *int32
+	isAzureStackHub := strings.EqualFold(s.CloudEnvironment, azure.AzureStackCloudName)
+	if s.SKU != nil {
+		faultDomainCountStr, ok := s.SKU.GetCapability(resourceskus.MaximumPlatformFaultDomainCount)
+		if ok {
+			count, err := strconv.ParseInt(faultDomainCountStr, 10, 32)
+			if err == nil && count > 0 {
+				faultDomainCount = ptr.To(int32(count))
+			} else if !isAzureStackHub && err != nil {
+				return nil, errors.Wrapf(err, "unable to parse availability set fault domain count")
+			} else if !isAzureStackHub {
+				return nil, errors.New("availability set fault domain count must be greater than zero")
+			}
+		} else if !isAzureStackHub {
+			return nil, errors.Errorf("unable to get required availability set SKU capability %s", resourceskus.MaximumPlatformFaultDomainCount)
+		}
+	} else if !isAzureStackHub {
 		return nil, errors.New("unable to get required availability set SKU from machine cache")
 	}
-
-	var faultDomainCount *int32
-	faultDomainCountStr, ok := s.SKU.GetCapability(resourceskus.MaximumPlatformFaultDomainCount)
-	if !ok {
-		return nil, errors.Errorf("unable to get required availability set SKU capability %s", resourceskus.MaximumPlatformFaultDomainCount)
+	if faultDomainCount == nil {
+		faultDomainCount = ptr.To(int32(2))
 	}
-	count, err := strconv.ParseInt(faultDomainCountStr, 10, 32)
-	if err != nil {
-		return nil, errors.Wrapf(err, "unable to parse availability set fault domain count")
-	}
-	faultDomainCount = ptr.To[int32](int32(count))
 
 	asParams := armcompute.AvailabilitySet{
 		SKU: &armcompute.SKU{

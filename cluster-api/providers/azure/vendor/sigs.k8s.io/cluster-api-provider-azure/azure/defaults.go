@@ -48,6 +48,10 @@ const (
 	GermanCloudName = "AzureGermanCloud"
 	// USSecCloudName is the name of the Azure US Government Secret cloud (IL6).
 	USSecCloudName = "AzureUSSecCloud"
+	// AzureStackCloudName is the cloud selector for Azure Stack Hub.
+	AzureStackCloudName = "AzureStackCloud"
+
+	azureStackHubDefaultAPIVersion = "2020-06-01"
 )
 
 const (
@@ -334,11 +338,22 @@ func ARMClientOptions(azureEnvironment string, extraPolicies ...policy.Policy) (
 	case USSecCloudName:
 		// USSec cloud.Configuration is populated at runtime from the environment
 		// file. The caller must set opts.Cloud from Authorizer.CloudConfiguration().
+	case AzureStackCloudName:
+		// Azure Stack Hub uses the environment file for its cloud configuration.
+		// This is the default API version for CAPZ ARM clients; the disk client
+		// overrides it to 2018-06-01.
+		opts.APIVersion = azureStackHubDefaultAPIVersion
 	case "":
 		// No cloud name provided, so leave at defaults.
 	default:
 		return nil, fmt.Errorf("invalid cloud name %q", azureEnvironment)
 	}
+	configureARMClientOptions(opts, extraPolicies...)
+
+	return opts, nil
+}
+
+func configureARMClientOptions(opts *arm.ClientOptions, extraPolicies ...policy.Policy) {
 	opts.PerCallPolicies = []policy.Policy{
 		correlationIDPolicy{},
 		userAgentPolicy{},
@@ -347,18 +362,17 @@ func ARMClientOptions(azureEnvironment string, extraPolicies ...policy.Policy) (
 	opts.Retry.MaxRetries = -1 // Less than zero means one try and no retries.
 
 	opts.TracingProvider = azotel.NewTracingProvider(otel.GetTracerProvider(), nil)
-
-	return opts, nil
 }
 
 // ARMClientOptionsForAuth returns ARM client options for CAPZ SDK v2 requests,
 // applying the cloud configuration resolved by the Authorizer.
 //
-// For air-gapped clouds such as USSec (IL6) the cloud.Configuration (ARM
-// endpoint and token audience) is discovered at runtime from the environment
-// file and carried on the Authorizer rather than being known at compile time.
-// Applying it here guarantees every client targets the air-gapped endpoint
-// instead of public Azure, so individual callers cannot forget to set it.
+// For AzureUSSecCloud and AzureStackCloud, the
+// cloud.Configuration (ARM endpoint and token audience) is loaded at runtime
+// from the environment file and carried on the Authorizer rather than being
+// known at compile time.
+// Applying it here guarantees every client targets the configured ARM endpoint,
+// so individual callers cannot forget to set it.
 func ARMClientOptionsForAuth(authorizer Authorizer, extraPolicies ...policy.Policy) (*arm.ClientOptions, error) {
 	if authorizer == nil {
 		return nil, fmt.Errorf("authorizer cannot be nil")
@@ -367,7 +381,7 @@ func ARMClientOptionsForAuth(authorizer Authorizer, extraPolicies ...policy.Poli
 	if err != nil {
 		return nil, err
 	}
-	if authorizer.CloudEnvironment() == USSecCloudName {
+	if authorizer.CloudEnvironment() == USSecCloudName || authorizer.CloudEnvironment() == AzureStackCloudName {
 		opts.Cloud = authorizer.CloudConfiguration()
 	}
 	return opts, nil
@@ -377,11 +391,10 @@ func ARMClientOptionsForAuth(authorizer Authorizer, extraPolicies ...policy.Poli
 // discovery must be disabled for the given Active Directory authority host.
 //
 // Instance discovery validates the authority against the public
-// login.microsoftonline.com metadata endpoint, which is unreachable in
-// air-gapped clouds such as USSec (IL6). Built-in, publicly reachable clouds
-// keep discovery enabled; any other (custom) authority, such as the IL6
-// authority discovered at runtime from the environment file, disables it so
-// credential creation does not hang trying to reach the public endpoint.
+// login.microsoftonline.com metadata endpoint. This may be unreachable for
+// non-public authorities, including those used by AzureUSSecCloud and
+// AzureStackCloud. Discovery stays enabled for known public authorities and is
+// disabled for other authority hosts supplied at runtime.
 func ShouldDisableInstanceDiscovery(authorityHost string) bool {
 	switch strings.TrimRight(authorityHost, "/") {
 	case "",

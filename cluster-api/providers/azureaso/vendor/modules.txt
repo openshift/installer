@@ -1,11 +1,11 @@
-# cel.dev/expr v0.25.1
+# cel.dev/expr v0.25.2
 ## explicit; go 1.23.0
 cel.dev/expr
 # filippo.io/edwards25519 v1.2.0
 ## explicit; go 1.24.0
 filippo.io/edwards25519
 filippo.io/edwards25519/field
-# github.com/Azure/azure-sdk-for-go/sdk/azcore v1.22.0
+# github.com/Azure/azure-sdk-for-go/sdk/azcore v1.23.3
 ## explicit; go 1.25.0
 github.com/Azure/azure-sdk-for-go/sdk/azcore
 github.com/Azure/azure-sdk-for-go/sdk/azcore/arm
@@ -25,22 +25,24 @@ github.com/Azure/azure-sdk-for-go/sdk/azcore/internal/shared
 github.com/Azure/azure-sdk-for-go/sdk/azcore/log
 github.com/Azure/azure-sdk-for-go/sdk/azcore/policy
 github.com/Azure/azure-sdk-for-go/sdk/azcore/runtime
+github.com/Azure/azure-sdk-for-go/sdk/azcore/runtime/datetime
 github.com/Azure/azure-sdk-for-go/sdk/azcore/streaming
 github.com/Azure/azure-sdk-for-go/sdk/azcore/to
 github.com/Azure/azure-sdk-for-go/sdk/azcore/tracing
-# github.com/Azure/azure-sdk-for-go/sdk/azidentity v1.14.0
+# github.com/Azure/azure-sdk-for-go/sdk/azidentity v1.15.0
 ## explicit; go 1.25.0
 github.com/Azure/azure-sdk-for-go/sdk/azidentity
 github.com/Azure/azure-sdk-for-go/sdk/azidentity/internal
 github.com/Azure/azure-sdk-for-go/sdk/azidentity/internal/customtokenproxy
-# github.com/Azure/azure-sdk-for-go/sdk/internal v1.12.0
-## explicit; go 1.24.0
+# github.com/Azure/azure-sdk-for-go/sdk/internal v1.13.0
+## explicit; go 1.25.0
 github.com/Azure/azure-sdk-for-go/sdk/internal/diag
 github.com/Azure/azure-sdk-for-go/sdk/internal/errorinfo
 github.com/Azure/azure-sdk-for-go/sdk/internal/exported
 github.com/Azure/azure-sdk-for-go/sdk/internal/log
 github.com/Azure/azure-sdk-for-go/sdk/internal/poller
 github.com/Azure/azure-sdk-for-go/sdk/internal/temporal
+github.com/Azure/azure-sdk-for-go/sdk/internal/transport
 github.com/Azure/azure-sdk-for-go/sdk/internal/uuid
 # github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/apimanagement/armapimanagement/v2 v2.1.0
 ## explicit; go 1.18
@@ -69,6 +71,9 @@ github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/dataprotection/armdataprot
 # github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/eventgrid/armeventgrid v1.0.0
 ## explicit; go 1.18
 github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/eventgrid/armeventgrid
+# github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/eventgrid/armeventgrid/v2 v2.3.0
+## explicit; go 1.23.0
+github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/eventgrid/armeventgrid/v2
 # github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/eventhub/armeventhub v1.3.0
 ## explicit; go 1.18
 github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/eventhub/armeventhub
@@ -93,6 +98,9 @@ github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/operationalinsights/armope
 # github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/redhatopenshift/armredhatopenshift v1.6.0
 ## explicit; go 1.18
 github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/redhatopenshift/armredhatopenshift
+# github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/redhatopenshifthcp/armredhatopenshifthcp v0.1.0
+## explicit; go 1.25.0
+github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/redhatopenshifthcp/armredhatopenshifthcp
 # github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/redis/armredis v1.0.0
 ## explicit; go 1.18
 github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/redis/armredis
@@ -114,13 +122,16 @@ github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/storage/armstorage
 # github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/subscription/armsubscription v1.2.0
 ## explicit; go 1.18
 github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/subscription/armsubscription
+# github.com/Azure/azure-sdk-for-go/sdk/security/keyvault/azkeys v1.5.0
+## explicit; go 1.25.0
+github.com/Azure/azure-sdk-for-go/sdk/security/keyvault/azkeys
 # github.com/Azure/azure-sdk-for-go/sdk/security/keyvault/azsecrets v1.3.1
 ## explicit; go 1.18
 github.com/Azure/azure-sdk-for-go/sdk/security/keyvault/azsecrets
 # github.com/Azure/azure-sdk-for-go/sdk/security/keyvault/internal v1.2.0
 ## explicit; go 1.23.0
 github.com/Azure/azure-sdk-for-go/sdk/security/keyvault/internal
-# github.com/Azure/azure-service-operator/v2 v2.20.0
+# github.com/Azure/azure-service-operator/v2 v2.22.0
 ## explicit; go 1.26.0
 github.com/Azure/azure-service-operator/v2/api/alertsmanagement/customizations
 github.com/Azure/azure-service-operator/v2/api/alertsmanagement/v1api20210401
@@ -165,6 +176,10 @@ github.com/Azure/azure-service-operator/v2/api/apimanagement/v20240501
 github.com/Azure/azure-service-operator/v2/api/apimanagement/v20240501/arm
 github.com/Azure/azure-service-operator/v2/api/apimanagement/v20240501/storage
 github.com/Azure/azure-service-operator/v2/api/apimanagement/v20240501/webhook
+github.com/Azure/azure-service-operator/v2/api/apimanagement/v20250301preview
+github.com/Azure/azure-service-operator/v2/api/apimanagement/v20250301preview/arm
+github.com/Azure/azure-service-operator/v2/api/apimanagement/v20250301preview/storage
+github.com/Azure/azure-service-operator/v2/api/apimanagement/v20250301preview/webhook
 github.com/Azure/azure-service-operator/v2/api/app/customizations
 github.com/Azure/azure-service-operator/v2/api/app/v1api20240301
 github.com/Azure/azure-service-operator/v2/api/app/v1api20240301/arm
@@ -204,6 +219,14 @@ github.com/Azure/azure-service-operator/v2/api/authorization/v1api20220401
 github.com/Azure/azure-service-operator/v2/api/authorization/v1api20220401/arm
 github.com/Azure/azure-service-operator/v2/api/authorization/v1api20220401/storage
 github.com/Azure/azure-service-operator/v2/api/authorization/v1api20220401/webhook
+github.com/Azure/azure-service-operator/v2/api/authorization/v20200801preview
+github.com/Azure/azure-service-operator/v2/api/authorization/v20200801preview/arm
+github.com/Azure/azure-service-operator/v2/api/authorization/v20200801preview/storage
+github.com/Azure/azure-service-operator/v2/api/authorization/v20200801preview/webhook
+github.com/Azure/azure-service-operator/v2/api/authorization/v20220401
+github.com/Azure/azure-service-operator/v2/api/authorization/v20220401/arm
+github.com/Azure/azure-service-operator/v2/api/authorization/v20220401/storage
+github.com/Azure/azure-service-operator/v2/api/authorization/v20220401/webhook
 github.com/Azure/azure-service-operator/v2/api/batch/customizations
 github.com/Azure/azure-service-operator/v2/api/batch/v1api20210101
 github.com/Azure/azure-service-operator/v2/api/batch/v1api20210101/arm
@@ -222,18 +245,10 @@ github.com/Azure/azure-service-operator/v2/api/cache/v1api20201201
 github.com/Azure/azure-service-operator/v2/api/cache/v1api20201201/arm
 github.com/Azure/azure-service-operator/v2/api/cache/v1api20201201/storage
 github.com/Azure/azure-service-operator/v2/api/cache/v1api20201201/webhook
-github.com/Azure/azure-service-operator/v2/api/cache/v1api20210301
-github.com/Azure/azure-service-operator/v2/api/cache/v1api20210301/arm
-github.com/Azure/azure-service-operator/v2/api/cache/v1api20210301/storage
-github.com/Azure/azure-service-operator/v2/api/cache/v1api20210301/webhook
 github.com/Azure/azure-service-operator/v2/api/cache/v1api20230401
 github.com/Azure/azure-service-operator/v2/api/cache/v1api20230401/arm
 github.com/Azure/azure-service-operator/v2/api/cache/v1api20230401/storage
 github.com/Azure/azure-service-operator/v2/api/cache/v1api20230401/webhook
-github.com/Azure/azure-service-operator/v2/api/cache/v1api20230701
-github.com/Azure/azure-service-operator/v2/api/cache/v1api20230701/arm
-github.com/Azure/azure-service-operator/v2/api/cache/v1api20230701/storage
-github.com/Azure/azure-service-operator/v2/api/cache/v1api20230701/webhook
 github.com/Azure/azure-service-operator/v2/api/cache/v1api20230801
 github.com/Azure/azure-service-operator/v2/api/cache/v1api20230801/arm
 github.com/Azure/azure-service-operator/v2/api/cache/v1api20230801/storage
@@ -246,10 +261,30 @@ github.com/Azure/azure-service-operator/v2/api/cache/v1api20250401
 github.com/Azure/azure-service-operator/v2/api/cache/v1api20250401/arm
 github.com/Azure/azure-service-operator/v2/api/cache/v1api20250401/storage
 github.com/Azure/azure-service-operator/v2/api/cache/v1api20250401/webhook
+github.com/Azure/azure-service-operator/v2/api/cache/v20201201
+github.com/Azure/azure-service-operator/v2/api/cache/v20201201/arm
+github.com/Azure/azure-service-operator/v2/api/cache/v20201201/storage
+github.com/Azure/azure-service-operator/v2/api/cache/v20201201/webhook
+github.com/Azure/azure-service-operator/v2/api/cache/v20230401
+github.com/Azure/azure-service-operator/v2/api/cache/v20230401/arm
+github.com/Azure/azure-service-operator/v2/api/cache/v20230401/storage
+github.com/Azure/azure-service-operator/v2/api/cache/v20230401/webhook
+github.com/Azure/azure-service-operator/v2/api/cache/v20230801
+github.com/Azure/azure-service-operator/v2/api/cache/v20230801/arm
+github.com/Azure/azure-service-operator/v2/api/cache/v20230801/storage
+github.com/Azure/azure-service-operator/v2/api/cache/v20230801/webhook
+github.com/Azure/azure-service-operator/v2/api/cache/v20241101
+github.com/Azure/azure-service-operator/v2/api/cache/v20241101/arm
+github.com/Azure/azure-service-operator/v2/api/cache/v20241101/storage
+github.com/Azure/azure-service-operator/v2/api/cache/v20241101/webhook
 github.com/Azure/azure-service-operator/v2/api/cache/v20250401
 github.com/Azure/azure-service-operator/v2/api/cache/v20250401/arm
 github.com/Azure/azure-service-operator/v2/api/cache/v20250401/storage
 github.com/Azure/azure-service-operator/v2/api/cache/v20250401/webhook
+github.com/Azure/azure-service-operator/v2/api/cache/v20250701
+github.com/Azure/azure-service-operator/v2/api/cache/v20250701/arm
+github.com/Azure/azure-service-operator/v2/api/cache/v20250701/storage
+github.com/Azure/azure-service-operator/v2/api/cache/v20250701/webhook
 github.com/Azure/azure-service-operator/v2/api/cdn/customizations
 github.com/Azure/azure-service-operator/v2/api/cdn/v1api20210601
 github.com/Azure/azure-service-operator/v2/api/cdn/v1api20210601/arm
@@ -259,6 +294,14 @@ github.com/Azure/azure-service-operator/v2/api/cdn/v1api20230501
 github.com/Azure/azure-service-operator/v2/api/cdn/v1api20230501/arm
 github.com/Azure/azure-service-operator/v2/api/cdn/v1api20230501/storage
 github.com/Azure/azure-service-operator/v2/api/cdn/v1api20230501/webhook
+github.com/Azure/azure-service-operator/v2/api/cdn/v20210601
+github.com/Azure/azure-service-operator/v2/api/cdn/v20210601/arm
+github.com/Azure/azure-service-operator/v2/api/cdn/v20210601/storage
+github.com/Azure/azure-service-operator/v2/api/cdn/v20210601/webhook
+github.com/Azure/azure-service-operator/v2/api/cdn/v20230501
+github.com/Azure/azure-service-operator/v2/api/cdn/v20230501/arm
+github.com/Azure/azure-service-operator/v2/api/cdn/v20230501/storage
+github.com/Azure/azure-service-operator/v2/api/cdn/v20230501/webhook
 github.com/Azure/azure-service-operator/v2/api/cognitiveservices/customizations
 github.com/Azure/azure-service-operator/v2/api/cognitiveservices/v1api20250601
 github.com/Azure/azure-service-operator/v2/api/cognitiveservices/v1api20250601/arm
@@ -343,6 +386,10 @@ github.com/Azure/azure-service-operator/v2/api/containerinstance/v1api20211001
 github.com/Azure/azure-service-operator/v2/api/containerinstance/v1api20211001/arm
 github.com/Azure/azure-service-operator/v2/api/containerinstance/v1api20211001/storage
 github.com/Azure/azure-service-operator/v2/api/containerinstance/v1api20211001/webhook
+github.com/Azure/azure-service-operator/v2/api/containerinstance/v20211001
+github.com/Azure/azure-service-operator/v2/api/containerinstance/v20211001/arm
+github.com/Azure/azure-service-operator/v2/api/containerinstance/v20211001/storage
+github.com/Azure/azure-service-operator/v2/api/containerinstance/v20211001/webhook
 github.com/Azure/azure-service-operator/v2/api/containerregistry/customizations
 github.com/Azure/azure-service-operator/v2/api/containerregistry/v1api20210901
 github.com/Azure/azure-service-operator/v2/api/containerregistry/v1api20210901/arm
@@ -352,6 +399,18 @@ github.com/Azure/azure-service-operator/v2/api/containerregistry/v1api20230701
 github.com/Azure/azure-service-operator/v2/api/containerregistry/v1api20230701/arm
 github.com/Azure/azure-service-operator/v2/api/containerregistry/v1api20230701/storage
 github.com/Azure/azure-service-operator/v2/api/containerregistry/v1api20230701/webhook
+github.com/Azure/azure-service-operator/v2/api/containerregistry/v20210901
+github.com/Azure/azure-service-operator/v2/api/containerregistry/v20210901/arm
+github.com/Azure/azure-service-operator/v2/api/containerregistry/v20210901/storage
+github.com/Azure/azure-service-operator/v2/api/containerregistry/v20210901/webhook
+github.com/Azure/azure-service-operator/v2/api/containerregistry/v20230701
+github.com/Azure/azure-service-operator/v2/api/containerregistry/v20230701/arm
+github.com/Azure/azure-service-operator/v2/api/containerregistry/v20230701/storage
+github.com/Azure/azure-service-operator/v2/api/containerregistry/v20230701/webhook
+github.com/Azure/azure-service-operator/v2/api/containerregistry/v20251101
+github.com/Azure/azure-service-operator/v2/api/containerregistry/v20251101/arm
+github.com/Azure/azure-service-operator/v2/api/containerregistry/v20251101/storage
+github.com/Azure/azure-service-operator/v2/api/containerregistry/v20251101/webhook
 github.com/Azure/azure-service-operator/v2/api/containerservice/customizations
 github.com/Azure/azure-service-operator/v2/api/containerservice/v1api20240901
 github.com/Azure/azure-service-operator/v2/api/containerservice/v1api20240901/arm
@@ -364,11 +423,21 @@ github.com/Azure/azure-service-operator/v2/api/containerservice/v1api20250301/we
 github.com/Azure/azure-service-operator/v2/api/containerservice/v1api20250801
 github.com/Azure/azure-service-operator/v2/api/containerservice/v1api20250801/arm
 github.com/Azure/azure-service-operator/v2/api/containerservice/v1api20250801/storage
+github.com/Azure/azure-service-operator/v2/api/containerservice/v1api20250801/storage/compat
 github.com/Azure/azure-service-operator/v2/api/containerservice/v1api20250801/webhook
 github.com/Azure/azure-service-operator/v2/api/containerservice/v20251002preview
 github.com/Azure/azure-service-operator/v2/api/containerservice/v20251002preview/arm
 github.com/Azure/azure-service-operator/v2/api/containerservice/v20251002preview/storage
 github.com/Azure/azure-service-operator/v2/api/containerservice/v20251002preview/webhook
+github.com/Azure/azure-service-operator/v2/api/containerservice/v20260501
+github.com/Azure/azure-service-operator/v2/api/containerservice/v20260501/arm
+github.com/Azure/azure-service-operator/v2/api/containerservice/v20260501/storage
+github.com/Azure/azure-service-operator/v2/api/containerservice/v20260501/webhook
+github.com/Azure/azure-service-operator/v2/api/databasewatcher/customizations
+github.com/Azure/azure-service-operator/v2/api/databasewatcher/v20241001preview
+github.com/Azure/azure-service-operator/v2/api/databasewatcher/v20241001preview/arm
+github.com/Azure/azure-service-operator/v2/api/databasewatcher/v20241001preview/storage
+github.com/Azure/azure-service-operator/v2/api/databasewatcher/v20241001preview/webhook
 github.com/Azure/azure-service-operator/v2/api/datafactory/customizations
 github.com/Azure/azure-service-operator/v2/api/datafactory/v1api20180601
 github.com/Azure/azure-service-operator/v2/api/datafactory/v1api20180601/arm
@@ -387,11 +456,14 @@ github.com/Azure/azure-service-operator/v2/api/dataprotection/v1api20231101
 github.com/Azure/azure-service-operator/v2/api/dataprotection/v1api20231101/arm
 github.com/Azure/azure-service-operator/v2/api/dataprotection/v1api20231101/storage
 github.com/Azure/azure-service-operator/v2/api/dataprotection/v1api20231101/webhook
-github.com/Azure/azure-service-operator/v2/api/dbformariadb/customizations
-github.com/Azure/azure-service-operator/v2/api/dbformariadb/v1api20180601
-github.com/Azure/azure-service-operator/v2/api/dbformariadb/v1api20180601/arm
-github.com/Azure/azure-service-operator/v2/api/dbformariadb/v1api20180601/storage
-github.com/Azure/azure-service-operator/v2/api/dbformariadb/v1api20180601/webhook
+github.com/Azure/azure-service-operator/v2/api/dataprotection/v20230101
+github.com/Azure/azure-service-operator/v2/api/dataprotection/v20230101/arm
+github.com/Azure/azure-service-operator/v2/api/dataprotection/v20230101/storage
+github.com/Azure/azure-service-operator/v2/api/dataprotection/v20230101/webhook
+github.com/Azure/azure-service-operator/v2/api/dataprotection/v20231101
+github.com/Azure/azure-service-operator/v2/api/dataprotection/v20231101/arm
+github.com/Azure/azure-service-operator/v2/api/dataprotection/v20231101/storage
+github.com/Azure/azure-service-operator/v2/api/dataprotection/v20231101/webhook
 github.com/Azure/azure-service-operator/v2/api/dbformysql/customizations
 github.com/Azure/azure-service-operator/v2/api/dbformysql/v1
 github.com/Azure/azure-service-operator/v2/api/dbformysql/v1/webhook
@@ -458,6 +530,26 @@ github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v1api20240801
 github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v1api20240801/arm
 github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v1api20240801/storage
 github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v1api20240801/webhook
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20210601
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20210601/arm
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20210601/storage
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20210601/webhook
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20220120preview
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20220120preview/arm
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20220120preview/storage
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20220120preview/webhook
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20221201
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20221201/arm
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20221201/storage
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20221201/webhook
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20230601preview
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20230601preview/arm
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20230601preview/storage
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20230601preview/webhook
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20240801
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20240801/arm
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20240801/storage
+github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20240801/webhook
 github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20250801
 github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20250801/arm
 github.com/Azure/azure-service-operator/v2/api/dbforpostgresql/v20250801/storage
@@ -467,6 +559,10 @@ github.com/Azure/azure-service-operator/v2/api/devices/v1api20210702
 github.com/Azure/azure-service-operator/v2/api/devices/v1api20210702/arm
 github.com/Azure/azure-service-operator/v2/api/devices/v1api20210702/storage
 github.com/Azure/azure-service-operator/v2/api/devices/v1api20210702/webhook
+github.com/Azure/azure-service-operator/v2/api/devices/v20210702
+github.com/Azure/azure-service-operator/v2/api/devices/v20210702/arm
+github.com/Azure/azure-service-operator/v2/api/devices/v20210702/storage
+github.com/Azure/azure-service-operator/v2/api/devices/v20210702/webhook
 github.com/Azure/azure-service-operator/v2/api/documentdb/customizations
 github.com/Azure/azure-service-operator/v2/api/documentdb/v1api20210515
 github.com/Azure/azure-service-operator/v2/api/documentdb/v1api20210515/arm
@@ -488,6 +584,10 @@ github.com/Azure/azure-service-operator/v2/api/documentdb/v20251015
 github.com/Azure/azure-service-operator/v2/api/documentdb/v20251015/arm
 github.com/Azure/azure-service-operator/v2/api/documentdb/v20251015/storage
 github.com/Azure/azure-service-operator/v2/api/documentdb/v20251015/webhook
+github.com/Azure/azure-service-operator/v2/api/documentdb/v20260315
+github.com/Azure/azure-service-operator/v2/api/documentdb/v20260315/arm
+github.com/Azure/azure-service-operator/v2/api/documentdb/v20260315/storage
+github.com/Azure/azure-service-operator/v2/api/documentdb/v20260315/webhook
 github.com/Azure/azure-service-operator/v2/api/entra/v1
 github.com/Azure/azure-service-operator/v2/api/entra/v1/webhook
 github.com/Azure/azure-service-operator/v2/api/eventgrid/customizations
@@ -499,6 +599,10 @@ github.com/Azure/azure-service-operator/v2/api/eventgrid/v20200601
 github.com/Azure/azure-service-operator/v2/api/eventgrid/v20200601/arm
 github.com/Azure/azure-service-operator/v2/api/eventgrid/v20200601/storage
 github.com/Azure/azure-service-operator/v2/api/eventgrid/v20200601/webhook
+github.com/Azure/azure-service-operator/v2/api/eventgrid/v20250215
+github.com/Azure/azure-service-operator/v2/api/eventgrid/v20250215/arm
+github.com/Azure/azure-service-operator/v2/api/eventgrid/v20250215/storage
+github.com/Azure/azure-service-operator/v2/api/eventgrid/v20250215/webhook
 github.com/Azure/azure-service-operator/v2/api/eventhub/customizations
 github.com/Azure/azure-service-operator/v2/api/eventhub/v1api20211101
 github.com/Azure/azure-service-operator/v2/api/eventhub/v1api20211101/arm
@@ -508,6 +612,14 @@ github.com/Azure/azure-service-operator/v2/api/eventhub/v1api20240101
 github.com/Azure/azure-service-operator/v2/api/eventhub/v1api20240101/arm
 github.com/Azure/azure-service-operator/v2/api/eventhub/v1api20240101/storage
 github.com/Azure/azure-service-operator/v2/api/eventhub/v1api20240101/webhook
+github.com/Azure/azure-service-operator/v2/api/eventhub/v20211101
+github.com/Azure/azure-service-operator/v2/api/eventhub/v20211101/arm
+github.com/Azure/azure-service-operator/v2/api/eventhub/v20211101/storage
+github.com/Azure/azure-service-operator/v2/api/eventhub/v20211101/webhook
+github.com/Azure/azure-service-operator/v2/api/eventhub/v20240101
+github.com/Azure/azure-service-operator/v2/api/eventhub/v20240101/arm
+github.com/Azure/azure-service-operator/v2/api/eventhub/v20240101/storage
+github.com/Azure/azure-service-operator/v2/api/eventhub/v20240101/webhook
 github.com/Azure/azure-service-operator/v2/api/insights/customizations
 github.com/Azure/azure-service-operator/v2/api/insights/v1api20171001
 github.com/Azure/azure-service-operator/v2/api/insights/v1api20171001/arm
@@ -570,6 +682,10 @@ github.com/Azure/azure-service-operator/v2/api/keyvault/v1api20230701
 github.com/Azure/azure-service-operator/v2/api/keyvault/v1api20230701/arm
 github.com/Azure/azure-service-operator/v2/api/keyvault/v1api20230701/storage
 github.com/Azure/azure-service-operator/v2/api/keyvault/v1api20230701/webhook
+github.com/Azure/azure-service-operator/v2/api/keyvault/v20230701
+github.com/Azure/azure-service-operator/v2/api/keyvault/v20230701/arm
+github.com/Azure/azure-service-operator/v2/api/keyvault/v20230701/storage
+github.com/Azure/azure-service-operator/v2/api/keyvault/v20230701/webhook
 github.com/Azure/azure-service-operator/v2/api/kubernetesconfiguration/customizations
 github.com/Azure/azure-service-operator/v2/api/kubernetesconfiguration/v1api20230501
 github.com/Azure/azure-service-operator/v2/api/kubernetesconfiguration/v1api20230501/arm
@@ -588,6 +704,10 @@ github.com/Azure/azure-service-operator/v2/api/kusto/v1api20240413
 github.com/Azure/azure-service-operator/v2/api/kusto/v1api20240413/arm
 github.com/Azure/azure-service-operator/v2/api/kusto/v1api20240413/storage
 github.com/Azure/azure-service-operator/v2/api/kusto/v1api20240413/webhook
+github.com/Azure/azure-service-operator/v2/api/kusto/v20240413
+github.com/Azure/azure-service-operator/v2/api/kusto/v20240413/arm
+github.com/Azure/azure-service-operator/v2/api/kusto/v20240413/storage
+github.com/Azure/azure-service-operator/v2/api/kusto/v20240413/webhook
 github.com/Azure/azure-service-operator/v2/api/machinelearningservices/customizations
 github.com/Azure/azure-service-operator/v2/api/machinelearningservices/v1api20210701
 github.com/Azure/azure-service-operator/v2/api/machinelearningservices/v1api20210701/arm
@@ -679,6 +799,11 @@ github.com/Azure/azure-service-operator/v2/api/operationalinsights/v20250701
 github.com/Azure/azure-service-operator/v2/api/operationalinsights/v20250701/arm
 github.com/Azure/azure-service-operator/v2/api/operationalinsights/v20250701/storage
 github.com/Azure/azure-service-operator/v2/api/operationalinsights/v20250701/webhook
+github.com/Azure/azure-service-operator/v2/api/portal/customizations
+github.com/Azure/azure-service-operator/v2/api/portal/v20250401preview
+github.com/Azure/azure-service-operator/v2/api/portal/v20250401preview/arm
+github.com/Azure/azure-service-operator/v2/api/portal/v20250401preview/storage
+github.com/Azure/azure-service-operator/v2/api/portal/v20250401preview/webhook
 github.com/Azure/azure-service-operator/v2/api/quota/customizations
 github.com/Azure/azure-service-operator/v2/api/quota/v1api20250901
 github.com/Azure/azure-service-operator/v2/api/quota/v1api20250901/arm
@@ -689,6 +814,10 @@ github.com/Azure/azure-service-operator/v2/api/redhatopenshift/v1api20231122
 github.com/Azure/azure-service-operator/v2/api/redhatopenshift/v1api20231122/arm
 github.com/Azure/azure-service-operator/v2/api/redhatopenshift/v1api20231122/storage
 github.com/Azure/azure-service-operator/v2/api/redhatopenshift/v1api20231122/webhook
+github.com/Azure/azure-service-operator/v2/api/redhatopenshift/v20260901preview
+github.com/Azure/azure-service-operator/v2/api/redhatopenshift/v20260901preview/arm
+github.com/Azure/azure-service-operator/v2/api/redhatopenshift/v20260901preview/storage
+github.com/Azure/azure-service-operator/v2/api/redhatopenshift/v20260901preview/webhook
 github.com/Azure/azure-service-operator/v2/api/resources/customizations
 github.com/Azure/azure-service-operator/v2/api/resources/v1api20200601
 github.com/Azure/azure-service-operator/v2/api/resources/v1api20200601/arm
@@ -720,6 +849,27 @@ github.com/Azure/azure-service-operator/v2/api/servicebus/v1api20240101
 github.com/Azure/azure-service-operator/v2/api/servicebus/v1api20240101/arm
 github.com/Azure/azure-service-operator/v2/api/servicebus/v1api20240101/storage
 github.com/Azure/azure-service-operator/v2/api/servicebus/v1api20240101/webhook
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20210101preview
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20210101preview/arm
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20210101preview/storage
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20210101preview/webhook
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20211101
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20211101/arm
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20211101/storage
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20211101/webhook
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20221001preview
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20221001preview/arm
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20221001preview/storage
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20221001preview/webhook
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20240101
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20240101/arm
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20240101/storage
+github.com/Azure/azure-service-operator/v2/api/servicebus/v20240101/webhook
+github.com/Azure/azure-service-operator/v2/api/servicelinker/customizations
+github.com/Azure/azure-service-operator/v2/api/servicelinker/v20240401
+github.com/Azure/azure-service-operator/v2/api/servicelinker/v20240401/arm
+github.com/Azure/azure-service-operator/v2/api/servicelinker/v20240401/storage
+github.com/Azure/azure-service-operator/v2/api/servicelinker/v20240401/webhook
 github.com/Azure/azure-service-operator/v2/api/signalrservice/customizations
 github.com/Azure/azure-service-operator/v2/api/signalrservice/v1api20211001
 github.com/Azure/azure-service-operator/v2/api/signalrservice/v1api20211001/arm
@@ -736,6 +886,14 @@ github.com/Azure/azure-service-operator/v2/api/sql/v1api20211101
 github.com/Azure/azure-service-operator/v2/api/sql/v1api20211101/arm
 github.com/Azure/azure-service-operator/v2/api/sql/v1api20211101/storage
 github.com/Azure/azure-service-operator/v2/api/sql/v1api20211101/webhook
+github.com/Azure/azure-service-operator/v2/api/sql/v20211101
+github.com/Azure/azure-service-operator/v2/api/sql/v20211101/arm
+github.com/Azure/azure-service-operator/v2/api/sql/v20211101/storage
+github.com/Azure/azure-service-operator/v2/api/sql/v20211101/webhook
+github.com/Azure/azure-service-operator/v2/api/sql/v20250101
+github.com/Azure/azure-service-operator/v2/api/sql/v20250101/arm
+github.com/Azure/azure-service-operator/v2/api/sql/v20250101/storage
+github.com/Azure/azure-service-operator/v2/api/sql/v20250101/webhook
 github.com/Azure/azure-service-operator/v2/api/storage/customizations
 github.com/Azure/azure-service-operator/v2/api/storage/v1api20210401
 github.com/Azure/azure-service-operator/v2/api/storage/v1api20210401/arm
@@ -765,11 +923,19 @@ github.com/Azure/azure-service-operator/v2/api/storage/v20250601
 github.com/Azure/azure-service-operator/v2/api/storage/v20250601/arm
 github.com/Azure/azure-service-operator/v2/api/storage/v20250601/storage
 github.com/Azure/azure-service-operator/v2/api/storage/v20250601/webhook
+github.com/Azure/azure-service-operator/v2/api/storage/v20260601
+github.com/Azure/azure-service-operator/v2/api/storage/v20260601/arm
+github.com/Azure/azure-service-operator/v2/api/storage/v20260601/storage
+github.com/Azure/azure-service-operator/v2/api/storage/v20260601/webhook
 github.com/Azure/azure-service-operator/v2/api/subscription/customizations
 github.com/Azure/azure-service-operator/v2/api/subscription/v1api20211001
 github.com/Azure/azure-service-operator/v2/api/subscription/v1api20211001/arm
 github.com/Azure/azure-service-operator/v2/api/subscription/v1api20211001/storage
 github.com/Azure/azure-service-operator/v2/api/subscription/v1api20211001/webhook
+github.com/Azure/azure-service-operator/v2/api/subscription/v20211001
+github.com/Azure/azure-service-operator/v2/api/subscription/v20211001/arm
+github.com/Azure/azure-service-operator/v2/api/subscription/v20211001/storage
+github.com/Azure/azure-service-operator/v2/api/subscription/v20211001/webhook
 github.com/Azure/azure-service-operator/v2/api/synapse/customizations
 github.com/Azure/azure-service-operator/v2/api/synapse/v1api20210601
 github.com/Azure/azure-service-operator/v2/api/synapse/v1api20210601/arm
@@ -788,15 +954,26 @@ github.com/Azure/azure-service-operator/v2/api/web/v20220301
 github.com/Azure/azure-service-operator/v2/api/web/v20220301/arm
 github.com/Azure/azure-service-operator/v2/api/web/v20220301/storage
 github.com/Azure/azure-service-operator/v2/api/web/v20220301/webhook
+github.com/Azure/azure-service-operator/v2/api/web/v20250501
+github.com/Azure/azure-service-operator/v2/api/web/v20250501/arm
+github.com/Azure/azure-service-operator/v2/api/web/v20250501/storage
+github.com/Azure/azure-service-operator/v2/api/web/v20250501/webhook
+github.com/Azure/azure-service-operator/v2/api/web/v20260715
+github.com/Azure/azure-service-operator/v2/api/web/v20260715/arm
+github.com/Azure/azure-service-operator/v2/api/web/v20260715/storage
+github.com/Azure/azure-service-operator/v2/api/web/v20260715/webhook
 github.com/Azure/azure-service-operator/v2/cmd/controller
 github.com/Azure/azure-service-operator/v2/cmd/controller/app
 github.com/Azure/azure-service-operator/v2/cmd/controller/logging
+github.com/Azure/azure-service-operator/v2/internal/annotations
 github.com/Azure/azure-service-operator/v2/internal/config
 github.com/Azure/azure-service-operator/v2/internal/controllers
 github.com/Azure/azure-service-operator/v2/internal/crdmanagement
 github.com/Azure/azure-service-operator/v2/internal/errwrap
 github.com/Azure/azure-service-operator/v2/internal/genericarmclient
+github.com/Azure/azure-service-operator/v2/internal/httpclient
 github.com/Azure/azure-service-operator/v2/internal/identity
+github.com/Azure/azure-service-operator/v2/internal/labels
 github.com/Azure/azure-service-operator/v2/internal/logging
 github.com/Azure/azure-service-operator/v2/internal/metrics
 github.com/Azure/azure-service-operator/v2/internal/ownerutil
@@ -844,7 +1021,7 @@ github.com/Azure/azure-service-operator/v2/pkg/genruntime/secrets
 github.com/Azure/msi-dataplane/pkg/dataplane
 github.com/Azure/msi-dataplane/pkg/dataplane/internal/challenge
 github.com/Azure/msi-dataplane/pkg/dataplane/internal/client
-# github.com/AzureAD/microsoft-authentication-library-for-go v1.7.2
+# github.com/AzureAD/microsoft-authentication-library-for-go v1.10.1
 ## explicit; go 1.18
 github.com/AzureAD/microsoft-authentication-library-for-go/apps/cache
 github.com/AzureAD/microsoft-authentication-library-for-go/apps/confidential
@@ -897,17 +1074,17 @@ github.com/emicklei/go-restful/v3/log
 ## explicit; go 1.18
 github.com/evanphx/json-patch/v5
 github.com/evanphx/json-patch/v5/internal/json
-# github.com/felixge/httpsnoop v1.0.4
-## explicit; go 1.13
+# github.com/felixge/httpsnoop v1.1.0
+## explicit; go 1.25
 github.com/felixge/httpsnoop
 # github.com/fsnotify/fsnotify v1.9.0
 ## explicit; go 1.17
 github.com/fsnotify/fsnotify
 github.com/fsnotify/fsnotify/internal
-# github.com/fxamacker/cbor/v2 v2.9.0
+# github.com/fxamacker/cbor/v2 v2.9.1
 ## explicit; go 1.20
 github.com/fxamacker/cbor/v2
-# github.com/go-logr/logr v1.4.3
+# github.com/go-logr/logr v1.4.4
 ## explicit; go 1.18
 github.com/go-logr/logr
 github.com/go-logr/logr/funcr
@@ -918,20 +1095,54 @@ github.com/go-logr/stdr
 # github.com/go-logr/zapr v1.3.0
 ## explicit; go 1.18
 github.com/go-logr/zapr
-# github.com/go-openapi/jsonpointer v0.23.1
-## explicit; go 1.25.0
+# github.com/go-openapi/jsonpointer v1.0.2
+## explicit; go 1.26.0
 github.com/go-openapi/jsonpointer
-# github.com/go-openapi/jsonreference v0.21.0
-## explicit; go 1.20
+github.com/go-openapi/jsonpointer/jsonname
+# github.com/go-openapi/jsonreference v1.0.0
+## explicit; go 1.25.0
 github.com/go-openapi/jsonreference
 github.com/go-openapi/jsonreference/internal
-# github.com/go-openapi/swag v0.23.1
-## explicit; go 1.20
-github.com/go-openapi/swag
-# github.com/go-openapi/swag/jsonname v0.26.0
+# github.com/go-openapi/swag v0.28.0
 ## explicit; go 1.25.0
-github.com/go-openapi/swag/jsonname
-# github.com/go-sql-driver/mysql v1.10.0
+github.com/go-openapi/swag
+# github.com/go-openapi/swag/cmdutils v0.28.0
+## explicit; go 1.25.0
+github.com/go-openapi/swag/cmdutils
+# github.com/go-openapi/swag/conv v0.28.0
+## explicit; go 1.25.0
+github.com/go-openapi/swag/conv
+# github.com/go-openapi/swag/fileutils v0.28.0
+## explicit; go 1.25.0
+github.com/go-openapi/swag/fileutils
+# github.com/go-openapi/swag/jsonutils v0.28.0
+## explicit; go 1.25.0
+github.com/go-openapi/swag/jsonutils
+github.com/go-openapi/swag/jsonutils/adapters
+github.com/go-openapi/swag/jsonutils/adapters/ifaces
+github.com/go-openapi/swag/jsonutils/adapters/stdlib/json
+# github.com/go-openapi/swag/loading v0.28.0
+## explicit; go 1.25.0
+github.com/go-openapi/swag/loading
+# github.com/go-openapi/swag/mangling v0.28.0
+## explicit; go 1.25.0
+github.com/go-openapi/swag/mangling
+# github.com/go-openapi/swag/netutils v0.28.0
+## explicit; go 1.25.0
+github.com/go-openapi/swag/netutils
+# github.com/go-openapi/swag/pools v0.28.0
+## explicit; go 1.25.0
+github.com/go-openapi/swag/pools
+# github.com/go-openapi/swag/stringutils v0.28.0
+## explicit; go 1.25.0
+github.com/go-openapi/swag/stringutils
+# github.com/go-openapi/swag/typeutils v0.28.0
+## explicit; go 1.25.0
+github.com/go-openapi/swag/typeutils
+# github.com/go-openapi/swag/yamlutils v0.28.0
+## explicit; go 1.25.0
+github.com/go-openapi/swag/yamlutils
+# github.com/go-sql-driver/mysql v1.10.1
 ## explicit; go 1.24.0
 github.com/go-sql-driver/mysql
 # github.com/golang-jwt/jwt/v5 v5.3.1
@@ -943,9 +1154,10 @@ github.com/golang-sql/civil
 # github.com/golang-sql/sqlexp v0.1.0
 ## explicit; go 1.16
 github.com/golang-sql/sqlexp
-# github.com/google/cel-go v0.28.1
+# github.com/google/cel-go v0.31.0
 ## explicit; go 1.23.0
 github.com/google/cel-go/cel
+github.com/google/cel-go/cel/async
 github.com/google/cel-go/checker
 github.com/google/cel-go/checker/decls
 github.com/google/cel-go/common
@@ -978,8 +1190,8 @@ github.com/google/gnostic-models/openapiv3
 # github.com/google/uuid v1.6.0
 ## explicit
 github.com/google/uuid
-# github.com/grpc-ecosystem/grpc-gateway/v2 v2.27.7
-## explicit; go 1.24.0
+# github.com/grpc-ecosystem/grpc-gateway/v2 v2.30.0
+## explicit; go 1.25.0
 github.com/grpc-ecosystem/grpc-gateway/v2/internal/httprule
 github.com/grpc-ecosystem/grpc-gateway/v2/runtime
 github.com/grpc-ecosystem/grpc-gateway/v2/utilities
@@ -997,10 +1209,11 @@ github.com/jackc/pgpassfile
 # github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761
 ## explicit; go 1.14
 github.com/jackc/pgservicefile
-# github.com/jackc/pgx/v5 v5.10.0
+# github.com/jackc/pgx/v5 v5.11.0
 ## explicit; go 1.25.0
 github.com/jackc/pgx/v5
 github.com/jackc/pgx/v5/internal/iobufpool
+github.com/jackc/pgx/v5/internal/pgdatetime
 github.com/jackc/pgx/v5/internal/pgio
 github.com/jackc/pgx/v5/internal/sanitize
 github.com/jackc/pgx/v5/internal/stmtcache
@@ -1015,12 +1228,9 @@ github.com/jackc/pgx/v5/stdlib
 ## explicit; go 1.19
 github.com/jackc/puddle/v2
 github.com/jackc/puddle/v2/internal/genstack
-# github.com/jellydator/ttlcache/v3 v3.4.0
+# github.com/jellydator/ttlcache/v3 v3.4.1
 ## explicit; go 1.23.0
 github.com/jellydator/ttlcache/v3
-# github.com/josharian/intern v1.0.0
-## explicit; go 1.5
-github.com/josharian/intern
 # github.com/json-iterator/go v1.1.12
 ## explicit; go 1.12
 github.com/json-iterator/go
@@ -1028,13 +1238,8 @@ github.com/json-iterator/go
 ## explicit; go 1.11
 github.com/kylelemons/godebug/diff
 github.com/kylelemons/godebug/pretty
-# github.com/mailru/easyjson v0.9.0
-## explicit; go 1.20
-github.com/mailru/easyjson/buffer
-github.com/mailru/easyjson/jlexer
-github.com/mailru/easyjson/jwriter
-# github.com/microsoft/go-mssqldb v1.10.0
-## explicit; go 1.25.7
+# github.com/microsoft/go-mssqldb v1.11.2
+## explicit; go 1.25.0
 github.com/microsoft/go-mssqldb
 github.com/microsoft/go-mssqldb/aecmk
 github.com/microsoft/go-mssqldb/integratedauth
@@ -1049,8 +1254,8 @@ github.com/microsoft/go-mssqldb/internal/github.com/swisscom/mssql-always-encryp
 github.com/microsoft/go-mssqldb/internal/github.com/swisscom/mssql-always-encrypted/pkg/utils
 github.com/microsoft/go-mssqldb/internal/querytext
 github.com/microsoft/go-mssqldb/msdsn
-# github.com/microsoft/kiota-abstractions-go v1.9.4
-## explicit; go 1.23.0
+# github.com/microsoft/kiota-abstractions-go v1.11.2
+## explicit; go 1.26.0
 github.com/microsoft/kiota-abstractions-go
 github.com/microsoft/kiota-abstractions-go/authentication
 github.com/microsoft/kiota-abstractions-go/serialization
@@ -1073,94 +1278,157 @@ github.com/microsoft/kiota-serialization-multipart-go
 # github.com/microsoft/kiota-serialization-text-go v1.1.3
 ## explicit; go 1.23.0
 github.com/microsoft/kiota-serialization-text-go
-# github.com/microsoftgraph/msgraph-sdk-go v1.99.0
+# github.com/microsoftgraph/msgraph-beta-sdk-go v0.166.0
 ## explicit; go 1.25.0
-github.com/microsoftgraph/msgraph-sdk-go
-github.com/microsoftgraph/msgraph-sdk-go/admin
-github.com/microsoftgraph/msgraph-sdk-go/agreementacceptances
-github.com/microsoftgraph/msgraph-sdk-go/agreements
-github.com/microsoftgraph/msgraph-sdk-go/appcatalogs
-github.com/microsoftgraph/msgraph-sdk-go/applications
-github.com/microsoftgraph/msgraph-sdk-go/applicationswithappid
-github.com/microsoftgraph/msgraph-sdk-go/applicationswithuniquename
-github.com/microsoftgraph/msgraph-sdk-go/applicationtemplates
-github.com/microsoftgraph/msgraph-sdk-go/auditlogs
-github.com/microsoftgraph/msgraph-sdk-go/authenticationmethodconfigurations
-github.com/microsoftgraph/msgraph-sdk-go/authenticationmethodspolicy
-github.com/microsoftgraph/msgraph-sdk-go/certificatebasedauthconfiguration
-github.com/microsoftgraph/msgraph-sdk-go/chats
-github.com/microsoftgraph/msgraph-sdk-go/communications
-github.com/microsoftgraph/msgraph-sdk-go/compliance
-github.com/microsoftgraph/msgraph-sdk-go/connections
-github.com/microsoftgraph/msgraph-sdk-go/contacts
-github.com/microsoftgraph/msgraph-sdk-go/contracts
-github.com/microsoftgraph/msgraph-sdk-go/datapolicyoperations
-github.com/microsoftgraph/msgraph-sdk-go/deviceappmanagement
-github.com/microsoftgraph/msgraph-sdk-go/devicemanagement
-github.com/microsoftgraph/msgraph-sdk-go/devices
-github.com/microsoftgraph/msgraph-sdk-go/deviceswithdeviceid
-github.com/microsoftgraph/msgraph-sdk-go/directory
-github.com/microsoftgraph/msgraph-sdk-go/directoryobjects
-github.com/microsoftgraph/msgraph-sdk-go/directoryroles
-github.com/microsoftgraph/msgraph-sdk-go/directoryroleswithroletemplateid
-github.com/microsoftgraph/msgraph-sdk-go/directoryroletemplates
-github.com/microsoftgraph/msgraph-sdk-go/domaindnsrecords
-github.com/microsoftgraph/msgraph-sdk-go/domains
-github.com/microsoftgraph/msgraph-sdk-go/drives
-github.com/microsoftgraph/msgraph-sdk-go/education
-github.com/microsoftgraph/msgraph-sdk-go/employeeexperience
-github.com/microsoftgraph/msgraph-sdk-go/external
-github.com/microsoftgraph/msgraph-sdk-go/filteroperators
-github.com/microsoftgraph/msgraph-sdk-go/functions
-github.com/microsoftgraph/msgraph-sdk-go/grouplifecyclepolicies
-github.com/microsoftgraph/msgraph-sdk-go/groups
-github.com/microsoftgraph/msgraph-sdk-go/groupsettings
-github.com/microsoftgraph/msgraph-sdk-go/groupsettingtemplates
-github.com/microsoftgraph/msgraph-sdk-go/groupswithuniquename
-github.com/microsoftgraph/msgraph-sdk-go/identity
-github.com/microsoftgraph/msgraph-sdk-go/identitygovernance
-github.com/microsoftgraph/msgraph-sdk-go/identityprotection
-github.com/microsoftgraph/msgraph-sdk-go/identityproviders
-github.com/microsoftgraph/msgraph-sdk-go/informationprotection
-github.com/microsoftgraph/msgraph-sdk-go/invitations
-github.com/microsoftgraph/msgraph-sdk-go/models
-github.com/microsoftgraph/msgraph-sdk-go/models/callrecords
-github.com/microsoftgraph/msgraph-sdk-go/models/externalconnectors
-github.com/microsoftgraph/msgraph-sdk-go/models/identitygovernance
-github.com/microsoftgraph/msgraph-sdk-go/models/odataerrors
-github.com/microsoftgraph/msgraph-sdk-go/models/partners/billing
-github.com/microsoftgraph/msgraph-sdk-go/models/search
-github.com/microsoftgraph/msgraph-sdk-go/models/security
-github.com/microsoftgraph/msgraph-sdk-go/models/teamsadministration
-github.com/microsoftgraph/msgraph-sdk-go/models/termstore
-github.com/microsoftgraph/msgraph-sdk-go/oauth2permissiongrants
-github.com/microsoftgraph/msgraph-sdk-go/organization
-github.com/microsoftgraph/msgraph-sdk-go/permissiongrants
-github.com/microsoftgraph/msgraph-sdk-go/places
-github.com/microsoftgraph/msgraph-sdk-go/planner
-github.com/microsoftgraph/msgraph-sdk-go/policies
-github.com/microsoftgraph/msgraph-sdk-go/print
-github.com/microsoftgraph/msgraph-sdk-go/privacy
-github.com/microsoftgraph/msgraph-sdk-go/reports
-github.com/microsoftgraph/msgraph-sdk-go/rolemanagement
-github.com/microsoftgraph/msgraph-sdk-go/schemaextensions
-github.com/microsoftgraph/msgraph-sdk-go/scopedrolememberships
-github.com/microsoftgraph/msgraph-sdk-go/search
-github.com/microsoftgraph/msgraph-sdk-go/security
-github.com/microsoftgraph/msgraph-sdk-go/serviceprincipals
-github.com/microsoftgraph/msgraph-sdk-go/serviceprincipalswithappid
-github.com/microsoftgraph/msgraph-sdk-go/shares
-github.com/microsoftgraph/msgraph-sdk-go/sites
-github.com/microsoftgraph/msgraph-sdk-go/solutions
-github.com/microsoftgraph/msgraph-sdk-go/storage
-github.com/microsoftgraph/msgraph-sdk-go/subscribedskus
-github.com/microsoftgraph/msgraph-sdk-go/subscriptions
-github.com/microsoftgraph/msgraph-sdk-go/teams
-github.com/microsoftgraph/msgraph-sdk-go/teamstemplates
-github.com/microsoftgraph/msgraph-sdk-go/teamwork
-github.com/microsoftgraph/msgraph-sdk-go/tenantrelationships
-github.com/microsoftgraph/msgraph-sdk-go/users
-github.com/microsoftgraph/msgraph-sdk-go/userswithuserprincipalname
+github.com/microsoftgraph/msgraph-beta-sdk-go
+github.com/microsoftgraph/msgraph-beta-sdk-go/accessreviewdecisions
+github.com/microsoftgraph/msgraph-beta-sdk-go/accessreviews
+github.com/microsoftgraph/msgraph-beta-sdk-go/activitystatistics
+github.com/microsoftgraph/msgraph-beta-sdk-go/admin
+github.com/microsoftgraph/msgraph-beta-sdk-go/administrativeunits
+github.com/microsoftgraph/msgraph-beta-sdk-go/agentregistry
+github.com/microsoftgraph/msgraph-beta-sdk-go/agents
+github.com/microsoftgraph/msgraph-beta-sdk-go/agreementacceptances
+github.com/microsoftgraph/msgraph-beta-sdk-go/agreements
+github.com/microsoftgraph/msgraph-beta-sdk-go/alloweddatalocations
+github.com/microsoftgraph/msgraph-beta-sdk-go/app
+github.com/microsoftgraph/msgraph-beta-sdk-go/appcatalogs
+github.com/microsoftgraph/msgraph-beta-sdk-go/applications
+github.com/microsoftgraph/msgraph-beta-sdk-go/applicationswithappid
+github.com/microsoftgraph/msgraph-beta-sdk-go/applicationswithuniquename
+github.com/microsoftgraph/msgraph-beta-sdk-go/applicationtemplates
+github.com/microsoftgraph/msgraph-beta-sdk-go/approvalworkflowproviders
+github.com/microsoftgraph/msgraph-beta-sdk-go/auditlogs
+github.com/microsoftgraph/msgraph-beta-sdk-go/authenticationmethodconfigurations
+github.com/microsoftgraph/msgraph-beta-sdk-go/authenticationmethoddevices
+github.com/microsoftgraph/msgraph-beta-sdk-go/authenticationmethodspolicy
+github.com/microsoftgraph/msgraph-beta-sdk-go/bookingbusinesses
+github.com/microsoftgraph/msgraph-beta-sdk-go/bookingcurrencies
+github.com/microsoftgraph/msgraph-beta-sdk-go/businessflowtemplates
+github.com/microsoftgraph/msgraph-beta-sdk-go/certificateauthorities
+github.com/microsoftgraph/msgraph-beta-sdk-go/certificatebasedauthconfiguration
+github.com/microsoftgraph/msgraph-beta-sdk-go/chats
+github.com/microsoftgraph/msgraph-beta-sdk-go/commands
+github.com/microsoftgraph/msgraph-beta-sdk-go/communications
+github.com/microsoftgraph/msgraph-beta-sdk-go/compliance
+github.com/microsoftgraph/msgraph-beta-sdk-go/connections
+github.com/microsoftgraph/msgraph-beta-sdk-go/contacts
+github.com/microsoftgraph/msgraph-beta-sdk-go/contracts
+github.com/microsoftgraph/msgraph-beta-sdk-go/dataclassification
+github.com/microsoftgraph/msgraph-beta-sdk-go/datapolicyoperations
+github.com/microsoftgraph/msgraph-beta-sdk-go/deviceappmanagement
+github.com/microsoftgraph/msgraph-beta-sdk-go/devicemanagement
+github.com/microsoftgraph/msgraph-beta-sdk-go/devices
+github.com/microsoftgraph/msgraph-beta-sdk-go/deviceswithdeviceid
+github.com/microsoftgraph/msgraph-beta-sdk-go/directory
+github.com/microsoftgraph/msgraph-beta-sdk-go/directoryobjects
+github.com/microsoftgraph/msgraph-beta-sdk-go/directoryroles
+github.com/microsoftgraph/msgraph-beta-sdk-go/directoryroleswithroletemplateid
+github.com/microsoftgraph/msgraph-beta-sdk-go/directoryroletemplates
+github.com/microsoftgraph/msgraph-beta-sdk-go/directorysettingtemplates
+github.com/microsoftgraph/msgraph-beta-sdk-go/domaindnsrecords
+github.com/microsoftgraph/msgraph-beta-sdk-go/domains
+github.com/microsoftgraph/msgraph-beta-sdk-go/drives
+github.com/microsoftgraph/msgraph-beta-sdk-go/education
+github.com/microsoftgraph/msgraph-beta-sdk-go/employeeexperience
+github.com/microsoftgraph/msgraph-beta-sdk-go/external
+github.com/microsoftgraph/msgraph-beta-sdk-go/filteringpolicies
+github.com/microsoftgraph/msgraph-beta-sdk-go/filteroperators
+github.com/microsoftgraph/msgraph-beta-sdk-go/financials
+github.com/microsoftgraph/msgraph-beta-sdk-go/functions
+github.com/microsoftgraph/msgraph-beta-sdk-go/governanceresources
+github.com/microsoftgraph/msgraph-beta-sdk-go/governanceroleassignmentrequests
+github.com/microsoftgraph/msgraph-beta-sdk-go/governanceroleassignments
+github.com/microsoftgraph/msgraph-beta-sdk-go/governanceroledefinitions
+github.com/microsoftgraph/msgraph-beta-sdk-go/governancerolesettings
+github.com/microsoftgraph/msgraph-beta-sdk-go/governancesubjects
+github.com/microsoftgraph/msgraph-beta-sdk-go/grouplifecyclepolicies
+github.com/microsoftgraph/msgraph-beta-sdk-go/groups
+github.com/microsoftgraph/msgraph-beta-sdk-go/groupswithuniquename
+github.com/microsoftgraph/msgraph-beta-sdk-go/identity
+github.com/microsoftgraph/msgraph-beta-sdk-go/identitygovernance
+github.com/microsoftgraph/msgraph-beta-sdk-go/identityprotection
+github.com/microsoftgraph/msgraph-beta-sdk-go/identityproviders
+github.com/microsoftgraph/msgraph-beta-sdk-go/informationprotection
+github.com/microsoftgraph/msgraph-beta-sdk-go/invitations
+github.com/microsoftgraph/msgraph-beta-sdk-go/messageevents
+github.com/microsoftgraph/msgraph-beta-sdk-go/messagerecipients
+github.com/microsoftgraph/msgraph-beta-sdk-go/messagetraces
+github.com/microsoftgraph/msgraph-beta-sdk-go/mobilitymanagementpolicies
+github.com/microsoftgraph/msgraph-beta-sdk-go/models
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/callrecords
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/cloudlicensing
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/devicemanagement
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/ediscovery
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/entrarecoveryservices
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/externalconnectors
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/healthmonitoring
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/identitygovernance
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/industrydata
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/managedtenants
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/networkaccess
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/odataerrors
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/partner/security
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/partners/billing
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/search
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/security
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/security/casemanagement
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/security/securitycopilot
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/teamsadministration
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/termstore
+github.com/microsoftgraph/msgraph-beta-sdk-go/models/windowsupdates
+github.com/microsoftgraph/msgraph-beta-sdk-go/monitoring
+github.com/microsoftgraph/msgraph-beta-sdk-go/network
+github.com/microsoftgraph/msgraph-beta-sdk-go/networkaccess
+github.com/microsoftgraph/msgraph-beta-sdk-go/oauth2permissiongrants
+github.com/microsoftgraph/msgraph-beta-sdk-go/onpremisespublishingprofiles
+github.com/microsoftgraph/msgraph-beta-sdk-go/organization
+github.com/microsoftgraph/msgraph-beta-sdk-go/payloadresponse
+github.com/microsoftgraph/msgraph-beta-sdk-go/permissiongrants
+github.com/microsoftgraph/msgraph-beta-sdk-go/places
+github.com/microsoftgraph/msgraph-beta-sdk-go/planner
+github.com/microsoftgraph/msgraph-beta-sdk-go/policies
+github.com/microsoftgraph/msgraph-beta-sdk-go/print
+github.com/microsoftgraph/msgraph-beta-sdk-go/privacy
+github.com/microsoftgraph/msgraph-beta-sdk-go/privilegedaccess
+github.com/microsoftgraph/msgraph-beta-sdk-go/privilegedapproval
+github.com/microsoftgraph/msgraph-beta-sdk-go/privilegedoperationevents
+github.com/microsoftgraph/msgraph-beta-sdk-go/privilegedroleassignmentrequests
+github.com/microsoftgraph/msgraph-beta-sdk-go/privilegedroleassignments
+github.com/microsoftgraph/msgraph-beta-sdk-go/privilegedroles
+github.com/microsoftgraph/msgraph-beta-sdk-go/privilegedsignupstatus
+github.com/microsoftgraph/msgraph-beta-sdk-go/programcontrols
+github.com/microsoftgraph/msgraph-beta-sdk-go/programcontroltypes
+github.com/microsoftgraph/msgraph-beta-sdk-go/programs
+github.com/microsoftgraph/msgraph-beta-sdk-go/reports
+github.com/microsoftgraph/msgraph-beta-sdk-go/riskdetections
+github.com/microsoftgraph/msgraph-beta-sdk-go/riskyusers
+github.com/microsoftgraph/msgraph-beta-sdk-go/rolemanagement
+github.com/microsoftgraph/msgraph-beta-sdk-go/schemaextensions
+github.com/microsoftgraph/msgraph-beta-sdk-go/scopedrolememberships
+github.com/microsoftgraph/msgraph-beta-sdk-go/search
+github.com/microsoftgraph/msgraph-beta-sdk-go/security
+github.com/microsoftgraph/msgraph-beta-sdk-go/serviceprincipals
+github.com/microsoftgraph/msgraph-beta-sdk-go/serviceprincipalswithappid
+github.com/microsoftgraph/msgraph-beta-sdk-go/settings
+github.com/microsoftgraph/msgraph-beta-sdk-go/shares
+github.com/microsoftgraph/msgraph-beta-sdk-go/sites
+github.com/microsoftgraph/msgraph-beta-sdk-go/solutions
+github.com/microsoftgraph/msgraph-beta-sdk-go/storage
+github.com/microsoftgraph/msgraph-beta-sdk-go/subscribedskus
+github.com/microsoftgraph/msgraph-beta-sdk-go/subscriptions
+github.com/microsoftgraph/msgraph-beta-sdk-go/teams
+github.com/microsoftgraph/msgraph-beta-sdk-go/teamstemplates
+github.com/microsoftgraph/msgraph-beta-sdk-go/teamtemplatedefinition
+github.com/microsoftgraph/msgraph-beta-sdk-go/teamwork
+github.com/microsoftgraph/msgraph-beta-sdk-go/templates
+github.com/microsoftgraph/msgraph-beta-sdk-go/tenantrelationships
+github.com/microsoftgraph/msgraph-beta-sdk-go/termstore
+github.com/microsoftgraph/msgraph-beta-sdk-go/threatsubmission
+github.com/microsoftgraph/msgraph-beta-sdk-go/trustframework
+github.com/microsoftgraph/msgraph-beta-sdk-go/users
+github.com/microsoftgraph/msgraph-beta-sdk-go/userswithuserprincipalname
+github.com/microsoftgraph/msgraph-beta-sdk-go/workplace
 # github.com/microsoftgraph/msgraph-sdk-go-core v1.4.1
 ## explicit; go 1.25.0
 github.com/microsoftgraph/msgraph-sdk-go-core
@@ -1180,8 +1448,8 @@ github.com/pkg/browser
 # github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2
 ## explicit
 github.com/pmezard/go-difflib/difflib
-# github.com/prometheus/client_golang v1.23.2
-## explicit; go 1.23.0
+# github.com/prometheus/client_golang v1.25.0
+## explicit; go 1.26.0
 github.com/prometheus/client_golang/internal/github.com/golang/gddo/httputil
 github.com/prometheus/client_golang/internal/github.com/golang/gddo/httputil/header
 github.com/prometheus/client_golang/prometheus
@@ -1189,18 +1457,18 @@ github.com/prometheus/client_golang/prometheus/collectors
 github.com/prometheus/client_golang/prometheus/internal
 github.com/prometheus/client_golang/prometheus/promhttp
 github.com/prometheus/client_golang/prometheus/promhttp/internal
-# github.com/prometheus/client_model v0.6.2
-## explicit; go 1.22.0
+# github.com/prometheus/client_model v0.6.3
+## explicit; go 1.23
 github.com/prometheus/client_model/go
-# github.com/prometheus/common v0.67.5
-## explicit; go 1.24.0
+# github.com/prometheus/common v0.72.0
+## explicit; go 1.26.0
 github.com/prometheus/common/expfmt
 github.com/prometheus/common/model
-# github.com/prometheus/procfs v0.19.2
-## explicit; go 1.24.0
+# github.com/prometheus/procfs v0.22.0
+## explicit; go 1.25.0
 github.com/prometheus/procfs
 github.com/prometheus/procfs/internal/fs
-github.com/prometheus/procfs/internal/util
+github.com/prometheus/procfs/internal/parsers
 # github.com/rotisserie/eris v0.5.4
 ## explicit; go 1.18
 github.com/rotisserie/eris
@@ -1220,7 +1488,7 @@ github.com/spf13/cobra
 # github.com/spf13/pflag v1.0.10
 ## explicit; go 1.12
 github.com/spf13/pflag
-# github.com/std-uritemplate/std-uritemplate/go/v2 v2.0.3
+# github.com/std-uritemplate/std-uritemplate/go/v2 v2.0.12
 ## explicit; go 1.20
 github.com/std-uritemplate/std-uritemplate/go/v2
 # github.com/x448/float16 v0.8.4
@@ -1230,13 +1498,13 @@ github.com/x448/float16
 ## explicit; go 1.24.0
 go.opentelemetry.io/auto/sdk
 go.opentelemetry.io/auto/sdk/internal/telemetry
-# go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.65.0
-## explicit; go 1.24.0
+# go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.70.0
+## explicit; go 1.25.0
 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp
 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp/internal/request
 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp/internal/semconv
-# go.opentelemetry.io/otel v1.43.0
-## explicit; go 1.25.0
+# go.opentelemetry.io/otel v1.47.0
+## explicit; go 1.26.0
 go.opentelemetry.io/otel
 go.opentelemetry.io/otel/attribute
 go.opentelemetry.io/otel/attribute/internal
@@ -1247,19 +1515,18 @@ go.opentelemetry.io/otel/internal/baggage
 go.opentelemetry.io/otel/internal/errorhandler
 go.opentelemetry.io/otel/internal/global
 go.opentelemetry.io/otel/propagation
-go.opentelemetry.io/otel/semconv/v1.17.0
+go.opentelemetry.io/otel/propagation/internal/hextable
+go.opentelemetry.io/otel/semconv/internal/metricpool
 go.opentelemetry.io/otel/semconv/v1.37.0
-go.opentelemetry.io/otel/semconv/v1.39.0
-go.opentelemetry.io/otel/semconv/v1.39.0/httpconv
-go.opentelemetry.io/otel/semconv/v1.39.0/otelconv
-go.opentelemetry.io/otel/semconv/v1.40.0
-go.opentelemetry.io/otel/semconv/v1.40.0/otelconv
-# go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.40.0
-## explicit; go 1.24.0
+go.opentelemetry.io/otel/semconv/v1.43.0
+go.opentelemetry.io/otel/semconv/v1.43.0/httpconv
+go.opentelemetry.io/otel/semconv/v1.43.0/otelconv
+# go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.47.0
+## explicit; go 1.26.0
 go.opentelemetry.io/otel/exporters/otlp/otlptrace
 go.opentelemetry.io/otel/exporters/otlp/otlptrace/internal/tracetransform
-# go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.40.0
-## explicit; go 1.24.0
+# go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.47.0
+## explicit; go 1.26.0
 go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc
 go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc/internal
 go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc/internal/counter
@@ -1268,28 +1535,33 @@ go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc/internal/observ
 go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc/internal/otlpconfig
 go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc/internal/retry
 go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc/internal/x
-# go.opentelemetry.io/otel/metric v1.43.0
-## explicit; go 1.25.0
+# go.opentelemetry.io/otel/log v1.47.0
+## explicit; go 1.26.0
+go.opentelemetry.io/otel/log
+go.opentelemetry.io/otel/log/embedded
+# go.opentelemetry.io/otel/metric v1.47.0
+## explicit; go 1.26.0
 go.opentelemetry.io/otel/metric
 go.opentelemetry.io/otel/metric/embedded
 go.opentelemetry.io/otel/metric/noop
-# go.opentelemetry.io/otel/sdk v1.43.0
-## explicit; go 1.25.0
+# go.opentelemetry.io/otel/sdk v1.47.0
+## explicit; go 1.26.0
 go.opentelemetry.io/otel/sdk
 go.opentelemetry.io/otel/sdk/instrumentation
+go.opentelemetry.io/otel/sdk/internal/attrnorm
 go.opentelemetry.io/otel/sdk/internal/x
 go.opentelemetry.io/otel/sdk/resource
 go.opentelemetry.io/otel/sdk/trace
 go.opentelemetry.io/otel/sdk/trace/internal/env
 go.opentelemetry.io/otel/sdk/trace/internal/observ
-# go.opentelemetry.io/otel/trace v1.43.0
-## explicit; go 1.25.0
+# go.opentelemetry.io/otel/trace v1.47.0
+## explicit; go 1.26.0
 go.opentelemetry.io/otel/trace
 go.opentelemetry.io/otel/trace/embedded
 go.opentelemetry.io/otel/trace/internal/telemetry
 go.opentelemetry.io/otel/trace/noop
-# go.opentelemetry.io/proto/otlp v1.9.0
-## explicit; go 1.23.0
+# go.opentelemetry.io/proto/otlp v1.11.0
+## explicit; go 1.25.0
 go.opentelemetry.io/proto/otlp/collector/trace/v1
 go.opentelemetry.io/proto/otlp/common/v1
 go.opentelemetry.io/proto/otlp/resource/v1
@@ -1308,23 +1580,23 @@ go.uber.org/zap/internal/exit
 go.uber.org/zap/internal/pool
 go.uber.org/zap/internal/stacktrace
 go.uber.org/zap/zapcore
-# go.yaml.in/yaml/v2 v2.4.3
+# go.yaml.in/yaml/v2 v2.4.4
 ## explicit; go 1.15
 go.yaml.in/yaml/v2
-# go.yaml.in/yaml/v3 v3.0.4
+# go.yaml.in/yaml/v3 v3.0.5
 ## explicit; go 1.16
 go.yaml.in/yaml/v3
-# golang.org/x/crypto v0.53.0
-## explicit; go 1.25.0
+# golang.org/x/crypto v0.58.0
+## explicit; go 1.26.0
 golang.org/x/crypto/md4
 golang.org/x/crypto/pkcs12
 golang.org/x/crypto/pkcs12/internal/rc2
-# golang.org/x/exp v0.0.0-20251219203646-944ab1f22d93
-## explicit; go 1.24.0
+# golang.org/x/exp v0.0.0-20260410095643-746e56fc9e2f
+## explicit; go 1.25.0
 golang.org/x/exp/maps
 golang.org/x/exp/slices
-# golang.org/x/net v0.55.0
-## explicit; go 1.25.0
+# golang.org/x/net v0.60.0
+## explicit; go 1.26.0
 golang.org/x/net/http/httpguts
 golang.org/x/net/http2
 golang.org/x/net/http2/hpack
@@ -1334,26 +1606,26 @@ golang.org/x/net/internal/httpsfv
 golang.org/x/net/internal/timeseries
 golang.org/x/net/trace
 golang.org/x/net/websocket
-# golang.org/x/oauth2 v0.34.0
-## explicit; go 1.24.0
+# golang.org/x/oauth2 v0.37.0
+## explicit; go 1.26.0
 golang.org/x/oauth2
 golang.org/x/oauth2/internal
-# golang.org/x/sync v0.21.0
-## explicit; go 1.25.0
+# golang.org/x/sync v0.24.0
+## explicit; go 1.26.0
 golang.org/x/sync/errgroup
 golang.org/x/sync/semaphore
 golang.org/x/sync/singleflight
-# golang.org/x/sys v0.46.0
-## explicit; go 1.25.0
+# golang.org/x/sys v0.49.0
+## explicit; go 1.26.0
 golang.org/x/sys/plan9
 golang.org/x/sys/unix
 golang.org/x/sys/windows
 golang.org/x/sys/windows/registry
-# golang.org/x/term v0.44.0
-## explicit; go 1.25.0
+# golang.org/x/term v0.47.0
+## explicit; go 1.26.0
 golang.org/x/term
-# golang.org/x/text v0.38.0
-## explicit; go 1.25.0
+# golang.org/x/text v0.43.0
+## explicit; go 1.26.0
 golang.org/x/text/cases
 golang.org/x/text/encoding
 golang.org/x/text/encoding/internal
@@ -1379,22 +1651,22 @@ golang.org/x/text/transform
 golang.org/x/text/unicode/bidi
 golang.org/x/text/unicode/norm
 golang.org/x/text/width
-# golang.org/x/time v0.15.0
-## explicit; go 1.25.0
+# golang.org/x/time v0.16.0
+## explicit; go 1.26.0
 golang.org/x/time/rate
 # gomodules.xyz/jsonpatch/v2 v2.5.0
 ## explicit; go 1.20
 gomodules.xyz/jsonpatch/v2
-# google.golang.org/genproto/googleapis/api v0.0.0-20260128011058-8636f8732409
-## explicit; go 1.24.0
+# google.golang.org/genproto/googleapis/api v0.0.0-20260928230214-8a89bd6388cc
+## explicit; go 1.26.0
 google.golang.org/genproto/googleapis/api/expr/v1alpha1
 google.golang.org/genproto/googleapis/api/httpbody
-# google.golang.org/genproto/googleapis/rpc v0.0.0-20260128011058-8636f8732409
-## explicit; go 1.24.0
+# google.golang.org/genproto/googleapis/rpc v0.0.0-20260928230214-8a89bd6388cc
+## explicit; go 1.26.0
 google.golang.org/genproto/googleapis/rpc/errdetails
 google.golang.org/genproto/googleapis/rpc/status
-# google.golang.org/grpc v1.79.3
-## explicit; go 1.24.0
+# google.golang.org/grpc v1.83.2
+## explicit; go 1.25.0
 google.golang.org/grpc
 google.golang.org/grpc/attributes
 google.golang.org/grpc/backoff
@@ -1415,6 +1687,7 @@ google.golang.org/grpc/encoding
 google.golang.org/grpc/encoding/gzip
 google.golang.org/grpc/encoding/internal
 google.golang.org/grpc/encoding/proto
+google.golang.org/grpc/experimental/balancer/weight
 google.golang.org/grpc/experimental/stats
 google.golang.org/grpc/grpclog
 google.golang.org/grpc/grpclog/internal
@@ -1422,7 +1695,6 @@ google.golang.org/grpc/health/grpc_health_v1
 google.golang.org/grpc/internal
 google.golang.org/grpc/internal/backoff
 google.golang.org/grpc/internal/balancer/gracefulswitch
-google.golang.org/grpc/internal/balancer/weight
 google.golang.org/grpc/internal/balancerload
 google.golang.org/grpc/internal/binarylog
 google.golang.org/grpc/internal/buffer
@@ -1433,6 +1705,7 @@ google.golang.org/grpc/internal/grpclog
 google.golang.org/grpc/internal/grpcsync
 google.golang.org/grpc/internal/grpcutil
 google.golang.org/grpc/internal/idle
+google.golang.org/grpc/internal/mem
 google.golang.org/grpc/internal/metadata
 google.golang.org/grpc/internal/pretty
 google.golang.org/grpc/internal/proxyattributes
@@ -1447,7 +1720,9 @@ google.golang.org/grpc/internal/stats
 google.golang.org/grpc/internal/status
 google.golang.org/grpc/internal/syscall
 google.golang.org/grpc/internal/transport
+google.golang.org/grpc/internal/transport/internal
 google.golang.org/grpc/internal/transport/networktype
+google.golang.org/grpc/internal/transport/readyreader
 google.golang.org/grpc/keepalive
 google.golang.org/grpc/mem
 google.golang.org/grpc/metadata
@@ -1458,7 +1733,7 @@ google.golang.org/grpc/serviceconfig
 google.golang.org/grpc/stats
 google.golang.org/grpc/status
 google.golang.org/grpc/tap
-# google.golang.org/protobuf v1.36.12-0.20260120151049-f2248ac996af
+# google.golang.org/protobuf v1.36.12
 ## explicit; go 1.23
 google.golang.org/protobuf/encoding/protodelim
 google.golang.org/protobuf/encoding/protojson
@@ -1509,10 +1784,7 @@ gopkg.in/evanphx/json-patch.v4
 # gopkg.in/inf.v0 v0.9.1
 ## explicit
 gopkg.in/inf.v0
-# gopkg.in/yaml.v3 v3.0.1
-## explicit
-gopkg.in/yaml.v3
-# k8s.io/api v0.36.2
+# k8s.io/api v0.37.1
 ## explicit; go 1.26.0
 k8s.io/api/admission/v1
 k8s.io/api/admission/v1beta1
@@ -1520,7 +1792,6 @@ k8s.io/api/admissionregistration/v1
 k8s.io/api/admissionregistration/v1alpha1
 k8s.io/api/admissionregistration/v1beta1
 k8s.io/api/apidiscovery/v2
-k8s.io/api/apidiscovery/v2beta1
 k8s.io/api/apiserverinternal/v1alpha1
 k8s.io/api/apps/v1
 k8s.io/api/apps/v1beta1
@@ -1550,6 +1821,7 @@ k8s.io/api/flowcontrol/v1
 k8s.io/api/flowcontrol/v1beta1
 k8s.io/api/flowcontrol/v1beta2
 k8s.io/api/flowcontrol/v1beta3
+k8s.io/api/lifecycle/v1alpha1
 k8s.io/api/networking/v1
 k8s.io/api/networking/v1beta1
 k8s.io/api/node/v1
@@ -1565,17 +1837,18 @@ k8s.io/api/resource/v1alpha3
 k8s.io/api/resource/v1beta1
 k8s.io/api/resource/v1beta2
 k8s.io/api/scheduling/v1
-k8s.io/api/scheduling/v1alpha2
+k8s.io/api/scheduling/v1alpha3
 k8s.io/api/scheduling/v1beta1
 k8s.io/api/storage/v1
 k8s.io/api/storage/v1alpha1
 k8s.io/api/storage/v1beta1
+k8s.io/api/storagemigration/v1
 k8s.io/api/storagemigration/v1beta1
-# k8s.io/apiextensions-apiserver v0.36.2
+# k8s.io/apiextensions-apiserver v0.37.1
 ## explicit; go 1.26.0
 k8s.io/apiextensions-apiserver/pkg/apis/apiextensions
 k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
-# k8s.io/apimachinery v0.36.2
+# k8s.io/apimachinery v0.37.1
 ## explicit; go 1.26.0
 k8s.io/apimachinery/pkg/api/equality
 k8s.io/apimachinery/pkg/api/errors
@@ -1637,7 +1910,7 @@ k8s.io/apimachinery/pkg/version
 k8s.io/apimachinery/pkg/watch
 k8s.io/apimachinery/third_party/forked/golang/json
 k8s.io/apimachinery/third_party/forked/golang/reflect
-# k8s.io/apiserver v0.36.2
+# k8s.io/apiserver v0.37.1
 ## explicit; go 1.26.0
 k8s.io/apiserver/pkg/apis/apiserver
 k8s.io/apiserver/pkg/apis/apiserver/install
@@ -1682,7 +1955,7 @@ k8s.io/apiserver/pkg/warning
 k8s.io/apiserver/plugin/pkg/authenticator/token/webhook
 k8s.io/apiserver/plugin/pkg/authorizer/webhook
 k8s.io/apiserver/plugin/pkg/authorizer/webhook/metrics
-# k8s.io/client-go v0.36.2
+# k8s.io/client-go v0.37.1
 ## explicit; go 1.26.0
 k8s.io/client-go/applyconfigurations/admissionregistration/v1
 k8s.io/client-go/applyconfigurations/admissionregistration/v1alpha1
@@ -1712,6 +1985,7 @@ k8s.io/client-go/applyconfigurations/flowcontrol/v1beta1
 k8s.io/client-go/applyconfigurations/flowcontrol/v1beta2
 k8s.io/client-go/applyconfigurations/flowcontrol/v1beta3
 k8s.io/client-go/applyconfigurations/internal
+k8s.io/client-go/applyconfigurations/lifecycle/v1alpha1
 k8s.io/client-go/applyconfigurations/meta/v1
 k8s.io/client-go/applyconfigurations/networking/v1
 k8s.io/client-go/applyconfigurations/networking/v1beta1
@@ -1728,11 +2002,12 @@ k8s.io/client-go/applyconfigurations/resource/v1alpha3
 k8s.io/client-go/applyconfigurations/resource/v1beta1
 k8s.io/client-go/applyconfigurations/resource/v1beta2
 k8s.io/client-go/applyconfigurations/scheduling/v1
-k8s.io/client-go/applyconfigurations/scheduling/v1alpha2
+k8s.io/client-go/applyconfigurations/scheduling/v1alpha3
 k8s.io/client-go/applyconfigurations/scheduling/v1beta1
 k8s.io/client-go/applyconfigurations/storage/v1
 k8s.io/client-go/applyconfigurations/storage/v1alpha1
 k8s.io/client-go/applyconfigurations/storage/v1beta1
+k8s.io/client-go/applyconfigurations/storagemigration/v1
 k8s.io/client-go/applyconfigurations/storagemigration/v1beta1
 k8s.io/client-go/discovery
 k8s.io/client-go/dynamic
@@ -1779,6 +2054,8 @@ k8s.io/client-go/informers/flowcontrol/v1beta1
 k8s.io/client-go/informers/flowcontrol/v1beta2
 k8s.io/client-go/informers/flowcontrol/v1beta3
 k8s.io/client-go/informers/internalinterfaces
+k8s.io/client-go/informers/lifecycle
+k8s.io/client-go/informers/lifecycle/v1alpha1
 k8s.io/client-go/informers/networking
 k8s.io/client-go/informers/networking/v1
 k8s.io/client-go/informers/networking/v1beta1
@@ -1800,13 +2077,14 @@ k8s.io/client-go/informers/resource/v1beta1
 k8s.io/client-go/informers/resource/v1beta2
 k8s.io/client-go/informers/scheduling
 k8s.io/client-go/informers/scheduling/v1
-k8s.io/client-go/informers/scheduling/v1alpha2
+k8s.io/client-go/informers/scheduling/v1alpha3
 k8s.io/client-go/informers/scheduling/v1beta1
 k8s.io/client-go/informers/storage
 k8s.io/client-go/informers/storage/v1
 k8s.io/client-go/informers/storage/v1alpha1
 k8s.io/client-go/informers/storage/v1beta1
 k8s.io/client-go/informers/storagemigration
+k8s.io/client-go/informers/storagemigration/v1
 k8s.io/client-go/informers/storagemigration/v1beta1
 k8s.io/client-go/kubernetes
 k8s.io/client-go/kubernetes/scheme
@@ -1842,6 +2120,7 @@ k8s.io/client-go/kubernetes/typed/flowcontrol/v1
 k8s.io/client-go/kubernetes/typed/flowcontrol/v1beta1
 k8s.io/client-go/kubernetes/typed/flowcontrol/v1beta2
 k8s.io/client-go/kubernetes/typed/flowcontrol/v1beta3
+k8s.io/client-go/kubernetes/typed/lifecycle/v1alpha1
 k8s.io/client-go/kubernetes/typed/networking/v1
 k8s.io/client-go/kubernetes/typed/networking/v1beta1
 k8s.io/client-go/kubernetes/typed/node/v1
@@ -1857,11 +2136,12 @@ k8s.io/client-go/kubernetes/typed/resource/v1alpha3
 k8s.io/client-go/kubernetes/typed/resource/v1beta1
 k8s.io/client-go/kubernetes/typed/resource/v1beta2
 k8s.io/client-go/kubernetes/typed/scheduling/v1
-k8s.io/client-go/kubernetes/typed/scheduling/v1alpha2
+k8s.io/client-go/kubernetes/typed/scheduling/v1alpha3
 k8s.io/client-go/kubernetes/typed/scheduling/v1beta1
 k8s.io/client-go/kubernetes/typed/storage/v1
 k8s.io/client-go/kubernetes/typed/storage/v1alpha1
 k8s.io/client-go/kubernetes/typed/storage/v1beta1
+k8s.io/client-go/kubernetes/typed/storagemigration/v1
 k8s.io/client-go/kubernetes/typed/storagemigration/v1beta1
 k8s.io/client-go/listers
 k8s.io/client-go/listers/admissionregistration/v1
@@ -1891,6 +2171,7 @@ k8s.io/client-go/listers/flowcontrol/v1
 k8s.io/client-go/listers/flowcontrol/v1beta1
 k8s.io/client-go/listers/flowcontrol/v1beta2
 k8s.io/client-go/listers/flowcontrol/v1beta3
+k8s.io/client-go/listers/lifecycle/v1alpha1
 k8s.io/client-go/listers/networking/v1
 k8s.io/client-go/listers/networking/v1beta1
 k8s.io/client-go/listers/node/v1
@@ -1906,11 +2187,12 @@ k8s.io/client-go/listers/resource/v1alpha3
 k8s.io/client-go/listers/resource/v1beta1
 k8s.io/client-go/listers/resource/v1beta2
 k8s.io/client-go/listers/scheduling/v1
-k8s.io/client-go/listers/scheduling/v1alpha2
+k8s.io/client-go/listers/scheduling/v1alpha3
 k8s.io/client-go/listers/scheduling/v1beta1
 k8s.io/client-go/listers/storage/v1
 k8s.io/client-go/listers/storage/v1alpha1
 k8s.io/client-go/listers/storage/v1beta1
+k8s.io/client-go/listers/storagemigration/v1
 k8s.io/client-go/listers/storagemigration/v1beta1
 k8s.io/client-go/metadata
 k8s.io/client-go/openapi
@@ -1951,7 +2233,7 @@ k8s.io/client-go/util/homedir
 k8s.io/client-go/util/keyutil
 k8s.io/client-go/util/watchlist
 k8s.io/client-go/util/workqueue
-# k8s.io/component-base v0.36.2
+# k8s.io/component-base v0.37.1
 ## explicit; go 1.26.0
 k8s.io/component-base/cli/flag
 k8s.io/component-base/compatibility
@@ -1978,13 +2260,18 @@ k8s.io/klog/v2/internal/severity
 k8s.io/klog/v2/internal/sloghandler
 k8s.io/klog/v2/internal/verbosity
 k8s.io/klog/v2/textlogger
-# k8s.io/kube-openapi v0.0.0-20260317180543-43fb72c5454a
-## explicit; go 1.23.0
+# k8s.io/kube-openapi v0.0.0-20260721132016-d427ff9ee9ad
+## explicit; go 1.25.0
 k8s.io/kube-openapi/pkg/cached
 k8s.io/kube-openapi/pkg/common
 k8s.io/kube-openapi/pkg/handler3
 k8s.io/kube-openapi/pkg/internal
 k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json
+k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/internal
+k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/internal/jsonflags
+k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/internal/jsonopts
+k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/internal/jsonwire
+k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/jsontext
 k8s.io/kube-openapi/pkg/internal/third_party/govalidator
 k8s.io/kube-openapi/pkg/schemaconv
 k8s.io/kube-openapi/pkg/spec3
@@ -1994,12 +2281,12 @@ k8s.io/kube-openapi/pkg/validation/errors
 k8s.io/kube-openapi/pkg/validation/spec
 k8s.io/kube-openapi/pkg/validation/strfmt
 k8s.io/kube-openapi/pkg/validation/strfmt/bson
-# k8s.io/streaming v0.36.2
+# k8s.io/streaming v0.37.1
 ## explicit; go 1.26.0
 k8s.io/streaming/pkg/httpstream
 k8s.io/streaming/pkg/httpstream/wsstream
 k8s.io/streaming/pkg/runtime
-# k8s.io/utils v0.0.0-20260210185600-b8788abfbbc2
+# k8s.io/utils v0.0.0-20260626114624-be93311217bd
 ## explicit; go 1.23
 k8s.io/utils/buffer
 k8s.io/utils/clock
@@ -2012,23 +2299,26 @@ k8s.io/utils/path
 k8s.io/utils/ptr
 k8s.io/utils/third_party/forked/golang/btree
 k8s.io/utils/trace
-# sigs.k8s.io/apiserver-network-proxy/konnectivity-client v0.34.0
-## explicit; go 1.21
+# sigs.k8s.io/apiserver-network-proxy/konnectivity-client v0.36.0
+## explicit; go 1.24.0
 sigs.k8s.io/apiserver-network-proxy/konnectivity-client/pkg/client
 sigs.k8s.io/apiserver-network-proxy/konnectivity-client/pkg/client/metrics
 sigs.k8s.io/apiserver-network-proxy/konnectivity-client/pkg/common/metrics
 sigs.k8s.io/apiserver-network-proxy/konnectivity-client/proto/client
-# sigs.k8s.io/controller-runtime v0.24.1
+# sigs.k8s.io/controller-runtime v0.25.2
 ## explicit; go 1.26.0
 sigs.k8s.io/controller-runtime
 sigs.k8s.io/controller-runtime/pkg/builder
 sigs.k8s.io/controller-runtime/pkg/cache
+sigs.k8s.io/controller-runtime/pkg/cache/cacheapi
 sigs.k8s.io/controller-runtime/pkg/cache/internal
 sigs.k8s.io/controller-runtime/pkg/certwatcher
 sigs.k8s.io/controller-runtime/pkg/certwatcher/metrics
 sigs.k8s.io/controller-runtime/pkg/client
 sigs.k8s.io/controller-runtime/pkg/client/apiutil
 sigs.k8s.io/controller-runtime/pkg/client/config
+sigs.k8s.io/controller-runtime/pkg/client/internal/consistencyhandler
+sigs.k8s.io/controller-runtime/pkg/client/internal/writebarrier
 sigs.k8s.io/controller-runtime/pkg/cluster
 sigs.k8s.io/controller-runtime/pkg/config
 sigs.k8s.io/controller-runtime/pkg/controller
@@ -2073,7 +2363,7 @@ sigs.k8s.io/json/internal/golang/encoding/json
 ## explicit; go 1.18
 sigs.k8s.io/randfill
 sigs.k8s.io/randfill/bytesource
-# sigs.k8s.io/structured-merge-diff/v6 v6.3.2
+# sigs.k8s.io/structured-merge-diff/v6 v6.4.2
 ## explicit; go 1.23
 sigs.k8s.io/structured-merge-diff/v6/fieldpath
 sigs.k8s.io/structured-merge-diff/v6/merge

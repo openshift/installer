@@ -93,3 +93,34 @@ func TestGetNextAvailableIPForLoadBalancer(t *testing.T) {
 		})
 	}
 }
+
+func TestGetNextAvailableIPForAzureStackUsesUsableIPv4WithoutMutatingConfig(t *testing.T) {
+	platform := &azuretypes.Platform{
+		CloudName:                azuretypes.StackCloud,
+		NetworkResourceGroupName: testNetworkResourceGroup,
+		VirtualNetwork:           testVirtualNetwork,
+	}
+	installConfig := installconfig.MakeAsset(&types.InstallConfig{
+		Networking: &types.Networking{
+			MachineNetwork: []types.MachineNetworkEntry{
+				{CIDR: *ipnet.MustParseCIDR("fd00:1::/64")},
+				{CIDR: *ipnet.MustParseCIDR("10.0.1.0/24")},
+			},
+		},
+		Platform: types.Platform{Azure: platform},
+	})
+	installConfig.Azure = icazure.NewMetadata(platform, nil, nil)
+	installConfig.Azure.UseMockClient(mock.NewMockAPI(gomock.NewController(t)))
+
+	cidrs := capiutils.CIDRsFromInstallConfig(installConfig)
+	got, err := getNextAvailableIPForLoadBalancer(
+		t.Context(),
+		installConfig,
+		cidrs,
+		"10.0.0.100",
+	)
+
+	assert.NoError(t, err)
+	assert.Equal(t, "10.0.1.4", got)
+	assert.Equal(t, "10.0.1.0", installConfig.Config.MachineNetwork[1].CIDR.IP.String())
+}

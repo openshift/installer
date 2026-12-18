@@ -34,6 +34,7 @@ type Response struct {
 	Graph                                 string         `json:"graph"`
 	Name                                  string         `json:"name"`
 	Suffixes                              Suffixes       `json:"suffixes"`
+	ResourceManagerVMDNSSuffix            string         `json:"resourceManagerVMDNSSuffix"`
 	Batch                                 string         `json:"batch"`
 	ResourceManager                       string         `json:"resourceManager"`
 	VMImageAliasDoc                       string         `json:"vmImageAliasDoc"`
@@ -135,6 +136,10 @@ func (r Response) toEnvironment(armEndpoint, cloudName string) *azure.Environmen
 		ActiveDirectoryEndpoint: r.Authentication.LoginEndpoint,
 
 		ResourceManagerEndpoint: cmp.Or(r.ResourceManager, armEndpoint),
+		ResourceManagerVMDNSSuffix: cmp.Or(
+			r.ResourceManagerVMDNSSuffix,
+			resourceManagerVMDNSSuffixFromARM(armEndpoint, cloudName),
+		),
 		GalleryEndpoint:         r.GalleryEndpoint,
 		GraphEndpoint:           cmp.Or(r.Graph, r.GraphEndpoint),
 		MicrosoftGraphEndpoint:  r.MicrosoftGraphResourceID,
@@ -186,6 +191,25 @@ func (r Response) toEnvironment(armEndpoint, cloudName string) *azure.Environmen
 	}
 
 	return &env
+}
+
+// resourceManagerVMDNSSuffixFromARM derives the public IP DNS suffix used by
+// Azure Stack Hub from its documented management.<region>.<fqdn> ARM endpoint.
+func resourceManagerVMDNSSuffixFromARM(armEndpoint, cloudName string) string {
+	if cloudName != azuretypes.StackCloud.Name() {
+		return ""
+	}
+
+	endpoint, err := url.Parse(armEndpoint)
+	if err != nil {
+		return ""
+	}
+	labels := strings.Split(endpoint.Hostname(), ".")
+	if len(labels) < 3 || !strings.EqualFold(labels[0], "management") {
+		return ""
+	}
+
+	return "cloudapp." + strings.Join(labels[2:], ".")
 }
 
 // storageSuffixFromARM returns the armEndpoint host without its first label.
@@ -254,6 +278,18 @@ func EnvironmentFromURL(armEndpoint, apiVersion, cloudName string) (environment 
 			return r.toEnvironment(armEndpoint, cloudName), nil
 		}
 	}
+	if cloudName == azuretypes.StackCloud.Name() && len(responses) == 1 {
+		// The caller queried this stamp's ARM endpoint directly, so its sole
+		// response describes Azure Stack Hub even if the metadata name is not
+		// AzureStackCloud.
+		return responses[0].toEnvironment(armEndpoint, cloudName), nil
+	}
+	if cloudName != azuretypes.StackCloud.Name() {
+		// Preserve the existing USSec/USNat discovery behavior: those clouds may
+		// return a metadata document whose name differs from the requested cloud.
+		// DiscoverEndpointsFromURL uses this response and assigns the requested name.
+		return responses[0].toEnvironment(armEndpoint, cloudName), fmt.Errorf("cloud %q not found in endpoint response", cloudName)
+	}
 
-	return responses[0].toEnvironment(armEndpoint, cloudName), fmt.Errorf("cloudName not found")
+	return nil, fmt.Errorf("cloud %q not found in endpoint response", cloudName)
 }

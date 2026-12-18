@@ -40,7 +40,7 @@ type Platform struct {
 	// Region specifies the Azure region where the cluster will be created.
 	Region string `json:"region"`
 
-	// ARMEndpoint is the endpoint for the Azure API when installing on Azure Stack, AzureUSSecCloud, or AzureUSNatCloud.
+	// ARMEndpoint is the endpoint for the Azure API when installing on Azure Stack Hub, AzureUSSecCloud, or AzureUSNatCloud.
 	ARMEndpoint string `json:"armEndpoint,omitempty"`
 
 	// ClusterOSImage is the url of a storage blob in the Azure environment containing an RHCOS VHD.

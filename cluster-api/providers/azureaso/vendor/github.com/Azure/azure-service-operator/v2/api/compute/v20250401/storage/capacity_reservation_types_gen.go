@@ -27,7 +27,7 @@ import (
 // +kubebuilder:printcolumn:name="Message",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].message"
 // Storage version of v20250401.CapacityReservation
 // Generator information:
-// - Generated from: /compute/resource-manager/Microsoft.Compute/ComputeRP/stable/2025-04-01/ComputeRP.json
+// - Generated from: /compute/resource-manager/Microsoft.Compute/Compute/stable/2025-04-01/ComputeRP.json
 // - ARM URI: /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/capacityReservationGroups/{capacityReservationGroupName}/capacityReservations/{capacityReservationName}
 type CapacityReservation struct {
 	metav1.TypeMeta   `json:",inline"`
@@ -158,7 +158,7 @@ func (reservation *CapacityReservation) OriginalGVK() *schema.GroupVersionKind {
 // +kubebuilder:object:root=true
 // Storage version of v20250401.CapacityReservation
 // Generator information:
-// - Generated from: /compute/resource-manager/Microsoft.Compute/ComputeRP/stable/2025-04-01/ComputeRP.json
+// - Generated from: /compute/resource-manager/Microsoft.Compute/Compute/stable/2025-04-01/ComputeRP.json
 // - ARM URI: /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/capacityReservationGroups/{capacityReservationGroupName}/capacityReservations/{capacityReservationName}
 type CapacityReservationList struct {
 	metav1.TypeMeta `json:",inline"`
@@ -273,10 +273,13 @@ type CapacityReservationOperatorSpec struct {
 }
 
 // Storage version of v20250401.ScheduleProfile
-// Defines the schedule for Block-type capacity reservations. Specifies the schedule during which capacity reservation is
-// active and VM or VMSS resource can be allocated using reservation. This property is required and only supported when the
-// capacity reservation group type is 'Block'. The scheduleProfile, start, and end fields are immutable after creation.
-// Minimum API version: 2025-04-01. Please refer to https://aka.ms/blockcapacityreservation for more details.
+// Defines the schedule for Block and Future capacity reservations. Specifies the schedule during which capacity
+// reservation is active and VM or VMSS resource can be allocated using reservation. For Block capacity reservations, the
+// scheduleProfile, start, and end fields are immutable after creation. Please refer to
+// https://aka.ms/blockcapacityreservation for more details. Minimum API version for Block capacity reservations:
+// 2025-04-01. Future capacity reservations must use this property with only a start time, which can be changed until the
+// ‘modifiableUntil’ time. Please refer to https://aka.ms/futurecapacityreservation for more details. Minimum API
+// version for Future capacity reservations: 2026-04-01.
 type ScheduleProfile struct {
 	End         *string                `json:"end,omitempty"`
 	PropertyBag genruntime.PropertyBag `json:"$propertyBag,omitempty"`
@@ -284,10 +287,13 @@ type ScheduleProfile struct {
 }
 
 // Storage version of v20250401.ScheduleProfile_STATUS
-// Defines the schedule for Block-type capacity reservations. Specifies the schedule during which capacity reservation is
-// active and VM or VMSS resource can be allocated using reservation. This property is required and only supported when the
-// capacity reservation group type is 'Block'. The scheduleProfile, start, and end fields are immutable after creation.
-// Minimum API version: 2025-04-01. Please refer to https://aka.ms/blockcapacityreservation for more details.
+// Defines the schedule for Block and Future capacity reservations. Specifies the schedule during which capacity
+// reservation is active and VM or VMSS resource can be allocated using reservation. For Block capacity reservations, the
+// scheduleProfile, start, and end fields are immutable after creation. Please refer to
+// https://aka.ms/blockcapacityreservation for more details. Minimum API version for Block capacity reservations:
+// 2025-04-01. Future capacity reservations must use this property with only a start time, which can be changed until the
+// ‘modifiableUntil’ time. Please refer to https://aka.ms/futurecapacityreservation for more details. Minimum API
+// version for Future capacity reservations: 2026-04-01.
 type ScheduleProfile_STATUS struct {
 	End         *string                `json:"end,omitempty"`
 	PropertyBag genruntime.PropertyBag `json:"$propertyBag,omitempty"`

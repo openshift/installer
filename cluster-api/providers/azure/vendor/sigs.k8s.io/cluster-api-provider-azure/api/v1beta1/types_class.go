@@ -49,6 +49,7 @@ type AzureClusterClassSpec struct {
 	// - PublicCloud: "AzurePublicCloud"
 	// - USGovernmentCloud: "AzureUSGovernmentCloud"
 	// - USSecCloud: "AzureUSSecCloud"
+	// - AzureStackCloud: "AzureStackCloud"
 	//
 	// Note that values other than the default must also be accompanied by corresponding changes to the
 	// aso-controller-settings Secret to configure ASO to refer to the non-Public cloud. ASO currently does
@@ -60,9 +61,11 @@ type AzureClusterClassSpec struct {
 	//
 	// See the [ASO docs] for more details.
 	//
-	// When set to "AzureUSSecCloud", the AZURE_ENVIRONMENT_FILEPATH environment
-	// variable must be set on the controller, pointing to a JSON file containing
-	// the dynamically-discovered cloud endpoints for the air-gapped environment.
+	// When set to "AzureUSSecCloud" or "AzureStackCloud", the
+	// AZURE_ENVIRONMENT_FILEPATH environment variable must point to a JSON file
+	// containing the discovered cloud endpoints. AzureStackCloud enables the
+	// Azure Stack Hub-specific handling in CAPZ. ASO must be configured separately
+	// using the settings it supports for the target cloud.
 	//
 	// [ASO docs]: https://azure.github.io/azure-service-operator/guide/aso-controller-settings-options/
 	// +optional
@@ -205,6 +208,8 @@ type AzureManagedControlPlaneClassSpec struct {
 	// When set to "AzureUSSecCloud", the AZURE_ENVIRONMENT_FILEPATH environment
 	// variable must be set on the controller, pointing to a JSON file containing
 	// the dynamically-discovered cloud endpoints for the air-gapped environment.
+	// The OpenShift Installer sets "AzureStackCloud" on the self-managed
+	// AzureCluster and does not create AKS resources for Azure Stack Hub.
 	//
 	// [ASO docs]: https://azure.github.io/azure-service-operator/guide/aso-controller-settings-options/
 	// +optional

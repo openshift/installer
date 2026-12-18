@@ -7,6 +7,7 @@ package customizations
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -17,11 +18,13 @@ import (
 	"github.com/rotisserie/eris"
 	"sigs.k8s.io/controller-runtime/pkg/conversion"
 
-	dataprotection "github.com/Azure/azure-service-operator/v2/api/dataprotection/v1api20231101/storage"
+	dataprotection "github.com/Azure/azure-service-operator/v2/api/dataprotection/v20231101/storage"
 	"github.com/Azure/azure-service-operator/v2/internal/genericarmclient"
+	"github.com/Azure/azure-service-operator/v2/internal/httpclient"
 	"github.com/Azure/azure-service-operator/v2/internal/resolver"
 	"github.com/Azure/azure-service-operator/v2/internal/set"
 	"github.com/Azure/azure-service-operator/v2/internal/util/to"
+	"github.com/Azure/azure-service-operator/v2/pkg/common/annotations"
 	"github.com/Azure/azure-service-operator/v2/pkg/genruntime"
 	"github.com/Azure/azure-service-operator/v2/pkg/genruntime/extensions"
 )
@@ -73,6 +76,7 @@ func (extension *BackupVaultsBackupInstanceExtension) PostReconcileCheck(
 	resolver *resolver.Resolver,
 	armClient *genericarmclient.GenericClient,
 	log logr.Logger,
+	reconcilePolicies annotations.ResolvedReconcilePolicies,
 	next extensions.PostReconcileCheckFunc,
 ) (extensions.PostReconcileCheckResult, error) {
 	log.V(Debug).Info("Starting Post-reconcilation for Backup Instance")
@@ -93,7 +97,7 @@ func (extension *BackupVaultsBackupInstanceExtension) PostReconcileCheck(
 		backupInstance.Status.Properties.ProtectionStatus == nil ||
 		backupInstance.Status.Properties.ProtectionStatus.Status == nil {
 		// We'll let the reconciler handle this case.
-		return next(ctx, obj, owner, resolver, armClient, log)
+		return next(ctx, obj, owner, resolver, armClient, log, reconcilePolicies)
 	}
 
 	protectionStatus := *backupInstance.Status.Properties.ProtectionStatus.Status
@@ -103,7 +107,7 @@ func (extension *BackupVaultsBackupInstanceExtension) PostReconcileCheck(
 	// Return success if the status is in a terminal state
 	if terminalStates.Contains(protectionStatus) {
 		log.V(Debug).Info("Returning PostReconcileCheckResultSuccess")
-		return next(ctx, obj, owner, resolver, armClient, log)
+		return next(ctx, obj, owner, resolver, armClient, log, reconcilePolicies)
 	}
 
 	if protectionStatus == protectionError {
@@ -126,19 +130,25 @@ func (extension *BackupVaultsBackupInstanceExtension) PostReconcileCheck(
 			parameters.SyncType = to.Ptr(armdataprotection.SyncTypeDefault)
 
 			// get the resume token from the resource
-			pollerResumeToken, _ := GetPollerResumeToken(obj, log)
+			pollerResumeToken, hasResumeToken := GetPollerResumeToken(obj, log)
 
 			// BeginSyncBackupInstance is in-progress - poller resume token is available
 			log.V(Debug).Info("Starting BeginSyncBackupInstance")
 
-			poller, err := clientFactory.NewBackupInstancesClient().BeginSyncBackupInstance(ctx, rg, vaultName, backupInstance.AzureName(), parameters, &armdataprotection.BackupInstancesClientBeginSyncBackupInstanceOptions{
+			opts := &armdataprotection.BackupInstancesClientBeginSyncBackupInstanceOptions{
 				ResumeToken: pollerResumeToken,
-			})
+			}
+			poller, err := clientFactory.NewBackupInstancesClient().BeginSyncBackupInstance(ctx, rg, vaultName, backupInstance.AzureName(), parameters, opts)
 			if err != nil {
+				// If we had a problem with the poller redirecting to a different destination, clear the resume token
+				if _, ok := errors.AsType[*httpclient.DestinationError](err); ok {
+					ClearPollerResumeToken(obj, log)
+				}
+
 				return extensions.PostReconcileCheckResultFailure("Failed Polling for BeginSyncBackupInstance to get the result"), err
 			}
 
-			if pollerResumeToken == "" {
+			if !hasResumeToken || pollerResumeToken == "" {
 				resumeToken, resumeTokenErr := poller.ResumeToken()
 				if resumeTokenErr != nil {
 					return extensions.PostReconcileCheckResultFailure("couldn't create PUT resume token for resource"), resumeTokenErr
@@ -149,6 +159,11 @@ func (extension *BackupVaultsBackupInstanceExtension) PostReconcileCheck(
 
 			_, pollErr := poller.Poll(ctx)
 			if pollErr != nil {
+				// If we had a problem with the poller redirecting to a different destination, clear the resume token
+				if _, ok := errors.AsType[*httpclient.DestinationError](pollErr); ok {
+					ClearPollerResumeToken(obj, log)
+				}
+
 				return extensions.PostReconcileCheckResultFailure("couldn't create PUT resume token for resource"), pollErr
 			}
 

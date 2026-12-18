@@ -2,6 +2,42 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.11.2](https://github.com/microsoft/kiota-abstractions-go/compare/v1.11.1...v1.11.2) (2026-10-16)
+
+
+### Bug Fixes
+
+* preserve original serialization start callbacks ([#287](https://github.com/microsoft/kiota-abstractions-go/issues/287)) ([4c759ff](https://github.com/microsoft/kiota-abstractions-go/commit/4c759ff17b8c6e84eff0097ebd23d97b2868603e))
+
+## [1.11.1](https://github.com/microsoft/kiota-abstractions-go/compare/v1.11.0...v1.11.1) (2026-09-23)
+
+
+### Bug Fixes
+
+* Harden host comparison in AllowedHostsValidator ([#277](https://github.com/microsoft/kiota-abstractions-go/issues/277)) ([38675e4](https://github.com/microsoft/kiota-abstractions-go/commit/38675e4070cd50d25ed192d769f73e113a675322))
+
+## [1.11.0](https://github.com/microsoft/kiota-abstractions-go/compare/v1.10.1...v1.11.0) (2026-09-17)
+
+
+### Features
+
+* Add support for the HTTP QUERY verb (RFC 10008) ([#273](https://github.com/microsoft/kiota-abstractions-go/issues/273)) ([9a1d756](https://github.com/microsoft/kiota-abstractions-go/commit/9a1d756af48aa2ea2c978803b4425e40ab41c402))
+
+## [1.10.1](https://github.com/microsoft/kiota-abstractions-go/compare/v1.10.0...v1.10.1) (2026-08-31)
+
+
+### Bug Fixes
+
+* stop dropping scalar numeric query parameters ([#267](https://github.com/microsoft/kiota-abstractions-go/issues/267)) ([6bcceab](https://github.com/microsoft/kiota-abstractions-go/commit/6bcceab3ddf49d0710c1352d33c793d5428141b3))
+
+## [1.10.0](https://github.com/microsoft/kiota-abstractions-go/compare/v1.9.4...v1.10.0) (2026-08-27)
+
+
+### Features
+
+* adds support for wildcard host validation ([#265](https://github.com/microsoft/kiota-abstractions-go/issues/265)) ([3458a73](https://github.com/microsoft/kiota-abstractions-go/commit/3458a737025051cb24873f8b5f8e20b69b8e7699))
+* Handle map-style query parameters with nil values ([#247](https://github.com/microsoft/kiota-abstractions-go/issues/247)) ([dc2d48e](https://github.com/microsoft/kiota-abstractions-go/commit/dc2d48e594ae8d0562280d2b9c5b06a7a623085e))
+
 ## [1.9.4](https://github.com/microsoft/kiota-abstractions-go/compare/v1.9.3...v1.9.4) (2026-03-09)
 
 

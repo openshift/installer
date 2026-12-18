@@ -12,8 +12,12 @@ copy_cluster_api_to_mirror() {
   mkdir -p "${CLUSTER_API_BIN_DIR}"
   mkdir -p "${CLUSTER_API_MIRROR_DIR}"
 
+  # Remove the AzureStack provider binary from older local builds. ASH now uses
+  # the regular Azure provider, and the stale binary must not enter the archive.
+  rm -f "${CLUSTER_API_BIN_DIR:?}/cluster-api-provider-azurestack"
+
   # Clean the mirror, but preserve the README file.
-  rm -rf "${CLUSTER_API_MIRROR_DIR:?}/*.zip"
+  rm -f "${CLUSTER_API_MIRROR_DIR:?}"/*.zip
 
   if test "${SKIP_ENVTEST}" != y; then
     sync_envtest

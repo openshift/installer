@@ -289,7 +289,7 @@ func TestValidatePlatform(t *testing.T) {
 				p.UserProvisionedDNS = "Enabled"
 				return p
 			}(),
-			expected: `^test-path\.userProvisionedDNS: Invalid value: "Enabled": userProvisionedDNS is not supported on Azure Stack Hub$`,
+			expected: "",
 		},
 		{
 			name: "Azure Stack Hub with http ARM endpoint",

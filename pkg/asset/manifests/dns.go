@@ -130,6 +130,15 @@ func (d *DNS) Generate(ctx context.Context, dependencies asset.Parents) error { 
 			}
 		}
 	case azuretypes.Name:
+		if installConfig.Config.Azure.UserProvisionedDNS == dnstypes.UserProvisionedDNSEnabled {
+			// Do not configure cloud DNS when DNS is managed outside Azure.
+			// This also avoids assigning the ASH base-domain zone to the private
+			// zone when the cluster uses a private API endpoint.
+			config.Spec.PublicZone = &configv1.DNSZone{ID: ""}
+			config.Spec.PrivateZone = &configv1.DNSZone{ID: ""}
+			break
+		}
+
 		dnsConfig, err := installConfig.Azure.DNSConfig()
 		if err != nil {
 			return err
@@ -153,12 +162,6 @@ func (d *DNS) Generate(ctx context.Context, dependencies asset.Parents) error { 
 		} else {
 			config.Spec.PrivateZone = &configv1.DNSZone{
 				ID: dnsConfig.GetPrivateDNSZoneID(installConfig.Config.Azure.ClusterResourceGroupName(clusterID.InfraID), installConfig.Config.ClusterDomain()),
-			}
-			// We do not want to configure cloud DNS when `UserProvisionedDNS` is enabled.
-			// So, do not set PrivateZone and PublicZone fields in the DNS manifest.
-			if installConfig.Config.Azure.UserProvisionedDNS == dnstypes.UserProvisionedDNSEnabled {
-				config.Spec.PublicZone = &configv1.DNSZone{ID: ""}
-				config.Spec.PrivateZone = &configv1.DNSZone{ID: ""}
 			}
 		}
 	case gcptypes.Name:
