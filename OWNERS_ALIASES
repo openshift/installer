@@ -32,11 +32,14 @@ aliases:
     - mandre
     - stephenfin
   openstack-reviewers:
+    - chenwng
+    - danchild
     - dlaw4608
-    - eshulman2
+    - IlanZuckerman
     - gryf
     - mandre
     - stephenfin
+    - winiciusallan
   powervc-approvers:
     - hamzy
     - mjturek
