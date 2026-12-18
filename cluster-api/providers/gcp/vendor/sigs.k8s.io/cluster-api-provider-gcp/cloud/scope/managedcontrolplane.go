@@ -20,17 +20,19 @@ import (
 	"context"
 	"fmt"
 
+	kerrors "k8s.io/apimachinery/pkg/util/errors"
+	"sigs.k8s.io/cluster-api-provider-gcp/cloud"
+	"sigs.k8s.io/cluster-api-provider-gcp/cloud/services/shared"
 	"sigs.k8s.io/cluster-api-provider-gcp/util/location"
 
-	v1beta1conditions "sigs.k8s.io/cluster-api/util/deprecated/v1beta1/conditions"
-
 	container "cloud.google.com/go/container/apiv1"
-	resourcemanager "cloud.google.com/go/resourcemanager/apiv3"
 	"github.com/pkg/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	infrav1exp "sigs.k8s.io/cluster-api-provider-gcp/exp/api/v1beta1"
 	clusterv1beta1 "sigs.k8s.io/cluster-api/api/core/v1beta1"
 	clusterv1 "sigs.k8s.io/cluster-api/api/core/v1beta2"
+	v1beta1conditions "sigs.k8s.io/cluster-api/util/deprecated/v1beta1/conditions"
+	v1beta2conditions "sigs.k8s.io/cluster-api/util/deprecated/v1beta1/conditions/v1beta2"
 	v1beta1patch "sigs.k8s.io/cluster-api/util/deprecated/v1beta1/patch"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -44,11 +46,12 @@ const (
 type ManagedControlPlaneScopeParams struct {
 	TokenClient            *TokenClient
 	ManagedClusterClient   *container.ClusterManagerClient
-	TagBindingsClient      *resourcemanager.TagBindingsClient
+	TagManager             *shared.TagManager
 	Client                 client.Client
 	Cluster                *clusterv1.Cluster
 	GCPManagedCluster      *infrav1exp.GCPManagedCluster
 	GCPManagedControlPlane *infrav1exp.GCPManagedControlPlane
+	Resolver               location.Resolving
 }
 
 // NewManagedControlPlaneScope creates a new Scope from the supplied parameters.
@@ -71,12 +74,8 @@ func NewManagedControlPlaneScope(ctx context.Context, params ManagedControlPlane
 		}
 		params.ManagedClusterClient = managedClusterClient
 	}
-	if params.TagBindingsClient == nil {
-		tagBindingsClient, err := newTagBindingsClient(ctx, params.GCPManagedCluster.Spec.CredentialsRef, params.Client, params.GCPManagedCluster.Spec.Region, params.GCPManagedCluster.Spec.ServiceEndpoints)
-		if err != nil {
-			return nil, errors.Errorf("failed to create gcp tag bindings client: %v", err)
-		}
-		params.TagBindingsClient = tagBindingsClient
+	if params.TagManager == nil {
+		params.TagManager = newGKETagManager(params.GCPManagedCluster.Spec.CredentialsRef, params.Client, params.GCPManagedCluster.Spec.Region, params.GCPManagedCluster.Spec.ServiceEndpoints)
 	}
 	if params.TokenClient == nil {
 		tokenClient, err := NewTokenClient(ctx, params.GCPManagedCluster.Spec.CredentialsRef, params.Client)
@@ -84,6 +83,19 @@ func NewManagedControlPlaneScope(ctx context.Context, params ManagedControlPlane
 			return nil, errors.Errorf("failed to create gcp token client: %v", err)
 		}
 		params.TokenClient = &tokenClient
+	}
+	if params.Resolver == nil {
+		resolver, err := NewResolver(ctx, params.GCPManagedCluster.Spec.CredentialsRef, params.Client, params.GCPManagedCluster.Spec.ServiceEndpoints)
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to create location resolver")
+		}
+		defer resolver.Close()
+		params.Resolver = resolver
+	}
+
+	resolvedLocation, err := params.Resolver.Resolve(ctx, params.GCPManagedControlPlane.Spec.Project, params.GCPManagedControlPlane.Spec.Location)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to resolve location")
 	}
 
 	helper, err := v1beta1patch.NewHelper(params.GCPManagedControlPlane, params.Client)
@@ -97,9 +109,10 @@ func NewManagedControlPlaneScope(ctx context.Context, params ManagedControlPlane
 		GCPManagedCluster:      params.GCPManagedCluster,
 		GCPManagedControlPlane: params.GCPManagedControlPlane,
 		mcClient:               params.ManagedClusterClient,
-		tagBindingsClient:      params.TagBindingsClient,
+		tagManager:             params.TagManager,
 		tokenClient:            *params.TokenClient,
 		patchHelper:            helper,
+		ResolvedLocation:       *resolvedLocation,
 	}, nil
 }
 
@@ -112,8 +125,9 @@ type ManagedControlPlaneScope struct {
 	GCPManagedCluster      *infrav1exp.GCPManagedCluster
 	GCPManagedControlPlane *infrav1exp.GCPManagedControlPlane
 	mcClient               *container.ClusterManagerClient
-	tagBindingsClient      *resourcemanager.TagBindingsClient
+	tagManager             *shared.TagManager
 	tokenClient            TokenClient
+	ResolvedLocation       location.ResolvedLocation
 
 	AllMachinePools        []clusterv1.MachinePool
 	AllManagedMachinePools []infrav1exp.GCPManagedMachinePool
@@ -129,18 +143,36 @@ func (s *ManagedControlPlaneScope) PatchObject(ctx context.Context) error {
 			infrav1exp.GKEControlPlaneCreatingCondition,
 			infrav1exp.GKEControlPlaneUpdatingCondition,
 			infrav1exp.GKEControlPlaneDeletingCondition,
-		}})
+		}},
+		v1beta1patch.WithOwnedV1Beta2Conditions{Conditions: []string{
+			string(infrav1exp.GKEControlPlaneReadyCondition),
+			string(infrav1exp.GKEControlPlaneCreatingCondition),
+			string(infrav1exp.GKEControlPlaneUpdatingCondition),
+			string(infrav1exp.GKEControlPlaneDeletingCondition),
+		}},
+	)
 }
 
 // Close closes the current scope persisting the managed control plane configuration and status.
 func (s *ManagedControlPlaneScope) Close(ctx context.Context) error {
-	s.mcClient.Close()
-	s.tagBindingsClient.Close()
-	return s.PatchObject(ctx)
+	errList := []error{s.mcClient.Close()}
+
+	if s.tagManager != nil {
+		errList = append(errList, s.tagManager.Close())
+	}
+
+	errList = append(errList, s.PatchObject(ctx))
+
+	return kerrors.NewAggregate(errList)
 }
 
-// ConditionSetter return a condition setter (which is GCPManagedControlPlane itself).
+// ConditionSetter returns a v1beta1 condition setter for this scope.
 func (s *ManagedControlPlaneScope) ConditionSetter() v1beta1conditions.Setter {
+	return s.GCPManagedControlPlane
+}
+
+// V1Beta2ConditionSetter returns a v1beta2 condition setter for this scope.
+func (s *ManagedControlPlaneScope) V1Beta2ConditionSetter() v1beta2conditions.Setter {
 	return s.GCPManagedControlPlane
 }
 
@@ -154,9 +186,9 @@ func (s *ManagedControlPlaneScope) ManagedControlPlaneClient() *container.Cluste
 	return s.mcClient
 }
 
-// TagBindingsClient returns a client used to interact with resource manager tags.
-func (s *ManagedControlPlaneScope) TagBindingsClient() *resourcemanager.TagBindingsClient {
-	return s.tagBindingsClient
+// ClusterTagger returns a client used to tag clusters
+func (s *ManagedControlPlaneScope) ClusterTagger() cloud.ClusterTagger {
+	return s.tagManager
 }
 
 // TokenClient returns the client used to mint short-lived access tokens
@@ -199,8 +231,28 @@ func (s *ManagedControlPlaneScope) GetAllNodePools(ctx context.Context) ([]infra
 
 // Region returns the region of the GKE cluster.
 func (s *ManagedControlPlaneScope) Region() string {
-	loc, _ := location.Parse(s.GCPManagedControlPlane.Spec.Location)
-	return loc.Region
+	return s.ResolvedLocation.Region
+}
+
+// IsRegional returns if the GKE cluster is a regional cluster.
+func (s *ManagedControlPlaneScope) IsRegional() bool {
+	return s.ResolvedLocation.Regional
+}
+
+// ValidateLocation checks both that the regions of the cluster and control plane match and that we don't try to
+// use Autopilot with a Zonal cluster
+func (s *ManagedControlPlaneScope) ValidateLocation() (reason, message string) {
+	controlPlaneRegion := s.Region()
+	clusterRegion := s.GCPManagedCluster.Spec.Region
+	if controlPlaneRegion != clusterRegion {
+		return infrav1exp.GKEControlPlaneRegionMismatchReason, fmt.Sprintf("control plane in region %s, while cluster in region %s", controlPlaneRegion, clusterRegion)
+	}
+	zonal := !s.IsRegional()
+	autopilotEnabled := s.GCPManagedControlPlane.Spec.EnableAutopilot
+	if zonal && autopilotEnabled {
+		return infrav1exp.GKEControlPlaneAutopilotRequiresRegionalReason, "an Autopilot enabled cluster cannot also be zonal"
+	}
+	return "", ""
 }
 
 // ClusterLocation returns the location of the cluster.

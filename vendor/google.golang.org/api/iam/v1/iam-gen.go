@@ -1222,7 +1222,7 @@ type GoogleIamAdminV1WorkforcePoolProviderExtraAttributesOAuth2Client struct {
 	//   "ATTRIBUTES_TYPE_UNSPECIFIED" - No AttributesType specified.
 	//   "AZURE_AD_GROUPS_MAIL" - Used to get the user's group claims from the
 	// Microsoft Entra ID identity provider using the configuration provided in
-	// ExtraAttributesOAuth2Client. The `mail` property of the
+	// `ExtraAttributesOAuth2Client`. The `mail` property of the
 	// `microsoft.graph.group` object is used for claim mapping. See
 	// https://learn.microsoft.com/en-us/graph/api/resources/group?view=graph-rest-1.0#properties
 	// for more details on `microsoft.graph.group` properties. The group mail
@@ -1231,7 +1231,7 @@ type GoogleIamAdminV1WorkforcePoolProviderExtraAttributesOAuth2Client struct {
 	// SAML: `assertion.attributes.groups`
 	//   "AZURE_AD_GROUPS_ID" - Used to get the user's group claims from the
 	// Microsoft Entra ID identity provider using the configuration provided in
-	// ExtraAttributesOAuth2Client. The `id` property of the
+	// `ExtraAttributesOAuth2Client`. The `id` property of the
 	// `microsoft.graph.group` object is used for claim mapping. See
 	// https://learn.microsoft.com/en-us/graph/api/resources/group?view=graph-rest-1.0#properties
 	// for more details on `microsoft.graph.group` properties. The group IDs of the
@@ -1240,7 +1240,7 @@ type GoogleIamAdminV1WorkforcePoolProviderExtraAttributesOAuth2Client struct {
 	// `assertion.attributes.groups`
 	//   "AZURE_AD_GROUPS_DISPLAY_NAME" - Used to get the user's group claims from
 	// the Microsoft Entra ID identity provider using the configuration provided in
-	// ExtraAttributesOAuth2Client. The `displayName` property of the
+	// `ExtraAttributesOAuth2Client`. The `displayName` property of the
 	// `microsoft.graph.group` object is used for claim mapping. See
 	// https://learn.microsoft.com/en-us/graph/api/resources/group?view=graph-rest-1.0#properties
 	// for more details on `microsoft.graph.group` properties. The display names of
@@ -1533,14 +1533,14 @@ type InlineCertificateIssuanceConfig struct {
 	// initiated. Must be between 50 and 80. If no value is specified, rotation
 	// window percentage is defaulted to 50.
 	RotationWindowPercentage int64 `json:"rotationWindowPercentage,omitempty"`
-	// UseDefaultSharedCa: Optional. If set to true, the trust domain will utilize
-	// the GCP-provisioned default CA. A default CA in the same region as the
-	// workload will be selected to issue the certificate. Enabling this will clear
-	// any existing `ca_pools` configuration to provision the certificates. NOTE:
-	// This field is mutually exclusive with `ca_pools`. If this flag is enabled,
-	// certificates will be automatically provisioned from the default shared CAs.
-	// This flag should not be set if you want to use your own CA pools to
-	// provision the certificates.
+	// UseDefaultSharedCa: Optional. Determines whether the trust domain utilizes
+	// the Google Cloud-provisioned default CA. A default CA in the same region as
+	// the workload will be selected to issue the certificate. Enabling this will
+	// clear any existing `ca_pools` configuration to provision the certificates.
+	// NOTE: This field is mutually exclusive with `ca_pools`. If this flag is
+	// enabled, certificates will be automatically provisioned from the default
+	// shared CAs. This flag should not be set if you want to use your own CA pools
+	// to provision the certificates.
 	UseDefaultSharedCa bool `json:"useDefaultSharedCa,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "CaPools") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -1983,15 +1983,15 @@ func (s ListWorkforcePoolProviderKeysResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// ListWorkforcePoolProviderScimTenantsResponse: Gemini Enterprise only.
-// Response message for ListWorkforcePoolProviderScimTenants.
+// ListWorkforcePoolProviderScimTenantsResponse: Gemini Enterprise and Looker
+// only. Response message for ListWorkforcePoolProviderScimTenants.
 type ListWorkforcePoolProviderScimTenantsResponse struct {
-	// NextPageToken: Optional. Gemini Enterprise only. A token, which can be sent
-	// as `page_token` to retrieve the next page. If this field is omitted, there
-	// are no subsequent pages.
+	// NextPageToken: Optional. Gemini Enterprise and Looker only. A token, which
+	// can be sent as `page_token` to retrieve the next page. If this field is
+	// omitted, there are no subsequent pages.
 	NextPageToken string `json:"nextPageToken,omitempty"`
-	// WorkforcePoolProviderScimTenants: Output only. Gemini Enterprise only. A
-	// list of SCIM tenants.
+	// WorkforcePoolProviderScimTenants: Output only. Gemini Enterprise and Looker
+	// only. A list of SCIM tenants.
 	WorkforcePoolProviderScimTenants []*WorkforcePoolProviderScimTenant `json:"workforcePoolProviderScimTenants,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -2014,15 +2014,15 @@ func (s ListWorkforcePoolProviderScimTenantsResponse) MarshalJSON() ([]byte, err
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// ListWorkforcePoolProviderScimTokensResponse: Gemini Enterprise only.
-// Response message for ListWorkforcePoolProviderScimTokens.
+// ListWorkforcePoolProviderScimTokensResponse: Gemini Enterprise and Looker
+// only. Response message for ListWorkforcePoolProviderScimTokens.
 type ListWorkforcePoolProviderScimTokensResponse struct {
-	// NextPageToken: Optional. Gemini Enterprise only. A token, which can be sent
-	// as `page_token` to retrieve the next page. If this field is omitted, there
-	// are no subsequent pages.
+	// NextPageToken: Optional. Gemini Enterprise and Looker only. A token, which
+	// can be sent as `page_token` to retrieve the next page. If this field is
+	// omitted, there are no subsequent pages.
 	NextPageToken string `json:"nextPageToken,omitempty"`
-	// WorkforcePoolProviderScimTokens: Output only. Gemini Enterprise only. A list
-	// of SCIM tokens.
+	// WorkforcePoolProviderScimTokens: Output only. Gemini Enterprise and Looker
+	// only. A list of SCIM tokens.
 	WorkforcePoolProviderScimTokens []*WorkforcePoolProviderScimToken `json:"workforcePoolProviderScimTokens,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -2379,6 +2379,22 @@ type Oidc struct {
 	// https://iam.googleapis.com/projects//locations//workloadIdentityPools//providers/
 	// ```
 	AllowedAudiences []string `json:"allowedAudiences,omitempty"`
+	// DiscoveryUri: Optional. The URL to fetch the OIDC discovery document from,
+	// overriding the default URL derived from `issuer_uri`. If not set,
+	// `discovery_uri` defaults to `issuer_uri` with
+	// `/.well-known/openid-configuration` appended, as per the OpenID Connect
+	// Discovery 1.0 specification. If set, `discovery_uri` must meet the following
+	// requirements: - Must start with `https://`. - Must not exceed 2000
+	// characters. - The scheme, host, and port must match `issuer_uri`. - The path
+	// must contain `/.well-known/` (where `` is not empty, such as
+	// `openid-configuration`) and conform to the `issuer_uri` topology: - The
+	// well-known path segment is inserted before the issuer path (for example,
+	// `https://example.com/.well-known/openid-configuration/tenant1` for issuer
+	// `https://example.com/tenant1`), or - The well-known path segment is appended
+	// under the issuer path (for example,
+	// `https://example.com/tenant1/.well-known/openid-configuration` for issuer
+	// `https://example.com/tenant1`).
+	DiscoveryUri string `json:"discoveryUri,omitempty"`
 	// IssuerUri: Required. The OIDC `issuer_uri`. Must be an HTTPS endpoint. Per
 	// OpenID Connect Discovery 1.0 spec, the OIDC issuer URL is used to locate the
 	// provider's public keys (via `jwks_uri`) for verifying tokens like the OIDC
@@ -2792,7 +2808,7 @@ type QueryGrantableRolesRequest struct {
 	// will be named `//cloudresourcemanager.googleapis.com/projects/my-project`.
 	FullResourceName string `json:"fullResourceName,omitempty"`
 	// PageSize: Optional limit on the number of roles to include in the response.
-	// The default is 300, and the maximum is 2,000.
+	// The default is 300, and the maximum is 3,000.
 	PageSize int64 `json:"pageSize,omitempty"`
 	// PageToken: Optional pagination token returned in an earlier
 	// QueryGrantableRolesResponse.
@@ -2964,6 +2980,11 @@ type RemoveAttestationRuleRequest struct {
 func (s RemoveAttestationRuleRequest) MarshalJSON() ([]byte, error) {
 	type NoMethod RemoveAttestationRuleRequest
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// RevokeWorkforcePoolSubjectSessionsRequest: Request message for
+// RevokeWorkforcePoolSubjectSessions.
+type RevokeWorkforcePoolSubjectSessionsRequest struct {
 }
 
 // Role: A role in the Identity and Access Management API.
@@ -3556,8 +3577,8 @@ type TrustStore struct {
 	// validation against a given TrustStore. The incoming end entity's certificate
 	// must be in the trust chain of one of the trust anchors here.
 	TrustAnchors []*TrustAnchor `json:"trustAnchors,omitempty"`
-	// TrustDefaultSharedCa: Optional. If set to True, the trust bundle will
-	// include the private ca managed identity regional root public certificates.
+	// TrustDefaultSharedCa: Optional. Determines whether the trust bundle includes
+	// the private CA managed identity regional root public certificates.
 	// Important: `trust_default_shared_ca` is only supported for managed identity
 	// trust domain resource.
 	TrustDefaultSharedCa bool `json:"trustDefaultSharedCa,omitempty"`
@@ -3643,8 +3664,8 @@ type UndeleteWorkforcePoolProviderKeyRequest struct {
 type UndeleteWorkforcePoolProviderRequest struct {
 }
 
-// UndeleteWorkforcePoolProviderScimTenantRequest: Gemini Enterprise only.
-// Request message for UndeleteWorkforcePoolProviderScimTenant.
+// UndeleteWorkforcePoolProviderScimTenantRequest: Gemini Enterprise and Looker
+// only. Request message for UndeleteWorkforcePoolProviderScimTenant.
 type UndeleteWorkforcePoolProviderScimTenantRequest struct {
 }
 
@@ -3838,6 +3859,13 @@ type WorkforcePoolProvider struct {
 	// `sub` claim of the incoming credential to the `subject` attribute on a
 	// Google token: ``` {"google.subject": "assertion.sub"} ```
 	AttributeMapping map[string]string `json:"attributeMapping,omitempty"`
+	// AttributeSyncInterval: Optional. An interval that determines how often user
+	// attributes are synced from the IdP. Must be between 30 minutes (1800s) and
+	// 12 hours (43200s). This configuration is used only when the Google Cloud
+	// session length policy is configured. When Google Cloud session length policy
+	// is configured and `attribute_sync_interval` is not configured, attributes
+	// are synced after a default interval of 12 hours (43200 seconds).
+	AttributeSyncInterval string `json:"attributeSyncInterval,omitempty"`
 	// Description: Optional. A description of the provider. Cannot exceed 256
 	// characters.
 	Description string `json:"description,omitempty"`
@@ -3882,19 +3910,19 @@ type WorkforcePoolProvider struct {
 	Oidc *GoogleIamAdminV1WorkforcePoolProviderOidc `json:"oidc,omitempty"`
 	// Saml: A SAML identity provider configuration.
 	Saml *GoogleIamAdminV1WorkforcePoolProviderSaml `json:"saml,omitempty"`
-	// ScimUsage: Optional. Gemini Enterprise only. Specifies whether the workforce
-	// identity pool provider uses SCIM-managed groups instead of the
-	// `google.groups` attribute mapping for authorization checks. The `scim_usage`
-	// and `extended_attributes_oauth2_client` fields are mutually exclusive. A
-	// request that enables both fields on the same workforce identity pool
-	// provider will produce an error.
+	// ScimUsage: Optional. Gemini Enterprise and Looker only. Specifies whether
+	// the workforce identity pool provider uses SCIM-managed groups, or users and
+	// groups. The `scim_usage` and `extended_attributes_oauth2_client` fields are
+	// mutually exclusive. A request that enables both fields on the same workforce
+	// identity pool provider will produce an error.
 	//
 	// Possible values:
 	//   "SCIM_USAGE_UNSPECIFIED" - Indicates that SCIM data is not used.
 	//   "ENABLED_FOR_GROUPS" - Gemini Enterprise only. SCIM sync is enabled and
 	// SCIM-managed groups are used for authorization checks.
-	//   "ENABLED_FOR_USERS_GROUPS" - Looker only. SCIM sync is enabled, and
-	// SCIM-managed user claims and groups are used for authorization checks.
+	//   "ENABLED_FOR_USERS_GROUPS" - Gemini Enterprise and Looker only. SCIM sync
+	// is enabled, and SCIM-managed user claims and groups are used for
+	// authorization checks.
 	ScimUsage string `json:"scimUsage,omitempty"`
 	// State: Output only. The state of the provider.
 	//
@@ -3906,6 +3934,21 @@ type WorkforcePoolProvider struct {
 	// permanently deleted after approximately 30 days. You can restore a
 	// soft-deleted provider using UndeleteWorkforcePoolProvider.
 	State string `json:"state,omitempty"`
+	// VendorType: Optional. The vendor type of the third-party identity provider.
+	//
+	// Possible values:
+	//   "VENDOR_TYPE_UNSPECIFIED" - Default value, no vendor specified, backfilled
+	// to existing providers.
+	//   "ENTRA_ID" - Microsoft Entra ID
+	//   "OKTA" - Okta
+	//   "PING_FEDERATE" - Ping Federate
+	//   "ADFS" - Microsoft Active Directory Federation Services
+	//   "KEYCLOAK" - Keycloak
+	//   "FORGE_ROCK" - ForgeRock
+	//   "JUMP_CLOUD" - JumpCloud
+	//   "ONE_LOGIN" - OneLogin
+	//   "GENERIC" - Other Generic Identity Providers
+	VendorType string `json:"vendorType,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
 	googleapi.ServerResponse `json:"-"`
@@ -3979,18 +4022,18 @@ func (s WorkforcePoolProviderKey) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// WorkforcePoolProviderScimTenant: Gemini Enterprise only. Represents a SCIM
-// tenant. Used for provisioning and managing identity data (such as Users and
-// Groups) in cross-domain environments.
+// WorkforcePoolProviderScimTenant: Gemini Enterprise and Looker only.
+// Represents a SCIM tenant. Used for provisioning and managing identity data
+// (such as Users and Groups) in cross-domain environments.
 type WorkforcePoolProviderScimTenant struct {
-	// BaseUri: Output only. Gemini Enterprise only. Represents the base URI as
-	// defined in RFC 7644, Section 1.3
+	// BaseUri: Output only. Gemini Enterprise and Looker only. Represents the base
+	// URI as defined in RFC 7644, Section 1.3
 	// (https://datatracker.ietf.org/doc/html/rfc7644#section-1.3). Clients must
 	// use this as the root address for managing resources under the tenant.
 	// Format: https://iamscim.googleapis.com/{version}/{tenant_id}/
 	BaseUri string `json:"baseUri,omitempty"`
-	// ClaimMapping: Required. Immutable. Gemini Enterprise only. Maps SCIM
-	// attributes to Google attributes. This mapping is used to associate the
+	// ClaimMapping: Required. Immutable. Gemini Enterprise and Looker only. Maps
+	// SCIM attributes to Google attributes. This mapping is used to associate the
 	// attributes synced via SCIM with the Google Cloud attributes used in IAM
 	// policies for Workforce Identity Federation. SCIM-managed user and group
 	// attributes are mapped to `google.subject` and `google.group` respectively.
@@ -4008,30 +4051,32 @@ type WorkforcePoolProviderScimTenant struct {
 	// and the SCIM group's `externalId` to `google.group`: ``` { "google.subject":
 	// "user.externalId", "google.group": "group.externalId" } ```
 	ClaimMapping map[string]string `json:"claimMapping,omitempty"`
-	// Description: Optional. Gemini Enterprise only. The description of the SCIM
-	// tenant. Cannot exceed 256 characters.
+	// Description: Optional. Gemini Enterprise and Looker only. The description of
+	// the SCIM tenant. Cannot exceed 256 characters.
 	Description string `json:"description,omitempty"`
-	// DisplayName: Optional. Gemini Enterprise only. The display name of the SCIM
-	// tenant. Cannot exceed 32 characters.
+	// DisplayName: Optional. Gemini Enterprise and Looker only. The display name
+	// of the SCIM tenant. Cannot exceed 32 characters.
 	DisplayName string `json:"displayName,omitempty"`
-	// Name: Identifier. Gemini Enterprise only. The resource name of the SCIM
-	// Tenant. Format:
+	// Name: Identifier. Gemini Enterprise and Looker only. The resource name of
+	// the SCIM Tenant. Format:
 	// `locations/{location}/workforcePools/{workforce_pool}/providers/
 	// {workforce_pool_provider}/scimTenants/{scim_tenant}`
 	Name string `json:"name,omitempty"`
-	// PurgeTime: Output only. Gemini Enterprise only. The timestamp that
-	// represents the time when the SCIM tenant is purged.
+	// PurgeTime: Output only. Gemini Enterprise and Looker only. The timestamp
+	// that represents the time when the SCIM tenant is purged.
 	PurgeTime string `json:"purgeTime,omitempty"`
 	// ServiceAgent: Output only. Service Agent created by SCIM Tenant API. SCIM
 	// tokens created under this tenant will be attached to this service agent.
 	ServiceAgent string `json:"serviceAgent,omitempty"`
-	// State: Output only. Gemini Enterprise only. The state of the tenant.
+	// State: Output only. Gemini Enterprise and Looker only. The state of the
+	// tenant.
 	//
 	// Possible values:
-	//   "STATE_UNSPECIFIED" - Gemini Enterprise only. State unspecified.
-	//   "ACTIVE" - Gemini Enterprise only. The tenant is active and may be used to
-	// provision users and groups.
-	//   "DELETED" - Gemini Enterprise only. The tenant is soft-deleted.
+	//   "STATE_UNSPECIFIED" - Gemini Enterprise and Looker only. State
+	// unspecified.
+	//   "ACTIVE" - Gemini Enterprise and Looker only. The tenant is active and may
+	// be used to provision users and groups.
+	//   "DELETED" - Gemini Enterprise and Looker only. The tenant is soft-deleted.
 	// Soft-deleted tenants are permanently deleted after approximately 30 days.
 	State string `json:"state,omitempty"`
 
@@ -4055,29 +4100,31 @@ func (s WorkforcePoolProviderScimTenant) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// WorkforcePoolProviderScimToken: Gemini Enterprise only. Represents a token
-// for the WorkforcePoolProviderScimTenant. Used for authenticating SCIM
-// provisioning requests.
+// WorkforcePoolProviderScimToken: Gemini Enterprise and Looker only.
+// Represents a token for the WorkforcePoolProviderScimTenant. Used for
+// authenticating SCIM provisioning requests.
 type WorkforcePoolProviderScimToken struct {
-	// DisplayName: Optional. Gemini Enterprise only. The display name of the SCIM
-	// token. Cannot exceed 32 characters.
+	// DisplayName: Optional. Gemini Enterprise and Looker only. The display name
+	// of the SCIM token. Cannot exceed 32 characters.
 	DisplayName string `json:"displayName,omitempty"`
-	// Name: Identifier. Gemini Enterprise only. The resource name of the SCIM
-	// Token. Format:
+	// Name: Identifier. Gemini Enterprise and Looker only. The resource name of
+	// the SCIM Token. Format:
 	// `locations/{location}/workforcePools/{workforce_pool}/providers/
 	// {workforce_pool_provider}/scimTenants/{scim_tenant}/tokens/{token}`
 	Name string `json:"name,omitempty"`
-	// SecurityToken: Output only. Gemini Enterprise only. The token string.
-	// Provide this to the IdP for authentication. Will be set only during
+	// SecurityToken: Output only. Gemini Enterprise and Looker only. The token
+	// string. Provide this to the IdP for authentication. Will be set only during
 	// creation.
 	SecurityToken string `json:"securityToken,omitempty"`
-	// State: Output only. Gemini Enterprise only. The state of the token.
+	// State: Output only. Gemini Enterprise and Looker only. The state of the
+	// token.
 	//
 	// Possible values:
-	//   "STATE_UNSPECIFIED" - Gemini Enterprise only. State unspecified.
-	//   "ACTIVE" - Gemini Enterprise only. The token is active and may be used to
-	// provision users and groups.
-	//   "DELETED" - Gemini Enterprise only. The token is soft-deleted.
+	//   "STATE_UNSPECIFIED" - Gemini Enterprise and Looker only. State
+	// unspecified.
+	//   "ACTIVE" - Gemini Enterprise and Looker only. The token is active and may
+	// be used to provision users and groups.
+	//   "DELETED" - Gemini Enterprise and Looker only. The token is soft-deleted.
 	// Soft-deleted tokens are permanently deleted after approximately 30 days.
 	State string `json:"state,omitempty"`
 
@@ -4286,6 +4333,12 @@ type WorkloadIdentityPoolOperationMetadata struct {
 // WorkloadIdentityPoolProvider: A configuration for an external identity
 // provider.
 type WorkloadIdentityPoolProvider struct {
+	// ActorProviders: Optional. A list of the resource names of
+	// WorkloadIdentityPoolProviders in the same pool that are authorized to issue
+	// actor tokens for this provider. An actor token represents the identity of
+	// the acting party to whom authority is delegated. At most 3 actor providers
+	// can be specified.
+	ActorProviders []string `json:"actorProviders,omitempty"`
 	// AttributeCondition: Optional. A Common Expression Language
 	// (https://opensource.google/projects/cel) expression, in plain text, to
 	// restrict what otherwise valid authentication credentials issued by the
@@ -4295,11 +4348,13 @@ type WorkloadIdentityPoolProvider struct {
 	// authentication credential issued by the provider. * `google`: The Google
 	// attributes mapped from the assertion in the `attribute_mappings`. *
 	// `attribute`: The custom attributes mapped from the assertion in the
-	// `attribute_mappings`. The maximum length of the attribute condition
-	// expression is 4096 characters. If unspecified, all valid authentication
-	// credential are accepted. The following example shows how to only allow
-	// credentials with a mapped `google.groups` value of `admins`: ``` "'admins'
-	// in google.groups" ```
+	// `attribute_mappings`. The maximum length of the `attribute_condition`
+	// expression is 4,096 characters. Providing a condition longer than this will
+	// result in an error. If unspecified, all valid authentication credentials are
+	// accepted. However, multi-tenant identity providers (such as GitHub or
+	// Terraform Cloud) require an `attribute_condition` to prevent token spoofing.
+	// The following example shows how to only allow credentials with a mapped
+	// `google.groups` value of `admins`: ``` "'admins' in google.groups" ```
 	AttributeCondition string `json:"attributeCondition,omitempty"`
 	// AttributeMapping: Optional. Maps attributes from authentication credentials
 	// issued by an external identity provider to Google Cloud attributes, such as
@@ -4379,15 +4434,15 @@ type WorkloadIdentityPoolProvider struct {
 
 	// ServerResponse contains the HTTP response code and headers from the server.
 	googleapi.ServerResponse `json:"-"`
-	// ForceSendFields is a list of field names (e.g. "AttributeCondition") to
+	// ForceSendFields is a list of field names (e.g. "ActorProviders") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "AttributeCondition") to include
-	// in API requests with the JSON null value. By default, fields with empty
-	// values are omitted from API requests. See
+	// NullFields is a list of field names (e.g. "ActorProviders") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
 	NullFields []string `json:"-"`
 }
@@ -7329,11 +7384,12 @@ type LocationsWorkforcePoolsProvidersScimTenantsCreateCall struct {
 	header_                         http.Header
 }
 
-// Create: Gemini Enterprise only. Creates a new
+// Create: Gemini Enterprise and Looker only. Creates a new
 // WorkforcePoolProviderScimTenant in a WorkforcePoolProvider. You cannot reuse
 // the name of a deleted SCIM tenant until 30 days after deletion.
 //
-//   - parent: Gemini Enterprise only. The parent to create SCIM tenant. Format:
+//   - parent: Gemini Enterprise and Looker only. The parent to create SCIM
+//     tenant. Format:
 //     'locations/{location}/workforcePools/{workforce_pool}/providers/{provider}'.
 func (r *LocationsWorkforcePoolsProvidersScimTenantsService) Create(parent string, workforcepoolproviderscimtenant *WorkforcePoolProviderScimTenant) *LocationsWorkforcePoolsProvidersScimTenantsCreateCall {
 	c := &LocationsWorkforcePoolsProvidersScimTenantsCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
@@ -7343,9 +7399,9 @@ func (r *LocationsWorkforcePoolsProvidersScimTenantsService) Create(parent strin
 }
 
 // WorkforcePoolProviderScimTenantId sets the optional parameter
-// "workforcePoolProviderScimTenantId": Required. Gemini Enterprise only. The
-// ID to use for the SCIM tenant, which becomes the final component of the
-// resource name. This value should be 4-32 characters, containing the
+// "workforcePoolProviderScimTenantId": Required. Gemini Enterprise and Looker
+// only. The ID to use for the SCIM tenant, which becomes the final component
+// of the resource name. This value should be 4-32 characters, containing the
 // characters `[a-z0-9-]`.
 func (c *LocationsWorkforcePoolsProvidersScimTenantsCreateCall) WorkforcePoolProviderScimTenantId(workforcePoolProviderScimTenantId string) *LocationsWorkforcePoolsProvidersScimTenantsCreateCall {
 	c.urlParams_.Set("workforcePoolProviderScimTenantId", workforcePoolProviderScimTenantId)
@@ -7445,13 +7501,13 @@ type LocationsWorkforcePoolsProvidersScimTenantsDeleteCall struct {
 	header_    http.Header
 }
 
-// Delete: Gemini Enterprise only. Deletes a WorkforcePoolProviderScimTenant.
-// You can undelete a SCIM tenant for 30 days. After 30 days, deletion is
-// permanent. You cannot update deleted SCIM tenants. However, you can view and
-// list them.
+// Delete: Gemini Enterprise and Looker only. Deletes a
+// WorkforcePoolProviderScimTenant. You can undelete a SCIM tenant for 30 days.
+// After 30 days, deletion is permanent. You cannot update deleted SCIM
+// tenants. However, you can view and list them.
 //
-//   - name: Gemini Enterprise only. The name of the SCIM tenant to delete.
-//     Format:
+//   - name: Gemini Enterprise and Looker only. The name of the SCIM tenant to
+//     delete. Format:
 //     `locations/{location}/workforcePools/{workforce_pool}/providers/{provider}/
 //     scimTenants/{scim_tenant}`.
 func (r *LocationsWorkforcePoolsProvidersScimTenantsService) Delete(name string) *LocationsWorkforcePoolsProvidersScimTenantsDeleteCall {
@@ -7557,11 +7613,11 @@ type LocationsWorkforcePoolsProvidersScimTenantsGetCall struct {
 	header_      http.Header
 }
 
-// Get: Gemini Enterprise only. Gets an individual
+// Get: Gemini Enterprise and Looker only. Gets an individual
 // WorkforcePoolProviderScimTenant.
 //
-//   - name: Gemini Enterprise only. The name of the SCIM tenant to retrieve.
-//     Format:
+//   - name: Gemini Enterprise and Looker only. The name of the SCIM tenant to
+//     retrieve. Format:
 //     `locations/{location}/workforcePools/{workforce_pool}/providers/{provider}/
 //     scimTenants/{scim_tenant}`.
 func (r *LocationsWorkforcePoolsProvidersScimTenantsService) Get(name string) *LocationsWorkforcePoolsProvidersScimTenantsGetCall {
@@ -7776,11 +7832,12 @@ type LocationsWorkforcePoolsProvidersScimTenantsListCall struct {
 	header_      http.Header
 }
 
-// List: Gemini Enterprise only. Lists all non-deleted
+// List: Gemini Enterprise and Looker only. Lists all non-deleted
 // WorkforcePoolProviderScimTenants in a WorkforcePoolProvider. If
 // `show_deleted` is set to `true`, then deleted SCIM tenants are also listed.
 //
-//   - parent: Gemini Enterprise only. The parent to list SCIM tenants. Format:
+//   - parent: Gemini Enterprise and Looker only. The parent to list SCIM
+//     tenants. Format:
 //     'locations/{location}/workforcePools/{workforce_pool}/providers/{provider}'.
 func (r *LocationsWorkforcePoolsProvidersScimTenantsService) List(parent string) *LocationsWorkforcePoolsProvidersScimTenantsListCall {
 	c := &LocationsWorkforcePoolsProvidersScimTenantsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
@@ -7788,25 +7845,25 @@ func (r *LocationsWorkforcePoolsProvidersScimTenantsService) List(parent string)
 	return c
 }
 
-// PageSize sets the optional parameter "pageSize": Gemini Enterprise only. The
-// maximum number of SCIM tenants to return. If unspecified, at most 50 SCIM
-// tenants will be returned. The maximum value is 100; values above 100 are
-// truncated to 100.
+// PageSize sets the optional parameter "pageSize": Gemini Enterprise and
+// Looker only. The maximum number of SCIM tenants to return. If unspecified,
+// at most 50 SCIM tenants will be returned. The maximum value is 100; values
+// above 100 are truncated to 100.
 func (c *LocationsWorkforcePoolsProvidersScimTenantsListCall) PageSize(pageSize int64) *LocationsWorkforcePoolsProvidersScimTenantsListCall {
 	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": Gemini Enterprise only. A
-// page token, received from a previous `ListScimTenants` call. Provide this to
-// retrieve the subsequent page.
+// PageToken sets the optional parameter "pageToken": Gemini Enterprise and
+// Looker only. A page token, received from a previous `ListScimTenants` call.
+// Provide this to retrieve the subsequent page.
 func (c *LocationsWorkforcePoolsProvidersScimTenantsListCall) PageToken(pageToken string) *LocationsWorkforcePoolsProvidersScimTenantsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
 }
 
-// ShowDeleted sets the optional parameter "showDeleted": Gemini Enterprise
-// only. Whether to return soft-deleted SCIM tenants.
+// ShowDeleted sets the optional parameter "showDeleted": Gemini Enterprise and
+// Looker only. Whether to return soft-deleted SCIM tenants.
 func (c *LocationsWorkforcePoolsProvidersScimTenantsListCall) ShowDeleted(showDeleted bool) *LocationsWorkforcePoolsProvidersScimTenantsListCall {
 	c.urlParams_.Set("showDeleted", fmt.Sprint(showDeleted))
 	return c
@@ -7934,11 +7991,11 @@ type LocationsWorkforcePoolsProvidersScimTenantsPatchCall struct {
 	header_                         http.Header
 }
 
-// Patch: Gemini Enterprise only. Updates an existing
+// Patch: Gemini Enterprise and Looker only. Updates an existing
 // WorkforcePoolProviderScimTenant.
 //
-//   - name: Identifier. Gemini Enterprise only. The resource name of the SCIM
-//     Tenant. Format:
+//   - name: Identifier. Gemini Enterprise and Looker only. The resource name of
+//     the SCIM Tenant. Format:
 //     `locations/{location}/workforcePools/{workforce_pool}/providers/
 //     {workforce_pool_provider}/scimTenants/{scim_tenant}`.
 func (r *LocationsWorkforcePoolsProvidersScimTenantsService) Patch(name string, workforcepoolproviderscimtenant *WorkforcePoolProviderScimTenant) *LocationsWorkforcePoolsProvidersScimTenantsPatchCall {
@@ -7948,8 +8005,8 @@ func (r *LocationsWorkforcePoolsProvidersScimTenantsService) Patch(name string, 
 	return c
 }
 
-// UpdateMask sets the optional parameter "updateMask": Gemini Enterprise only.
-// The list of fields to update.
+// UpdateMask sets the optional parameter "updateMask": Gemini Enterprise and
+// Looker only. The list of fields to update.
 func (c *LocationsWorkforcePoolsProvidersScimTenantsPatchCall) UpdateMask(updateMask string) *LocationsWorkforcePoolsProvidersScimTenantsPatchCall {
 	c.urlParams_.Set("updateMask", updateMask)
 	return c
@@ -8263,11 +8320,11 @@ type LocationsWorkforcePoolsProvidersScimTenantsUndeleteCall struct {
 	header_                                        http.Header
 }
 
-// Undelete: Gemini Enterprise only. Undeletes a
+// Undelete: Gemini Enterprise and Looker only. Undeletes a
 // WorkforcePoolProviderScimTenant, that was deleted fewer than 30 days ago.
 //
-//   - name: Gemini Enterprise only. The name of the SCIM tenant to undelete.
-//     Format:
+//   - name: Gemini Enterprise and Looker only. The name of the SCIM tenant to
+//     undelete. Format:
 //     `locations/{location}/workforcePools/{workforce_pool}/providers/{provider}/
 //     scimTenants/{scim_tenant}`.
 func (r *LocationsWorkforcePoolsProvidersScimTenantsService) Undelete(name string, undeleteworkforcepoolproviderscimtenantrequest *UndeleteWorkforcePoolProviderScimTenantRequest) *LocationsWorkforcePoolsProvidersScimTenantsUndeleteCall {
@@ -8371,12 +8428,12 @@ type LocationsWorkforcePoolsProvidersScimTenantsTokensCreateCall struct {
 	header_                        http.Header
 }
 
-// Create: Gemini Enterprise only. Creates a new WorkforcePoolProviderScimToken
-// in a WorkforcePoolProviderScimTenant. You cannot reuse the name of a deleted
-// SCIM token until 30 days after deletion.
+// Create: Gemini Enterprise and Looker only. Creates a new
+// WorkforcePoolProviderScimToken in a WorkforcePoolProviderScimTenant. You
+// cannot reuse the name of a deleted SCIM token until 30 days after deletion.
 //
-//   - parent: Gemini Enterprise only. The parent tenant to create SCIM token.
-//     Format:
+//   - parent: Gemini Enterprise and Looker only. The parent tenant to create
+//     SCIM token. Format:
 //     'locations/{location}/workforcePools/{workforce_pool}/providers/{provider}/
 //     scimTenants/{scim_tenant}'.
 func (r *LocationsWorkforcePoolsProvidersScimTenantsTokensService) Create(parent string, workforcepoolproviderscimtoken *WorkforcePoolProviderScimToken) *LocationsWorkforcePoolsProvidersScimTenantsTokensCreateCall {
@@ -8387,10 +8444,10 @@ func (r *LocationsWorkforcePoolsProvidersScimTenantsTokensService) Create(parent
 }
 
 // WorkforcePoolProviderScimTokenId sets the optional parameter
-// "workforcePoolProviderScimTokenId": Required. Gemini Enterprise only. The ID
-// to use for the SCIM token, which becomes the final component of the resource
-// name. This value should be 4-32 characters and follow the pattern: `(a-z
-// ([a-z0-9\\-]{2,30}[a-z0-9]))`
+// "workforcePoolProviderScimTokenId": Required. Gemini Enterprise and Looker
+// only. The ID to use for the SCIM token, which becomes the final component of
+// the resource name. This value should be 4-32 characters and follow the
+// pattern: `(a-z ([a-z0-9\\-]{2,30}[a-z0-9]))`
 func (c *LocationsWorkforcePoolsProvidersScimTenantsTokensCreateCall) WorkforcePoolProviderScimTokenId(workforcePoolProviderScimTokenId string) *LocationsWorkforcePoolsProvidersScimTenantsTokensCreateCall {
 	c.urlParams_.Set("workforcePoolProviderScimTokenId", workforcePoolProviderScimTokenId)
 	return c
@@ -8489,13 +8546,13 @@ type LocationsWorkforcePoolsProvidersScimTenantsTokensDeleteCall struct {
 	header_    http.Header
 }
 
-// Delete: Gemini Enterprise only. Deletes a WorkforcePoolProviderScimToken.
-// You can undelete a SCIM token for 30 days. After 30 days, the SCIM token is
-// permanently deleted. You cannot update deleted SCIM tokens, however, you can
-// view and list them.
+// Delete: Gemini Enterprise and Looker only. Deletes a
+// WorkforcePoolProviderScimToken. You can undelete a SCIM token for 30 days.
+// After 30 days, the SCIM token is permanently deleted. You cannot update
+// deleted SCIM tokens, however, you can view and list them.
 //
-//   - name: Gemini Enterprise only. The name of the SCIM token to delete.
-//     Format:
+//   - name: Gemini Enterprise and Looker only. The name of the SCIM token to
+//     delete. Format:
 //     `locations/{location}/workforcePools/{workforce_pool}/providers/{provider}/
 //     scimTenants/{scim_tenant}/tokens/{token}`.
 func (r *LocationsWorkforcePoolsProvidersScimTenantsTokensService) Delete(name string) *LocationsWorkforcePoolsProvidersScimTenantsTokensDeleteCall {
@@ -8594,11 +8651,11 @@ type LocationsWorkforcePoolsProvidersScimTenantsTokensGetCall struct {
 	header_      http.Header
 }
 
-// Get: Gemini Enterprise only. Gets an individual
+// Get: Gemini Enterprise and Looker only. Gets an individual
 // WorkforcePoolProviderScimToken.
 //
-//   - name: Gemini Enterprise only. The name of the SCIM token to retrieve.
-//     Format:
+//   - name: Gemini Enterprise and Looker only. The name of the SCIM token to
+//     retrieve. Format:
 //     `locations/{location}/workforcePools/{workforce_pool}/providers/{provider}/
 //     scimTenants/{scim_tenant}/tokens/{token}`.
 func (r *LocationsWorkforcePoolsProvidersScimTenantsTokensService) Get(name string) *LocationsWorkforcePoolsProvidersScimTenantsTokensGetCall {
@@ -8708,11 +8765,12 @@ type LocationsWorkforcePoolsProvidersScimTenantsTokensListCall struct {
 	header_      http.Header
 }
 
-// List: Gemini Enterprise only. Lists all non-deleted
+// List: Gemini Enterprise and Looker only. Lists all non-deleted
 // WorkforcePoolProviderScimTokenss in a WorkforcePoolProviderScimTenant. If
 // `show_deleted` is set to `true`, then deleted SCIM tokens are also listed.
 //
-//   - parent: Gemini Enterprise only. The parent to list SCIM tokens. Format:
+//   - parent: Gemini Enterprise and Looker only. The parent to list SCIM tokens.
+//     Format:
 //     'locations/{location}/workforcePools/{workforce_pool}/providers/{provider}/
 //     scimTenants/{scim_tenant}'.
 func (r *LocationsWorkforcePoolsProvidersScimTenantsTokensService) List(parent string) *LocationsWorkforcePoolsProvidersScimTenantsTokensListCall {
@@ -8721,24 +8779,25 @@ func (r *LocationsWorkforcePoolsProvidersScimTenantsTokensService) List(parent s
 	return c
 }
 
-// PageSize sets the optional parameter "pageSize": Gemini Enterprise only. The
-// maximum number of SCIM tokens to return. If unspecified, at most 2 SCIM
-// tokens will be returned.
+// PageSize sets the optional parameter "pageSize": Gemini Enterprise and
+// Looker only. The maximum number of SCIM tokens to return. If unspecified, at
+// most 2 SCIM tokens will be returned.
 func (c *LocationsWorkforcePoolsProvidersScimTenantsTokensListCall) PageSize(pageSize int64) *LocationsWorkforcePoolsProvidersScimTenantsTokensListCall {
 	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": Gemini Enterprise only. A
-// page token, received from a previous `ListWorkforcePoolProviderScimTokens`
-// call. Provide this to retrieve the subsequent page.
+// PageToken sets the optional parameter "pageToken": Gemini Enterprise and
+// Looker only. A page token, received from a previous
+// `ListWorkforcePoolProviderScimTokens` call. Provide this to retrieve the
+// subsequent page.
 func (c *LocationsWorkforcePoolsProvidersScimTenantsTokensListCall) PageToken(pageToken string) *LocationsWorkforcePoolsProvidersScimTenantsTokensListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
 }
 
-// ShowDeleted sets the optional parameter "showDeleted": Gemini Enterprise
-// only. Whether to return soft-deleted SCIM tokens.
+// ShowDeleted sets the optional parameter "showDeleted": Gemini Enterprise and
+// Looker only. Whether to return soft-deleted SCIM tokens.
 func (c *LocationsWorkforcePoolsProvidersScimTenantsTokensListCall) ShowDeleted(showDeleted bool) *LocationsWorkforcePoolsProvidersScimTenantsTokensListCall {
 	c.urlParams_.Set("showDeleted", fmt.Sprint(showDeleted))
 	return c
@@ -8866,11 +8925,11 @@ type LocationsWorkforcePoolsProvidersScimTenantsTokensPatchCall struct {
 	header_                        http.Header
 }
 
-// Patch: Gemini Enterprise only. Updates an existing
+// Patch: Gemini Enterprise and Looker only. Updates an existing
 // WorkforcePoolProviderScimToken.
 //
-//   - name: Identifier. Gemini Enterprise only. The resource name of the SCIM
-//     Token. Format:
+//   - name: Identifier. Gemini Enterprise and Looker only. The resource name of
+//     the SCIM Token. Format:
 //     `locations/{location}/workforcePools/{workforce_pool}/providers/
 //     {workforce_pool_provider}/scimTenants/{scim_tenant}/tokens/{token}`.
 func (r *LocationsWorkforcePoolsProvidersScimTenantsTokensService) Patch(name string, workforcepoolproviderscimtoken *WorkforcePoolProviderScimToken) *LocationsWorkforcePoolsProvidersScimTenantsTokensPatchCall {
@@ -8880,8 +8939,8 @@ func (r *LocationsWorkforcePoolsProvidersScimTenantsTokensService) Patch(name st
 	return c
 }
 
-// UpdateMask sets the optional parameter "updateMask": Gemini Enterprise only.
-// The list of fields to update.
+// UpdateMask sets the optional parameter "updateMask": Gemini Enterprise and
+// Looker only. The list of fields to update.
 func (c *LocationsWorkforcePoolsProvidersScimTenantsTokensPatchCall) UpdateMask(updateMask string) *LocationsWorkforcePoolsProvidersScimTenantsTokensPatchCall {
 	c.urlParams_.Set("updateMask", updateMask)
 	return c
@@ -9083,6 +9142,117 @@ func (c *LocationsWorkforcePoolsSubjectsDeleteCall) Do(opts ...googleapi.CallOpt
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.subjects.delete", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type LocationsWorkforcePoolsSubjectsRevokeSessionsCall struct {
+	s                                         *Service
+	name                                      string
+	revokeworkforcepoolsubjectsessionsrequest *RevokeWorkforcePoolSubjectSessionsRequest
+	urlParams_                                gensupport.URLParams
+	ctx_                                      context.Context
+	header_                                   http.Header
+}
+
+// RevokeSessions: Revokes all sessions for the specified WorkforcePoolSubject.
+// Revoking sessions invalidates all active sessions and previously issued
+// credentials for the subject, requiring the user to re-authenticate with the
+// identity provider.
+//
+//   - name: The resource name of the WorkforcePoolSubject. Special characters,
+//     such as `/` and `:`, must be escaped, because all URLs must conform to the
+//     "When to Escape and Unescape" section of RFC 3986
+//     (https://www.rfc-editor.org/info/rfc3986/). Format:
+//     `locations/{location}/workforcePools/{workforce_pool_id}/subjects/{subject_
+//     id}`.
+func (r *LocationsWorkforcePoolsSubjectsService) RevokeSessions(name string, revokeworkforcepoolsubjectsessionsrequest *RevokeWorkforcePoolSubjectSessionsRequest) *LocationsWorkforcePoolsSubjectsRevokeSessionsCall {
+	c := &LocationsWorkforcePoolsSubjectsRevokeSessionsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.revokeworkforcepoolsubjectsessionsrequest = revokeworkforcepoolsubjectsessionsrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *LocationsWorkforcePoolsSubjectsRevokeSessionsCall) Fields(s ...googleapi.Field) *LocationsWorkforcePoolsSubjectsRevokeSessionsCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *LocationsWorkforcePoolsSubjectsRevokeSessionsCall) Context(ctx context.Context) *LocationsWorkforcePoolsSubjectsRevokeSessionsCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *LocationsWorkforcePoolsSubjectsRevokeSessionsCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *LocationsWorkforcePoolsSubjectsRevokeSessionsCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.revokeworkforcepoolsubjectsessionsrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}:revokeSessions")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.subjects.revokeSessions", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "iam.locations.workforcePools.subjects.revokeSessions" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *LocationsWorkforcePoolsSubjectsRevokeSessionsCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.subjects.revokeSessions", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 
