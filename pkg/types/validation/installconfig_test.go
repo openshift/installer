@@ -2800,7 +2800,7 @@ func TestValidateInstallConfig(t *testing.T) {
 				}
 				return c
 			}(),
-			expectedError: `capabilities.additionalEnabledCapabilities\[4\]: Invalid value: "ClusterAPI": requires feature gate\(s\) to be enabled: ClusterAPIOperator, CRDCompatibilityRequirementOperator. Use featureSet: TechPreviewNoUpgrade or CustomNoUpgrade to enable these capabilities`,
+			expectedError: `capabilities.additionalEnabledCapabilities\[4\]: Invalid value: "ClusterAPI": requires feature gate\(s\) to be enabled: ClusterAPIOperator, CRDCompatibilityRequirementOperator; use featureSet TechPreviewNoUpgrade, or CustomNoUpgrade with those gates enabled`,
 		},
 		{
 			name: "installer rejects ClusterAPI with explicit Default featureSet",
@@ -2820,7 +2820,7 @@ func TestValidateInstallConfig(t *testing.T) {
 				}
 				return c
 			}(),
-			expectedError: `capabilities.additionalEnabledCapabilities\[4\]: Invalid value: "ClusterAPI": requires feature gate\(s\) to be enabled: ClusterAPIOperator, CRDCompatibilityRequirementOperator. Use featureSet: TechPreviewNoUpgrade or CustomNoUpgrade to enable these capabilities`,
+			expectedError: `capabilities.additionalEnabledCapabilities\[4\]: Invalid value: "ClusterAPI": requires feature gate\(s\) to be enabled: ClusterAPIOperator, CRDCompatibilityRequirementOperator; use featureSet TechPreviewNoUpgrade, or CustomNoUpgrade with those gates enabled`,
 		},
 		{
 			name: "installer rejects CompatibilityRequirements alone with Default featureSet",
@@ -2839,7 +2839,7 @@ func TestValidateInstallConfig(t *testing.T) {
 				}
 				return c
 			}(),
-			expectedError: `capabilities.additionalEnabledCapabilities\[4\]: Invalid value: "CompatibilityRequirements": requires feature gate\(s\) to be enabled: CRDCompatibilityRequirementOperator. Use featureSet: TechPreviewNoUpgrade or CustomNoUpgrade to enable these capabilities`,
+			expectedError: `capabilities.additionalEnabledCapabilities\[4\]: Invalid value: "CompatibilityRequirements": requires feature gate\(s\) to be enabled: CRDCompatibilityRequirementOperator; use featureSet TechPreviewNoUpgrade, or CustomNoUpgrade with those gates enabled`,
 		},
 		{
 			name: "installer accepts ClusterAPI and CompatibilityRequirements with TechPreviewNoUpgrade featureSet",
@@ -2902,7 +2902,7 @@ func TestValidateInstallConfig(t *testing.T) {
 			}(),
 		},
 		{
-			name: "installer accepts ClusterAPI and CompatibilityRequirements under CustomNoUpgrade with gates disabled",
+			name: "installer rejects ClusterAPI and CompatibilityRequirements under CustomNoUpgrade with gates disabled",
 			installConfig: func() *types.InstallConfig {
 				c := validInstallConfig()
 				c.FeatureSet = configv1.CustomNoUpgrade
@@ -2920,7 +2920,7 @@ func TestValidateInstallConfig(t *testing.T) {
 				}
 				return c
 			}(),
-			// Should pass - CustomNoUpgrade schema includes these names regardless of gate status
+			expectedError: `capabilities.additionalEnabledCapabilities\[4\]: Invalid value: "ClusterAPI": requires feature gate\(s\) to be enabled: ClusterAPIOperator, CRDCompatibilityRequirementOperator; use featureSet TechPreviewNoUpgrade, or CustomNoUpgrade with those gates enabled`,
 		},
 		{
 			name: "installer rejects v4.12 baseline selecting MachineAPI without ClusterAPI when both prerequisite feature gates are enabled",

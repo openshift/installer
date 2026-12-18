@@ -1659,13 +1659,6 @@ func validateCapabilityFeatureGateRequirements(c *types.InstallConfig) field.Err
 		return allErrs
 	}
 
-	// CustomNoUpgrade publishes all capability names in its schema regardless of which
-	// individual gates are enabled, so name eligibility is not restricted by gates.
-	// Dependency validation (handled separately) still applies.
-	if c.FeatureSet == configv1.CustomNoUpgrade {
-		return allErrs
-	}
-
 	// Define which feature gates each capability requires.
 	// These requirements match the FeatureGateAwareEnum markers in
 	// vendor/github.com/openshift/api/config/v1/types_cluster_version.go.
@@ -1679,8 +1672,11 @@ func validateCapabilityFeatureGateRequirements(c *types.InstallConfig) field.Err
 		},
 	}
 
-	// For other feature sets, validate that explicitly supplied capability names
-	// are only used when their required feature gates are enabled.
+	// Reject explicitly supplied capability names when their required feature gates
+	// are not enabled. CustomNoUpgrade is included: unlike TechPreviewNoUpgrade, it
+	// enables gates selectively, so gated capability names still need those gates on.
+	// Capability dependency rules (MachineAPI→ClusterAPI, ClusterAPI→CompatibilityRequirements)
+	// are enforced separately in ValidateInstallConfig.
 	fg := c.EnabledFeatureGates()
 	for i, capability := range c.Capabilities.AdditionalEnabledCapabilities {
 		requiredGates, hasRequirements := capabilityGateRequirements[capability]
@@ -1700,7 +1696,7 @@ func validateCapabilityFeatureGateRequirements(c *types.InstallConfig) field.Err
 			allErrs = append(allErrs, field.Invalid(
 				field.NewPath("capabilities", "additionalEnabledCapabilities").Index(i),
 				capability,
-				fmt.Sprintf("requires feature gate(s) to be enabled: %s. Use featureSet: TechPreviewNoUpgrade or CustomNoUpgrade to enable these capabilities", strings.Join(missingGates, ", "))))
+				fmt.Sprintf("requires feature gate(s) to be enabled: %s; use featureSet TechPreviewNoUpgrade, or CustomNoUpgrade with those gates enabled", strings.Join(missingGates, ", "))))
 		}
 	}
 
