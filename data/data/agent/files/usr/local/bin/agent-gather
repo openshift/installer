@@ -1,10 +1,26 @@
 #!/bin/bash
 
+# Files containing the agent/user/watcher auth tokens.
+AUTH_TOKEN_ENV_FILES=(
+	/etc/assisted/rendezvous-host.env
+	/usr/local/share/assisted-service/assisted-service.env
+)
+
+function known_secrets() {
+	# Print every secret value we know about, one per line: the pull secrets
+	# and the assisted-service auth tokens (USER_AUTH_TOKEN, PULL_SECRET_TOKEN,
+	# WATCHER_AUTH_TOKEN, ...).
+	{
+		jq -r '.auths[].auth' </root/.docker/config.json
+		sed -n -E 's/^[A-Z_]*TOKEN=(.+)$/\1/p' "${AUTH_TOKEN_ENV_FILES[@]}" 2>/dev/null
+	} | sort -u
+}
+
 function redact_pull_secret_sed() {
-	# Produce a sed script to redact any of the pull secrets we know about.
+	# Produce a sed script to redact any of the secrets we know about.
 	# The journal export format is binary, so the redacted output must be
 	# the same length as the input.
-	jq -r '.auths[].auth' </root/.docker/config.json | sed -f <(cat <<EOF
+	known_secrets | sed -f <(cat <<EOF
 h
 s/.*/s#\0#/
 x
@@ -40,6 +56,10 @@ function gather_agent_data() {
 	mkdir -p "${ARTIFACTS_DIR}/usr/local/share/"
 	cp -a /usr/local/share/assisted-service "${ARTIFACTS_DIR}/usr/local/share/"
 	cp -a /usr/local/share/start-cluster "${ARTIFACTS_DIR}/usr/local/share/"
+	# Redact auth tokens from the copied env files
+	find "${ARTIFACTS_DIR}/etc/assisted" "${ARTIFACTS_DIR}/usr/local/share/assisted-service" \
+		-type f \( -name '*.env' -o -name '*.env.template' \) \
+		-exec sed -i -E 's/^([A-Z_]*TOKEN)=.*/\1=<redacted>/' {} +
 	( >&2 echo -n ".")
 	mkdir -p "${ARTIFACTS_DIR}/var/log/agent/"
 	cp -a /var/log/agent/agent-tui.log "${ARTIFACTS_DIR}/var/log/agent/"
