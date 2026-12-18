@@ -211,10 +211,14 @@ func (a *AgentHosts) validateHostIPs(hostPath *field.Path, host agent.Host, seen
 
 	var allErrs field.ErrorList
 	for ip := range hostIPs {
-		if parsed := net.ParseIP(ip); parsed != nil && parsed.IsLoopback() {
-			continue
+		parsed := net.ParseIP(ip)
+		key := ip
+		if parsed != nil {
+			if parsed.IsLoopback() {
+				continue
+			}
+			key = parsed.String()
 		}
-		key := canonicalHostIP(ip)
 		if _, ok := seen[key]; ok {
 			allErrs = append(allErrs, field.Invalid(hostPath.Child("networkConfig"), ip, "duplicate IP address found"))
 			continue
@@ -222,15 +226,6 @@ func (a *AgentHosts) validateHostIPs(hostPath *field.Path, host agent.Host, seen
 		seen[key] = struct{}{}
 	}
 	return allErrs
-}
-
-// canonicalHostIP returns the canonical form of a parseable address.
-// An address that does not parse is returned unchanged.
-func canonicalHostIP(addr string) string {
-	if ip := net.ParseIP(addr); ip != nil {
-		return ip.String()
-	}
-	return addr
 }
 
 func warnInterfaceNamesNotInNetworkConfig(host agent.Host, hostIdx int) {
