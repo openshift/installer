@@ -659,27 +659,8 @@ func associateInboundNatRuleToInterface(ctx context.Context, in *inboundNatRuleI
 	// Determine if this is an IPv6 NAT rule by checking the frontend IP config name
 	isIPv6NatRule := strings.HasSuffix(strings.ToLower(in.frontendIPConfigID), "-ipv6")
 
-	for i, ipConfig := range bootstrapInterface.Properties.IPConfigurations {
-		var ipVersion armnetwork.IPVersion
-		if ipConfig.Properties.PrivateIPAddressVersion != nil {
-			ipVersion = *ipConfig.Properties.PrivateIPAddressVersion
-		} else {
-			ipVersion = armnetwork.IPVersionIPv4
-		}
-
-		// Match NAT rule IP version to IP config version
-		isIPv6Config := ipVersion == armnetwork.IPVersionIPv6
-		if isIPv6NatRule != isIPv6Config {
-			continue
-		}
-
-		// Add NAT rule to the first matching IP config and break
-		// (A NAT rule can only be attached to one IP config)
-		ipConfig.Properties.LoadBalancerInboundNatRules = append(ipConfig.Properties.LoadBalancerInboundNatRules,
-			&inboundNatRule,
-		)
-		bootstrapInterface.Properties.IPConfigurations[i] = ipConfig
-		break
+	if !attachInboundNatRule(bootstrapInterface.Properties.IPConfigurations, &inboundNatRule, isIPv6NatRule) {
+		return &bootstrapInterface, nil
 	}
 
 	interfacesPollerResp, err := interfacesClient.BeginCreateOrUpdate(ctx,
@@ -697,6 +678,35 @@ func associateInboundNatRuleToInterface(ctx context.Context, in *inboundNatRuleI
 		return nil, fmt.Errorf("failed to add inbound nat rule to interface: %w", err)
 	}
 	return &interfacesResp.Interface, nil
+}
+
+// attachInboundNatRule adds the rule to the first IP configuration of the same
+// IP version, unless already attached, and reports whether anything changed.
+func attachInboundNatRule(ipConfigs []*armnetwork.InterfaceIPConfiguration, rule *armnetwork.InboundNatRule, isIPv6Rule bool) bool {
+	for _, ipConfig := range ipConfigs {
+		if ipConfig.Properties == nil {
+			continue
+		}
+		for _, existing := range ipConfig.Properties.LoadBalancerInboundNatRules {
+			if existing != nil && existing.ID != nil && rule.ID != nil && strings.EqualFold(*existing.ID, *rule.ID) {
+				return false
+			}
+		}
+	}
+
+	for _, ipConfig := range ipConfigs {
+		if ipConfig.Properties == nil {
+			continue
+		}
+		isIPv6Config := ipConfig.Properties.PrivateIPAddressVersion != nil &&
+			*ipConfig.Properties.PrivateIPAddressVersion == armnetwork.IPVersionIPv6
+		if isIPv6Rule != isIPv6Config {
+			continue
+		}
+		ipConfig.Properties.LoadBalancerInboundNatRules = append(ipConfig.Properties.LoadBalancerInboundNatRules, rule)
+		return true
+	}
+	return false
 }
 
 type natGatewayInput struct {
