@@ -176,8 +176,5 @@ func allowedBootstrapInPlaceDiskRune(r rune) bool {
 	case '/', '\\', '#', '+', '-', '.', ':', '=', '@', '_':
 		return true
 	}
-	if r <= unicode.MaxASCII {
-		return (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9')
-	}
 	return unicode.IsLetter(r) || unicode.IsNumber(r)
 }

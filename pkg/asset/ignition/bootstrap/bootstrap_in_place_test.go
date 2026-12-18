@@ -255,7 +255,7 @@ func TestInstallToDiskArgumentBoundary(t *testing.T) {
 			if !assert.NoError(t, err) {
 				return
 			}
-			defer f.Close()
+			t.Cleanup(func() { assert.NoError(t, f.Close()) })
 
 			name, rendered, err := readFile(filepath.Base(installToDiskTemplatePath), f, &bootstrapTemplateData{
 				BootstrapInPlace: &types.BootstrapInPlace{InstallationDisk: disk},

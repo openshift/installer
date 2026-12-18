@@ -645,7 +645,7 @@ func replace(input, from, to string) string {
 	return strings.ReplaceAll(input, from, to)
 }
 
-// shellSingleQuote wraps s so bash treats it as one literal word.
+// shellSingleQuote wraps a string so bash treats it as one literal word.
 // Use only as a standalone shell word or as the entire RHS of an assignment
 // (for example disk={{shellSingleQuote .Path}}). Do not interpolate the
 // result inside an already double-quoted string: the emitted single quotes
