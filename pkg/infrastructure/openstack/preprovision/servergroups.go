@@ -11,7 +11,6 @@ import (
 
 	mapov1alpha1 "github.com/openshift/api/machine/v1alpha1"
 	"github.com/openshift/installer/pkg/asset/installconfig"
-	tfvars "github.com/openshift/installer/pkg/tfvars/openstack"
 	"github.com/openshift/installer/pkg/types/openstack"
 	"github.com/openshift/installer/pkg/types/openstack/defaults"
 )
@@ -30,15 +29,15 @@ func ServerGroups(ctx context.Context, installConfig *installconfig.InstallConfi
 	var masterPolicy, workerPolicy openstack.ServerGroupPolicy
 	{
 		if masterMP := installConfig.Config.ControlPlane; masterMP != nil {
-			masterPolicy = tfvars.GetServerGroupPolicy(masterMP.Platform.OpenStack, installConfig.Config.OpenStack.DefaultMachinePlatform)
+			masterPolicy = defaults.GetServerGroupPolicy(masterMP.Platform.OpenStack, installConfig.Config.OpenStack.DefaultMachinePlatform)
 		} else {
-			masterPolicy = tfvars.GetServerGroupPolicy(nil, installConfig.Config.OpenStack.DefaultMachinePlatform)
+			masterPolicy = defaults.GetServerGroupPolicy(nil, installConfig.Config.OpenStack.DefaultMachinePlatform)
 		}
 
 		if workerMP := installConfig.Config.WorkerMachinePool(); workerMP != nil {
-			workerPolicy = tfvars.GetServerGroupPolicy(workerMP.Platform.OpenStack, installConfig.Config.OpenStack.DefaultMachinePlatform)
+			workerPolicy = defaults.GetServerGroupPolicy(workerMP.Platform.OpenStack, installConfig.Config.OpenStack.DefaultMachinePlatform)
 		} else {
-			workerPolicy = tfvars.GetServerGroupPolicy(nil, installConfig.Config.OpenStack.DefaultMachinePlatform)
+			workerPolicy = defaults.GetServerGroupPolicy(nil, installConfig.Config.OpenStack.DefaultMachinePlatform)
 		}
 	}
 
