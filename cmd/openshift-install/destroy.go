@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 
@@ -10,12 +11,16 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/openshift/installer/cmd/openshift-install/command"
+	"github.com/openshift/installer/pkg/asset/cluster/metadata"
 	assetstore "github.com/openshift/installer/pkg/asset/store"
 	"github.com/openshift/installer/pkg/clusterapi"
 	"github.com/openshift/installer/pkg/destroy"
+	awsdestroy "github.com/openshift/installer/pkg/destroy/aws"
 	"github.com/openshift/installer/pkg/destroy/bootstrap"
 	quotaasset "github.com/openshift/installer/pkg/destroy/quota"
 	"github.com/openshift/installer/pkg/metrics/timer"
+	"github.com/openshift/installer/pkg/types"
+	awstypes "github.com/openshift/installer/pkg/types/aws"
 
 	_ "github.com/openshift/installer/pkg/destroy/aws"
 	_ "github.com/openshift/installer/pkg/destroy/azure"
@@ -44,12 +49,28 @@ func newDestroyCmd() *cobra.Command {
 	return cmd
 }
 
+// previewOut receives the teardown preview. Tests replace it to capture output.
+var previewOut io.Writer = os.Stdout
+
+// previewAWS lists AWS deletion candidates. Tests replace it to avoid live AWS calls.
+var previewAWS = previewAWSCluster
+
 func newDestroyClusterCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "cluster",
 		Short: "Destroy an OpenShift cluster",
 		Args:  cobra.ExactArgs(0),
 		Run: func(_ *cobra.Command, _ []string) {
+			// Preview runs before SetupFileHook so the log file is never created.
+			if os.Getenv("OPENSHIFT_INSTALL_PREVIEW_DESTROY") != "" {
+				logrus.Warn("OPENSHIFT_INSTALL_PREVIEW_DESTROY is set. " +
+					"Listing deletion candidates only. This is a dev/debug tool.")
+				if err := runPreviewCmd(command.RootOpts.Dir); err != nil {
+					logrus.Fatal(err)
+				}
+				return
+			}
+
 			cleanup := command.SetupFileHook(command.RootOpts.Dir)
 			defer cleanup()
 
@@ -60,6 +81,42 @@ func newDestroyClusterCmd() *cobra.Command {
 			logrus.Infof("Uninstallation complete!")
 		},
 	}
+}
+
+func runPreviewCmd(directory string) error {
+	clusterMetadata, err := metadata.Load(directory)
+	if err != nil {
+		return fmt.Errorf("failed to load cluster metadata: %w", err)
+	}
+	// Load returns a nil metadata value and no error when the file is JSON null.
+	if clusterMetadata == nil {
+		return fmt.Errorf("failed to load cluster metadata: metadata.json is null")
+	}
+	if clusterMetadata.Platform() != awstypes.Name {
+		return fmt.Errorf("preview is currently supported for AWS only, got %q", clusterMetadata.Platform())
+	}
+	return previewAWS(context.Background(), clusterMetadata)
+}
+
+func previewAWSCluster(ctx context.Context, clusterMetadata *types.ClusterMetadata) error {
+	logger := logrus.StandardLogger()
+	destroyer, err := awsdestroy.New(logger, clusterMetadata)
+	if err != nil {
+		return fmt.Errorf("failed to initialize AWS destroyer: %w", err)
+	}
+	uninstaller, ok := destroyer.(*awsdestroy.ClusterUninstaller)
+	if !ok {
+		return fmt.Errorf("failed to initialize AWS destroyer: unexpected destroyer type %T", destroyer)
+	}
+
+	candidates, findErr := uninstaller.PreviewResources(ctx)
+	if _, err := fmt.Fprint(previewOut, awsdestroy.FormatPreview(uninstaller.ClusterID, uninstaller.Region, candidates, findErr)); err != nil {
+		return fmt.Errorf("failed to write teardown preview: %w", err)
+	}
+	if findErr != nil {
+		return fmt.Errorf("INCOMPLETE: some lookups failed: %w", findErr)
+	}
+	return nil
 }
 
 func runDestroyCmd(directory string, reportQuota bool) error {
