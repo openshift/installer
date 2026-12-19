@@ -216,6 +216,39 @@ func TestGenerateInfrastructure(t *testing.T) {
 		expectedFilesGenerated: 1,
 	},
 		{
+			name: "Azure Stack ARM endpoint",
+			installConfig: icBuild.build(
+				icBuild.withAzureCloud(azuretypes.StackCloud, "https://management.local.azurestack.external"),
+			),
+			expectedInfrastructure: infraBuild.build(
+				infraBuild.forPlatform(configv1.AzurePlatformType),
+				infraBuild.withAzureCloud(configv1.AzureStackCloud, "https://management.local.azurestack.external"),
+			),
+			expectedFilesGenerated: 1,
+		},
+		{
+			name: "AzureUSSecCloud ARM endpoint",
+			installConfig: icBuild.build(
+				icBuild.withAzureCloud(azuretypes.USSecCloud, "https://management.ussec.example.invalid"),
+			),
+			expectedInfrastructure: infraBuild.build(
+				infraBuild.forPlatform(configv1.AzurePlatformType),
+				infraBuild.withAzureCloud(configv1.AzureCloudEnvironment(azuretypes.USSecCloud), "https://management.ussec.example.invalid"),
+			),
+			expectedFilesGenerated: 1,
+		},
+		{
+			name: "AzureUSNatCloud ARM endpoint",
+			installConfig: icBuild.build(
+				icBuild.withAzureCloud(azuretypes.USNatCloud, "https://management.usnat.example.invalid"),
+			),
+			expectedInfrastructure: infraBuild.build(
+				infraBuild.forPlatform(configv1.AzurePlatformType),
+				infraBuild.withAzureCloud(configv1.AzureCloudEnvironment(azuretypes.USNatCloud), "https://management.usnat.example.invalid"),
+			),
+			expectedFilesGenerated: 1,
+		},
+		{
 			name: "vsphere with VIPs appended to machine networks",
 			installConfig: icBuild.build(
 				icBuild.forVSphere(),
@@ -536,6 +569,14 @@ func (b icBuildNamespace) withAzureUserProvisionedDNS(enabled string) icOption {
 	}
 }
 
+func (b icBuildNamespace) withAzureCloud(cloudName azuretypes.CloudEnvironment, armEndpoint string) icOption {
+	return func(ic *types.InstallConfig) {
+		b.forAzure()(ic)
+		ic.Platform.Azure.CloudName = cloudName
+		ic.Platform.Azure.ARMEndpoint = armEndpoint
+	}
+}
+
 func (b icBuildNamespace) withAzureIPFamily(ipFamily network.IPFamily) icOption {
 	return func(ic *types.InstallConfig) {
 		b.forAzure()(ic)
@@ -698,6 +739,14 @@ func (b infraBuildNamespace) withAzureClusterHostedDNS(enabled string) infraOpti
 		if enabled == "Enabled" {
 			infra.Status.PlatformStatus.Azure.CloudLoadBalancerConfig.DNSType = configv1.ClusterHostedDNSType
 		}
+	}
+}
+
+func (b infraBuildNamespace) withAzureCloud(cloudName configv1.AzureCloudEnvironment, armEndpoint string) infraOption {
+	return func(infra *configv1.Infrastructure) {
+		b.withAzurePlatformStatus()(infra)
+		infra.Status.PlatformStatus.Azure.CloudName = cloudName
+		infra.Status.PlatformStatus.Azure.ARMEndpoint = armEndpoint
 	}
 }
 

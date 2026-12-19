@@ -2,15 +2,20 @@ package manifests
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
+	azureenv "github.com/Azure/go-autorest/autorest/azure"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
 	"sigs.k8s.io/yaml"
 
 	"github.com/openshift/installer/pkg/asset"
 	"github.com/openshift/installer/pkg/asset/installconfig"
+	icazure "github.com/openshift/installer/pkg/asset/installconfig/azure"
 	"github.com/openshift/installer/pkg/types"
+	azuretypes "github.com/openshift/installer/pkg/types/azure"
 	"github.com/openshift/installer/pkg/types/network"
 )
 
@@ -117,6 +122,79 @@ NodeIPFamilies=ipv4
 			}
 
 			assert.Equal(t, tc.expectedCloudCfg, actualCloudConfig.Data)
+		})
+	}
+}
+
+func TestGenerateCloudProviderConfigAzureEndpoints(t *testing.T) {
+	environment := azureenv.Environment{
+		Name:                    "test",
+		ResourceManagerEndpoint: "https://management.example.invalid/",
+		StorageEndpointSuffix:   "core.example.invalid",
+	}
+	endpoints, err := json.Marshal(environment)
+	require.NoError(t, err)
+
+	cases := []struct {
+		name          string
+		cloudName     azuretypes.CloudEnvironment
+		wantEndpoints bool
+	}{
+		{
+			name:      "public cloud",
+			cloudName: azuretypes.PublicCloud,
+		},
+		{
+			name:          "Azure Stack",
+			cloudName:     azuretypes.StackCloud,
+			wantEndpoints: true,
+		},
+		{
+			name:          "AzureUSSecCloud",
+			cloudName:     azuretypes.USSecCloud,
+			wantEndpoints: true,
+		},
+		{
+			name:          "AzureUSNatCloud",
+			cloudName:     azuretypes.USNatCloud,
+			wantEndpoints: true,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ic := icBuild.build(icBuild.forAzure())
+			ic.Platform.Azure.CloudName = tc.cloudName
+			ic.Platform.Azure.Region = "region"
+			installConfig := installconfig.MakeAsset(ic)
+			installConfig.Azure = icazure.NewMetadata(ic.Platform.Azure, nil, nil)
+			installConfig.Azure.UseMockSession(&icazure.Session{
+				Credentials: icazure.Credentials{
+					SubscriptionID: "subscription-id",
+					TenantID:       "tenant-id",
+				},
+				Environment: environment,
+			})
+
+			parents := asset.Parents{}
+			parents.Add(
+				installConfig,
+				&installconfig.ClusterID{
+					InfraID: "test-infra-id",
+				},
+			)
+
+			cloudConfig := &CloudProviderConfig{}
+			err := cloudConfig.Generate(context.Background(), parents)
+			require.NoError(t, err)
+			require.NotNil(t, cloudConfig.ConfigMap)
+
+			actual, ok := cloudConfig.ConfigMap.Data[cloudProviderEndpointsKey]
+			if !tc.wantEndpoints {
+				assert.False(t, ok, "unexpected endpoints key")
+				return
+			}
+			assert.JSONEq(t, string(endpoints), actual)
 		})
 	}
 }
