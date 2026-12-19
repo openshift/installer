@@ -234,7 +234,7 @@ type SelfSignedCertKey struct {
 }
 
 // Generate generates a self-signed cert/key pair using the specified PKI profile.
-// When keyGen is nil, uses the legacy path (PKIConfigToKeyParams(nil) + GenerateSelfSignedCertificate).
+// When keyGen is nil, uses the legacy path (default RSA 2048 + GenerateSelfSignedCertificate).
 // When keyGen is non-nil and cfg.IsCA, uses libcrypto.NewSigningCertificate (library-go path).
 // When keyGen is non-nil and not IsCA, converts keyGen to PrivateKeyParams and uses legacy GenerateSelfSignedCertificate.
 func (c *SelfSignedCertKey) Generate(_ context.Context,
@@ -244,7 +244,7 @@ func (c *SelfSignedCertKey) Generate(_ context.Context,
 ) error {
 	if keyGen == nil {
 		// Legacy path
-		params := PKIConfigToKeyParams(nil)
+		params := PrivateKeyParams{Algorithm: DefaultKeyAlgorithm, RSAKeySize: DefaultRSAKeySize}
 		key, crt, err := GenerateSelfSignedCertificate(cfg, params)
 		if err != nil {
 			return fmt.Errorf("failed to generate self-signed cert/key pair: %w", err)
