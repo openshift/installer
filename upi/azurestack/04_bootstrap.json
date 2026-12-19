@@ -196,6 +196,26 @@
         "priority" : 100,
         "direction" : "Inbound"
       }
+    },
+    {
+      "apiVersion" : "2017-10-01",
+      "type": "Microsoft.Network/networkSecurityGroups/securityRules",
+      "name" : "[concat(variables('clusterNsgName'), '/bootstrap_konnectivity_in')]",
+      "location" : "[variables('location')]",
+      "dependsOn" : [
+        "[resourceId('Microsoft.Compute/virtualMachines', variables('vmName'))]"
+      ],
+      "properties": {
+        "description" : "Konnectivity agents reaching the proxy server on the bootstrap node",
+        "protocol" : "Tcp",
+        "sourcePortRange" : "*",
+        "destinationPortRange" : "8091",
+        "sourceAddressPrefix" : "VirtualNetwork",
+        "destinationAddressPrefix" : "*",
+        "access" : "Allow",
+        "priority" : 110,
+        "direction" : "Inbound"
+      }
     }
   ]
 }

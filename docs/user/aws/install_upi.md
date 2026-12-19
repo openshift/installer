@@ -200,6 +200,11 @@ template is provided [here](../../../upi/aws/cloudformation/04_cluster_bootstrap
 file to an S3 bucket in your account and run this template to get a bootstrap node along with a predictable clean up of
 the resources when complete. It can also be inspected for the set of required attributes via manual creation.
 
+Besides attaching the master security group to the bootstrap node, this template uses that group as the source of a
+temporary ingress rule for TCP port 8091, which the konnectivity agents running on the control plane use to reach the
+konnectivity proxy server on the bootstrap node. The rule lives on the bootstrap security group, so it disappears
+together with the rest of the bootstrap resources when the stack is deleted.
+
 ## Launch Permanent Master Nodes
 
 The master launch and other necessary DNS entries for etcd are provided within a CloudFormation

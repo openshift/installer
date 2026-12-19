@@ -9,6 +9,26 @@
   gather_facts: no
 
   tasks:
+  - name: 'Remove master-sg konnectivity rule'
+    openstack.cloud.security_group_rule:
+      security_group: "{{ os_sg_master }}"
+      protocol: tcp
+      remote_group: "{{ os_sg_master }}"
+      port_range_min: 8091
+      port_range_max: 8091
+      state: absent
+
+  - name: 'Remove master-sg IPv6 konnectivity rule'
+    openstack.cloud.security_group_rule:
+      security_group: "{{ os_sg_master }}"
+      ethertype: IPv6
+      protocol: tcp
+      remote_group: "{{ os_sg_master }}"
+      port_range_min: 8091
+      port_range_max: 8091
+      state: absent
+    when: os_subnet6_range is defined
+
   - name: 'Remove the bootstrap server'
     openstack.cloud.server:
       name: "{{ os_bootstrap_server_name }}"

@@ -85,6 +85,10 @@ You must configure the network connectivity between machines to allow cluster co
 
     All the machines require connectivity to reserved port ranges 10250-12252 and 9000-9999 on every other machine for OpenShift platform components.
 
+* Konnectivity
+
+    During bootstrapping, the control plane machines require connectivity to TCP port 8091 on the bootstrap machine, where the konnectivity proxy server runs. The port is only needed until the bootstrap machine is destroyed.
+
 ### Connectivity during machine boot
 
 All the RHCOS machines require network in `initramfs` during boot to fetch Ignition config from the Machine Config Server [machine-config-server]. During the initial boot, the machines requires a DHCP server in order to establish a network connection to download their Ignition configs. After the initial boot, the machines can be configured to use a static IP address, although it is recommended that you continue to use DHCP to configure IP addresses after the initial boot.
