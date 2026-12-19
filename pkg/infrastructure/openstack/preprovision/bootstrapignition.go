@@ -146,7 +146,7 @@ func UploadIgnitionAndBuildShim(ctx context.Context, cloud string, infraID strin
 			return nil, err
 		}
 		if useGlance {
-			glancePublicURL, err = gophercloud_openstack.V3EndpointURL(serviceCatalog, gophercloud.EndpointOpts{
+			glancePublicURL, err = gophercloud_openstack.V3Endpoint(ctx, conn.ProviderClient, serviceCatalog, gophercloud.EndpointOpts{
 				Type:         "image",
 				Availability: gophercloud.AvailabilityPublic,
 				Region:       clientConfigCloud.RegionName,
@@ -155,7 +155,7 @@ func UploadIgnitionAndBuildShim(ctx context.Context, cloud string, infraID strin
 				return nil, fmt.Errorf("cannot retrieve Glance URL from the service catalog: %w", err)
 			}
 		} else {
-			swiftPublicURL, err = gophercloud_openstack.V3EndpointURL(serviceCatalog, gophercloud.EndpointOpts{
+			swiftPublicURL, err = gophercloud_openstack.V3Endpoint(ctx, conn.ProviderClient, serviceCatalog, gophercloud.EndpointOpts{
 				Type:         "object-store",
 				Availability: gophercloud.AvailabilityPublic,
 				Region:       clientConfigCloud.RegionName,
