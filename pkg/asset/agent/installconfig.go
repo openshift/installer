@@ -569,6 +569,11 @@ func warnUnusedConfig(installConfig *types.InstallConfig) {
 		}
 	}
 
+	if installConfig.PKI != nil {
+		fieldPath := field.NewPath("pki")
+		logrus.Warnf("%s is ignored", fieldPath)
+	}
+
 	// "External" is the default set from generic install config code
 	if installConfig.Publish != "External" {
 		fieldPath := field.NewPath("publish")

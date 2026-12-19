@@ -8,7 +8,6 @@ import (
 )
 
 // ValidatePKIConfig validates the PKI configuration.
-// When pkiConfig is non-nil, signerCertificates must be fully specified.
 func ValidatePKIConfig(pkiConfig *types.PKIConfig, fldPath *field.Path) field.ErrorList {
 	allErrs := field.ErrorList{}
 
@@ -16,8 +15,17 @@ func ValidatePKIConfig(pkiConfig *types.PKIConfig, fldPath *field.Path) field.Er
 		return allErrs
 	}
 
-	allErrs = append(allErrs, ValidateKeyConfig(pkiConfig.SignerCertificates.Key,
-		fldPath.Child("signerCertificates", "key"))...)
+	if pkiConfig.Profile != "" {
+		if _, err := SpecForProfile(pkiConfig.Profile); err != nil {
+			allErrs = append(allErrs, field.NotSupported(fldPath.Child("profile"),
+				pkiConfig.Profile, supportedProfiles))
+		}
+	}
+
+	if pkiConfig.SignerCertificates != nil {
+		allErrs = append(allErrs, ValidateKeyConfig(pkiConfig.SignerCertificates.Key,
+			fldPath.Child("signerCertificates", "key"))...)
+	}
 
 	return allErrs
 }
@@ -73,9 +81,9 @@ func ValidateKeyConfig(config types.KeyConfig, fldPath *field.Path) field.ErrorL
 func validateRSAKeyConfig(config types.RSAKeyConfig, fldPath *field.Path) field.ErrorList {
 	allErrs := field.ErrorList{}
 
-	if config.KeySize < 2048 || config.KeySize > 8192 || config.KeySize%1024 != 0 {
+	if config.KeySize < 2048 || config.KeySize > 4096 || config.KeySize%1024 != 0 {
 		allErrs = append(allErrs, field.Invalid(fldPath.Child("keySize"), config.KeySize,
-			"must be a multiple of 1024 from 2048 to 8192"))
+			"must be a multiple of 1024 from 2048 to 4096"))
 	}
 
 	return allErrs

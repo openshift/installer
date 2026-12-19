@@ -105,8 +105,7 @@ func TestSignedCertKeyGenerate(t *testing.T) {
 }
 
 func TestSelfSignedCertKeyGenerateLegacyPath(t *testing.T) {
-	// Test the legacy path (keyGen = nil) which uses PKIConfigToKeyParams(nil)
-	// and generates RSA 2048 by default.
+	// Test the legacy path (keyGen = nil) which generates RSA 2048 by default.
 	cfg := &CertCfg{
 		Subject:  pkix.Name{CommonName: "test-legacy-ca", OrganizationalUnit: []string{"openshift"}},
 		Validity: ValidityTenYears(),
@@ -164,32 +163,32 @@ func TestSignedCertKeyGenerateWithKeyGen(t *testing.T) {
 	}{
 		{
 			name:          "RSA leaf signed by RSA CA (serving)",
-			caKeyGen:      libcrypto.RSAKeyPairGenerator{Bits: 4096},
-			leafKeyGen:    libcrypto.RSAKeyPairGenerator{Bits: 2048},
-			certType:      libpki.CertificateTypeServing,
+			caKeyGen:      rsaKeyGen(4096),
+			leafKeyGen:    rsaKeyGen(2048),
+			certType:      libpki.CertificateTypeServer,
 			expectAlg:     x509.RSA,
 			expectRSABits: 2048,
 		},
 		{
 			name:        "ECDSA leaf signed by ECDSA CA (serving)",
-			caKeyGen:    libcrypto.ECDSAKeyPairGenerator{Curve: libcrypto.P384},
-			leafKeyGen:  libcrypto.ECDSAKeyPairGenerator{Curve: libcrypto.P384},
-			certType:    libpki.CertificateTypeServing,
+			caKeyGen:    ecdsaKeyGen(libcrypto.P384),
+			leafKeyGen:  ecdsaKeyGen(libcrypto.P384),
+			certType:    libpki.CertificateTypeServer,
 			expectAlg:   x509.ECDSA,
 			expectCurve: elliptic.P384(),
 		},
 		{
 			name:          "cross-algorithm: RSA leaf signed by ECDSA CA (client)",
-			caKeyGen:      libcrypto.ECDSAKeyPairGenerator{Curve: libcrypto.P384},
-			leafKeyGen:    libcrypto.RSAKeyPairGenerator{Bits: 2048},
+			caKeyGen:      ecdsaKeyGen(libcrypto.P384),
+			leafKeyGen:    rsaKeyGen(2048),
 			certType:      libpki.CertificateTypeClient,
 			expectAlg:     x509.RSA,
 			expectRSABits: 2048,
 		},
 		{
 			name:        "cross-algorithm: ECDSA leaf signed by RSA CA (peer)",
-			caKeyGen:    libcrypto.RSAKeyPairGenerator{Bits: 2048},
-			leafKeyGen:  libcrypto.ECDSAKeyPairGenerator{Curve: libcrypto.P256},
+			caKeyGen:    rsaKeyGen(2048),
+			leafKeyGen:  ecdsaKeyGen(libcrypto.P256),
 			certType:    libpki.CertificateTypePeer,
 			expectAlg:   x509.ECDSA,
 			expectCurve: elliptic.P256(),
@@ -247,7 +246,7 @@ func TestSignedCertKeyGenerateEmptyHostnames(t *testing.T) {
 	}{
 		{
 			name:        "serving cert without SANs",
-			certType:    libpki.CertificateTypeServing,
+			certType:    libpki.CertificateTypeServer,
 			expectedErr: `serving certificate "test-leaf" requires at least one DNS name or IP address`,
 		},
 		{
@@ -259,7 +258,7 @@ func TestSignedCertKeyGenerateEmptyHostnames(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			keyGen := libcrypto.RSAKeyPairGenerator{Bits: 2048}
+			keyGen := rsaKeyGen(2048)
 
 			rootCA := &SelfSignedCertKey{}
 			rootCACfg := &CertCfg{
@@ -295,13 +294,13 @@ func TestSelfSignedCertKeyGenerateWithKeyGen(t *testing.T) {
 	}{
 		{
 			name:            "RSA 4096",
-			keyGen:          libcrypto.RSAKeyPairGenerator{Bits: 4096},
+			keyGen:          rsaKeyGen(4096),
 			expectPubKeyAlg: x509.RSA,
 			expectRSABits:   4096,
 		},
 		{
 			name:            "ECDSA P384",
-			keyGen:          libcrypto.ECDSAKeyPairGenerator{Curve: libcrypto.P384},
+			keyGen:          ecdsaKeyGen(libcrypto.P384),
 			expectPubKeyAlg: x509.ECDSA,
 			expectCurve:     elliptic.P384(),
 		},
@@ -446,4 +445,20 @@ func TestRegenerateSignedCertKeyRequiresExistingKey(t *testing.T) {
 
 	_, _, err = RegenerateSignedCertKey(leafCfg, rootCA, DoNotAppendParent, nil)
 	assert.EqualError(t, err, "existing key is required to regenerate a certificate")
+}
+
+func rsaKeyGen(bits int) libcrypto.KeyPairGenerator {
+	g, err := libcrypto.NewRSAKeyPairGenerator(bits)
+	if err != nil {
+		panic(err)
+	}
+	return g
+}
+
+func ecdsaKeyGen(curve libcrypto.ECDSACurve) libcrypto.KeyPairGenerator {
+	g, err := libcrypto.NewECDSAKeyPairGenerator(curve)
+	if err != nil {
+		panic(err)
+	}
+	return g
 }

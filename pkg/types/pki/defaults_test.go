@@ -1,87 +1,168 @@
-//nolint:staticcheck // Tests the deprecated PKIProfile shape still emitted via certificateManagement.
 package pki
 
 import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"sigs.k8s.io/yaml"
 
 	configv1 "github.com/openshift/api/config/v1"
 	configv1alpha1 "github.com/openshift/api/config/v1alpha1"
 	"github.com/openshift/installer/pkg/types"
 )
 
-func TestEffectiveProfile(t *testing.T) {
+const expectedDefaultSpec = `certificates:
+  caCertificates:
+    key:
+      algorithm: ECDSA
+      ecdsa:
+        curve: P384
+  defaults:
+    key:
+      algorithm: ECDSA
+      ecdsa:
+        curve: P256
+`
+
+const expectedLegacySpec = `certificates:
+  defaults:
+    key:
+      algorithm: RSA
+      rsa:
+        keySize: 2048
+  namedCertificates:
+  - key:
+      algorithm: ECDSA
+      ecdsa:
+        curve: P256
+    name: openshift.io/kubelet-client
+  - key:
+      algorithm: ECDSA
+      ecdsa:
+        curve: P256
+    name: openshift.io/kubelet-server
+  - key:
+      algorithm: ECDSA
+      ecdsa:
+        curve: P256
+    name: openshift.io/multus-client
+  - key:
+      algorithm: ECDSA
+      ecdsa:
+        curve: P256
+    name: openshift.io/ovnkube-client
+  - key:
+      algorithm: ECDSA
+      ecdsa:
+        curve: P256
+    name: operators.coreos.com/packageserver-service-cert
+keys:
+  namedKeys:
+  - key:
+      algorithm: RSA
+      rsa:
+        keySize: 2048
+    name: openshift.io/kube-apiserver.bound-service-account-token-signer
+`
+
+func TestSpecForProfile(t *testing.T) {
+	for profile, expected := range map[string]string{
+		types.PKIProfileDefault: expectedDefaultSpec,
+		types.PKIProfileLegacy:  expectedLegacySpec,
+	} {
+		t.Run(profile, func(t *testing.T) {
+			spec, err := SpecForProfile(profile)
+			assert.NoError(t, err)
+			data, err := yaml.Marshal(spec)
+			assert.NoError(t, err)
+			assert.Equal(t, expected, string(data))
+		})
+	}
+
+	_, err := SpecForProfile("Bogus")
+	assert.Error(t, err)
+}
+
+func TestEffectivePKISpec(t *testing.T) {
+	techPreview := func(pki *types.PKIConfig) *types.InstallConfig {
+		return &types.InstallConfig{FeatureSet: configv1.TechPreviewNoUpgrade, PKI: pki}
+	}
+	mustSpec := func(profile string) configv1alpha1.PKISpec {
+		s, err := SpecForProfile(profile)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return s
+	}
+	withCA := func(s configv1alpha1.PKISpec, key configv1alpha1.PKIKeyConfig) configv1alpha1.PKISpec {
+		s.Certificates.CACertificates = configv1alpha1.PKICertificateConfig{Key: key}
+		return s
+	}
+	rsa4096 := configv1alpha1.PKIKeyConfig{Algorithm: configv1alpha1.PKIKeyAlgorithmRSA, RSA: configv1alpha1.PKIRSAKeyConfig{KeySize: 4096}}
+	signerRSA4096 := &types.CertificateConfig{
+		Key: types.KeyConfig{Algorithm: types.KeyAlgorithmRSA, RSA: &types.RSAKeyConfig{KeySize: 4096}},
+	}
+
 	testCases := []struct {
-		name                  string
-		ic                    *types.InstallConfig
-		expectEnabled         bool
-		expectDefaultsAlgo    configv1alpha1.KeyAlgorithm
-		expectDefaultsCurve   configv1alpha1.ECDSACurve
-		expectDefaultsRSASize int32
-		expectSignerAlgo      configv1alpha1.KeyAlgorithm
-		expectSignerCurve     configv1alpha1.ECDSACurve
-		expectSignerRSASize   int32
+		name          string
+		ic            *types.InstallConfig
+		expectEnabled bool
+		expectSpec    configv1alpha1.PKISpec
+		expectErr     bool
 	}{
 		{
-			name: "feature gate off - legacy RSA-2048",
-			ic: &types.InstallConfig{
-				FeatureSet: configv1.Default,
-			},
-			expectEnabled:         false,
-			expectDefaultsAlgo:    configv1alpha1.KeyAlgorithmRSA,
-			expectDefaultsRSASize: 2048,
-			expectSignerAlgo:      configv1alpha1.KeyAlgorithmRSA,
-			expectSignerRSASize:   2048,
+			name:          "feature gate off",
+			ic:            &types.InstallConfig{FeatureSet: configv1.Default},
+			expectEnabled: false,
 		},
 		{
-			name: "feature gate on, pki nil - library-go defaults",
-			ic: &types.InstallConfig{
-				FeatureSet: configv1.TechPreviewNoUpgrade,
-			},
-			expectEnabled:       true,
-			expectDefaultsAlgo:  configv1alpha1.KeyAlgorithmECDSA,
-			expectDefaultsCurve: configv1alpha1.ECDSACurveP256,
-			expectSignerAlgo:    configv1alpha1.KeyAlgorithmECDSA,
-			expectSignerCurve:   configv1alpha1.ECDSACurveP384,
+			name:          "pki nil uses Default profile",
+			ic:            techPreview(nil),
+			expectEnabled: true,
+			expectSpec:    mustSpec(types.PKIProfileDefault),
 		},
 		{
-			name: "feature gate on, user RSA-4096 signers",
-			ic: &types.InstallConfig{
-				FeatureSet: configv1.TechPreviewNoUpgrade,
-				PKI: &types.PKIConfig{
-					SignerCertificates: types.CertificateConfig{
-						Key: types.KeyConfig{
-							Algorithm: types.KeyAlgorithmRSA,
-							RSA:       &types.RSAKeyConfig{KeySize: 4096},
-						},
-					},
-				},
-			},
-			expectEnabled:       true,
-			expectDefaultsAlgo:  configv1alpha1.KeyAlgorithmECDSA,
-			expectDefaultsCurve: configv1alpha1.ECDSACurveP256,
-			expectSignerAlgo:    configv1alpha1.KeyAlgorithmRSA,
-			expectSignerRSASize: 4096,
+			name:          "empty profile uses Default profile",
+			ic:            techPreview(&types.PKIConfig{}),
+			expectEnabled: true,
+			expectSpec:    mustSpec(types.PKIProfileDefault),
+		},
+		{
+			name:          "Legacy profile",
+			ic:            techPreview(&types.PKIConfig{Profile: types.PKIProfileLegacy}),
+			expectEnabled: true,
+			expectSpec:    mustSpec(types.PKIProfileLegacy),
+		},
+		{
+			name:          "signerCertificates overrides Default CA key",
+			ic:            techPreview(&types.PKIConfig{SignerCertificates: signerRSA4096}),
+			expectEnabled: true,
+			expectSpec:    withCA(mustSpec(types.PKIProfileDefault), rsa4096),
+		},
+		{
+			name:          "signerCertificates overrides Legacy CA key",
+			ic:            techPreview(&types.PKIConfig{Profile: types.PKIProfileLegacy, SignerCertificates: signerRSA4096}),
+			expectEnabled: true,
+			expectSpec:    withCA(mustSpec(types.PKIProfileLegacy), rsa4096),
+		},
+		{
+			name:          "unsupported profile",
+			ic:            techPreview(&types.PKIConfig{Profile: "PostQuantum"}),
+			expectEnabled: true,
+			expectErr:     true,
 		},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			profile, enabled := EffectiveProfile(tc.ic)
+			spec, enabled, err := EffectivePKISpec(tc.ic)
 			assert.Equal(t, tc.expectEnabled, enabled)
-			assert.Equal(t, tc.expectDefaultsAlgo, profile.Defaults.Key.Algorithm)
-			if tc.expectDefaultsAlgo == configv1alpha1.KeyAlgorithmECDSA {
-				assert.Equal(t, tc.expectDefaultsCurve, profile.Defaults.Key.ECDSA.Curve)
-			} else {
-				assert.Equal(t, tc.expectDefaultsRSASize, profile.Defaults.Key.RSA.KeySize)
+			if tc.expectErr {
+				assert.Error(t, err)
+				return
 			}
-			assert.Equal(t, tc.expectSignerAlgo, profile.SignerCertificates.Key.Algorithm)
-			if tc.expectSignerAlgo == configv1alpha1.KeyAlgorithmECDSA {
-				assert.Equal(t, tc.expectSignerCurve, profile.SignerCertificates.Key.ECDSA.Curve)
-			} else {
-				assert.Equal(t, tc.expectSignerRSASize, profile.SignerCertificates.Key.RSA.KeySize)
-			}
+			assert.NoError(t, err)
+			assert.Equal(t, tc.expectSpec, spec)
 		})
 	}
 }
