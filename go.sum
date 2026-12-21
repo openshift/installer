@@ -895,10 +895,10 @@ github.com/openshift/assisted-service/client v0.0.0-20260722223301-f50c5b20c7e1 
 github.com/openshift/assisted-service/client v0.0.0-20260722223301-f50c5b20c7e1/go.mod h1:H9qAvSD6Mm12SKDzf0KTrfgj3+TjG9NMwCxZeFfma3I=
 github.com/openshift/assisted-service/models v0.0.0-20260722223301-f50c5b20c7e1 h1:2diIOvtkzsngOtY0I/jr0AKzEe+WodCIU+L6/+0ng9c=
 github.com/openshift/assisted-service/models v0.0.0-20260722223301-f50c5b20c7e1/go.mod h1:ZSGBRhDh9gtqjOwZikuU7CRWPEzgbM/rqCJhkMpkGqk=
-github.com/openshift/baremetal-operator/apis v0.0.0-20231128154154-6736c9b9c6c8 h1:f5nZJ4mB9Rf1epInmKoqDJGdoHyqZwHCiaE/OH4Yx84=
-github.com/openshift/baremetal-operator/apis v0.0.0-20231128154154-6736c9b9c6c8/go.mod h1:CvKrrnAcvvtrZIc9y9WaqWmJhK0AJ9sWnh+VP4d7jcM=
-github.com/openshift/baremetal-operator/pkg/hardwareutils v0.0.0-20231128154154-6736c9b9c6c8 h1:38vY9w7dXqB7tI9g1GCUnpahNDyBbp9Yylq+BQ154YE=
-github.com/openshift/baremetal-operator/pkg/hardwareutils v0.0.0-20231128154154-6736c9b9c6c8/go.mod h1:399nvdaqoU9rTI25UdFw2EWcVjmJPpeZPIhfDAIx/XU=
+github.com/openshift/baremetal-operator/apis v0.0.0-20261201175219-c54594119f63 h1:TlpVXnMXZ57TQawfnXcNmz/GzPG6bo+f9hRTtCpqYO8=
+github.com/openshift/baremetal-operator/apis v0.0.0-20261201175219-c54594119f63/go.mod h1:PX2Gz9gi3lXZDHY2jlbncycE2bFZttkNsv0W8xqNne4=
+github.com/openshift/baremetal-operator/pkg/hardwareutils v0.0.0-20261201175219-c54594119f63 h1:/jkbNEYh7quWUJ+JaEMThdcwSyGFVqKfeVDSi43M7ro=
+github.com/openshift/baremetal-operator/pkg/hardwareutils v0.0.0-20261201175219-c54594119f63/go.mod h1:4AQT6U9D5ACKAGxR0F7X70RUloNmq8OM4SllCxH0b20=
 github.com/openshift/client-go v0.0.0-20261109191322-505de3dc15d7 h1:vCHmeOhlE9nXBMSsOmH2/mxrAGBmyJ0IOlywALQGzrw=
 github.com/openshift/client-go v0.0.0-20261109191322-505de3dc15d7/go.mod h1:iXbWwV8wHiQpPucLemE9vFlBQH540BnOh1+FpVpSD6g=
 github.com/openshift/cloud-credential-operator v0.0.0-20250925191450-a3e50aeacc55 h1:l4vr7i3v6Z+Ho2X6Msr7dUK1HqyGjwqNvsZ8qITyzxc=
