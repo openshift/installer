@@ -3,6 +3,7 @@ package agentconfig
 import (
 	"context"
 	"fmt"
+	"net"
 	"path/filepath"
 	"strings"
 
@@ -132,10 +133,15 @@ func (a *AgentHosts) validateAgentHosts() field.ErrorList {
 	allErrs := field.ErrorList{}
 
 	macs := make(map[string]bool)
+	hostsIPs := make(map[string]struct{})
 	for i, host := range a.Hosts {
 		hostPath := field.NewPath("hosts").Index(i)
 
 		if err := a.validateHostInterfaces(hostPath, host, macs); err != nil {
+			allErrs = append(allErrs, err...)
+		}
+
+		if err := a.validateHostIPs(hostPath, host, hostsIPs); err != nil {
 			allErrs = append(allErrs, err...)
 		}
 
@@ -182,6 +188,43 @@ func (a *AgentHosts) validateHostInterfaces(hostPath *field.Path, host agent.Hos
 		macs[mac] = true
 	}
 
+	return allErrs
+}
+
+// validateHostIPs rejects the same static address on more than one host.
+// Empty networkConfig is valid for DHCP hosts. Unparsable networkConfig is
+// logged and ignored so host generation keeps its existing non-fatal behavior.
+// Addresses that parse are compared in canonical form, so equivalent IPv6
+// spellings are treated as the same address. Values that do not parse are
+// compared as written. Loopback addresses are local to each host and are not
+// part of this check.
+func (a *AgentHosts) validateHostIPs(hostPath *field.Path, host agent.Host, seen map[string]struct{}) field.ErrorList {
+	if len(host.NetworkConfig.Raw) == 0 {
+		return nil
+	}
+
+	hostIPs, err := agentAsset.GetAllHostIPs(host.NetworkConfig)
+	if err != nil {
+		logrus.Warnf("skipping duplicate IP check for %s: %v", hostPath, err)
+		return nil
+	}
+
+	var allErrs field.ErrorList
+	for ip := range hostIPs {
+		parsed := net.ParseIP(ip)
+		key := ip
+		if parsed != nil {
+			if parsed.IsLoopback() {
+				continue
+			}
+			key = parsed.String()
+		}
+		if _, ok := seen[key]; ok {
+			allErrs = append(allErrs, field.Invalid(hostPath.Child("networkConfig"), ip, "duplicate IP address found"))
+			continue
+		}
+		seen[key] = struct{}{}
+	}
 	return allErrs
 }
 
