@@ -33,7 +33,7 @@ export GOPROXY
 export GO111MODULE=on
 
 # Go version
-GOLANG_VERSION := 1.26.8
+GOLANG_VERSION := 1.26.11
 GOLANG_DIRECTIVE_VERSION ?= 1.26.0
 
 # Kubebuilder
@@ -42,8 +42,8 @@ export KUBEBUILDER_ENVTEST_KUBERNETES_VERSION ?= $(basename $(patsubst v%,%,$(KU
 export KUBEBUILDER_CONTROLPLANE_START_TIMEOUT ?=60s
 export KUBEBUILDER_CONTROLPLANE_STOP_TIMEOUT ?=60s
 
-# Keep the standalone cert manager pinned here; it is not a dependency of either Go module.
-CERT_MANAGER_VER := v1.16.3
+# Keep the standalone go-apidiff pinned here; it is not a dependency of either Go module.
+GO_APIDIFF_VER := v0.8.3
 # Keep the standalone yq pinned here; it is not a dependency of either Go module.
 YQ_VER := v4.45.4
 # Keep the standalone kustomize CLI pinned here; it is not a dependency of either Go module.
@@ -103,6 +103,8 @@ KIND_VER := $(call get_go_version,sigs.k8s.io/kind)
 KIND_BIN := kind
 KIND := $(TOOLS_BIN_DIR)/$(KIND_BIN)-$(KIND_VER)
 
+CAPI_VER := $(call get_go_version,sigs.k8s.io/cluster-api)
+
 GINKGO_VER := $(call get_go_version,github.com/onsi/ginkgo/v2)
 GINKGO_BIN := ginkgo
 GINKGO := $(TOOLS_BIN_DIR)/$(GINKGO_BIN)-$(GINKGO_VER)
@@ -125,6 +127,9 @@ GOTESTSUM := $(TOOLS_BIN_DIR)/$(GOTESTSUM_BIN)
 
 YQ_BIN := yq
 YQ :=  $(TOOLS_BIN_DIR)/$(YQ_BIN)-$(YQ_VER)
+
+GO_APIDIFF_BIN := go-apidiff
+GO_APIDIFF := $(TOOLS_BIN_DIR)/$(GO_APIDIFF_BIN)-$(GO_APIDIFF_VER)
 
 KUSTOMIZE_BIN := kustomize
 KUSTOMIZE := $(TOOLS_BIN_DIR)/$(KUSTOMIZE_BIN)-$(KUSTOMIZE_VER)
@@ -264,6 +269,9 @@ $(KPROMO_BIN): $(KPROMO) ## Build a local copy of kpromo
 .PHONY: $(YQ_BIN)
 $(YQ_BIN): $(YQ) ## Build a local copy of yq
 
+.PHONY: $(GO_APIDIFF_BIN)
+$(GO_APIDIFF_BIN): $(GO_APIDIFF) ## Build a local copy of go-apidiff
+
 $(CLUSTERCTL): go.mod ## Build clusterctl binary.
 	go build -o $(BIN_DIR)/clusterctl sigs.k8s.io/cluster-api/cmd/clusterctl
 
@@ -278,6 +286,9 @@ $(KUSTOMIZE): ## Build kustomize from tools folder.
 
 $(SETUP_ENVTEST): $(TOOLS_DIR)/go.mod # Build setup-envtest from tools folder.
 	GOBIN=$(TOOLS_BIN_DIR) $(GO_INSTALL) sigs.k8s.io/controller-runtime/tools/setup-envtest $(SETUP_ENVTEST_BIN) $(SETUP_ENVTEST_VER)
+
+$(GO_APIDIFF):
+	GOBIN=$(TOOLS_BIN_DIR) $(GO_INSTALL) github.com/joelanford/go-apidiff $(GO_APIDIFF_BIN) $(GO_APIDIFF_VER)
 
 $(KPROMO):
 	GOBIN=$(TOOLS_BIN_DIR) $(GO_INSTALL) sigs.k8s.io/promo-tools/v4/cmd/kpromo $(KPROMO_BIN) $(KPROMO_VER)
@@ -336,6 +347,8 @@ lint-full: $(YQ) ## Run slower linters to detect possible issues
 ## Generate
 ## --------------------------------------
 
+CCM_TEMPLATES := templates/cluster-template.yaml templates/cluster-template-topology.yaml
+
 .PHONY: modules
 modules: ## Runs go mod to ensure proper vendoring.
 	go mod tidy
@@ -345,6 +358,11 @@ modules: ## Runs go mod to ensure proper vendoring.
 generate: ## Generate code
 	$(MAKE) generate-go
 	$(MAKE) generate-manifests
+	$(MAKE) generate-templates
+
+.PHONY: generate-doctoc
+generate-doctoc: ## Generate tables of contents for Markdown files with doctoc markers
+	TRACE=$(TRACE) ./hack/generate-doctoc.sh
 
 .PHONY: generate-go
 generate-go: $(CONTROLLER_GEN) $(CONVERSION_GEN) ## Runs Go related generate targets
@@ -361,8 +379,10 @@ generate-manifests: $(CONTROLLER_GEN) ## Generate manifests e.g. CRD, RBAC etc.
 	$(CONTROLLER_GEN) \
 		paths=./ \
 		paths=./api/... \
+		paths=./webhooks/... \
 		paths=./$(EXP_DIR)/api/... \
 		paths=./$(EXP_DIR)/bootstrap/gke/api/... \
+		paths=./$(EXP_DIR)/webhooks/... \
 		crd:crdVersions=v1 \
 		rbac:roleName=manager-role \
 		output:crd:dir=$(CRD_ROOT) \
@@ -375,6 +395,10 @@ generate-manifests: $(CONTROLLER_GEN) ## Generate manifests e.g. CRD, RBAC etc.
 		paths=./$(EXP_DIR)/bootstrap/gke/controllers/... \
 		output:rbac:dir=$(RBAC_ROOT) \
 		rbac:roleName=manager-role
+
+.PHONY: generate-templates
+generate-templates: $(YQ)
+	YQ=$(YQ) ./hack/generate-templates.sh $(CCM_TEMPLATES)
 
 ## --------------------------------------
 ## Docker
@@ -491,7 +515,7 @@ release-staging-nightly:
 
 .PHONY: upload-staging-artifacts
 upload-staging-artifacts: ## Upload release artifacts to the staging bucket
-	# Example manifest location: https://storage.googleapis.com/k8s-staging-cluster-api-aws/components/nightly_main_20240425/infrastructure-components.yaml
+	# Example manifest location: https://storage.googleapis.com/k8s-staging-cluster-api-gcp/components/nightly_main_20261118/infrastructure-components.yaml
 	# Please note that these files are deleted after a certain period, at the time of this writing 60 days after file creation.
 	gsutil cp $(RELEASE_DIR)/* gs://$(BUCKET)/components/$(RELEASE_ALIAS_TAG)
 
@@ -507,66 +531,46 @@ promote-images: $(KPROMO)
 ## --------------------------------------
 
 CLUSTER_NAME ?= test1
+MANAGEMENT_CLUSTER_NAME = capg
+MANAGEMENT_CLUSTER_CONTEXT_NAME = kind-${MANAGEMENT_CLUSTER_NAME}
+KUBE_CONTEXT ?= $(MANAGEMENT_CLUSTER_CONTEXT_NAME)
 
 .PHONY: install-tools # populate hack/tools/bin
 install-tools: $(ENVSUBST) $(KUSTOMIZE) $(KUBECTL) $(GINKGO) $(KIND)
 
-.PHONY: create-management-cluster
-create-management-cluster: $(KUSTOMIZE) $(ENVSUBST) $(KIND) $(KUBECTL)
-	## Create kind management cluster.
-	$(KIND) create cluster --name=clusterapi
-
-	# Install cert manager and wait for availability
-	./hack/install-cert-manager.sh $(CERT_MANAGER_VER)
-
-	# Deploy CAPI
-	curl --retry $(CURL_RETRIES) -sSL https://github.com/kubernetes-sigs/cluster-api/releases/download/v1.7.3/cluster-api-components.yaml | $(ENVSUBST) | $(KUBECTL) apply -f -
-
-	# Deploy CAPG
-	$(KIND) load docker-image $(CONTROLLER_IMG)-$(ARCH):$(TAG) --name=clusterapi
-	$(KUSTOMIZE) build config/default | $(ENVSUBST) | $(KUBECTL) apply -f -
-
-	# Wait for CAPI pods
-	$(KUBECTL) wait --for=condition=Available --timeout=5m -n capi-system deployment -l cluster.x-k8s.io/provider=cluster-api
-	$(KUBECTL) wait --for=condition=Available --timeout=5m -n capi-kubeadm-bootstrap-system deployment -l cluster.x-k8s.io/provider=bootstrap-kubeadm
-	$(KUBECTL) wait --for=condition=Available --timeout=5m -n capi-kubeadm-control-plane-system deployment -l cluster.x-k8s.io/provider=control-plane-kubeadm
-
-	# Wait for CAPG pods
-	$(KUBECTL) wait --for=condition=Ready --timeout=5m -n capg-system pod -l cluster.x-k8s.io/provider=infrastructure-gcp
-
-	# required sleep for when creating management and workload cluster simultaneously
-	sleep 10
-	@echo 'Set kubectl context to the kind management cluster by running "$(KUBECTL) config set-context kind-clusterapi"'
-
 .PHONY: create-workload-cluster
 create-workload-cluster: $(KUSTOMIZE) $(ENVSUBST) $(KUBECTL)
 	# Create workload Cluster.
-	$(KUSTOMIZE) build templates | $(ENVSUBST) | $(KUBECTL) apply -f -
+	$(KUSTOMIZE) build templates | $(ENVSUBST) | $(KUBECTL) --context ${MANAGEMENT_CLUSTER_CONTEXT_NAME} apply -f -
 
 	# Wait for the kubeconfig to become available.
-	${TIMEOUT} 5m bash -c "while ! $(KUBECTL) get secrets | grep $(CLUSTER_NAME)-kubeconfig; do sleep 1; done"
+	${TIMEOUT} 5m bash -c "while ! $(KUBECTL) --context ${MANAGEMENT_CLUSTER_CONTEXT_NAME} get secrets | grep $(CLUSTER_NAME)-kubeconfig; do sleep 1; done"
 	# Get kubeconfig and store it locally.
-	$(KUBECTL) get secrets $(CLUSTER_NAME)-kubeconfig -o json | jq -r .data.value | base64 --decode > $(CAPG_WORKER_CLUSTER_KUBECONFIG)
-	${TIMEOUT} 15m bash -c "while ! kubectl --kubeconfig=$(CAPG_WORKER_CLUSTER_KUBECONFIG) get nodes | grep master; do sleep 1; done"
+	$(KUBECTL) --context ${MANAGEMENT_CLUSTER_CONTEXT_NAME} get secrets $(CLUSTER_NAME)-kubeconfig -o json | jq -r .data.value | base64 --decode > $(CAPG_WORKER_CLUSTER_KUBECONFIG)
+	${TIMEOUT} 15m bash -c "while ! $(KUBECTL) --kubeconfig=$(CAPG_WORKER_CLUSTER_KUBECONFIG) get nodes | grep control-plane; do sleep 1; done"
 
 	# Deploy calico
 	$(KUBECTL) --kubeconfig=$(CAPG_WORKER_CLUSTER_KUBECONFIG) apply -f https://raw.githubusercontent.com/projectcalico/calico/$(CALICO_VERSION)/manifests/calico.yaml
 
 	@echo 'run "$(KUBECTL) --kubeconfig=$(CAPG_WORKER_CLUSTER_KUBECONFIG) ..." to work with the new target cluster'
 
-.PHONY: create-cluster
-create-cluster: create-management-cluster create-workload-cluster ## Create a development Kubernetes cluster on GCP in a KIND management cluster.
-
 .PHONY: delete-workload-cluster
 delete-workload-cluster: ## Deletes the example workload Kubernetes cluster
 	@echo 'Your GCP resources will now be deleted, this can take up to 20 minutes'
-	$(KUBECTL) delete cluster $(CLUSTER_NAME)
+	$(KUBECTL) --context ${MANAGEMENT_CLUSTER_CONTEXT_NAME} delete cluster $(CLUSTER_NAME)
+
+.PHONY: resolve-node-image
+resolve-node-image: $(YQ) ## Print the Kubernetes version and node image to use for a local workload cluster
+	@./hack/resolve-node-image.sh
+
+.PHONY: apply-nightly
+apply-nightly: $(ENVSUBST) $(KUBECTL) ## Apply a CAPG nightly build to the local management cluster (NIGHTLY=nightly_main_YYYYMMDD, default latest)
+	@KUBE_CONTEXT=$(KUBE_CONTEXT) ./hack/apply-nightly.sh
 
 .PHONY: kind-reset
 kind-reset: ## Destroys the kind clusters.
 	$(KIND) delete cluster --name=capg || true
 	$(KIND) delete cluster --name=capg-e2e || true
-	$(KIND) delete cluster --name=clusterapi || true
 
 ## --------------------------------------
 ## Tilt / Kind
@@ -577,12 +581,8 @@ kind-create: $(KUBECTL) ## create capg kind cluster if needed
 	./scripts/kind-with-registry.sh
 
 .PHONY: tilt-up
-tilt-up: $(ENVSUBST) $(KUSTOMIZE) $(KUBECTL) kind-create ## start tilt and build kind cluster if needed
-	EXP_CLUSTER_RESOURCE_SET=true tilt up
-
-.PHONY: delete-cluster
-delete-cluster: delete-workload-cluster  ## Deletes the example kind cluster "capg"
-	kind delete cluster --name=capg
+tilt-up: $(ENVSUBST) $(KUSTOMIZE) $(KUBECTL) $(CLUSTERCTL) kind-create ## start tilt and build kind cluster if needed
+	CAPI_VERSION=$(CAPI_VER) CLUSTERCTL=$(CLUSTERCTL) tilt up
 
 ## --------------------------------------
 ## Cleanup / Verification
@@ -611,7 +611,7 @@ clean-release: ## Remove the release folder
 apidiff: APIDIFF_OLD_COMMIT ?= $(shell git rev-parse origin/main)
 apidiff: $(GO_APIDIFF) ## Check for API differences
 	@$(call checkdiff) > /dev/null
-	APIDIFF_OLD_COMMIT="$(APIDIFF_OLD_COMMIT)" hack/verify-apidiff
+	APIDIFF_OLD_COMMIT="$(APIDIFF_OLD_COMMIT)" GO_APIDIFF="$(GO_APIDIFF)" hack/verify-apidiff
 
 define checkdiff
 	git --no-pager diff --name-only FETCH_HEAD
@@ -622,7 +622,7 @@ format-tiltfile: ## Format the Tiltfile.
 	./hack/verify-starlark.sh fix
 
 .PHONY: verify
-verify: verify-boilerplate verify-modules verify-gen verify-shellcheck verify-tiltfile verify-conversions verify-go-directive
+verify: verify-boilerplate verify-modules verify-gen verify-shellcheck verify-tiltfile verify-conversions verify-go-directive verify-doctoc
 
 .PHONY: verify-boilerplate
 verify-boilerplate:
@@ -652,6 +652,13 @@ verify-gen: generate
 		echo "generated files are out of date, run make generate"; \
 		git diff HEAD; \
 		exit 1; \
+	fi
+
+.PHONY: verify-doctoc
+verify-doctoc: generate-doctoc
+	@if !(git diff --quiet HEAD); then \
+		git diff; \
+		echo "doctoc is out of date, run make generate-doctoc"; exit 1; \
 	fi
 
 .PHONY: verify-go-directive

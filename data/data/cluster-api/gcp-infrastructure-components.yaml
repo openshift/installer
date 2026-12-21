@@ -208,11 +208,14 @@ spec:
                         description: |-
                           DefaultRulesManagement determines the management policy for the default firewall rules
                           created by the controller. DefaultRulesManagement has no effect on user specified firewall
-                          rules. DefaultRulesManagement has no effect when a HostProject is specified.
-                          "Managed": The controller will create and manage firewall rules.
-                          "Unmanaged": The controller will not create or modify any firewall rules. If
-                          the RulesManagement is changed from Managed to Unmanaged after the firewall rules
-                          have been created, then the firewall rules will not be deleted.
+                          rules. DefaultRulesManagement has no effect when a HostProject is specified, because the
+                          controller never creates default firewall rules for a shared VPC network.
+                          "Managed": The controller creates and manages the default firewall rules.
+                          "Unmanaged": The controller does not create or modify the default firewall rules.
+                          Changing DefaultRulesManagement from Managed to Unmanaged after the default rules have
+                          been created deletes them: the rules the controller created are recorded in
+                          status.network.firewallRules, and every recorded rule the spec no longer asks for is
+                          deleted on the next reconcile.
 
                           Defaults to "Managed".
                         enum:
@@ -221,8 +224,9 @@ spec:
                         type: string
                       firewallRules:
                         description: |-
-                          FirewallRules is a list of additional firewall rules to create. FirewallRules has no effect
-                          when a HostProject is specified.
+                          FirewallRules is a list of additional firewall rules to create. When a HostProject is
+                          specified, the rules are created in the host project, which owns the shared network, so
+                          the controller requires permission to manage firewall rules in that project.
                         items:
                           description: FirewallRule describes a GCP firewall rule.
                           properties:
@@ -631,7 +635,12 @@ spec:
                   - parentID
                   - value
                   type: object
+                maxItems: 50
                 type: array
+                x-kubernetes-list-map-keys:
+                - parentID
+                - key
+                x-kubernetes-list-type: map
               serviceEndpoints:
                 description: |-
                   ServiceEndpoints contains the custom GCP Service Endpoint urls for each applicable service.
@@ -669,6 +678,58 @@ spec:
           status:
             description: GCPClusterStatus defines the observed state of GCPCluster.
             properties:
+              conditions:
+                description: conditions defines current service state of the GCPCluster.
+                items:
+                  description: Condition defines an observation of a Cluster API resource
+                    operational state.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed. If that is not known, then using the time when
+                        the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This field may be empty.
+                      maxLength: 10240
+                      minLength: 1
+                      type: string
+                    reason:
+                      description: |-
+                        reason is the reason for the condition's last transition in CamelCase.
+                        The specific API may choose whether or not this field is considered a guaranteed API.
+                        This field may be empty.
+                      maxLength: 256
+                      minLength: 1
+                      type: string
+                    severity:
+                      description: |-
+                        severity provides an explicit classification of Reason code, so the users or machines can immediately
+                        understand the current situation and act accordingly.
+                        The Severity field MUST be set only when Status=False.
+                      maxLength: 32
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      type: string
+                    type:
+                      description: |-
+                        type of condition in CamelCase or in foo.example.com/CamelCase.
+                        Many .condition.type values are consistent across resources like Available, but because arbitrary conditions
+                        can be useful (see .node.status.conditions), the ability to deconflict is important.
+                      maxLength: 256
+                      minLength: 1
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - status
+                  - type
+                  type: object
+                type: array
               failureDomains:
                 additionalProperties:
                   description: |-
@@ -762,6 +823,76 @@ spec:
               ready:
                 description: Ready denotes that the cluster infrastructure is ready.
                 type: boolean
+              v1beta2:
+                description: |-
+                  v1beta2 groups all the fields that will be added or modified in GCPCluster's status
+                  with the v1beta2 version of the Cluster API contract.
+                properties:
+                  conditions:
+                    description: |-
+                      conditions represents the observations of a GCPCluster's current state.
+                      Known condition types are Ready.
+                    items:
+                      description: Condition contains details for one aspect of the
+                        current state of this API Resource.
+                      properties:
+                        lastTransitionTime:
+                          description: |-
+                            lastTransitionTime is the last time the condition transitioned from one status to another.
+                            This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                          format: date-time
+                          type: string
+                        message:
+                          description: |-
+                            message is a human readable message indicating details about the transition.
+                            This may be an empty string.
+                          maxLength: 32768
+                          type: string
+                        observedGeneration:
+                          description: |-
+                            observedGeneration represents the .metadata.generation that the condition was set based upon.
+                            For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                            with respect to the current state of the instance.
+                          format: int64
+                          minimum: 0
+                          type: integer
+                        reason:
+                          description: |-
+                            reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                            Producers of specific condition types may define expected values and meanings for this field,
+                            and whether the values are considered a guaranteed API.
+                            The value should be a CamelCase string.
+                            This field may not be empty.
+                          maxLength: 1024
+                          minLength: 1
+                          pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                          type: string
+                        status:
+                          description: status of the condition, one of True, False,
+                            Unknown.
+                          enum:
+                          - "True"
+                          - "False"
+                          - Unknown
+                          type: string
+                        type:
+                          description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                          maxLength: 316
+                          pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                          type: string
+                      required:
+                      - lastTransitionTime
+                      - message
+                      - reason
+                      - status
+                      - type
+                      type: object
+                    maxItems: 32
+                    type: array
+                    x-kubernetes-list-map-keys:
+                    - type
+                    x-kubernetes-list-type: map
+                type: object
             required:
             - ready
             type: object
@@ -993,11 +1124,14 @@ spec:
                                 description: |-
                                   DefaultRulesManagement determines the management policy for the default firewall rules
                                   created by the controller. DefaultRulesManagement has no effect on user specified firewall
-                                  rules. DefaultRulesManagement has no effect when a HostProject is specified.
-                                  "Managed": The controller will create and manage firewall rules.
-                                  "Unmanaged": The controller will not create or modify any firewall rules. If
-                                  the RulesManagement is changed from Managed to Unmanaged after the firewall rules
-                                  have been created, then the firewall rules will not be deleted.
+                                  rules. DefaultRulesManagement has no effect when a HostProject is specified, because the
+                                  controller never creates default firewall rules for a shared VPC network.
+                                  "Managed": The controller creates and manages the default firewall rules.
+                                  "Unmanaged": The controller does not create or modify the default firewall rules.
+                                  Changing DefaultRulesManagement from Managed to Unmanaged after the default rules have
+                                  been created deletes them: the rules the controller created are recorded in
+                                  status.network.firewallRules, and every recorded rule the spec no longer asks for is
+                                  deleted on the next reconcile.
 
                                   Defaults to "Managed".
                                 enum:
@@ -1006,8 +1140,9 @@ spec:
                                 type: string
                               firewallRules:
                                 description: |-
-                                  FirewallRules is a list of additional firewall rules to create. FirewallRules has no effect
-                                  when a HostProject is specified.
+                                  FirewallRules is a list of additional firewall rules to create. When a HostProject is
+                                  specified, the rules are created in the host project, which owns the shared network, so
+                                  the controller requires permission to manage firewall rules in that project.
                                 items:
                                   description: FirewallRule describes a GCP firewall
                                     rule.
@@ -1424,7 +1559,12 @@ spec:
                           - parentID
                           - value
                           type: object
+                        maxItems: 50
                         type: array
+                        x-kubernetes-list-map-keys:
+                        - parentID
+                        - key
+                        x-kubernetes-list-type: map
                       serviceEndpoints:
                         description: |-
                           ServiceEndpoints contains the custom GCP Service Endpoint urls for each applicable service.
@@ -1822,7 +1962,12 @@ spec:
                   - parentID
                   - value
                   type: object
+                maxItems: 50
                 type: array
+                x-kubernetes-list-map-keys:
+                - parentID
+                - key
+                x-kubernetes-list-type: map
               rootDeviceSize:
                 description: |-
                   RootDeviceSize is the size of the root volume in GB.
@@ -2022,7 +2167,11 @@ spec:
                   - status
                   - type
                   type: object
+                maxItems: 32
                 type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
               ready:
                 description: Ready is true when the provider resource is ready.
                 type: boolean
@@ -2409,7 +2558,23 @@ spec:
                   - parentID
                   - value
                   type: object
+                maxItems: 50
                 type: array
+                x-kubernetes-list-map-keys:
+                - parentID
+                - key
+                x-kubernetes-list-type: map
+              resourcePolicies:
+                description: |-
+                  ResourcePolicies are full or partial URLs of existing regional resource policies
+                  to attach when creating the instance. For example:
+                  projects/my-project/regions/us-central1/resourcePolicies/my-placement-policy.
+                  Policies must be in the same region as the instance. CAPG does not create or
+                  delete these policies. Changing this field requires replacing the machine.
+                items:
+                  type: string
+                type: array
+                x-kubernetes-list-type: set
               rootDeviceSize:
                 description: |-
                   RootDeviceSize is the size of the root volume in GB.
@@ -2570,6 +2735,58 @@ spec:
                   - type
                   type: object
                 type: array
+              conditions:
+                description: conditions defines current service state of the GCPMachine.
+                items:
+                  description: Condition defines an observation of a Cluster API resource
+                    operational state.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed. If that is not known, then using the time when
+                        the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This field may be empty.
+                      maxLength: 10240
+                      minLength: 1
+                      type: string
+                    reason:
+                      description: |-
+                        reason is the reason for the condition's last transition in CamelCase.
+                        The specific API may choose whether or not this field is considered a guaranteed API.
+                        This field may be empty.
+                      maxLength: 256
+                      minLength: 1
+                      type: string
+                    severity:
+                      description: |-
+                        severity provides an explicit classification of Reason code, so the users or machines can immediately
+                        understand the current situation and act accordingly.
+                        The Severity field MUST be set only when Status=False.
+                      maxLength: 32
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      type: string
+                    type:
+                      description: |-
+                        type of condition in CamelCase or in foo.example.com/CamelCase.
+                        Many .condition.type values are consistent across resources like Available, but because arbitrary conditions
+                        can be useful (see .node.status.conditions), the ability to deconflict is important.
+                      maxLength: 256
+                      minLength: 1
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - status
+                  - type
+                  type: object
+                type: array
               failureMessage:
                 description: |-
                   FailureMessage will be set in the event that there is a terminal problem
@@ -2615,6 +2832,76 @@ spec:
               ready:
                 description: Ready is true when the provider resource is ready.
                 type: boolean
+              v1beta2:
+                description: |-
+                  v1beta2 groups all the fields that will be added or modified in GCPMachine's status
+                  with the v1beta2 version of the Cluster API contract.
+                properties:
+                  conditions:
+                    description: |-
+                      conditions represents the observations of a GCPMachine's current state.
+                      Known condition types are Ready.
+                    items:
+                      description: Condition contains details for one aspect of the
+                        current state of this API Resource.
+                      properties:
+                        lastTransitionTime:
+                          description: |-
+                            lastTransitionTime is the last time the condition transitioned from one status to another.
+                            This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                          format: date-time
+                          type: string
+                        message:
+                          description: |-
+                            message is a human readable message indicating details about the transition.
+                            This may be an empty string.
+                          maxLength: 32768
+                          type: string
+                        observedGeneration:
+                          description: |-
+                            observedGeneration represents the .metadata.generation that the condition was set based upon.
+                            For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                            with respect to the current state of the instance.
+                          format: int64
+                          minimum: 0
+                          type: integer
+                        reason:
+                          description: |-
+                            reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                            Producers of specific condition types may define expected values and meanings for this field,
+                            and whether the values are considered a guaranteed API.
+                            The value should be a CamelCase string.
+                            This field may not be empty.
+                          maxLength: 1024
+                          minLength: 1
+                          pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                          type: string
+                        status:
+                          description: status of the condition, one of True, False,
+                            Unknown.
+                          enum:
+                          - "True"
+                          - "False"
+                          - Unknown
+                          type: string
+                        type:
+                          description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                          maxLength: 316
+                          pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                          type: string
+                      required:
+                      - lastTransitionTime
+                      - message
+                      - reason
+                      - status
+                      - type
+                      type: object
+                    maxItems: 32
+                    type: array
+                    x-kubernetes-list-map-keys:
+                    - type
+                    x-kubernetes-list-type: map
+                type: object
             type: object
         type: object
     served: true
@@ -3009,7 +3296,23 @@ spec:
                           - parentID
                           - value
                           type: object
+                        maxItems: 50
                         type: array
+                        x-kubernetes-list-map-keys:
+                        - parentID
+                        - key
+                        x-kubernetes-list-type: map
+                      resourcePolicies:
+                        description: |-
+                          ResourcePolicies are full or partial URLs of existing regional resource policies
+                          to attach when creating the instance. For example:
+                          projects/my-project/regions/us-central1/resourcePolicies/my-placement-policy.
+                          Policies must be in the same region as the instance. CAPG does not create or
+                          delete these policies. Changing this field requires replacing the machine.
+                        items:
+                          type: string
+                        type: array
+                        x-kubernetes-list-type: set
                       rootDeviceSize:
                         description: |-
                           RootDeviceSize is the size of the root volume in GB.
@@ -3387,11 +3690,14 @@ spec:
                         description: |-
                           DefaultRulesManagement determines the management policy for the default firewall rules
                           created by the controller. DefaultRulesManagement has no effect on user specified firewall
-                          rules. DefaultRulesManagement has no effect when a HostProject is specified.
-                          "Managed": The controller will create and manage firewall rules.
-                          "Unmanaged": The controller will not create or modify any firewall rules. If
-                          the RulesManagement is changed from Managed to Unmanaged after the firewall rules
-                          have been created, then the firewall rules will not be deleted.
+                          rules. DefaultRulesManagement has no effect when a HostProject is specified, because the
+                          controller never creates default firewall rules for a shared VPC network.
+                          "Managed": The controller creates and manages the default firewall rules.
+                          "Unmanaged": The controller does not create or modify the default firewall rules.
+                          Changing DefaultRulesManagement from Managed to Unmanaged after the default rules have
+                          been created deletes them: the rules the controller created are recorded in
+                          status.network.firewallRules, and every recorded rule the spec no longer asks for is
+                          deleted on the next reconcile.
 
                           Defaults to "Managed".
                         enum:
@@ -3400,8 +3706,9 @@ spec:
                         type: string
                       firewallRules:
                         description: |-
-                          FirewallRules is a list of additional firewall rules to create. FirewallRules has no effect
-                          when a HostProject is specified.
+                          FirewallRules is a list of additional firewall rules to create. When a HostProject is
+                          specified, the rules are created in the host project, which owns the shared network, so
+                          the controller requires permission to manage firewall rules in that project.
                         items:
                           description: FirewallRule describes a GCP firewall rule.
                           properties:
@@ -3810,7 +4117,12 @@ spec:
                   - parentID
                   - value
                   type: object
+                maxItems: 50
                 type: array
+                x-kubernetes-list-map-keys:
+                - parentID
+                - key
+                x-kubernetes-list-type: map
               serviceEndpoints:
                 description: |-
                   ServiceEndpoints contains the custom GCP Service Endpoint urls for each applicable service.
@@ -3849,8 +4161,7 @@ spec:
             description: GCPManagedClusterStatus defines the observed state of GCPManagedCluster.
             properties:
               conditions:
-                description: Conditions specifies the conditions for the managed control
-                  plane
+                description: conditions specifies the conditions for the managed cluster
                 items:
                   description: Condition defines an observation of a Cluster API resource
                     operational state.
@@ -3993,6 +4304,74 @@ spec:
                 type: object
               ready:
                 type: boolean
+              v1beta2:
+                description: v1beta2 groups all the fields that will be added or modified
+                  in GCPManagedCluster's status with the v1beta2 contract.
+                properties:
+                  conditions:
+                    description: conditions represents the observations of a GCPManagedCluster's
+                      current state.
+                    items:
+                      description: Condition contains details for one aspect of the
+                        current state of this API Resource.
+                      properties:
+                        lastTransitionTime:
+                          description: |-
+                            lastTransitionTime is the last time the condition transitioned from one status to another.
+                            This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                          format: date-time
+                          type: string
+                        message:
+                          description: |-
+                            message is a human readable message indicating details about the transition.
+                            This may be an empty string.
+                          maxLength: 32768
+                          type: string
+                        observedGeneration:
+                          description: |-
+                            observedGeneration represents the .metadata.generation that the condition was set based upon.
+                            For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                            with respect to the current state of the instance.
+                          format: int64
+                          minimum: 0
+                          type: integer
+                        reason:
+                          description: |-
+                            reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                            Producers of specific condition types may define expected values and meanings for this field,
+                            and whether the values are considered a guaranteed API.
+                            The value should be a CamelCase string.
+                            This field may not be empty.
+                          maxLength: 1024
+                          minLength: 1
+                          pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                          type: string
+                        status:
+                          description: status of the condition, one of True, False,
+                            Unknown.
+                          enum:
+                          - "True"
+                          - "False"
+                          - Unknown
+                          type: string
+                        type:
+                          description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                          maxLength: 316
+                          pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                          type: string
+                      required:
+                      - lastTransitionTime
+                      - message
+                      - reason
+                      - status
+                      - type
+                      type: object
+                    maxItems: 32
+                    type: array
+                    x-kubernetes-list-map-keys:
+                    - type
+                    x-kubernetes-list-type: map
+                type: object
             required:
             - ready
             type: object
@@ -4181,11 +4560,14 @@ spec:
                                 description: |-
                                   DefaultRulesManagement determines the management policy for the default firewall rules
                                   created by the controller. DefaultRulesManagement has no effect on user specified firewall
-                                  rules. DefaultRulesManagement has no effect when a HostProject is specified.
-                                  "Managed": The controller will create and manage firewall rules.
-                                  "Unmanaged": The controller will not create or modify any firewall rules. If
-                                  the RulesManagement is changed from Managed to Unmanaged after the firewall rules
-                                  have been created, then the firewall rules will not be deleted.
+                                  rules. DefaultRulesManagement has no effect when a HostProject is specified, because the
+                                  controller never creates default firewall rules for a shared VPC network.
+                                  "Managed": The controller creates and manages the default firewall rules.
+                                  "Unmanaged": The controller does not create or modify the default firewall rules.
+                                  Changing DefaultRulesManagement from Managed to Unmanaged after the default rules have
+                                  been created deletes them: the rules the controller created are recorded in
+                                  status.network.firewallRules, and every recorded rule the spec no longer asks for is
+                                  deleted on the next reconcile.
 
                                   Defaults to "Managed".
                                 enum:
@@ -4194,8 +4576,9 @@ spec:
                                 type: string
                               firewallRules:
                                 description: |-
-                                  FirewallRules is a list of additional firewall rules to create. FirewallRules has no effect
-                                  when a HostProject is specified.
+                                  FirewallRules is a list of additional firewall rules to create. When a HostProject is
+                                  specified, the rules are created in the host project, which owns the shared network, so
+                                  the controller requires permission to manage firewall rules in that project.
                                 items:
                                   description: FirewallRule describes a GCP firewall
                                     rule.
@@ -4612,7 +4995,12 @@ spec:
                           - parentID
                           - value
                           type: object
+                        maxItems: 50
                         type: array
+                        x-kubernetes-list-map-keys:
+                        - parentID
+                        - key
+                        x-kubernetes-list-type: map
                       serviceEndpoints:
                         description: |-
                           ServiceEndpoints contains the custom GCP Service Endpoint urls for each applicable service.
@@ -4799,6 +5187,12 @@ spec:
                           (in CIDR notation) within a network range, a mask, or leave this field blank to use a default range.
                           This setting is permanent.
                         type: string
+                      secondaryRangeName:
+                        description: |-
+                          SecondaryRangeName is the name of the existing secondary range in the cluster's subnetwork to
+                          use for pod IP addresses. The range must already exist on the subnet. Only applicable if
+                          UseIPAliases is true. Mutually exclusive with CidrBlock. This setting is permanent.
+                        type: string
                     type: object
                   privateCluster:
                     description: PrivateCluster defines the private cluster spec.
@@ -4838,6 +5232,12 @@ spec:
                           CidrBlock is where cluster services will be assigned an IP address from this IP address range. Enter a range
                           (in CIDR notation) within a network range, a mask, or leave this field blank to use a default range.
                           This setting is permanent.
+                        type: string
+                      secondaryRangeName:
+                        description: |-
+                          SecondaryRangeName is the name of the existing secondary range in the cluster's subnetwork to
+                          use for service cluster IPs. The range must already exist on the subnet. Only applicable if
+                          UseIPAliases is true. Mutually exclusive with CidrBlock. This setting is permanent.
                         type: string
                     type: object
                   useIPAliases:
@@ -4952,6 +5352,21 @@ spec:
                       Public IP addresses.
                     type: boolean
                 type: object
+              monitoringConfig:
+                description: MonitoringConfig represents configuration of the monitoring
+                  feature of the GKE cluster.
+                properties:
+                  managedPrometheusConfig:
+                    description: ManagedPrometheusConfig configures Google Cloud Managed
+                      Service for Prometheus for the cluster.
+                    properties:
+                      enabled:
+                        description: |-
+                          Enabled controls whether Google Cloud Managed Service for Prometheus is enabled for the cluster.
+                          GKE enables this by default; set to false to disable it. This field cannot be set on Autopilot clusters.
+                        type: boolean
+                    type: object
+                type: object
               monitoringService:
                 description: |-
                   MonitoringService represents configuration of monitoring service feature of the GKE cluster.
@@ -4971,6 +5386,84 @@ spec:
                 - stable
                 - extended
                 type: string
+              secretManagerConfig:
+                description: |-
+                  SecretManagerConfig configures the GKE Secret Manager add-on, which
+                  lets workloads mount secrets from Google Secret Manager via a CSI
+                  driver. This feature is left alone if this field is not set and disabled
+                  only if `enabled: false` is set.
+                properties:
+                  enabled:
+                    description: |-
+                      Enabled indicates whether the Secret Manager add-on is enabled for this
+                      GKE cluster.
+                    type: boolean
+                  rotationConfig:
+                    description: |-
+                      RotationConfig configures automatic rotation of secrets cached by the
+                      Secret Manager add-on.
+                    properties:
+                      enabled:
+                        description: |-
+                          Enabled indicates whether automatic rotation of cached secrets is
+                          enabled.
+                        type: boolean
+                      rotationInterval:
+                        description: |-
+                          RotationInterval is how often cached secrets are refreshed from Secret
+                          Manager. GKE defaults to 2 minutes if unset.
+                        type: string
+                        x-kubernetes-validations:
+                        - message: rotationInterval must be at least 60s
+                          rule: duration(self) >= duration('60s')
+                    type: object
+                    x-kubernetes-validations:
+                    - message: 'rotationInterval requires enabled: true'
+                      rule: '!has(self.rotationInterval) || (has(self.enabled) &&
+                        self.enabled)'
+                type: object
+                x-kubernetes-validations:
+                - message: 'rotationConfig requires enabled: true'
+                  rule: '!has(self.rotationConfig) || (has(self.enabled) && self.enabled)'
+              secretSyncConfig:
+                description: |-
+                  SecretSyncConfig configures the GKE Secret Manager sync feature, which
+                  synchronizes secrets from Google Secret Manager into native
+                  Kubernetes Secrets. This feature is left alone if this field is not set and disabled
+                  only if `enabled: false` is set.
+                properties:
+                  enabled:
+                    description: |-
+                      Enabled indicates whether Secret Manager sync is enabled for this GKE
+                      cluster.
+                    type: boolean
+                  rotationConfig:
+                    description: |-
+                      RotationConfig configures automatic re-sync of secrets synced by
+                      Secret Manager sync.
+                    properties:
+                      enabled:
+                        description: |-
+                          Enabled indicates whether automatic re-sync of synced secrets is
+                          enabled.
+                        type: boolean
+                      rotationInterval:
+                        description: |-
+                          RotationInterval is how often synced secrets are checked for new
+                          versions in Secret Manager. GKE defaults to 2 minutes if unset.
+                        type: string
+                        x-kubernetes-validations:
+                        - message: rotationInterval must be at least 60s
+                          rule: duration(self) >= duration('60s')
+                    type: object
+                    x-kubernetes-validations:
+                    - message: 'rotationInterval requires enabled: true'
+                      rule: '!has(self.rotationInterval) || (has(self.enabled) &&
+                        self.enabled)'
+                type: object
+                x-kubernetes-validations:
+                - message: 'rotationConfig requires enabled: true'
+                  rule: '!has(self.rotationConfig) || (has(self.enabled) && self.enabled)'
               version:
                 description: |-
                   Version represents the control plane version of the GKE cluster.
@@ -5055,6 +5548,74 @@ spec:
                   Ready denotes that the GCPManagedControlPlane API Server is ready to
                   receive requests.
                 type: boolean
+              v1beta2:
+                description: v1beta2 groups all the fields that will be added or modified
+                  in GCPManagedControlPlane's status with the v1beta2 contract.
+                properties:
+                  conditions:
+                    description: conditions represents the observations of a GCPManagedControlPlane's
+                      current state.
+                    items:
+                      description: Condition contains details for one aspect of the
+                        current state of this API Resource.
+                      properties:
+                        lastTransitionTime:
+                          description: |-
+                            lastTransitionTime is the last time the condition transitioned from one status to another.
+                            This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                          format: date-time
+                          type: string
+                        message:
+                          description: |-
+                            message is a human readable message indicating details about the transition.
+                            This may be an empty string.
+                          maxLength: 32768
+                          type: string
+                        observedGeneration:
+                          description: |-
+                            observedGeneration represents the .metadata.generation that the condition was set based upon.
+                            For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                            with respect to the current state of the instance.
+                          format: int64
+                          minimum: 0
+                          type: integer
+                        reason:
+                          description: |-
+                            reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                            Producers of specific condition types may define expected values and meanings for this field,
+                            and whether the values are considered a guaranteed API.
+                            The value should be a CamelCase string.
+                            This field may not be empty.
+                          maxLength: 1024
+                          minLength: 1
+                          pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                          type: string
+                        status:
+                          description: status of the condition, one of True, False,
+                            Unknown.
+                          enum:
+                          - "True"
+                          - "False"
+                          - Unknown
+                          type: string
+                        type:
+                          description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                          maxLength: 316
+                          pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                          type: string
+                      required:
+                      - lastTransitionTime
+                      - message
+                      - reason
+                      - status
+                      - type
+                      type: object
+                    maxItems: 32
+                    type: array
+                    x-kubernetes-list-map-keys:
+                    - type
+                    x-kubernetes-list-type: map
+                type: object
               version:
                 description: Version represents the version of the GKE control plane.
                 type: string
@@ -5196,6 +5757,12 @@ spec:
                                   (in CIDR notation) within a network range, a mask, or leave this field blank to use a default range.
                                   This setting is permanent.
                                 type: string
+                              secondaryRangeName:
+                                description: |-
+                                  SecondaryRangeName is the name of the existing secondary range in the cluster's subnetwork to
+                                  use for pod IP addresses. The range must already exist on the subnet. Only applicable if
+                                  UseIPAliases is true. Mutually exclusive with CidrBlock. This setting is permanent.
+                                type: string
                             type: object
                           privateCluster:
                             description: PrivateCluster defines the private cluster
@@ -5237,6 +5804,12 @@ spec:
                                   CidrBlock is where cluster services will be assigned an IP address from this IP address range. Enter a range
                                   (in CIDR notation) within a network range, a mask, or leave this field blank to use a default range.
                                   This setting is permanent.
+                                type: string
+                              secondaryRangeName:
+                                description: |-
+                                  SecondaryRangeName is the name of the existing secondary range in the cluster's subnetwork to
+                                  use for service cluster IPs. The range must already exist on the subnet. Only applicable if
+                                  UseIPAliases is true. Mutually exclusive with CidrBlock. This setting is permanent.
                                 type: string
                             type: object
                           useIPAliases:
@@ -5329,6 +5902,21 @@ spec:
                               Engine Public IP addresses.
                             type: boolean
                         type: object
+                      monitoringConfig:
+                        description: MonitoringConfig represents configuration of
+                          the monitoring feature of the GKE cluster.
+                        properties:
+                          managedPrometheusConfig:
+                            description: ManagedPrometheusConfig configures Google
+                              Cloud Managed Service for Prometheus for the cluster.
+                            properties:
+                              enabled:
+                                description: |-
+                                  Enabled controls whether Google Cloud Managed Service for Prometheus is enabled for the cluster.
+                                  GKE enables this by default; set to false to disable it. This field cannot be set on Autopilot clusters.
+                                type: boolean
+                            type: object
+                        type: object
                       monitoringService:
                         description: |-
                           MonitoringService represents configuration of monitoring service feature of the GKE cluster.
@@ -5348,6 +5936,86 @@ spec:
                         - stable
                         - extended
                         type: string
+                      secretManagerConfig:
+                        description: |-
+                          SecretManagerConfig configures the GKE Secret Manager add-on, which
+                          lets workloads mount secrets from Google Secret Manager via a CSI
+                          driver. This feature is left alone if this field is not set and disabled
+                          only if `enabled: false` is set.
+                        properties:
+                          enabled:
+                            description: |-
+                              Enabled indicates whether the Secret Manager add-on is enabled for this
+                              GKE cluster.
+                            type: boolean
+                          rotationConfig:
+                            description: |-
+                              RotationConfig configures automatic rotation of secrets cached by the
+                              Secret Manager add-on.
+                            properties:
+                              enabled:
+                                description: |-
+                                  Enabled indicates whether automatic rotation of cached secrets is
+                                  enabled.
+                                type: boolean
+                              rotationInterval:
+                                description: |-
+                                  RotationInterval is how often cached secrets are refreshed from Secret
+                                  Manager. GKE defaults to 2 minutes if unset.
+                                type: string
+                                x-kubernetes-validations:
+                                - message: rotationInterval must be at least 60s
+                                  rule: duration(self) >= duration('60s')
+                            type: object
+                            x-kubernetes-validations:
+                            - message: 'rotationInterval requires enabled: true'
+                              rule: '!has(self.rotationInterval) || (has(self.enabled)
+                                && self.enabled)'
+                        type: object
+                        x-kubernetes-validations:
+                        - message: 'rotationConfig requires enabled: true'
+                          rule: '!has(self.rotationConfig) || (has(self.enabled) &&
+                            self.enabled)'
+                      secretSyncConfig:
+                        description: |-
+                          SecretSyncConfig configures the GKE Secret Manager sync feature, which
+                          synchronizes secrets from Google Secret Manager into native
+                          Kubernetes Secrets. This feature is left alone if this field is not set and disabled
+                          only if `enabled: false` is set.
+                        properties:
+                          enabled:
+                            description: |-
+                              Enabled indicates whether Secret Manager sync is enabled for this GKE
+                              cluster.
+                            type: boolean
+                          rotationConfig:
+                            description: |-
+                              RotationConfig configures automatic re-sync of secrets synced by
+                              Secret Manager sync.
+                            properties:
+                              enabled:
+                                description: |-
+                                  Enabled indicates whether automatic re-sync of synced secrets is
+                                  enabled.
+                                type: boolean
+                              rotationInterval:
+                                description: |-
+                                  RotationInterval is how often synced secrets are checked for new
+                                  versions in Secret Manager. GKE defaults to 2 minutes if unset.
+                                type: string
+                                x-kubernetes-validations:
+                                - message: rotationInterval must be at least 60s
+                                  rule: duration(self) >= duration('60s')
+                            type: object
+                            x-kubernetes-validations:
+                            - message: 'rotationInterval requires enabled: true'
+                              rule: '!has(self.rotationInterval) || (has(self.enabled)
+                                && self.enabled)'
+                        type: object
+                        x-kubernetes-validations:
+                        - message: 'rotationConfig requires enabled: true'
+                          rule: '!has(self.rotationConfig) || (has(self.enabled) &&
+                            self.enabled)'
                     required:
                     - location
                     - project
@@ -5424,6 +6092,15 @@ spec:
                   AdditionalLabels is an optional set of tags to add to GCP resources managed by the GCP provider, in addition to the
                   ones added by default.
                 type: object
+              architectureTaintBehavior:
+                description: |-
+                  ArchitectureTaintBehavior controls GKE's default architecture taint on the nodes of this
+                  node pool. GKE taints ARM64 nodes kubernetes.io/arch=arm64:NoSchedule unless this is set
+                  to none. Left unset, GKE keeps its own default, which applies the taint.
+                enum:
+                - none
+                - arm
+                type: string
               diskSizeGB:
                 description: |-
                   DiskSizeGB is size of the disk attached to each node,
@@ -5450,12 +6127,17 @@ spec:
                 - pd-standard
                 - pd-ssd
                 - pd-balanced
+                - hyperdisk-balanced
                 type: string
               imageType:
                 description: ImageType is image type to use for this nodepool.
                 type: string
               instanceType:
-                description: InstanceType is name of Compute Engine machine type.
+                description: |-
+                  InstanceType is name of Compute Engine machine type.
+                  This field is mutable: changing it drives a rolling node replacement via
+                  GKE's node pool upgrade strategy (see UpgradeSettings), not an in-place
+                  resize. It takes precedence over MachineType if both are set.
                 type: string
               kubernetesLabels:
                 additionalProperties:
@@ -5630,6 +6312,15 @@ spec:
                           type: string
                         type: array
                     type: object
+                  workloadMetadataMode:
+                    description: |-
+                      WorkloadMetadataMode sets the mode for how to expose metadata to workloads running on the node pool.
+                      Valid values are GKE_METADATA and GCE_METADATA. Unset here means unmanaged. See documentation for
+                      more details.
+                    enum:
+                    - GKE_METADATA
+                    - GCE_METADATA
+                    type: string
                 type: object
               preemptible:
                 description: |-
@@ -5645,8 +6336,49 @@ spec:
                 items:
                   type: string
                 type: array
+              reservationAffinity:
+                description: ReservationAffinity specifies whether to utilize reservations
+                  for compute. This field is immutable.
+                properties:
+                  consumeReservationType:
+                    description: ConsumeReservationType decides how reservations should
+                      be consumed if they exist
+                    enum:
+                    - NO_RESERVATION
+                    - ANY_RESERVATION
+                    - SPECIFIC_RESERVATION
+                    - ANY_RESERVATION_THEN_FAIL
+                    type: string
+                  key:
+                    description: |-
+                      Key dictates the key that should be used to match the reservation, required only for SPECIFIC_RESERVATION.
+                      Can only take the value "compute.googleapis.com/reservation-name"
+                    enum:
+                    - compute.googleapis.com/reservation-name
+                    type: string
+                  values:
+                    description: Values are the names of the reservations to match
+                      against, required only for SPECIFIC_RESERVATION
+                    items:
+                      type: string
+                    type: array
+                required:
+                - consumeReservationType
+                type: object
+                x-kubernetes-validations:
+                - message: if using SPECIFIC_RESERVATION, key and values must also
+                    be specified
+                  rule: '!(self.consumeReservationType == ''SPECIFIC_RESERVATION'')
+                    || (has(self.key) && self.key.size() > 0 && has(self.values) &&
+                    self.values.size() > 0 && self.values.all(e, e.size() > 0))'
+                - message: setting key and values is not valid without using the SPECIFIC_RESERVATION
+                    type
+                  rule: (self.consumeReservationType == 'SPECIFIC_RESERVATION') ||
+                    (!has(self.key) && (!has(self.values) || self.values.size() ==
+                    0))
               scaling:
-                description: Scaling specifies scaling for the node pool
+                description: Scaling specifies scaling for the node pool, nil indicates
+                  unmanaged
                 properties:
                   enableAutoscaling:
                     description: Is autoscaling enabled for this node pool. If unspecified,
@@ -5660,12 +6392,12 @@ spec:
                     type: string
                   maxCount:
                     description: MaxCount specifies the maximum number of nodes in
-                      the node pool
+                      the node pool across all the node pool's zones
                     format: int32
                     type: integer
                   minCount:
                     description: MinCount specifies the minimum number of nodes in
-                      the node pool
+                      the node pool across all the node pool's zones
                     format: int32
                     type: integer
                 type: object
@@ -5674,13 +6406,40 @@ spec:
                   Spot specifies whether to create nodes using Spot VM instances. Spot VMs can be reclaimed at
                   any time and are recommended over Preemptible VMs for new workloads. This field is immutable.
                 type: boolean
+              upgradeSettings:
+                description: |-
+                  UpgradeSettings specifies the rollout strategy GKE uses when a change to
+                  this node pool requires replacing nodes, such as an InstanceType change.
+                properties:
+                  maxSurge:
+                    description: |-
+                      MaxSurge is the number of extra nodes to add to the node pool during an
+                      upgrade. Only applies when Strategy is SURGE. Default value is 1.
+                    format: int32
+                    minimum: 0
+                    type: integer
+                  maxUnavailable:
+                    description: |-
+                      MaxUnavailable is the number of nodes that can be simultaneously
+                      unavailable during an upgrade. Only applies when Strategy is SURGE.
+                      Default value is 0.
+                    format: int32
+                    minimum: 0
+                    type: integer
+                  strategy:
+                    description: Strategy is the upgrade strategy to use for the node
+                      pool.
+                    enum:
+                    - SURGE
+                    type: string
+                type: object
             type: object
           status:
             description: GCPManagedMachinePoolStatus defines the observed state of
               GCPManagedMachinePool.
             properties:
               conditions:
-                description: Conditions specifies the cpnditions for the managed machine
+                description: Conditions specifies the conditions for the managed machine
                   pool
                 items:
                   description: Condition defines an observation of a Cluster API resource
@@ -5733,8 +6492,11 @@ spec:
                   type: object
                 type: array
               infrastructureMachineKind:
-                description: InfrastructureMachineKind is the kind of the infrastructure
-                  resources behind MachinePool Machines.
+                description: |-
+                  InfrastructureMachineKind is the kind of the infrastructure resources behind MachinePool Machines.
+
+                  Deprecated: GKE node pools don't support MachinePool Machines, so this field is no longer set and
+                  any existing value is cleared. This field will be removed in a future API version.
                 type: string
               ready:
                 default: false
@@ -5745,6 +6507,74 @@ spec:
                 description: Replicas is the most recently observed number of replicas.
                 format: int32
                 type: integer
+              v1beta2:
+                description: v1beta2 groups all the fields that will be added or modified
+                  in GCPManagedMachinePool's status with the v1beta2 contract.
+                properties:
+                  conditions:
+                    description: conditions represents the observations of a GCPManagedMachinePool's
+                      current state.
+                    items:
+                      description: Condition contains details for one aspect of the
+                        current state of this API Resource.
+                      properties:
+                        lastTransitionTime:
+                          description: |-
+                            lastTransitionTime is the last time the condition transitioned from one status to another.
+                            This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                          format: date-time
+                          type: string
+                        message:
+                          description: |-
+                            message is a human readable message indicating details about the transition.
+                            This may be an empty string.
+                          maxLength: 32768
+                          type: string
+                        observedGeneration:
+                          description: |-
+                            observedGeneration represents the .metadata.generation that the condition was set based upon.
+                            For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                            with respect to the current state of the instance.
+                          format: int64
+                          minimum: 0
+                          type: integer
+                        reason:
+                          description: |-
+                            reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                            Producers of specific condition types may define expected values and meanings for this field,
+                            and whether the values are considered a guaranteed API.
+                            The value should be a CamelCase string.
+                            This field may not be empty.
+                          maxLength: 1024
+                          minLength: 1
+                          pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                          type: string
+                        status:
+                          description: status of the condition, one of True, False,
+                            Unknown.
+                          enum:
+                          - "True"
+                          - "False"
+                          - Unknown
+                          type: string
+                        type:
+                          description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                          maxLength: 316
+                          pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                          type: string
+                      required:
+                      - lastTransitionTime
+                      - message
+                      - reason
+                      - status
+                      - type
+                      type: object
+                    maxItems: 32
+                    type: array
+                    x-kubernetes-list-map-keys:
+                    - type
+                    x-kubernetes-list-type: map
+                type: object
             required:
             - ready
             type: object
@@ -5818,6 +6648,15 @@ spec:
                           AdditionalLabels is an optional set of tags to add to GCP resources managed by the GCP provider, in addition to the
                           ones added by default.
                         type: object
+                      architectureTaintBehavior:
+                        description: |-
+                          ArchitectureTaintBehavior controls GKE's default architecture taint on the nodes of this
+                          node pool. GKE taints ARM64 nodes kubernetes.io/arch=arm64:NoSchedule unless this is set
+                          to none. Left unset, GKE keeps its own default, which applies the taint.
+                        enum:
+                        - none
+                        - arm
+                        type: string
                       diskSizeGB:
                         description: |-
                           DiskSizeGB is size of the disk attached to each node,
@@ -5845,13 +6684,17 @@ spec:
                         - pd-standard
                         - pd-ssd
                         - pd-balanced
+                        - hyperdisk-balanced
                         type: string
                       imageType:
                         description: ImageType is image type to use for this nodepool.
                         type: string
                       instanceType:
-                        description: InstanceType is name of Compute Engine machine
-                          type.
+                        description: |-
+                          InstanceType is name of Compute Engine machine type.
+                          This field is mutable: changing it drives a rolling node replacement via
+                          GKE's node pool upgrade strategy (see UpgradeSettings), not an in-place
+                          resize. It takes precedence over MachineType if both are set.
                         type: string
                       kubernetesLabels:
                         additionalProperties:
@@ -6028,6 +6871,15 @@ spec:
                                   type: string
                                 type: array
                             type: object
+                          workloadMetadataMode:
+                            description: |-
+                              WorkloadMetadataMode sets the mode for how to expose metadata to workloads running on the node pool.
+                              Valid values are GKE_METADATA and GCE_METADATA. Unset here means unmanaged. See documentation for
+                              more details.
+                            enum:
+                            - GKE_METADATA
+                            - GCE_METADATA
+                            type: string
                         type: object
                       preemptible:
                         description: |-
@@ -6035,8 +6887,50 @@ spec:
                           Preemptible VMs have a maximum lifetime of 24 hours and may be reclaimed with 30 seconds
                           notice. This field is immutable.
                         type: boolean
+                      reservationAffinity:
+                        description: ReservationAffinity specifies whether to utilize
+                          reservations for compute. This field is immutable.
+                        properties:
+                          consumeReservationType:
+                            description: ConsumeReservationType decides how reservations
+                              should be consumed if they exist
+                            enum:
+                            - NO_RESERVATION
+                            - ANY_RESERVATION
+                            - SPECIFIC_RESERVATION
+                            - ANY_RESERVATION_THEN_FAIL
+                            type: string
+                          key:
+                            description: |-
+                              Key dictates the key that should be used to match the reservation, required only for SPECIFIC_RESERVATION.
+                              Can only take the value "compute.googleapis.com/reservation-name"
+                            enum:
+                            - compute.googleapis.com/reservation-name
+                            type: string
+                          values:
+                            description: Values are the names of the reservations
+                              to match against, required only for SPECIFIC_RESERVATION
+                            items:
+                              type: string
+                            type: array
+                        required:
+                        - consumeReservationType
+                        type: object
+                        x-kubernetes-validations:
+                        - message: if using SPECIFIC_RESERVATION, key and values must
+                            also be specified
+                          rule: '!(self.consumeReservationType == ''SPECIFIC_RESERVATION'')
+                            || (has(self.key) && self.key.size() > 0 && has(self.values)
+                            && self.values.size() > 0 && self.values.all(e, e.size()
+                            > 0))'
+                        - message: setting key and values is not valid without using
+                            the SPECIFIC_RESERVATION type
+                          rule: (self.consumeReservationType == 'SPECIFIC_RESERVATION')
+                            || (!has(self.key) && (!has(self.values) || self.values.size()
+                            == 0))
                       scaling:
-                        description: Scaling specifies scaling for the node pool
+                        description: Scaling specifies scaling for the node pool,
+                          nil indicates unmanaged
                         properties:
                           enableAutoscaling:
                             description: Is autoscaling enabled for this node pool.
@@ -6050,12 +6944,12 @@ spec:
                             type: string
                           maxCount:
                             description: MaxCount specifies the maximum number of
-                              nodes in the node pool
+                              nodes in the node pool across all the node pool's zones
                             format: int32
                             type: integer
                           minCount:
                             description: MinCount specifies the minimum number of
-                              nodes in the node pool
+                              nodes in the node pool across all the node pool's zones
                             format: int32
                             type: integer
                         type: object
@@ -6064,6 +6958,33 @@ spec:
                           Spot specifies whether to create nodes using Spot VM instances. Spot VMs can be reclaimed at
                           any time and are recommended over Preemptible VMs for new workloads. This field is immutable.
                         type: boolean
+                      upgradeSettings:
+                        description: |-
+                          UpgradeSettings specifies the rollout strategy GKE uses when a change to
+                          this node pool requires replacing nodes, such as an InstanceType change.
+                        properties:
+                          maxSurge:
+                            description: |-
+                              MaxSurge is the number of extra nodes to add to the node pool during an
+                              upgrade. Only applies when Strategy is SURGE. Default value is 1.
+                            format: int32
+                            minimum: 0
+                            type: integer
+                          maxUnavailable:
+                            description: |-
+                              MaxUnavailable is the number of nodes that can be simultaneously
+                              unavailable during an upgrade. Only applies when Strategy is SURGE.
+                              Default value is 0.
+                            format: int32
+                            minimum: 0
+                            type: integer
+                          strategy:
+                            description: Strategy is the upgrade strategy to use for
+                              the node pool.
+                            enum:
+                            - SURGE
+                            type: string
+                        type: object
                     type: object
                 required:
                 - spec
@@ -6191,8 +7112,9 @@ spec:
                   type: object
                 type: array
               dataSecretName:
-                description: DataSecretName is the name of the secret that stores
-                  the bootstrap data script.
+                description: |-
+                  DataSecretName is the name of the secret that stores the bootstrap data script.
+                  GKE bootstraps its own nodes, so this is set to an empty string once the GKEConfig is ready.
                 type: string
               failureMessage:
                 description: FailureMessage will be set on non-retryable errors
@@ -6200,6 +7122,21 @@ spec:
               failureReason:
                 description: FailureReason will be set on non-retryable errors
                 type: string
+              initialization:
+                description: |-
+                  initialization provides observations of the GKEConfig initialization process.
+                  NOTE: Fields in this struct are part of the Cluster API contract and are used to orchestrate
+                  initial MachinePool provisioning.
+                minProperties: 1
+                properties:
+                  dataSecretCreated:
+                    description: |-
+                      dataSecretCreated is true when the bootstrap data secret is considered created.
+                      GKE bootstraps its own nodes, so this is set to true once the GCPManagedMachinePool is ready.
+                      NOTE: this field is part of the Cluster API contract, and it is used to orchestrate
+                      initial MachinePool provisioning.
+                    type: boolean
+                type: object
               observedGeneration:
                 description: ObservedGeneration is the latest generation observed
                   by the controller.
@@ -6209,6 +7146,76 @@ spec:
                 description: Ready indicates the BootstrapData secret is ready to
                   be consumed
                 type: boolean
+              v1beta2:
+                description: |-
+                  v1beta2 groups all the fields that will be added or modified in GKEConfig's status
+                  with the v1beta2 version of the Cluster API contract.
+                properties:
+                  conditions:
+                    description: |-
+                      conditions represents the observations of a GKEConfig's current state.
+                      Known condition types are Ready.
+                    items:
+                      description: Condition contains details for one aspect of the
+                        current state of this API Resource.
+                      properties:
+                        lastTransitionTime:
+                          description: |-
+                            lastTransitionTime is the last time the condition transitioned from one status to another.
+                            This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                          format: date-time
+                          type: string
+                        message:
+                          description: |-
+                            message is a human readable message indicating details about the transition.
+                            This may be an empty string.
+                          maxLength: 32768
+                          type: string
+                        observedGeneration:
+                          description: |-
+                            observedGeneration represents the .metadata.generation that the condition was set based upon.
+                            For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                            with respect to the current state of the instance.
+                          format: int64
+                          minimum: 0
+                          type: integer
+                        reason:
+                          description: |-
+                            reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                            Producers of specific condition types may define expected values and meanings for this field,
+                            and whether the values are considered a guaranteed API.
+                            The value should be a CamelCase string.
+                            This field may not be empty.
+                          maxLength: 1024
+                          minLength: 1
+                          pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                          type: string
+                        status:
+                          description: status of the condition, one of True, False,
+                            Unknown.
+                          enum:
+                          - "True"
+                          - "False"
+                          - Unknown
+                          type: string
+                        type:
+                          description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                          maxLength: 316
+                          pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                          type: string
+                      required:
+                      - lastTransitionTime
+                      - message
+                      - reason
+                      - status
+                      - type
+                      type: object
+                    maxItems: 32
+                    type: array
+                    x-kubernetes-list-map-keys:
+                    - type
+                    x-kubernetes-list-type: map
+                type: object
             type: object
         type: object
     served: true
@@ -6926,6 +7933,25 @@ webhooks:
     - gcpmachines
   sideEffects: None
 - admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: capg-webhook-service
+      namespace: capg-system
+      path: /validate-infrastructure-cluster-x-k8s-io-v1beta1-gcpmachinepool
+  failurePolicy: Fail
+  name: validation.gcpmachinepool.infrastructure.cluster.x-k8s.io
+  rules:
+  - apiGroups:
+    - infrastructure.cluster.x-k8s.io
+    apiVersions:
+    - v1beta1
+    operations:
+    - UPDATE
+    resources:
+    - gcpmachinepools
+  sideEffects: None
+- admissionReviewVersions:
   - v1beta1
   clientConfig:
     service:
@@ -6945,25 +7971,6 @@ webhooks:
     - UPDATE
     resources:
     - gcpmachinetemplates
-  sideEffects: None
-- admissionReviewVersions:
-  - v1
-  clientConfig:
-    service:
-      name: capg-webhook-service
-      namespace: capg-system
-      path: /validate-infrastructure-cluster-x-k8s-io-v1beta1-gcpmachinepool
-  failurePolicy: Fail
-  name: validation.gcpmachinepool.infrastructure.cluster.x-k8s.io
-  rules:
-  - apiGroups:
-    - infrastructure.cluster.x-k8s.io
-    apiVersions:
-    - v1beta1
-    operations:
-    - UPDATE
-    resources:
-    - gcpmachinepools
   sideEffects: None
 - admissionReviewVersions:
   - v1
@@ -7064,4 +8071,25 @@ webhooks:
     - UPDATE
     resources:
     - gcpmanagedmachinepools
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: capg-webhook-service
+      namespace: capg-system
+      path: /validate-infrastructure-cluster-x-k8s-io-v1beta1-gcpmanagedmachinepooltemplate
+  failurePolicy: Fail
+  matchPolicy: Equivalent
+  name: vgcpmanagedmachinepooltemplate.kb.io
+  rules:
+  - apiGroups:
+    - infrastructure.cluster.x-k8s.io
+    apiVersions:
+    - v1beta1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - gcpmanagedmachinepooltemplates
   sideEffects: None

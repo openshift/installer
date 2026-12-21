@@ -30,12 +30,15 @@ import (
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/pkg/errors"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/utils/ptr"
 	infrav1 "sigs.k8s.io/cluster-api-provider-gcp/api/v1beta1"
 	infrav1exp "sigs.k8s.io/cluster-api-provider-gcp/exp/api/v1beta1"
 	"sigs.k8s.io/cluster-api-provider-gcp/util/reconciler"
 	clusterv1beta1 "sigs.k8s.io/cluster-api/api/core/v1beta1"
 	v1beta1conditions "sigs.k8s.io/cluster-api/util/deprecated/v1beta1/conditions"
+	v1beta2conditions "sigs.k8s.io/cluster-api/util/deprecated/v1beta1/conditions/v1beta2"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/log"
 )
@@ -49,7 +52,14 @@ func (s *Service) Reconcile(ctx context.Context) (ctrl.Result, error) {
 	if err != nil {
 		s.scope.GCPManagedControlPlane.Status.Initialized = false
 		s.scope.GCPManagedControlPlane.Status.Ready = false
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:    infrav1exp.GCPManagedControlPlaneReadyCondition,
+			Status:  metav1.ConditionFalse,
+			Reason:  infrav1exp.GKEControlPlaneReconciliationFailedReason,
+			Message: fmt.Sprintf("describing cluster: %v", err),
+		})
 		v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), clusterv1beta1.ReadyCondition, infrav1exp.GKEControlPlaneReconciliationFailedReason, clusterv1beta1.ConditionSeverityError, "describing cluster: %v", err)
+		v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneReadyCondition, infrav1exp.GKEControlPlaneReconciliationFailedReason, clusterv1beta1.ConditionSeverityError, "describing cluster: %v", err)
 		return ctrl.Result{}, err
 	}
 	if cluster == nil {
@@ -59,6 +69,24 @@ func (s *Service) Reconcile(ctx context.Context) (ctrl.Result, error) {
 
 		nodePools, _, err := s.scope.GetAllNodePools(ctx)
 		if err != nil {
+			v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+				Type:    infrav1exp.GCPManagedControlPlaneReadyCondition,
+				Status:  metav1.ConditionFalse,
+				Reason:  infrav1exp.GKEControlPlaneReconciliationFailedReason,
+				Message: fmt.Sprintf("fetching node pools: %v", err),
+			})
+			v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+				Type:    infrav1exp.GCPManagedControlPlaneGKEControlPlaneReadyCondition,
+				Status:  metav1.ConditionFalse,
+				Reason:  infrav1exp.GKEControlPlaneReconciliationFailedReason,
+				Message: fmt.Sprintf("fetching node pools: %v", err),
+			})
+			v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+				Type:    infrav1exp.GCPManagedControlPlaneGKEControlPlaneCreatingCondition,
+				Status:  metav1.ConditionFalse,
+				Reason:  infrav1exp.GKEControlPlaneReconciliationFailedReason,
+				Message: fmt.Sprintf("fetching node pools: %v", err),
+			})
 			v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), clusterv1beta1.ReadyCondition, infrav1exp.GKEControlPlaneReconciliationFailedReason, clusterv1beta1.ConditionSeverityError, "fetching node pools: %v", err)
 			v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneReadyCondition, infrav1exp.GKEControlPlaneReconciliationFailedReason, clusterv1beta1.ConditionSeverityError, "fetching node pools: %v", err)
 			v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneCreatingCondition, infrav1exp.GKEControlPlaneReconciliationFailedReason, clusterv1beta1.ConditionSeverityError, "fetching node pools: %v", err)
@@ -67,6 +95,21 @@ func (s *Service) Reconcile(ctx context.Context) (ctrl.Result, error) {
 		if s.scope.IsAutopilotCluster() {
 			if len(nodePools) > 0 {
 				log.Error(ErrAutopilotClusterMachinePoolsNotAllowed, fmt.Sprintf("%d machine pools defined", len(nodePools)))
+				v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+					Type:   infrav1exp.GCPManagedControlPlaneReadyCondition,
+					Status: metav1.ConditionFalse,
+					Reason: infrav1exp.GKEControlPlaneRequiresAtLeastOneNodePoolReason,
+				})
+				v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+					Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneReadyCondition,
+					Status: metav1.ConditionFalse,
+					Reason: infrav1exp.GKEControlPlaneRequiresAtLeastOneNodePoolReason,
+				})
+				v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+					Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneCreatingCondition,
+					Status: metav1.ConditionFalse,
+					Reason: infrav1exp.GKEControlPlaneRequiresAtLeastOneNodePoolReason,
+				})
 				v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), clusterv1beta1.ReadyCondition, infrav1exp.GKEControlPlaneRequiresAtLeastOneNodePoolReason, clusterv1beta1.ConditionSeverityInfo, "")
 				v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneReadyCondition, infrav1exp.GKEControlPlaneRequiresAtLeastOneNodePoolReason, clusterv1beta1.ConditionSeverityInfo, "")
 				v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneCreatingCondition, infrav1exp.GKEControlPlaneRequiresAtLeastOneNodePoolReason, clusterv1beta1.ConditionSeverityInfo, "")
@@ -75,6 +118,21 @@ func (s *Service) Reconcile(ctx context.Context) (ctrl.Result, error) {
 		} else {
 			if len(nodePools) == 0 {
 				log.Info("At least 1 node pool is required to create GKE cluster with autopilot disabled")
+				v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+					Type:   infrav1exp.GCPManagedControlPlaneReadyCondition,
+					Status: metav1.ConditionFalse,
+					Reason: infrav1exp.GKEControlPlaneRequiresAtLeastOneNodePoolReason,
+				})
+				v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+					Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneReadyCondition,
+					Status: metav1.ConditionFalse,
+					Reason: infrav1exp.GKEControlPlaneRequiresAtLeastOneNodePoolReason,
+				})
+				v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+					Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneCreatingCondition,
+					Status: metav1.ConditionFalse,
+					Reason: infrav1exp.GKEControlPlaneRequiresAtLeastOneNodePoolReason,
+				})
 				v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), clusterv1beta1.ReadyCondition, infrav1exp.GKEControlPlaneRequiresAtLeastOneNodePoolReason, clusterv1beta1.ConditionSeverityInfo, "")
 				v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneReadyCondition, infrav1exp.GKEControlPlaneRequiresAtLeastOneNodePoolReason, clusterv1beta1.ConditionSeverityInfo, "")
 				v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneCreatingCondition, infrav1exp.GKEControlPlaneRequiresAtLeastOneNodePoolReason, clusterv1beta1.ConditionSeverityInfo, "")
@@ -84,12 +142,45 @@ func (s *Service) Reconcile(ctx context.Context) (ctrl.Result, error) {
 
 		if err = s.createCluster(ctx, &log); err != nil {
 			log.Error(err, "failed creating cluster")
+			v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+				Type:    infrav1exp.GCPManagedControlPlaneReadyCondition,
+				Status:  metav1.ConditionFalse,
+				Reason:  infrav1exp.GKEControlPlaneReconciliationFailedReason,
+				Message: fmt.Sprintf("creating cluster: %v", err),
+			})
+			v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+				Type:    infrav1exp.GCPManagedControlPlaneGKEControlPlaneReadyCondition,
+				Status:  metav1.ConditionFalse,
+				Reason:  infrav1exp.GKEControlPlaneReconciliationFailedReason,
+				Message: fmt.Sprintf("creating cluster: %v", err),
+			})
+			v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+				Type:    infrav1exp.GCPManagedControlPlaneGKEControlPlaneCreatingCondition,
+				Status:  metav1.ConditionFalse,
+				Reason:  infrav1exp.GKEControlPlaneReconciliationFailedReason,
+				Message: fmt.Sprintf("creating cluster: %v", err),
+			})
 			v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), clusterv1beta1.ReadyCondition, infrav1exp.GKEControlPlaneReconciliationFailedReason, clusterv1beta1.ConditionSeverityError, "creating cluster: %v", err)
 			v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneReadyCondition, infrav1exp.GKEControlPlaneReconciliationFailedReason, clusterv1beta1.ConditionSeverityError, "creating cluster: %v", err)
 			v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneCreatingCondition, infrav1exp.GKEControlPlaneReconciliationFailedReason, clusterv1beta1.ConditionSeverityError, "creating cluster: %v", err)
 			return ctrl.Result{}, err
 		}
 		log.Info("Cluster created provisioning in progress")
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:   infrav1exp.GCPManagedControlPlaneReadyCondition,
+			Status: metav1.ConditionFalse,
+			Reason: infrav1exp.GKEControlPlaneCreatingReason,
+		})
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneReadyCondition,
+			Status: metav1.ConditionFalse,
+			Reason: infrav1exp.GKEControlPlaneCreatingReason,
+		})
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneCreatingCondition,
+			Status: metav1.ConditionTrue,
+			Reason: infrav1exp.GKEControlPlaneCreatingReason,
+		})
 		v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), clusterv1beta1.ReadyCondition, infrav1exp.GKEControlPlaneCreatingReason, clusterv1beta1.ConditionSeverityInfo, "")
 		v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneReadyCondition, infrav1exp.GKEControlPlaneCreatingReason, clusterv1beta1.ConditionSeverityInfo, "")
 		v1beta1conditions.MarkTrue(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneCreatingCondition)
@@ -104,20 +195,44 @@ func (s *Service) Reconcile(ctx context.Context) (ctrl.Result, error) {
 	switch cluster.GetStatus() {
 	case containerpb.Cluster_PROVISIONING:
 		log.Info("Cluster provisioning in progress")
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:   infrav1exp.GCPManagedControlPlaneReadyCondition,
+			Status: metav1.ConditionFalse,
+			Reason: infrav1exp.GKEControlPlaneCreatingReason,
+		})
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneReadyCondition,
+			Status: metav1.ConditionFalse,
+			Reason: infrav1exp.GKEControlPlaneCreatingReason,
+		})
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneCreatingCondition,
+			Status: metav1.ConditionTrue,
+			Reason: infrav1exp.GKEControlPlaneCreatingReason,
+		})
 		v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), clusterv1beta1.ReadyCondition, infrav1exp.GKEControlPlaneCreatingReason, clusterv1beta1.ConditionSeverityInfo, "")
 		v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneReadyCondition, infrav1exp.GKEControlPlaneCreatingReason, clusterv1beta1.ConditionSeverityInfo, "")
 		v1beta1conditions.MarkTrue(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneCreatingCondition)
 		s.scope.GCPManagedControlPlane.Status.Initialized = false
 		s.scope.GCPManagedControlPlane.Status.Ready = false
 		return ctrl.Result{RequeueAfter: reconciler.DefaultRetryTime}, nil
-	case containerpb.Cluster_RECONCILING:
-		log.Info("Cluster reconciling in progress")
-		v1beta1conditions.MarkTrue(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneUpdatingCondition)
-		s.scope.GCPManagedControlPlane.Status.Initialized = true
-		s.scope.GCPManagedControlPlane.Status.Ready = true
-		return ctrl.Result{RequeueAfter: reconciler.DefaultRetryTime}, nil
 	case containerpb.Cluster_STOPPING:
 		log.Info("Cluster stopping in progress")
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:   infrav1exp.GCPManagedControlPlaneReadyCondition,
+			Status: metav1.ConditionFalse,
+			Reason: infrav1exp.GKEControlPlaneDeletingReason,
+		})
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneReadyCondition,
+			Status: metav1.ConditionFalse,
+			Reason: infrav1exp.GKEControlPlaneDeletingReason,
+		})
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneDeletingCondition,
+			Status: metav1.ConditionTrue,
+			Reason: infrav1exp.GKEControlPlaneDeletingReason,
+		})
 		v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), clusterv1beta1.ReadyCondition, infrav1exp.GKEControlPlaneDeletingReason, clusterv1beta1.ConditionSeverityInfo, "")
 		v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneReadyCondition, infrav1exp.GKEControlPlaneDeletingReason, clusterv1beta1.ConditionSeverityInfo, "")
 		v1beta1conditions.MarkTrue(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneDeletingCondition)
@@ -130,39 +245,34 @@ func (s *Service) Reconcile(ctx context.Context) (ctrl.Result, error) {
 			msg = cluster.GetConditions()[0].GetMessage()
 		}
 		log.Error(errors.New("Cluster in error/degraded state"), msg, "name", s.scope.ClusterName())
-		v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneReadyCondition, infrav1exp.GKEControlPlaneErrorReason, clusterv1beta1.ConditionSeverityError, "")
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:    infrav1exp.GCPManagedControlPlaneGKEControlPlaneReadyCondition,
+			Status:  metav1.ConditionFalse,
+			Reason:  infrav1exp.GKEControlPlaneErrorReason,
+			Message: msg,
+		})
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:    infrav1exp.GCPManagedControlPlaneReadyCondition,
+			Status:  metav1.ConditionFalse,
+			Reason:  infrav1exp.GKEControlPlaneErrorReason,
+			Message: msg,
+		})
+		v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneReadyCondition, infrav1exp.GKEControlPlaneErrorReason, clusterv1beta1.ConditionSeverityError, "%s", msg)
+		v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GCPManagedControlPlaneReadyCondition, infrav1exp.GKEControlPlaneErrorReason, clusterv1beta1.ConditionSeverityError, "%s", msg)
 		s.scope.GCPManagedControlPlane.Status.Ready = false
 		s.scope.GCPManagedControlPlane.Status.Initialized = false
 		return ctrl.Result{}, nil
-	case containerpb.Cluster_RUNNING:
-		log.Info("Cluster running")
+	case containerpb.Cluster_RUNNING, containerpb.Cluster_RECONCILING:
+		log.Info("Cluster reachable", "status", cluster.GetStatus())
 	default:
 		statusErr := NewErrUnexpectedClusterStatus(string(cluster.GetStatus()))
 		log.Error(statusErr, fmt.Sprintf("Unhandled cluster status %s", cluster.GetStatus()), "name", s.scope.ClusterName())
 		return ctrl.Result{}, statusErr
 	}
 
-	needUpdate, updateClusterRequest := s.checkDiffAndPrepareUpdate(cluster, &log)
-	if needUpdate {
-		log.Info("Update required")
-		err = s.updateCluster(ctx, updateClusterRequest, &log)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		log.Info("Cluster updating in progress")
-		v1beta1conditions.MarkTrue(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneUpdatingCondition)
-		s.scope.GCPManagedControlPlane.Status.Initialized = true
-		s.scope.GCPManagedControlPlane.Status.Ready = true
-		return ctrl.Result{}, nil
-	}
-
-	if err = s.syncLabels(ctx, cluster, &log); err != nil {
-		return ctrl.Result{}, err
-	}
-
-	v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneUpdatingCondition, infrav1exp.GKEControlPlaneUpdatedReason, clusterv1beta1.ConditionSeverityInfo, "")
-
-	// Reconcile kubeconfig
+	// The kubeconfig holds a short-lived token and is the management cluster's only access to
+	// the workload, so refresh it before any step below that can return early. An update that
+	// never succeeds would otherwise starve the refresh until the token expires.
 	err = s.reconcileKubeconfig(ctx, cluster, &log)
 	if err != nil {
 		log.Error(err, "Failed to reconcile CAPI kubeconfig")
@@ -174,7 +284,65 @@ func (s *Service) Reconcile(ctx context.Context) (ctrl.Result, error) {
 		return ctrl.Result{}, err
 	}
 
+	if cluster.GetStatus() == containerpb.Cluster_RECONCILING {
+		log.Info("Cluster reconciling in progress")
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneUpdatingCondition,
+			Status: metav1.ConditionTrue,
+			Reason: infrav1exp.GKEControlPlaneUpdatingReason,
+		})
+		v1beta1conditions.MarkTrue(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneUpdatingCondition)
+		s.scope.GCPManagedControlPlane.Status.Initialized = true
+		s.scope.GCPManagedControlPlane.Status.Ready = true
+		return ctrl.Result{RequeueAfter: reconciler.DefaultRetryTime}, nil
+	}
+
+	needUpdate, updateClusterRequest := s.checkDiffAndPrepareUpdate(cluster, &log)
+	if needUpdate {
+		log.Info("Update required")
+		err = s.updateCluster(ctx, updateClusterRequest, &log)
+		if err != nil {
+			return ctrl.Result{}, err
+		}
+		log.Info("Cluster updating in progress")
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneUpdatingCondition,
+			Status: metav1.ConditionTrue,
+			Reason: infrav1exp.GKEControlPlaneUpdatingReason,
+		})
+		v1beta1conditions.MarkTrue(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneUpdatingCondition)
+		s.scope.GCPManagedControlPlane.Status.Initialized = true
+		s.scope.GCPManagedControlPlane.Status.Ready = true
+		return ctrl.Result{}, nil
+	}
+
+	if err = s.syncLabels(ctx, cluster, &log); err != nil {
+		return ctrl.Result{}, err
+	}
+
+	v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+		Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneUpdatingCondition,
+		Status: metav1.ConditionFalse,
+		Reason: infrav1exp.GKEControlPlaneUpdatedReason,
+	})
+	v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneUpdatingCondition, infrav1exp.GKEControlPlaneUpdatedReason, clusterv1beta1.ConditionSeverityInfo, "")
+
 	s.scope.SetEndpoint(cluster.GetEndpoint())
+	v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+		Type:   infrav1exp.GCPManagedControlPlaneReadyCondition,
+		Status: metav1.ConditionTrue,
+		Reason: infrav1exp.GKEControlPlaneCreatedReason,
+	})
+	v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+		Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneReadyCondition,
+		Status: metav1.ConditionTrue,
+		Reason: infrav1exp.GKEControlPlaneCreatedReason,
+	})
+	v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+		Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneCreatingCondition,
+		Status: metav1.ConditionFalse,
+		Reason: infrav1exp.GKEControlPlaneCreatedReason,
+	})
 	v1beta1conditions.MarkTrue(s.scope.ConditionSetter(), clusterv1beta1.ReadyCondition)
 	v1beta1conditions.MarkTrue(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneReadyCondition)
 	v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneCreatingCondition, infrav1exp.GKEControlPlaneCreatedReason, clusterv1beta1.ConditionSeverityInfo, "")
@@ -197,6 +365,11 @@ func (s *Service) Delete(ctx context.Context) (ctrl.Result, error) {
 	}
 	if cluster == nil {
 		log.Info("Cluster already deleted")
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneDeletingCondition,
+			Status: metav1.ConditionFalse,
+			Reason: infrav1exp.GKEControlPlaneDeletedReason,
+		})
 		v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneDeletingCondition, infrav1exp.GKEControlPlaneDeletedReason, clusterv1beta1.ConditionSeverityInfo, "")
 		return ctrl.Result{}, nil
 	}
@@ -210,6 +383,16 @@ func (s *Service) Delete(ctx context.Context) (ctrl.Result, error) {
 		return ctrl.Result{}, nil
 	case containerpb.Cluster_STOPPING:
 		log.Info("Cluster stopping in progress")
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneReadyCondition,
+			Status: metav1.ConditionFalse,
+			Reason: infrav1exp.GKEControlPlaneDeletingReason,
+		})
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneDeletingCondition,
+			Status: metav1.ConditionTrue,
+			Reason: infrav1exp.GKEControlPlaneDeletingReason,
+		})
 		v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneReadyCondition, infrav1exp.GKEControlPlaneDeletingReason, clusterv1beta1.ConditionSeverityInfo, "")
 		v1beta1conditions.MarkTrue(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneDeletingCondition)
 		return ctrl.Result{}, nil
@@ -218,12 +401,33 @@ func (s *Service) Delete(ctx context.Context) (ctrl.Result, error) {
 	}
 
 	if err = s.deleteCluster(ctx, &log); err != nil {
+		v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+			Type:    infrav1exp.GCPManagedControlPlaneGKEControlPlaneDeletingCondition,
+			Status:  metav1.ConditionFalse,
+			Reason:  infrav1exp.GKEControlPlaneReconciliationFailedReason,
+			Message: fmt.Sprintf("deleting cluster: %v", err),
+		})
 		v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneDeletingCondition, infrav1exp.GKEControlPlaneReconciliationFailedReason, clusterv1beta1.ConditionSeverityError, "deleting cluster: %v", err)
 		return ctrl.Result{}, err
 	}
 	log.Info("Cluster deleting in progress")
 	s.scope.GCPManagedControlPlane.Status.Initialized = false
 	s.scope.GCPManagedControlPlane.Status.Ready = false
+	v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+		Type:   infrav1exp.GCPManagedControlPlaneReadyCondition,
+		Status: metav1.ConditionFalse,
+		Reason: infrav1exp.GKEControlPlaneDeletingReason,
+	})
+	v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+		Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneReadyCondition,
+		Status: metav1.ConditionFalse,
+		Reason: infrav1exp.GKEControlPlaneDeletingReason,
+	})
+	v1beta2conditions.Set(s.scope.V1Beta2ConditionSetter(), metav1.Condition{
+		Type:   infrav1exp.GCPManagedControlPlaneGKEControlPlaneDeletingCondition,
+		Status: metav1.ConditionTrue,
+		Reason: infrav1exp.GKEControlPlaneDeletingReason,
+	})
 	v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), clusterv1beta1.ReadyCondition, infrav1exp.GKEControlPlaneDeletingReason, clusterv1beta1.ConditionSeverityInfo, "")
 	v1beta1conditions.MarkFalse(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneReadyCondition, infrav1exp.GKEControlPlaneDeletingReason, clusterv1beta1.ConditionSeverityInfo, "")
 	v1beta1conditions.MarkTrue(s.scope.ConditionSetter(), infrav1exp.GKEControlPlaneDeletingCondition)
@@ -251,11 +455,10 @@ func (s *Service) createCluster(ctx context.Context, log *logr.Logger) error {
 	nodePools, machinePools, _ := s.scope.GetAllNodePools(ctx)
 
 	log.V(2).Info("Running pre-flight checks on machine pools before cluster creation")
-	if err := shared.ManagedMachinePoolsPreflightCheck(nodePools, machinePools, s.scope.Region()); err != nil {
+	if err := shared.ManagedMachinePoolsPreflightCheck(nodePools, machinePools, s.scope.IsRegional()); err != nil {
 		return fmt.Errorf("preflight checks on machine pools before cluster create: %w", err)
 	}
 
-	isRegional := shared.IsRegional(s.scope.Region())
 	cluster := &containerpb.Cluster{
 		Name:           s.scope.ClusterName(),
 		Description:    s.scope.GCPManagedControlPlane.Spec.Description,
@@ -288,14 +491,7 @@ func (s *Service) createCluster(ctx context.Context, log *logr.Logger) error {
 	if s.scope.GCPManagedControlPlane.Spec.ClusterNetwork != nil {
 		cn := s.scope.GCPManagedControlPlane.Spec.ClusterNetwork
 		if cn.UseIPAliases {
-			cluster.IpAllocationPolicy = &containerpb.IPAllocationPolicy{}
-			cluster.IpAllocationPolicy.UseIpAliases = cn.UseIPAliases
-			if cn.Pod != nil {
-				cluster.IpAllocationPolicy.ClusterIpv4CidrBlock = cn.Pod.CidrBlock
-			}
-			if cn.Service != nil {
-				cluster.IpAllocationPolicy.ServicesIpv4CidrBlock = cn.Service.CidrBlock
-			}
+			cluster.IpAllocationPolicy = buildIPAllocationPolicy(cn)
 		}
 
 		if cn.PrivateCluster != nil {
@@ -350,7 +546,7 @@ func (s *Service) createCluster(ctx context.Context, log *logr.Logger) error {
 	}
 
 	if !s.scope.IsAutopilotCluster() {
-		cluster.NodePools = scope.ConvertToSdkNodePools(nodePools, machinePools, isRegional, cluster.GetName())
+		cluster.NodePools = scope.ConvertToSdkNodePools(nodePools, machinePools, s.scope.IsRegional(), cluster.GetName())
 
 		if s.scope.GCPManagedControlPlane.Spec.LoggingService != nil {
 			cluster.LoggingService = s.scope.GCPManagedControlPlane.Spec.LoggingService.String()
@@ -377,6 +573,13 @@ func (s *Service) createCluster(ctx context.Context, log *logr.Logger) error {
 		}
 	}
 
+	if desiredMonitoringConfig := convertToSdkMonitoringConfig(s.scope.GCPManagedControlPlane.Spec.MonitoringConfig); desiredMonitoringConfig != nil {
+		cluster.MonitoringConfig = desiredMonitoringConfig
+	}
+
+	cluster.SecretManagerConfig = convertToSdkSecretManagerConfig(s.scope.GCPManagedControlPlane.Spec.SecretManagerConfig)
+	cluster.SecretSyncConfig = convertToSdkSecretSyncConfig(s.scope.GCPManagedControlPlane.Spec.SecretSyncConfig)
+
 	createClusterRequest := &containerpb.CreateClusterRequest{
 		Cluster: cluster,
 		Parent:  s.scope.ClusterLocation(),
@@ -389,12 +592,7 @@ func (s *Service) createCluster(ctx context.Context, log *logr.Logger) error {
 		return err
 	}
 
-	err = shared.ResourceTagBinding(
-		ctx,
-		s.scope.TagBindingsClient(),
-		s.scope.GCPManagedCluster.Spec,
-		s.scope.ClusterName(),
-	)
+	err = s.scope.ClusterTagger().TagCluster(ctx, s.scope.ClusterFullName(), s.scope.GCPManagedCluster.Spec.ResourceManagerTags)
 	if err != nil {
 		log.Error(err, "Error binding tags to cluster resources", "name", s.scope.ClusterName())
 		return err
@@ -593,6 +791,19 @@ func convertToSdkMasterAuthorizedNetworksConfig(config *infrav1exp.MasterAuthori
 	}
 }
 
+// convertToSdkMonitoringConfig converts the MonitoringConfig defined in CRs to the SDK version.
+func convertToSdkMonitoringConfig(config *infrav1exp.MonitoringConfig) *containerpb.MonitoringConfig {
+	if config == nil || config.ManagedPrometheusConfig == nil || config.ManagedPrometheusConfig.Enabled == nil {
+		return nil
+	}
+
+	return &containerpb.MonitoringConfig{
+		ManagedPrometheusConfig: &containerpb.ManagedPrometheusConfig{
+			Enabled: *config.ManagedPrometheusConfig.Enabled,
+		},
+	}
+}
+
 // convertToSdkBinaryAuthorizationEvaluationMode converts the BinaryAuthorization string to the SDK int32 value.
 func convertToSdkBinaryAuthorizationEvaluationMode(mode *infrav1exp.BinaryAuthorization) containerpb.BinaryAuthorization_EvaluationMode {
 	if mode == nil {
@@ -607,6 +818,42 @@ func convertToSdkBinaryAuthorizationEvaluationMode(mode *infrav1exp.BinaryAuthor
 	default:
 		return containerpb.BinaryAuthorization_EVALUATION_MODE_UNSPECIFIED
 	}
+}
+
+// convertToSdkSecretManagerConfig converts the SecretManagerConfig defined in CRs to the SDK version.
+func convertToSdkSecretManagerConfig(config *infrav1exp.SecretManagerConfig) *containerpb.SecretManagerConfig {
+	if config == nil {
+		return nil
+	}
+
+	sdkConfig := &containerpb.SecretManagerConfig{Enabled: ptr.To(config.Enabled)}
+	if config.RotationConfig != nil {
+		sdkConfig.RotationConfig = &containerpb.SecretManagerConfig_RotationConfig{
+			Enabled: ptr.To(config.RotationConfig.Enabled),
+		}
+		if config.RotationConfig.RotationInterval != nil {
+			sdkConfig.RotationConfig.RotationInterval = durationpb.New(config.RotationConfig.RotationInterval.Duration)
+		}
+	}
+	return sdkConfig
+}
+
+// convertToSdkSecretSyncConfig converts the SecretSyncConfig defined in CRs to the SDK version.
+func convertToSdkSecretSyncConfig(config *infrav1exp.SecretSyncConfig) *containerpb.SecretSyncConfig {
+	if config == nil {
+		return nil
+	}
+
+	sdkConfig := &containerpb.SecretSyncConfig{Enabled: ptr.To(config.Enabled)}
+	if config.RotationConfig != nil {
+		sdkConfig.RotationConfig = &containerpb.SecretSyncConfig_SyncRotationConfig{
+			Enabled: ptr.To(config.RotationConfig.Enabled),
+		}
+		if config.RotationConfig.RotationInterval != nil {
+			sdkConfig.RotationConfig.RotationInterval = durationpb.New(config.RotationConfig.RotationInterval.Duration)
+		}
+	}
+	return sdkConfig
 }
 
 func (s *Service) checkDiffAndPrepareUpdate(existingCluster *containerpb.Cluster, log *logr.Logger) (bool, *containerpb.UpdateClusterRequest) {
@@ -649,6 +896,25 @@ func (s *Service) checkDiffAndPrepareUpdate(existingCluster *containerpb.Cluster
 			needUpdate = true
 			clusterUpdate.DesiredMonitoringService = specMonitoringService.String()
 			log.V(2).Info("MonitoringService config update required", "current", existingCluster.GetMonitoringService(), "desired", specMonitoringService.String())
+		}
+	}
+
+	// MonitoringConfig (managed Prometheus)
+	if specMonitoringConfig := s.scope.GCPManagedControlPlane.Spec.MonitoringConfig; specMonitoringConfig != nil &&
+		specMonitoringConfig.ManagedPrometheusConfig != nil && specMonitoringConfig.ManagedPrometheusConfig.Enabled != nil {
+		desiredEnabled := *specMonitoringConfig.ManagedPrometheusConfig.Enabled
+		existingMonitoringConfig := existingCluster.GetMonitoringConfig()
+		if existingMonitoringConfig.GetManagedPrometheusConfig().GetEnabled() != desiredEnabled {
+			needUpdate = true
+			clusterUpdate.DesiredMonitoringConfig = &containerpb.MonitoringConfig{
+				ComponentConfig:                     existingMonitoringConfig.GetComponentConfig(),
+				AdvancedDatapathObservabilityConfig: existingMonitoringConfig.GetAdvancedDatapathObservabilityConfig(),
+				ManagedPrometheusConfig: &containerpb.ManagedPrometheusConfig{
+					Enabled: desiredEnabled,
+				},
+			}
+			log.V(2).Info("MonitoringConfig managed Prometheus update required",
+				"current", existingMonitoringConfig.GetManagedPrometheusConfig().GetEnabled(), "desired", desiredEnabled)
 		}
 	}
 
@@ -709,6 +975,30 @@ func (s *Service) checkDiffAndPrepareUpdate(existingCluster *containerpb.Cluster
 		}
 	}
 
+	// Secret Manager config
+	if smc := s.scope.GCPManagedControlPlane.Spec.SecretManagerConfig; smc != nil {
+		desiredSecretManagerConfig := convertToSdkSecretManagerConfig(smc)
+		existingSecretManagerConfig := existingCluster.GetSecretManagerConfig()
+		if !compareSecretManagerConfig(desiredSecretManagerConfig, existingSecretManagerConfig) {
+			needUpdate = true
+			clusterUpdate.DesiredSecretManagerConfig = desiredSecretManagerConfig
+			log.V(2).Info("Secret Manager config update required",
+				"current", existingSecretManagerConfig, "desired", desiredSecretManagerConfig)
+		}
+	}
+
+	// Secret Sync config
+	if ssc := s.scope.GCPManagedControlPlane.Spec.SecretSyncConfig; ssc != nil {
+		desiredSecretSyncConfig := convertToSdkSecretSyncConfig(ssc)
+		existingSecretSyncConfig := existingCluster.GetSecretSyncConfig()
+		if !compareSecretSyncConfig(desiredSecretSyncConfig, existingSecretSyncConfig) {
+			needUpdate = true
+			clusterUpdate.DesiredSecretSyncConfig = desiredSecretSyncConfig
+			log.V(2).Info("Secret Sync config update required",
+				"current", existingSecretSyncConfig, "desired", desiredSecretSyncConfig)
+		}
+	}
+
 	updateClusterRequest := containerpb.UpdateClusterRequest{
 		Name:   s.scope.ClusterFullName(),
 		Update: &clusterUpdate,
@@ -741,6 +1031,55 @@ func compareMasterAuthorizedNetworksConfig(a, b *containerpb.MasterAuthorizedNet
 	}
 	if !cmp.Equal(a.GetCidrBlocks(), b.GetCidrBlocks(), cmpopts.IgnoreUnexported(containerpb.MasterAuthorizedNetworksConfig_CidrBlock{})) {
 		return false
+	}
+	return true
+}
+
+func buildIPAllocationPolicy(cn *infrav1exp.ClusterNetwork) *containerpb.IPAllocationPolicy {
+	policy := &containerpb.IPAllocationPolicy{UseIpAliases: true}
+	if cn.Pod != nil {
+		policy.ClusterIpv4CidrBlock = cn.Pod.CidrBlock
+		if cn.Pod.SecondaryRangeName != nil {
+			policy.ClusterSecondaryRangeName = *cn.Pod.SecondaryRangeName
+		}
+	}
+	if cn.Service != nil {
+		policy.ServicesIpv4CidrBlock = cn.Service.CidrBlock
+		if cn.Service.SecondaryRangeName != nil {
+			policy.ServicesSecondaryRangeName = *cn.Service.SecondaryRangeName
+		}
+	}
+	return policy
+}
+
+// compare if two SecretManagerConfig are equal.
+func compareSecretManagerConfig(desired, actual *containerpb.SecretManagerConfig) bool {
+	if desired.GetEnabled() != actual.GetEnabled() {
+		return false
+	}
+	if desired.GetRotationConfig() != nil {
+		if desired.GetRotationConfig().GetEnabled() != actual.GetRotationConfig().GetEnabled() {
+			return false
+		}
+		if desired.GetRotationConfig().GetRotationInterval() != nil {
+			return desired.GetRotationConfig().GetRotationInterval().AsDuration() == actual.GetRotationConfig().GetRotationInterval().AsDuration()
+		}
+	}
+	return true
+}
+
+// compare if two SecretSyncConfig are equal.
+func compareSecretSyncConfig(desired, actual *containerpb.SecretSyncConfig) bool {
+	if desired.GetEnabled() != actual.GetEnabled() {
+		return false
+	}
+	if desired.GetRotationConfig() != nil {
+		if desired.GetRotationConfig().GetEnabled() != actual.GetRotationConfig().GetEnabled() {
+			return false
+		}
+		if desired.GetRotationConfig().GetRotationInterval() != nil {
+			return desired.GetRotationConfig().GetRotationInterval().AsDuration() == actual.GetRotationConfig().GetRotationInterval().AsDuration()
+		}
 	}
 	return true
 }
