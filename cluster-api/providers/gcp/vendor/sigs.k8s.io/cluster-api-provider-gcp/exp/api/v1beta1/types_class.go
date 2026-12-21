@@ -83,6 +83,24 @@ type GCPManagedControlPlaneClassSpec struct {
 	// Value is ignored when enableAutopilot = true.
 	// +optional
 	MonitoringService *MonitoringService `json:"monitoringService,omitempty"`
+
+	// MonitoringConfig represents configuration of the monitoring feature of the GKE cluster.
+	// +optional
+	MonitoringConfig *MonitoringConfig `json:"monitoringConfig,omitempty"`
+
+	// SecretManagerConfig configures the GKE Secret Manager add-on, which
+	// lets workloads mount secrets from Google Secret Manager via a CSI
+	// driver. This feature is left alone if this field is not set and disabled
+	// only if `enabled: false` is set.
+	// +optional
+	SecretManagerConfig *SecretManagerConfig `json:"secretManagerConfig,omitempty"`
+
+	// SecretSyncConfig configures the GKE Secret Manager sync feature, which
+	// synchronizes secrets from Google Secret Manager into native
+	// Kubernetes Secrets. This feature is left alone if this field is not set and disabled
+	// only if `enabled: false` is set.
+	// +optional
+	SecretSyncConfig *SecretSyncConfig `json:"secretSyncConfig,omitempty"`
 }
 
 // GCPManagedMachinePoolClassSpec defines the GCPManagedMachinePool properties that may be shared across several GCP managed machinepools.
@@ -110,7 +128,7 @@ type GCPManagedMachinePoolClassSpec struct {
 	// LocalSsdCount is the number of local SSD disks to be attached to the node.
 	// +optional
 	LocalSsdCount *int32 `json:"localSsdCount,omitempty"`
-	// Scaling specifies scaling for the node pool
+	// Scaling specifies scaling for the node pool, nil indicates unmanaged
 	// +optional
 	Scaling *NodePoolAutoScaling `json:"scaling,omitempty"`
 	// NodeLocations is the list of zones in which the NodePool's
@@ -121,6 +139,9 @@ type GCPManagedMachinePoolClassSpec struct {
 	// +optional
 	ImageType *string `json:"imageType,omitempty"`
 	// InstanceType is name of Compute Engine machine type.
+	// This field is mutable: changing it drives a rolling node replacement via
+	// GKE's node pool upgrade strategy (see UpgradeSettings), not an in-place
+	// resize. It takes precedence over MachineType if both are set.
 	// +optional
 	InstanceType *string `json:"instanceType,omitempty"`
 	// DiskType is type of the disk attached to each node.
@@ -156,6 +177,11 @@ type GCPManagedMachinePoolClassSpec struct {
 	// KubernetesTaints specifies the taints to apply to the nodes of the node pool.
 	// +optional
 	KubernetesTaints Taints `json:"kubernetesTaints,omitempty"`
+	// ArchitectureTaintBehavior controls GKE's default architecture taint on the nodes of this
+	// node pool. GKE taints ARM64 nodes kubernetes.io/arch=arm64:NoSchedule unless this is set
+	// to none. Left unset, GKE keeps its own default, which applies the taint.
+	// +optional
+	ArchitectureTaintBehavior *ArchitectureTaintBehavior `json:"architectureTaintBehavior,omitempty"`
 	// AdditionalLabels is an optional set of tags to add to GCP resources managed by the GCP provider, in addition to the
 	// ones added by default.
 	// +optional
@@ -163,6 +189,10 @@ type GCPManagedMachinePoolClassSpec struct {
 	// Management specifies the node pool management options.
 	// +optional
 	Management *NodePoolManagement `json:"management,omitempty"`
+	// UpgradeSettings specifies the rollout strategy GKE uses when a change to
+	// this node pool requires replacing nodes, such as an InstanceType change.
+	// +optional
+	UpgradeSettings *NodePoolUpgradeSettings `json:"upgradeSettings,omitempty"`
 	// LinuxNodeConfig specifies the settings for Linux agent nodes.
 	// +optional
 	LinuxNodeConfig *LinuxNodeConfig `json:"linuxNodeConfig,omitempty"`
@@ -175,4 +205,7 @@ type GCPManagedMachinePoolClassSpec struct {
 	// any time and are recommended over Preemptible VMs for new workloads. This field is immutable.
 	// +optional
 	Spot *bool `json:"spot,omitempty"`
+	// ReservationAffinity specifies whether to utilize reservations for compute. This field is immutable.
+	// +optional
+	ReservationAffinity *infrav1.ReservationAffinity `json:"reservationAffinity,omitempty"`
 }

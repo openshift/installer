@@ -34,6 +34,8 @@ import (
 // that contains the path to the credentials file.
 const ConfigFileEnvVar = "GOOGLE_APPLICATION_CREDENTIALS"
 
+var errUnrecognizedCredentialType = errors.New("unrecognized credential type")
+
 // CredentialsClient resolves GCP credentials in a standard form, regardless
 // of where they actually come from: an explicit service account key
 // referenced by a Secret, a credentials file referenced by
@@ -60,14 +62,20 @@ type ResolvedCredentials struct {
 
 // Resolve resolves credentialsRef (an explicit service account key) or,
 // when nil, an ADC credentials file or other implicit ADC source, scoped
-// to scopes.
+// to scopes. An explicit credentialsRef is authoritative: it is never
+// quietly substituted with ADC, since that would run as the controller's
+// own identity rather than the one the user selected.
 func (c CredentialsClient) Resolve(ctx context.Context, credentialsRef *infrav1.ObjectReference, crClient client.Client, scopes ...string) (ResolvedCredentials, error) {
 	rawData, err := c.Data(ctx, credentialsRef, crClient)
 	if err != nil {
 		return ResolvedCredentials{}, fmt.Errorf("getting credential data: %w", err)
 	}
 
-	if rawData == nil {
+	if len(rawData) == 0 {
+		if credentialsRef != nil {
+			return ResolvedCredentials{}, errors.New("referenced credentials secret has no credential data")
+		}
+
 		// Neither an explicit Secret ref nor an ADC credentials file - fall
 		// back to whatever implicit ADC source applies (GKE metadata server
 		// under WIF, gcloud user credentials, etc).
@@ -80,6 +88,18 @@ func (c CredentialsClient) Resolve(ctx context.Context, credentialsRef *infrav1.
 
 	credType, err := c.Type(rawData)
 	if err != nil {
+		if credentialsRef == nil && errors.Is(err, errUnrecognizedCredentialType) {
+			// Credential types we don't explicitly handle (authorized_user, etc.)
+			// are delegated to FindDefaultCredentials, which supports them all.
+			// Only for ADC: FindDefaultCredentials reads the very file rawData
+			// came from, so the identity is unchanged. A Secret is not on that
+			// search path, so delegating one would silently swap identities.
+			creds, fdcErr := google.FindDefaultCredentials(ctx, scopes...)
+			if fdcErr != nil {
+				return ResolvedCredentials{}, fmt.Errorf("finding default credentials (%v): %w", err, fdcErr)
+			}
+			return ResolvedCredentials{RawData: rawData, Credentials: creds}, nil
+		}
 		return ResolvedCredentials{}, err
 	}
 
@@ -108,12 +128,14 @@ func (CredentialsClient) Type(rawData []byte) (google.CredentialsType, error) {
 	}
 
 	switch header.Type {
+	case "service_account":
+		return google.ServiceAccount, nil
 	case "external_account":
 		return google.ExternalAccount, nil
 	case "impersonated_service_account":
 		return google.ImpersonatedServiceAccount, nil
 	default:
-		return google.ServiceAccount, nil
+		return "", fmt.Errorf("%w: %q", errUnrecognizedCredentialType, header.Type)
 	}
 }
 

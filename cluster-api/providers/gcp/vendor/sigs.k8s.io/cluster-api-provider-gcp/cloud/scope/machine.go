@@ -34,9 +34,11 @@ import (
 	infrav1 "sigs.k8s.io/cluster-api-provider-gcp/api/v1beta1"
 	"sigs.k8s.io/cluster-api-provider-gcp/cloud"
 	"sigs.k8s.io/cluster-api-provider-gcp/cloud/providerid"
-	"sigs.k8s.io/cluster-api-provider-gcp/cloud/services/shared"
+	clusterv1beta1 "sigs.k8s.io/cluster-api/api/core/v1beta1"
 	clusterv1 "sigs.k8s.io/cluster-api/api/core/v1beta2"
-	"sigs.k8s.io/cluster-api/util/patch"
+	v1beta1conditions "sigs.k8s.io/cluster-api/util/deprecated/v1beta1/conditions"
+	v1beta2conditions "sigs.k8s.io/cluster-api/util/deprecated/v1beta1/conditions/v1beta2"
+	v1beta1patch "sigs.k8s.io/cluster-api/util/deprecated/v1beta1/patch"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -71,7 +73,7 @@ func NewMachineScope(params MachineScopeParams) (*MachineScope, error) {
 		return nil, errors.New("gcp machine is required when creating a MachineScope")
 	}
 
-	helper, err := patch.NewHelper(params.GCPMachine, params.Client)
+	helper, err := v1beta1patch.NewHelper(params.GCPMachine, params.Client)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to init patch helper")
 	}
@@ -88,7 +90,7 @@ func NewMachineScope(params MachineScopeParams) (*MachineScope, error) {
 // MachineScope defines a scope defined around a machine and its cluster.
 type MachineScope struct {
 	client        client.Client
-	patchHelper   *patch.Helper
+	patchHelper   *v1beta1patch.Helper
 	ClusterGetter cloud.ClusterGetter
 	Machine       *clusterv1.Machine
 	GCPMachine    *infrav1.GCPMachine
@@ -132,6 +134,11 @@ func (m *MachineScope) Name() string {
 // Namespace returns the namespace name.
 func (m *MachineScope) Namespace() string {
 	return m.GCPMachine.Namespace
+}
+
+// InstanceTagger returns the object to use to tag instances
+func (m *MachineScope) InstanceTagger() cloud.InstanceTagger {
+	return m.ClusterGetter.InstanceTagger()
 }
 
 // ControlPlaneGroupName returns the control-plane instance group name.
@@ -204,6 +211,11 @@ func (m *MachineScope) SetReady() {
 	m.GCPMachine.Status.Ready = true
 }
 
+// SetNotReady sets the GCPMachine Ready Status to false (NotReady).
+func (m *MachineScope) SetNotReady() {
+	m.GCPMachine.Status.Ready = false
+}
+
 // SetFailureMessage sets the GCPMachine status failure message.
 func (m *MachineScope) SetFailureMessage(v error) {
 	m.GCPMachine.Status.FailureMessage = ptr.To[string](v.Error())
@@ -232,7 +244,7 @@ func (m *MachineScope) SetAddresses(addressList []corev1.NodeAddress) {
 // ANCHOR: MachineInstanceSpec
 
 // InstanceImageSpec returns compute instance image attched-disk spec.
-func (m *MachineScope) InstanceImageSpec(ctx context.Context) *compute.AttachedDisk {
+func (m *MachineScope) InstanceImageSpec() *compute.AttachedDisk {
 	version := m.Machine.Spec.Version
 	image := "capi-ubuntu-1804-k8s-" + strings.ReplaceAll(semver.MajorMinor(version), ".", "-")
 	sourceImage := path.Join("projects", m.ClusterGetter.Project(), "global", "images", "family", image)
@@ -251,11 +263,10 @@ func (m *MachineScope) InstanceImageSpec(ctx context.Context) *compute.AttachedD
 		AutoDelete: true,
 		Boot:       true,
 		InitializeParams: &compute.AttachedDiskInitializeParams{
-			DiskSizeGb:          m.GCPMachine.Spec.RootDeviceSize,
-			DiskType:            path.Join("zones", m.Zone(), "diskTypes", string(diskType)),
-			ResourceManagerTags: shared.ResourceTagConvert(ctx, m.GCPMachine.Spec.ResourceManagerTags),
-			SourceImage:         sourceImage,
-			Labels:              m.ClusterGetter.AdditionalLabels().AddLabels(m.GCPMachine.Spec.AdditionalLabels),
+			DiskSizeGb:  m.GCPMachine.Spec.RootDeviceSize,
+			DiskType:    path.Join("zones", m.Zone(), "diskTypes", string(diskType)),
+			SourceImage: sourceImage,
+			Labels:      m.ClusterGetter.AdditionalLabels().AddLabels(m.GCPMachine.Spec.AdditionalLabels),
 		},
 	}
 
@@ -282,15 +293,14 @@ func (m *MachineScope) InstanceImageSpec(ctx context.Context) *compute.AttachedD
 }
 
 // instanceAdditionalDiskSpec returns compute instance additional attched-disk spec.
-func instanceAdditionalDiskSpec(ctx context.Context, spec []infrav1.AttachedDiskSpec, rootDiskEncryptionKey *infrav1.CustomerEncryptionKey, zone string, resourceManagerTags infrav1.ResourceManagerTags) []*compute.AttachedDisk {
+func instanceAdditionalDiskSpec(spec []infrav1.AttachedDiskSpec, rootDiskEncryptionKey *infrav1.CustomerEncryptionKey, zone string) []*compute.AttachedDisk {
 	additionalDisks := make([]*compute.AttachedDisk, 0, len(spec))
 	for _, disk := range spec {
 		additionalDisk := &compute.AttachedDisk{
 			AutoDelete: true,
 			InitializeParams: &compute.AttachedDiskInitializeParams{
-				DiskSizeGb:          ptr.Deref(disk.Size, 30),
-				DiskType:            path.Join("zones", zone, "diskTypes", string(*disk.DeviceType)),
-				ResourceManagerTags: shared.ResourceTagConvert(ctx, resourceManagerTags),
+				DiskSizeGb: ptr.Deref(disk.Size, 30),
+				DiskType:   path.Join("zones", zone, "diskTypes", string(*disk.DeviceType)),
 			},
 		}
 		if strings.HasSuffix(additionalDisk.InitializeParams.DiskType, string(infrav1.LocalSsdDiskType)) {
@@ -415,20 +425,18 @@ func instanceGuestAcceleratorsSpec(guestAccelerators []infrav1.Accelerator) []*c
 }
 
 // InstanceSpec returns instance spec.
-func (m *MachineScope) InstanceSpec(ctx context.Context, log logr.Logger) *compute.Instance {
+func (m *MachineScope) InstanceSpec(_ context.Context, log logr.Logger) *compute.Instance {
 	instance := &compute.Instance{
-		Name:        m.Name(),
-		Zone:        m.Zone(),
-		MachineType: path.Join("zones", m.Zone(), "machineTypes", m.GCPMachine.Spec.InstanceType),
+		Name:             m.Name(),
+		Zone:             m.Zone(),
+		MachineType:      path.Join("zones", m.Zone(), "machineTypes", m.GCPMachine.Spec.InstanceType),
+		ResourcePolicies: m.GCPMachine.Spec.ResourcePolicies,
 		Tags: &compute.Tags{
 			Items: append(
 				m.GCPMachine.Spec.AdditionalNetworkTags,
 				fmt.Sprintf("%s-%s", m.ClusterGetter.Name(), m.Role()),
 				m.ClusterGetter.Name(),
 			),
-		},
-		Params: &compute.InstanceParams{
-			ResourceManagerTags: shared.ResourceTagConvert(ctx, m.ResourceManagerTags()),
 		},
 		Labels: infrav1.Build(infrav1.BuildParams{
 			ClusterName: m.ClusterGetter.Name(),
@@ -501,8 +509,8 @@ func (m *MachineScope) InstanceSpec(ctx context.Context, log logr.Logger) *compu
 		}
 	}
 
-	instance.Disks = append(instance.Disks, m.InstanceImageSpec(ctx))
-	instance.Disks = append(instance.Disks, instanceAdditionalDiskSpec(ctx, m.GCPMachine.Spec.AdditionalDisks, m.GCPMachine.Spec.RootDiskEncryptionKey, m.Zone(), m.ResourceManagerTags())...)
+	instance.Disks = append(instance.Disks, m.InstanceImageSpec())
+	instance.Disks = append(instance.Disks, instanceAdditionalDiskSpec(m.GCPMachine.Spec.AdditionalDisks, m.GCPMachine.Spec.RootDiskEncryptionKey, m.Zone())...)
 
 	instance.Metadata = InstanceAdditionalMetadataSpec(m.GCPMachine.Spec.AdditionalMetadata)
 	instance.ServiceAccounts = append(instance.ServiceAccounts, instanceServiceAccountsSpec(m.GCPMachine.Spec.ServiceAccount))
@@ -542,9 +550,30 @@ func GetBootstrapData(ctx context.Context, client client.Client, parent client.O
 	return string(value), nil
 }
 
+// ConditionSetter returns a v1beta1 condition setter for this scope.
+func (m *MachineScope) ConditionSetter() v1beta1conditions.Setter {
+	return m.GCPMachine
+}
+
+// V1Beta2ConditionSetter returns a v1beta2 condition setter for this scope.
+func (m *MachineScope) V1Beta2ConditionSetter() v1beta2conditions.Setter {
+	return m.GCPMachine
+}
+
 // PatchObject persists the cluster configuration and status.
 func (m *MachineScope) PatchObject(ctx context.Context) error {
-	return m.patchHelper.Patch(ctx, m.GCPMachine)
+	return m.patchHelper.Patch(
+		ctx,
+		m.GCPMachine,
+		v1beta1patch.WithOwnedConditions{Conditions: []clusterv1beta1.ConditionType{
+			infrav1.GCPMachineReadyCondition,
+			infrav1.GCPMachineInstanceReadyCondition,
+		}},
+		v1beta1patch.WithOwnedV1Beta2Conditions{Conditions: []string{
+			infrav1.GCPMachineReadyCondition,
+			infrav1.GCPMachineInstanceReadyCondition,
+		}},
+	)
 }
 
 // Close closes the current scope persisting the cluster configuration and status.

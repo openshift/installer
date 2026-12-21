@@ -210,7 +210,6 @@ func NewService(ctx context.Context, opts ...option.ClientOption) (*Service, err
 	s.NodeGroups = NewNodeGroupsService(s)
 	s.NodeTemplates = NewNodeTemplatesService(s)
 	s.NodeTypes = NewNodeTypesService(s)
-	s.OrgVmExtensionPolicies = NewOrgVmExtensionPoliciesService(s)
 	s.OrganizationGlobalVmExtensionPolicies = NewOrganizationGlobalVmExtensionPoliciesService(s)
 	s.OrganizationRolloutPlans = NewOrganizationRolloutPlansService(s)
 	s.OrganizationRollouts = NewOrganizationRolloutsService(s)
@@ -453,8 +452,6 @@ type Service struct {
 	NodeTemplates *NodeTemplatesService
 
 	NodeTypes *NodeTypesService
-
-	OrgVmExtensionPolicies *OrgVmExtensionPoliciesService
 
 	OrganizationGlobalVmExtensionPolicies *OrganizationGlobalVmExtensionPoliciesService
 
@@ -1219,15 +1216,6 @@ func NewNodeTypesService(s *Service) *NodeTypesService {
 }
 
 type NodeTypesService struct {
-	s *Service
-}
-
-func NewOrgVmExtensionPoliciesService(s *Service) *OrgVmExtensionPoliciesService {
-	rs := &OrgVmExtensionPoliciesService{s: s}
-	return rs
-}
-
-type OrgVmExtensionPoliciesService struct {
 	s *Service
 }
 
@@ -2151,6 +2139,13 @@ type AcceleratorPodController struct {
 	// ManagementInterfaces: Map of management interfaces. Keys must be valid
 	// RFC1035 names and at most
 	// 63 characters long.
+	// For TYPE_NVLINK_SWITCH_MONITORING interfaces, keys must match the
+	// pattern
+	// "gnmi-nvswitch-[0-8]" (e.g., "gnmi-nvswitch-0" through
+	// "gnmi-nvswitch-8").
+	// For TYPE_NVLINK_SWITCH_DEBUG interfaces, keys must match the
+	// pattern
+	// "gnoi-nvswitch-[0-8]" (e.g., "gnoi-nvswitch-0" through "gnoi-nvswitch-8").
 	ManagementInterfaces map[string]ManagementInterface `json:"managementInterfaces,omitempty"`
 	// Name: Required. The name of the resource, provided by the client when
 	// initially creating
@@ -3293,8 +3288,8 @@ type Address struct {
 	// address comes from in the
 	// following
 	// format:
-	// projects/{project}/regions/{region_name}/networkAttachments/{network_attachme
-	// nt_name}.
+	// `projects/{project}/regions/{region_name}/networkAttachments/{network_attachm
+	// ent_name}`.
 	NetworkAttachment string `json:"networkAttachment,omitempty"`
 	// NetworkTier: This signifies the networking tier used for configuring this
 	// address and
@@ -3419,9 +3414,9 @@ type Address struct {
 	SelfLinkWithId string `json:"selfLinkWithId,omitempty"`
 	// ServiceClassId: Optional. Producer Service's Service class ID for the region
 	// of this address. Can
-	// only be used with network_attachment. It is not possible to use on its
-	// own;
-	// however, network_attachment can be used without service_class_id.
+	// only be used with `network_attachment`. It is not possible to use on
+	// its
+	// own; however, `network_attachment` can be used without `service_class_id`.
 	ServiceClassId string `json:"serviceClassId,omitempty"`
 	// Status: Output only. [Output Only] The status of the address, which can be
 	// one ofRESERVING, RESERVED, or IN_USE.
@@ -5419,9 +5414,7 @@ type AutoscalerAggregatedList struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *AutoscalerAggregatedListWarning `json:"warning,omitempty"`
@@ -6233,6 +6226,18 @@ type AutoscalingPolicyCpuUtilization struct {
 	// the `time_aggregation.time_window_sec`, reducing them to exactly one
 	// value per instance if samples are available.
 	TimeAggregation *AutoscalingPolicyTimeAggregation `json:"timeAggregation,omitempty"`
+	// UtilizationMax: The upper bound of the utilization range. Must be a float
+	// value in the
+	// range ('utilization_min', 1]. A value of 0.0 is equivalent to leaving
+	// the
+	// field unset.
+	UtilizationMax float64 `json:"utilizationMax,omitempty"`
+	// UtilizationMin: The lower bound of the utilization range. Must be a float
+	// value in the
+	// range (0, 'utilization_max']. A value of 0.0 is equivalent to leaving
+	// the
+	// field unset.
+	UtilizationMin float64 `json:"utilizationMin,omitempty"`
 	// UtilizationRange: Defines a target range for CPU utilization. The values
 	// of
 	// `min_utilization` and `max_utilization` must be in
@@ -6293,6 +6298,8 @@ func (s AutoscalingPolicyCpuUtilization) MarshalJSON() ([]byte, error) {
 func (s *AutoscalingPolicyCpuUtilization) UnmarshalJSON(data []byte) error {
 	type NoMethod AutoscalingPolicyCpuUtilization
 	var s1 struct {
+		UtilizationMax    gensupport.JSONFloat64 `json:"utilizationMax"`
+		UtilizationMin    gensupport.JSONFloat64 `json:"utilizationMin"`
 		UtilizationTarget gensupport.JSONFloat64 `json:"utilizationTarget"`
 		*NoMethod
 	}
@@ -6300,6 +6307,8 @@ func (s *AutoscalingPolicyCpuUtilization) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &s1); err != nil {
 		return err
 	}
+	s.UtilizationMax = float64(s1.UtilizationMax)
+	s.UtilizationMin = float64(s1.UtilizationMin)
 	s.UtilizationTarget = float64(s1.UtilizationTarget)
 	return nil
 }
@@ -11697,8 +11706,15 @@ func (s BulkInsertDiskResource) MarshalJSON() ([]byte, error) {
 type BulkInsertInstanceResource struct {
 	// Count: The maximum number of instances to create.
 	Count int64 `json:"count,omitempty,string"`
-	// InstanceFlexibilityPolicy: A flexible specification of machine type of
-	// instances to create.
+	// InstanceFlexibilityPolicy: A specification of alternative machine types to
+	// use when creating
+	// instances. A single bulkInsert request can create instances with
+	// multiple
+	// different machine types based on capacity and quota availability. This
+	// field is supported only for regional bulkInsert requests. For
+	// more
+	// information, see About
+	// instance flexibility for VMs created in bulk.
 	InstanceFlexibilityPolicy *InstanceFlexibilityPolicy `json:"instanceFlexibilityPolicy,omitempty"`
 	// InstanceProperties: The instance properties defining the VM instances to be
 	// created. Required
@@ -11949,7 +11965,11 @@ type CacheInvalidationRule struct {
 	ContentType string `json:"contentType,omitempty"`
 	// Host: If set, this invalidation rule will only apply to requests with a
 	// Host
-	// header matching host.
+	// header matching host. This field also accepts wildcards (*) to replace
+	// the
+	// leftmost (or first) label of a hostname. For example, *.example.com
+	// will
+	// match www.example.com, but not sub1.dev.example.com.
 	Host string `json:"host,omitempty"`
 	// HttpStatus: If set, this invalidation rule will only apply to responses with
 	// the
@@ -12709,6 +12729,10 @@ type CapacityAdviceRequestInstanceFlexibilityPolicyInstanceSelection struct {
 	GuestAccelerators []*AcceleratorConfig `json:"guestAccelerators,omitempty"`
 	// MachineTypes: Full machine-type names, e.g. "n1-standard-16".
 	MachineTypes []string `json:"machineTypes,omitempty"`
+	// Rank: Optional. Rank when prioritizing the shape flexibilities.
+	// The instance selections are considered in the ascending order of the
+	// rank. If not set, defaults to 0.
+	Rank int64 `json:"rank,omitempty,string"`
 	// ForceSendFields is a list of field names (e.g. "Disks") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
 	// omitted from API requests. See
@@ -12784,9 +12808,11 @@ func (s CapacityAdviceRequestInstanceProperties) MarshalJSON() ([]byte, error) {
 // CapacityAdviceRequestInstancePropertiesScheduling: Defines the instance
 // scheduling options.
 type CapacityAdviceRequestInstancePropertiesScheduling struct {
-	// MaxRunDuration: The maximum time that instances can run before Compute
-	// Engine
-	// terminates them.
+	// MaxRunDuration: Optional. The maximum time that instances can run before
+	// Compute Engine
+	// terminates them. If you set the `provisioning_model` to `FLEX_START`,
+	// then Compute Engine requires this duration, and the value must be
+	// between 10 minutes and 7 days.
 	MaxRunDuration string `json:"maxRunDuration,omitempty"`
 	// ProvisioningModel: Specifies the provisioning model.
 	//
@@ -12878,9 +12904,10 @@ type CapacityAdviceResponseRecommendationScores struct {
 	// on
 	// historical data and current conditions.
 	EstimatedUptime string `json:"estimatedUptime,omitempty"`
-	// EstimatedWaitDuration: Output only. The likely maximum time that you will
-	// have to wait until
-	// Compute Engine provisions your instances.
+	// EstimatedWaitDuration: Output only. The estimated time you have to wait
+	// before Compute Engine provisions
+	// your instances. The value 999999999s indicates that the wait time is
+	// unknown or very long.
 	EstimatedWaitDuration string `json:"estimatedWaitDuration,omitempty"`
 	// Obtainability: The obtainability score indicates the likelihood of
 	// successfully
@@ -13007,17 +13034,21 @@ func (s CapacityHistoryRequest) MarshalJSON() ([]byte, error) {
 // CapacityHistoryRequestInstanceProperties: Instance properties for this
 // request.
 type CapacityHistoryRequestInstanceProperties struct {
+	// Disks: Local SSDs.
+	Disks []*CapacityHistoryRequestInstancePropertiesAttachedDisk `json:"disks,omitempty"`
+	// GuestAccelerators: Accelerators configuration.
+	GuestAccelerators []*AcceleratorConfig `json:"guestAccelerators,omitempty"`
 	// MachineType: The machine type for the VM, such as `n2-standard-4`.
 	MachineType string `json:"machineType,omitempty"`
 	// Scheduling: Specifies the scheduling options.
 	Scheduling *CapacityHistoryRequestInstancePropertiesScheduling `json:"scheduling,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "MachineType") to
-	// unconditionally include in API requests. By default, fields with empty or
-	// default values are omitted from API requests. See
+	// ForceSendFields is a list of field names (e.g. "Disks") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "MachineType") to include in API
+	// NullFields is a list of field names (e.g. "Disks") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -13026,6 +13057,33 @@ type CapacityHistoryRequestInstanceProperties struct {
 
 func (s CapacityHistoryRequestInstanceProperties) MarshalJSON() ([]byte, error) {
 	type NoMethod CapacityHistoryRequestInstanceProperties
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// CapacityHistoryRequestInstancePropertiesAttachedDisk: AttachedDisk modeled
+// after Instance's AttachedDisk.
+type CapacityHistoryRequestInstancePropertiesAttachedDisk struct {
+	// Type: Specifies the type of the disk.
+	//
+	// Possible values:
+	//   "DISK_TYPE_UNSPECIFIED" - Default value, unused.
+	//   "SCRATCH" - Scratch disk (Local SSD).
+	Type string `json:"type,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Type") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Type") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CapacityHistoryRequestInstancePropertiesAttachedDisk) MarshalJSON() ([]byte, error) {
+	type NoMethod CapacityHistoryRequestInstancePropertiesAttachedDisk
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -13538,13 +13596,14 @@ type Commitment struct {
 	// ACCELERATOR_OPTIMIZED_A3,ACCELERATOR_OPTIMIZED_A3_MEGA,COMPUTE_OPTIMIZED,
 	// COMPUTE_OPTIMIZED_C2D,
 	//  COMPUTE_OPTIMIZED_C3, COMPUTE_OPTIMIZED_C3D,COMPUTE_OPTIMIZED_H3,
-	// GENERAL_PURPOSE,GENERAL_PURPOSE_C4, GENERAL_PURPOSE_E2,GENERAL_PURPOSE_N2,
-	// GENERAL_PURPOSE_N2D,GENERAL_PURPOSE_N4,
-	// GENERAL_PURPOSE_T2D,GRAPHICS_OPTIMIZED,
-	// GRAPHICS_OPTIMIZED_G4,GRAPHICS_OPTIMIZED_G4_VGPU,MEMORY_OPTIMIZED,
-	// MEMORY_OPTIMIZED_M3,MEMORY_OPTIMIZED_X4,
+	// GENERAL_PURPOSE,GENERAL_PURPOSE_C4, GENERAL_PURPOSE_E2,GENERAL_PURPOSE_E4A,
+	// GENERAL_PURPOSE_N2,GENERAL_PURPOSE_N2D,
+	// GENERAL_PURPOSE_N4,GENERAL_PURPOSE_T2D,
+	// GRAPHICS_OPTIMIZED,GRAPHICS_OPTIMIZED_G4,GRAPHICS_OPTIMIZED_G4_VGPU,MEMORY_OP
+	// TIMIZED, MEMORY_OPTIMIZED_M3,MEMORY_OPTIMIZED_X4,
 	// STORAGE_OPTIMIZED_Z3,STORAGE_OPTIMIZED_Z4DS,
-	// STORAGE_OPTIMIZED_Z4DH,STORAGE_OPTIMIZED_Z4D4T. For
+	// STORAGE_OPTIMIZED_Z4DH,STORAGE_OPTIMIZED_Z4D4T,STORAGE_OPTIMIZED_Z4M.
+	// For
 	// example, type MEMORY_OPTIMIZED specifies a commitment that
 	// applies only to eligible resources of memory optimized M1 and M2
 	// machine
@@ -13566,11 +13625,14 @@ type Commitment struct {
 	//   "COMPUTE_OPTIMIZED_C3D"
 	//   "COMPUTE_OPTIMIZED_H3"
 	//   "COMPUTE_OPTIMIZED_H4D"
+	//   "COMPUTE_OPTIMIZED_H4D_3TB" - CUD bucket for COMPUTE_OPTIMIZED_H4D_3TB
+	// machines.
 	//   "GENERAL_PURPOSE"
 	//   "GENERAL_PURPOSE_C4"
 	//   "GENERAL_PURPOSE_C4A"
 	//   "GENERAL_PURPOSE_C4D"
 	//   "GENERAL_PURPOSE_E2"
+	//   "GENERAL_PURPOSE_E4A" - CUD bucket for General Purpose E4A machines.
 	//   "GENERAL_PURPOSE_N2"
 	//   "GENERAL_PURPOSE_N2D"
 	//   "GENERAL_PURPOSE_N4"
@@ -13583,8 +13645,10 @@ type Commitment struct {
 	//   "MEMORY_OPTIMIZED"
 	//   "MEMORY_OPTIMIZED_M3"
 	//   "MEMORY_OPTIMIZED_M4"
-	//   "MEMORY_OPTIMIZED_M4N"
-	//   "MEMORY_OPTIMIZED_M4N_6TB"
+	//   "MEMORY_OPTIMIZED_M4N" - CUD bucket for M4N machines with less than 6TB of
+	// memory.
+	//   "MEMORY_OPTIMIZED_M4N_6TB" - CUD bucket for M4N machines with 6TB of
+	// memory.
 	//   "MEMORY_OPTIMIZED_M4_6TB"
 	//   "MEMORY_OPTIMIZED_X4"
 	//   "MEMORY_OPTIMIZED_X4_1440_24T" - CUD bucket for X4 machine with 1440 vCPUs
@@ -13601,6 +13665,16 @@ type Commitment struct {
 	//   "MEMORY_OPTIMIZED_X4_960_12T" - CUD bucket for X4 machine with 960 vCPUs
 	// and 12TB of memory.
 	//   "MEMORY_OPTIMIZED_X4_960_16T" - CUD bucket for X4 machine with 960 vCPUs
+	// and 16TB of memory.
+	//   "MEMORY_OPTIMIZED_X5_1376_24T" - CUD bucket for X5 machine with 1376 vCPUs
+	// and 24TB of memory.
+	//   "MEMORY_OPTIMIZED_X5_1376_32T" - CUD bucket for X5 machine with 1376 vCPUs
+	// and 32TB of memory.
+	//   "MEMORY_OPTIMIZED_X5_2064_48T" - CUD bucket for X5 machine with 2064 vCPUs
+	// and 48TB of memory.
+	//   "MEMORY_OPTIMIZED_X5_688_12T" - CUD bucket for X5 machine with 688 vCPUs
+	// and 12TB of memory.
+	//   "MEMORY_OPTIMIZED_X5_688_16T" - CUD bucket for X5 machine with 688 vCPUs
 	// and 16TB of memory.
 	//   "NETWORK_OPTIMIZED_C4N" - CUD bucket for C4N (dual Diorite) machines.
 	//   "NETWORK_OPTIMIZED_U4C" - CUD bucket for NETWORK_OPTIMIZED_U4C machines.
@@ -14974,6 +15048,8 @@ type ConfidentialInstanceConfig struct {
 	ConfidentialParavisorConfig *ConfidentialParavisorConfig `json:"confidentialParavisorConfig,omitempty"`
 	// EnableConfidentialCompute: Defines whether the instance should have
 	// confidential compute enabled.
+	// When enabled, the technology used defaults to
+	// AMD SEV unless confidentialInstanceType is specified.
 	EnableConfidentialCompute bool `json:"enableConfidentialCompute,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ConfidentialInstanceType")
 	// to unconditionally include in API requests. By default, fields with empty or
@@ -14995,15 +15071,23 @@ func (s ConfidentialInstanceConfig) MarshalJSON() ([]byte, error) {
 
 // ConfidentialParavisorConfig: A set of Confidential Paravisor (SVSM) options.
 type ConfidentialParavisorConfig struct {
+	// ConfidentialTpmType: Defines the type of TPM to use for the confidential
+	// instance.
+	//
 	// Possible values:
-	//   "CONFIDENTIAL_TPM_TYPE_UNSPECIFIED"
-	//   "EPHEMERAL"
-	//   "NO_CC_TPM"
+	//   "CONFIDENTIAL_TPM_TYPE_UNSPECIFIED" - No TPM type specified. Do not use
+	// this value.
+	//   "EPHEMERAL" - An ephemeral vTPM running in the paravisor (SVSM).
+	//   "NO_CC_TPM" - No confidential computing vTPM is used in the paravisor
+	// (SVSM).
 	ConfidentialTpmType string `json:"confidentialTpmType,omitempty"`
+	// SevSnpIrqMode: Defines the IRQ mode to use for the confidential instance.
+	//
 	// Possible values:
-	//   "RESTRICTED"
-	//   "SEV_SNP_IRQ_MODE_UNSPECIFIED"
-	//   "UNRESTRICTED"
+	//   "RESTRICTED" - Restricted interrupt injection.
+	//   "SEV_SNP_IRQ_MODE_UNSPECIFIED" - No IRQ mode specified. Do not use this
+	// value.
+	//   "UNRESTRICTED" - Unrestricted interrupt injection.
 	SevSnpIrqMode string `json:"sevSnpIrqMode,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ConfidentialTpmType") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -15267,9 +15351,7 @@ type CrossSiteNetworkList struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *CrossSiteNetworkListWarning `json:"warning,omitempty"`
@@ -16092,9 +16174,7 @@ type DhcpOptionsConfigList struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *DhcpOptionsConfigListWarning `json:"warning,omitempty"`
@@ -16643,10 +16723,10 @@ type Disk struct {
 	//
 	//
 	//      -
-	// https://www.googleapis.com/compute/v1/projects/project/global/machineImages/machineImage
-	//
-	//    - projects/project/global/machineImages/machineImage
-	//      - global/machineImages/machineImage
+	// `https://www.googleapis.com/compute/v1/projects/{project}/global/machineImage
+	// s/{machineImage}`
+	//      - `projects/{project}/global/machineImages/{machineImage}`
+	//      - `global/machineImages/{machineImage}`
 	SourceMachineImage string `json:"sourceMachineImage,omitempty"`
 	// SourceMachineImageDiskDeviceName: The device name of a disk within a given
 	// machine image. The
@@ -18751,20 +18831,28 @@ func (s DistributionPolicy) MarshalJSON() ([]byte, error) {
 }
 
 type DistributionPolicyZoneConfiguration struct {
+	// MaxSize: Optional. The maximum size of the group in this zone. This value
+	// can be either a
+	// fixed number or, a percentage. If you set a percentage, the number
+	// of
+	// instances is rounded up if necessary. If unset, it is interpreted
+	// as
+	// unbounded.
+	MaxSize *FixedOrPercent `json:"maxSize,omitempty"`
 	// Zone: The URL of thezone.
 	// The zone must exist in the region where the managed instance group
 	// is
 	// located.
 	Zone string `json:"zone,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "Zone") to unconditionally
+	// ForceSendFields is a list of field names (e.g. "MaxSize") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "Zone") to include in API requests
-	// with the JSON null value. By default, fields with empty values are omitted
-	// from API requests. See
+	// NullFields is a list of field names (e.g. "MaxSize") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
 	NullFields []string `json:"-"`
 }
@@ -20438,8 +20526,12 @@ type FirewallPolicy struct {
 	// users.
 	//
 	// Possible values:
-	//   "SYSTEM"
-	//   "USER_DEFINED"
+	//   "SYSTEM" - A system-level policy managed by an internal service like GKE.
+	// This value
+	// is reserved for internal services and cannot be set by users during
+	// policy creation. Policies with a SYSTEM source cannot be modified or
+	// deleted by users.
+	//   "USER_DEFINED" - A regular firewall policy.
 	PolicySource string `json:"policySource,omitempty"`
 	// PolicyType: The type of the firewall policy. This field can be one
 	// of
@@ -24643,8 +24735,7 @@ func (s GRPCTLSHealthCheck) MarshalJSON() ([]byte, error) {
 
 type GetAsyncReplicationStatusResponse struct {
 	AsyncReplicationStatus *AsyncReplicationStatus `json:"asyncReplicationStatus,omitempty"`
-	// Etag: end_interface: MixerGetResponseWithEtagBuilder
-	Etag string `json:"etag,omitempty"`
+	Etag                   string                  `json:"etag,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
 	googleapi.ServerResponse `json:"-"`
@@ -24867,9 +24958,9 @@ type GlobalFrontendSettings struct {
 	// BundleType: Customer-settable bundle type.
 	//
 	// Possible values:
-	//   "BUNDLE_TYPE_UNSPECIFIED" - Bundling is not active
-	//   "GLOBAL_FRONT_END" - Standard Global Frontend bundle
-	//   "INDIVIDUAL" - Ala Carte mode
+	//   "BUNDLE_TYPE_UNSPECIFIED" - Bundling is not active.
+	//   "GLOBAL_FRONT_END" - Standard Global Frontend bundle.
+	//   "INDIVIDUAL" - Ala Carte mode.
 	BundleType string `json:"bundleType,omitempty"`
 	// CreationTimestamp: Output only. [Output Only] Creation timestamp in RFC3339
 	// text format.
@@ -24877,7 +24968,7 @@ type GlobalFrontendSettings struct {
 	// Description: Output only. [Output Only] An optional description of this
 	// resource.
 	Description string `json:"description,omitempty"`
-	// Etag: Output only. For optimistic locking
+	// Etag: Output only. For optimistic locking.
 	Etag string `json:"etag,omitempty"`
 	// Id: Output only. [Output Only] The unique identifier for the resource. This
 	// identifier is
@@ -24919,6 +25010,7 @@ func (s GlobalFrontendSettings) MarshalJSON() ([]byte, error) {
 // GlobalFrontendSettingsPatchResponse: Response to an
 // UpdateGlobalFrontendSettingsRequest.
 type GlobalFrontendSettingsPatchResponse struct {
+	// Operation: The Operation resource for this long-running operation.
 	Operation *Operation `json:"operation,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -27167,9 +27259,9 @@ type HaControllerZoneConfigurationReservationAffinity struct {
 	//   "UNSPECIFIED"
 	ConsumeReservationType string `json:"consumeReservationType,omitempty"`
 	// Key: Corresponds to the label key of a reservation resource. To target
-	// aSPECIFIC_RESERVATION by name, specifygoogleapis.com/reservation-name as the
-	// key and specify
-	// the name of your reservation as its value.
+	// aSPECIFIC_RESERVATION by name,
+	// specifycompute.googleapis.com/reservation-name as the key and
+	// specify the name of your reservation as its value.
 	Key string `json:"key,omitempty"`
 	// Values: Corresponds to the label values of a reservation resource. This can
 	// be
@@ -30963,7 +31055,6 @@ type HostsListResponse struct {
 	// SelfLink: The server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
 	// Unreachables: Unreachable resources.
-	// end_interface: MixerListResponseWithEtagBuilder
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: An informational warning message.
 	Warning *HostsListResponseWarning `json:"warning,omitempty"`
@@ -32009,7 +32100,7 @@ type HttpRouteAction struct {
 	// Global EXTERNAL_MANAGED load balancer schemes.
 	// Either Cloud CDN must be enabled on the backend service or backend
 	// bucket
-	// serving the route, or cache policy must be configured on the same route
+	// serving the route, or cache policy must be configured on the same route.
 	ImageOptimizationPolicy *ImageOptimizationPolicy `json:"imageOptimizationPolicy,omitempty"`
 	// MaxStreamDuration: Specifies the maximum duration (timeout) for streams on
 	// the selected route.
@@ -33327,6 +33418,7 @@ func (s ImageParams) MarshalJSON() ([]byte, error) {
 
 // ImageView: Represents a read-only view of a global Image resource.
 type ImageView struct {
+	// Image: The Image resource.
 	Image *Image `json:"image,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -33351,6 +33443,7 @@ func (s ImageView) MarshalJSON() ([]byte, error) {
 
 // ImageViewsListResponse: Response message for ImageViewsService.List
 type ImageViewsListResponse struct {
+	// Etag: Etag of the resource.
 	Etag string `json:"etag,omitempty"`
 	// Id: [Output Only] Unique identifier for the resource; defined by the server.
 	Id string `json:"id,omitempty"`
@@ -33673,6 +33766,9 @@ type Instance struct {
 	// Local SSDs attached to the VM.
 	//
 	// Possible values:
+	//   "CMEK_ENCRYPTION" - The given VM will use customer-managed encryption keys
+	// for
+	// encryption of Local SSDs.
 	//   "EPHEMERAL_KEY_ENCRYPTION" - The given VM will opt-in for using ephemeral
 	// key for
 	// encryption of Local SSDs.
@@ -34169,16 +34265,9 @@ func (s InstanceConsumptionInfo) MarshalJSON() ([]byte, error) {
 // InstanceFlexibilityPolicy: A flexible specification of machine types for
 // instances to create.
 type InstanceFlexibilityPolicy struct {
-	// InstanceSelections: Specification of alternative, flexible instance
-	// subsets.
-	// One of them will be selected to create the instances
-	// based on various criteria, like:
-	// - ranks,
-	// - location policy,
-	// - current capacity,
-	// - available reservations (you can specify affinity in
-	// InstanceProperties),
-	// - SWAN/GOOSE limitations.
+	// InstanceSelections: Specifies named instance selections that define
+	// properties for instances
+	// created in bulk.
 	// Key is an arbitrary, unique RFC1035 string that identifies the
 	// instance
 	// selection.
@@ -35371,6 +35460,9 @@ func (s InstanceGroupManagerAutoHealingPolicyAutoHealingTriggers) MarshalJSON() 
 }
 
 type InstanceGroupManagerInstanceFlexibilityPolicy struct {
+	// Constraints: Constraints applied to instance flexibility spreading and
+	// selection.
+	Constraints *InstanceGroupManagerInstanceFlexibilityPolicyConstraints `json:"constraints,omitempty"`
 	// InstanceSelectionLists: Named instance selections configuring properties
 	// that the group will use
 	// when creating new VMs.
@@ -35383,21 +35475,48 @@ type InstanceGroupManagerInstanceFlexibilityPolicy struct {
 	// instance group to
 	// create instances.
 	ProvisioningModelMix *InstanceGroupManagerInstanceFlexibilityPolicyProvisioningModelMix `json:"provisioningModelMix,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "InstanceSelectionLists") to
+	// ForceSendFields is a list of field names (e.g. "Constraints") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "InstanceSelectionLists") to
-	// include in API requests with the JSON null value. By default, fields with
-	// empty values are omitted from API requests. See
+	// NullFields is a list of field names (e.g. "Constraints") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
 	NullFields []string `json:"-"`
 }
 
 func (s InstanceGroupManagerInstanceFlexibilityPolicy) MarshalJSON() ([]byte, error) {
 	type NoMethod InstanceGroupManagerInstanceFlexibilityPolicy
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// InstanceGroupManagerInstanceFlexibilityPolicyConstraints: Constraints
+// applied to instance flexibility spreading and selection.
+type InstanceGroupManagerInstanceFlexibilityPolicyConstraints struct {
+	// SingleMachineType: When set to true, all instances in the group will be
+	// provisioned with
+	// the exact same machine type, ensuring cluster homogeneity across
+	// zones.
+	// Defaults to false.
+	SingleMachineType bool `json:"singleMachineType,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "SingleMachineType") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "SingleMachineType") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s InstanceGroupManagerInstanceFlexibilityPolicyConstraints) MarshalJSON() ([]byte, error) {
+	type NoMethod InstanceGroupManagerInstanceFlexibilityPolicyConstraints
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -39703,6 +39822,9 @@ type InstanceProperties struct {
 	// Local SSDs attached to the VM.
 	//
 	// Possible values:
+	//   "CMEK_ENCRYPTION" - The given VM will use customer-managed encryption keys
+	// for
+	// encryption of Local SSDs.
 	//   "EPHEMERAL_KEY_ENCRYPTION" - The given VM will opt-in for using ephemeral
 	// key for
 	// encryption of Local SSDs.
@@ -44187,10 +44309,7 @@ type InterconnectAttachmentGroupsListResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface:
-	// MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *InterconnectAttachmentGroupsListResponseWarning `json:"warning,omitempty"`
@@ -45914,9 +46033,7 @@ type InterconnectGroupsListResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *InterconnectGroupsListResponseWarning `json:"warning,omitempty"`
@@ -47563,7 +47680,6 @@ func (s InterconnectsGetDiagnosticsResponse) MarshalJSON() ([]byte, error) {
 // InterconnectsGetMacsecConfigResponse: Response for the
 // InterconnectsGetMacsecConfigRequest.
 type InterconnectsGetMacsecConfigResponse struct {
-	// Etag: end_interface: MixerGetResponseWithEtagBuilder
 	Etag   string                    `json:"etag,omitempty"`
 	Result *InterconnectMacsecConfig `json:"result,omitempty"`
 
@@ -48704,9 +48820,7 @@ type ListInstantSnapshotGroups struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *ListInstantSnapshotGroupsWarning `json:"warning,omitempty"`
@@ -48890,9 +49004,7 @@ type ListSnapshotGroups struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *ListSnapshotGroupsWarning `json:"warning,omitempty"`
@@ -49984,13 +50096,13 @@ func (s MachineImageListWarningData) MarshalJSON() ([]byte, error) {
 
 // MachineImageParams: Machine Image parameters
 type MachineImageParams struct {
-	// ExcludedDisks: Input only. [Input Only] Specifies the list of disk device
-	// names that must be
-	// excluded from the new machine image.
+	// ExcludedDisks: Input only. Specifies the list of disk device names that must
+	// be excluded from the
+	// new machine image.
 	ExcludedDisks []string `json:"excludedDisks,omitempty"`
-	// IncludedDisks: Input only. [Input Only] Specifies the list of disk device
-	// names that must be
-	// included with the new machine image.
+	// IncludedDisks: Input only. Specifies the list of disk device names that must
+	// be included with the
+	// new machine image.
 	IncludedDisks []string `json:"includedDisks,omitempty"`
 	// ResourceManagerTags: Input only. Resource manager tags to be bound to the
 	// machine image. Tag keys and values
@@ -51382,7 +51494,8 @@ func (s ManagedRuleset) MarshalJSON() ([]byte, error) {
 }
 
 type ManagedRulesetList struct {
-	Id            string                     `json:"id,omitempty"`
+	Id string `json:"id,omitempty"`
+	// Items: The list of managed rulesets.
 	Items         []*ManagedRuleset          `json:"items,omitempty"`
 	NextPageToken string                     `json:"nextPageToken,omitempty"`
 	Warning       *ManagedRulesetListWarning `json:"warning,omitempty"`
@@ -51589,6 +51702,8 @@ type ManagementInterface struct {
 	//
 	// Possible values:
 	//   "TYPE_NVLINK_PARTITION_MANAGEMENT"
+	//   "TYPE_NVLINK_SWITCH_DEBUG" - Management interface for NVLink switch
+	// debugging via gNOI.
 	//   "TYPE_NVLINK_SWITCH_MONITORING"
 	//   "TYPE_UNSPECIFIED"
 	Type string `json:"type,omitempty"`
@@ -57751,9 +57866,7 @@ type NetworkProfilesListResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *NetworkProfilesListResponseWarning `json:"warning,omitempty"`
@@ -59403,7 +59516,7 @@ type NodeTemplate struct {
 	//    - *[Default]* RESTART_NODE_ON_ANY_SERVER:
 	//    Restarts VMs on any available
 	//    physical server
-	//    - RESTART_NODE_ON_MINIMAL_SERVER: Restarts VMs on the same
+	//    - RESTART_NODE_ON_MINIMAL_SERVERS: Restarts VMs on the same
 	//    physical server whenever possible
 	//
 	//
@@ -62216,9 +62329,7 @@ type OrganizationRolloutsListResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *OrganizationRolloutsListResponseWarning `json:"warning,omitempty"`
@@ -64579,9 +64690,7 @@ type PreviewFeatureList struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *PreviewFeatureListWarning `json:"warning,omitempty"`
@@ -67776,10 +67885,7 @@ type RecoverableSnapshotAggregatedList struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface:
-	// MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *RecoverableSnapshotAggregatedListWarning `json:"warning,omitempty"`
@@ -67964,9 +68070,7 @@ type RecoverableSnapshotList struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *RecoverableSnapshotListWarning `json:"warning,omitempty"`
@@ -68264,11 +68368,13 @@ type RecoverableSnapshotOriginalSnapshot struct {
 	// snapshot belongs to. The usage
 	// of snapshot group feature is restricted.
 	SnapshotGroupName string `json:"snapshotGroupName,omitempty"`
-	// SnapshotType: Indicates the type of the snapshot.
+	// SnapshotType: Indicates the type of the snapshot. Valid values are
+	// ARCHIVE
+	// or STANDARD.
 	//
 	// Possible values:
-	//   "ARCHIVE"
-	//   "STANDARD"
+	//   "ARCHIVE" - Indicates that the original snapshot is an archive snapshot.
+	//   "STANDARD" - Indicates that the original snapshot is a standard snapshot.
 	SnapshotType string `json:"snapshotType,omitempty"`
 	// SourceDisk: The source disk used to create this snapshot.
 	SourceDisk string `json:"sourceDisk,omitempty"`
@@ -69831,7 +69937,6 @@ type RegionInstanceGroupManagerResizeRequestsListResponse struct {
 	// SelfLink: Output only. Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
 	// Unreachables: Output only. Unreachable resources.
-	// end_interface: MixerListResponseWithEtagBuilder
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: Output only. Informational warning message.
 	Warning *RegionInstanceGroupManagerResizeRequestsListResponseWarning `json:"warning,omitempty"`
@@ -71506,9 +71611,7 @@ type ReliabilityRisksListResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *ReliabilityRisksListResponseWarning `json:"warning,omitempty"`
@@ -76624,9 +76727,7 @@ type RolloutPlansListResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *RolloutPlansListResponseWarning `json:"warning,omitempty"`
@@ -77017,9 +77118,7 @@ type RolloutsListResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *RolloutsListResponseWarning `json:"warning,omitempty"`
@@ -79240,13 +79339,18 @@ type RouterNatRule struct {
 	//
 	// `destination.ip == '1.1.0.1' || destination.ip == '8.8.8.8'`
 	//
-	// The following example is a valid match expression for private
-	// NAT:
+	// The following examples are valid match expressions for private NAT:
 	//
+	// (NAT 44)
 	// `nexthop.hub
 	// ==
 	// '//networkconnectivity.googleapis.com/projects/my-project/locations/global/hu
 	// bs/hub-1'`
+	//
+	// `nexthop.is_hybrid`
+	//
+	// (NAT 64)
+	// `isIPv6(source.ip)`
 	Match string `json:"match,omitempty"`
 	// RuleNumber: An integer uniquely identifying a rule in the list. The rule
 	// number
@@ -79685,7 +79789,6 @@ func (s RouterStatusResponse) MarshalJSON() ([]byte, error) {
 }
 
 type RoutersGetNamedSetResponse struct {
-	// Etag: end_interface: MixerGetResponseWithEtagBuilder
 	Etag     string    `json:"etag,omitempty"`
 	Resource *NamedSet `json:"resource,omitempty"`
 
@@ -79710,7 +79813,6 @@ func (s RoutersGetNamedSetResponse) MarshalJSON() ([]byte, error) {
 }
 
 type RoutersGetRoutePolicyResponse struct {
-	// Etag: end_interface: MixerGetResponseWithEtagBuilder
 	Etag     string       `json:"etag,omitempty"`
 	Resource *RoutePolicy `json:"resource,omitempty"`
 
@@ -80937,8 +81039,11 @@ type Scheduling struct {
 	// for
 	// Standard VMs and 30s for Spot/Preemptible VMs.
 	ShutdownTimeout *Duration `json:"shutdownTimeout,omitempty"`
-	// SkipGuestOsShutdown: Default is false and there will be 120 seconds between
-	// GCE ACPI G2 Soft
+	// SkipGuestOsShutdown: Defines whether GCE ACPI G2 Soft
+	// Off signal should be skipped during shutdown operation of VM.
+	//
+	// Default is false, meaning there will be 120 seconds between GCE ACPI G2
+	// Soft
 	// Off and ACPI G3 Mechanical
 	// Off for Standard VMs and 30 seconds for Spot VMs.
 	SkipGuestOsShutdown bool `json:"skipGuestOsShutdown,omitempty"`
@@ -83736,24 +83841,20 @@ type ServiceAttachment struct {
 	// loadBalancingScheme INTERNAL* that is
 	// serving the endpoint identified by this service attachment.
 	ProducerForwardingRule string `json:"producerForwardingRule,omitempty"`
-	// PropagatedConnectionLimit: The number of consumer spokes that connected
-	// Private Service Connect
-	// endpoints can be propagated to through Network Connectivity Center.
-	// This
-	// limit lets the service producer limit how many propagated Private
-	// Service
-	// Connect connections can be established to this service attachment from
-	// a
-	// single consumer.
+	// PropagatedConnectionLimit: The maximum number of propagated Private Service
+	// Connect connections that
+	// can be established to this service attachment from the following
+	// resources:
 	//
-	// If the connection preference of the service attachment is ACCEPT_MANUAL,
-	// the limit applies to each project or network that is listed in the
-	// consumer
-	// accept list. If the connection preference of the service attachment
-	// is
-	// ACCEPT_AUTOMATIC, the limit applies to each project that contains
-	// a
-	// connected endpoint.
+	//
+	//
+	//     - If the connection preference is ACCEPT_MANUAL, the limit
+	//     applies to each project, network, or endpoint that is listed in the
+	//     consumer accept list.
+	//     - If the connection preference is ACCEPT_AUTOMATIC, the
+	//     limit applies to each project that contains a connected endpoint.
+	//
+	//
 	//
 	// If unspecified, the default propagated connection limit is 250.
 	PropagatedConnectionLimit int64 `json:"propagatedConnectionLimit,omitempty"`
@@ -85121,11 +85222,17 @@ type Snapshot struct {
 	// snapshot belongs to. The usage
 	// of snapshot group feature is restricted.
 	SnapshotGroupName string `json:"snapshotGroupName,omitempty"`
-	// SnapshotType: Indicates the type of the snapshot.
+	// SnapshotType: Indicates the type of the snapshot. Valid values are
+	// ARCHIVE
+	// or STANDARD. The default is STANDARD.
 	//
 	// Possible values:
-	//   "ARCHIVE"
-	//   "STANDARD"
+	//   "ARCHIVE" - Indicates an archive snapshot, which is recommended for
+	// long-term
+	// retention and compliance.
+	//   "STANDARD" - Indicates a standard snapshot, which is recommended for
+	// frequent
+	// restores.
 	SnapshotType string `json:"snapshotType,omitempty"`
 	// SourceDisk: The source disk used to create this snapshot.
 	SourceDisk string `json:"sourceDisk,omitempty"`
@@ -88657,9 +88764,7 @@ type StoragePoolList struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *StoragePoolListWarning `json:"warning,omitempty"`
@@ -88844,9 +88949,7 @@ type StoragePoolListDisks struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: Output only. [Output Only] Informational warning message.
 	Warning *StoragePoolListDisksWarning `json:"warning,omitempty"`
@@ -90351,6 +90454,19 @@ type Subnetwork struct {
 	// enabled
 	// subnets. Restricted to only one VLAN.
 	Vlans []int64 `json:"vlans,omitempty"`
+	// ZoneRestriction: Immutable. URL of the zone to which the Subnetwork is
+	// restricted. This field can be
+	// set only at resource creation time and only when purpose is set
+	// toCUSTOM_HARDWARE_LINK.
+	// Use one of the following formats to specify the zone:
+	// Full resource URL, as
+	// in
+	// https://www.googleapis.com/compute/v1/projects/projectId/zones/zone
+	// Partial URL: Two options are
+	// available:
+	// projects/projectId/zones/zone
+	// zones/zone
+	ZoneRestriction string `json:"zoneRestriction,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
 	googleapi.ServerResponse `json:"-"`
@@ -93001,10 +93117,11 @@ type TargetHttpsProxy struct {
 	// Certificate Manager Certificates accepted formats are:
 	//
 	//    -
-	// //certificatemanager.googleapis.com/projects/{project}/locations/{location}/c
-	// ertificates/{resourceName}.
+	// `//certificatemanager.googleapis.com/projects/{project}/locations/{location}/
+	// certificates/{resourceName}`.
 	//    -
-	// https://certificatemanager.googleapis.com/v1alpha1/projects/{project}/locations/{location}/certificates/{resourceName}.
+	// `https://certificatemanager.{universeDomain}/v1alpha1/projects/{project}/loca
+	// tions/{location}/certificates/{resourceName}`.
 	SslCertificates []string `json:"sslCertificates,omitempty"`
 	// SslPolicy: URL of SslPolicy resource that will be associated with the
 	// TargetHttpsProxy
@@ -101212,7 +101329,9 @@ func (s VpnTunnelAggregatedListWarningData) MarshalJSON() ([]byte, error) {
 }
 
 type VpnTunnelCipherSuite struct {
+	// Phase1: Cipher algorithms for IKE phase 1.
 	Phase1 *VpnTunnelPhase1Algorithms `json:"phase1,omitempty"`
+	// Phase2: Cipher algorithms for IKE phase 2.
 	Phase2 *VpnTunnelPhase2Algorithms `json:"phase2,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Phase1") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -101449,10 +101568,14 @@ func (s VpnTunnelParams) MarshalJSON() ([]byte, error) {
 }
 
 type VpnTunnelPhase1Algorithms struct {
-	Dh         []string `json:"dh,omitempty"`
+	// Dh: Diffie-Hellman groups for IKE phase 1.
+	Dh []string `json:"dh,omitempty"`
+	// Encryption: Encryption algorithms for IKE phase 1.
 	Encryption []string `json:"encryption,omitempty"`
-	Integrity  []string `json:"integrity,omitempty"`
-	Prf        []string `json:"prf,omitempty"`
+	// Integrity: Integrity algorithms for IKE phase 1.
+	Integrity []string `json:"integrity,omitempty"`
+	// Prf: Pseudo-random functions (PRF) for IKE phase 1.
+	Prf []string `json:"prf,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Dh") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
 	// omitted from API requests. See
@@ -101472,9 +101595,12 @@ func (s VpnTunnelPhase1Algorithms) MarshalJSON() ([]byte, error) {
 }
 
 type VpnTunnelPhase2Algorithms struct {
+	// Encryption: Encryption algorithms for IKE phase 2.
 	Encryption []string `json:"encryption,omitempty"`
-	Integrity  []string `json:"integrity,omitempty"`
-	Pfs        []string `json:"pfs,omitempty"`
+	// Integrity: Integrity algorithms for IKE phase 2.
+	Integrity []string `json:"integrity,omitempty"`
+	// Pfs: Perfect Forward Secrecy (PFS) groups for IKE phase 2.
+	Pfs []string `json:"pfs,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Encryption") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -102089,9 +102215,7 @@ type WireGroupList struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *WireGroupListWarning `json:"warning,omitempty"`
