@@ -184,13 +184,6 @@ func (*GCPManagedMachinePool) ValidateUpdate(_ context.Context, old, r *expinfra
 	}
 
 	if err := webhookutils.ValidateImmutable(
-		field.NewPath("spec", "instanceType"),
-		old.Spec.InstanceType,
-		r.Spec.InstanceType); err != nil {
-		allErrs = append(allErrs, err)
-	}
-
-	if err := webhookutils.ValidateImmutable(
 		field.NewPath("spec", "nodePoolName"),
 		old.Spec.NodePoolName,
 		r.Spec.NodePoolName); err != nil {
@@ -268,9 +261,27 @@ func (*GCPManagedMachinePool) ValidateUpdate(_ context.Context, old, r *expinfra
 	}
 
 	if err := webhookutils.ValidateImmutable(
-		field.NewPath("spec", "nodeSecurity"),
-		old.Spec.NodeSecurity,
-		r.Spec.NodeSecurity); err != nil {
+		field.NewPath("spec", "nodeSecurity", "serviceAccount"),
+		old.Spec.NodeSecurity.ServiceAccount,
+		r.Spec.NodeSecurity.ServiceAccount); err != nil {
+		allErrs = append(allErrs, err)
+	}
+	if err := webhookutils.ValidateImmutable(
+		field.NewPath("spec", "nodeSecurity", "sandboxType"),
+		old.Spec.NodeSecurity.SandboxType,
+		r.Spec.NodeSecurity.SandboxType); err != nil {
+		allErrs = append(allErrs, err)
+	}
+	if err := webhookutils.ValidateImmutable(
+		field.NewPath("spec", "nodeSecurity", "enableSecureBoot"),
+		old.Spec.NodeSecurity.EnableSecureBoot,
+		r.Spec.NodeSecurity.EnableSecureBoot); err != nil {
+		allErrs = append(allErrs, err)
+	}
+	if err := webhookutils.ValidateImmutable(
+		field.NewPath("spec", "nodeSecurity", "enableIntegrityMonitoring"),
+		old.Spec.NodeSecurity.EnableIntegrityMonitoring,
+		r.Spec.NodeSecurity.EnableIntegrityMonitoring); err != nil {
 		allErrs = append(allErrs, err)
 	}
 
@@ -285,6 +296,13 @@ func (*GCPManagedMachinePool) ValidateUpdate(_ context.Context, old, r *expinfra
 		field.NewPath("spec", "spot"),
 		old.Spec.Spot,
 		r.Spec.Spot); err != nil {
+		allErrs = append(allErrs, err)
+	}
+
+	if err := webhookutils.ValidateImmutable(
+		field.NewPath("spec", "reservationAffinity"),
+		old.Spec.ReservationAffinity,
+		r.Spec.ReservationAffinity); err != nil {
 		allErrs = append(allErrs, err)
 	}
 

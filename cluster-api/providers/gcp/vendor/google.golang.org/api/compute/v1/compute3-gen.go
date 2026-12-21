@@ -16,6 +16,3191 @@ import (
 	gensupport "google.golang.org/api/internal/gensupport"
 )
 
+type RegionBackendBucketsDeleteCall struct {
+	s             *Service
+	project       string
+	region        string
+	backendBucket string
+	urlParams_    gensupport.URLParams
+	ctx_          context.Context
+	header_       http.Header
+}
+
+// Delete: Deletes the specified regional BackendBucket resource.
+//
+// - backendBucket: Name of the BackendBucket resource to delete.
+// - project: Project ID for this request.
+// - region: Name of the region scoping this request.
+func (r *RegionBackendBucketsService) Delete(project string, region string, backendBucket string) *RegionBackendBucketsDeleteCall {
+	c := &RegionBackendBucketsDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.backendBucket = backendBucket
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional request ID to
+// identify requests. Specify a unique request ID so
+// that if you must retry your request, the server will know to ignore
+// the
+// request if it has already been completed.
+//
+// For example, consider a situation where you make an initial request and
+// the request times out. If you make the request again with the same
+// request ID, the server can check if original operation with the same
+// request ID was received, and if so, will ignore the second request.
+// This
+// prevents clients from accidentally creating duplicate commitments.
+//
+// The request ID must be
+// a valid UUID with the exception that zero UUID is not
+// supported
+// (00000000-0000-0000-0000-000000000000).
+func (c *RegionBackendBucketsDeleteCall) RequestId(requestId string) *RegionBackendBucketsDeleteCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendBucketsDeleteCall) Fields(s ...googleapi.Field) *RegionBackendBucketsDeleteCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendBucketsDeleteCall) Context(ctx context.Context) *RegionBackendBucketsDeleteCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendBucketsDeleteCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendBucketsDeleteCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendBuckets/{backendBucket}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("DELETE", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":       c.project,
+		"region":        c.region,
+		"backendBucket": c.backendBucket,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.delete", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendBuckets.delete" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionBackendBucketsDeleteCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.delete", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendBucketsGetCall struct {
+	s             *Service
+	project       string
+	region        string
+	backendBucket string
+	urlParams_    gensupport.URLParams
+	ifNoneMatch_  string
+	ctx_          context.Context
+	header_       http.Header
+}
+
+// Get: Returns the specified regional BackendBucket resource.
+//
+// - backendBucket: Name of the BackendBucket resource to return.
+// - project: Project ID for this request.
+// - region: Name of the region scoping this request.
+func (r *RegionBackendBucketsService) Get(project string, region string, backendBucket string) *RegionBackendBucketsGetCall {
+	c := &RegionBackendBucketsGetCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.backendBucket = backendBucket
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendBucketsGetCall) Fields(s ...googleapi.Field) *RegionBackendBucketsGetCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *RegionBackendBucketsGetCall) IfNoneMatch(entityTag string) *RegionBackendBucketsGetCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendBucketsGetCall) Context(ctx context.Context) *RegionBackendBucketsGetCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendBucketsGetCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendBucketsGetCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendBuckets/{backendBucket}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":       c.project,
+		"region":        c.region,
+		"backendBucket": c.backendBucket,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.get", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendBuckets.get" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *BackendBucket.ServerResponse.Header or (if a response was returned at all)
+// in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionBackendBucketsGetCall) Do(opts ...googleapi.CallOption) (*BackendBucket, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &BackendBucket{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.get", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendBucketsGetIamPolicyCall struct {
+	s            *Service
+	project      string
+	region       string
+	resource     string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// GetIamPolicy: Gets the access control policy for a resource. May be empty if
+// no such
+// policy or resource exists.
+//
+// - project: Project ID for this request.
+// - region: The name of the region for this request.
+// - resource: Name or id of the resource for this request.
+func (r *RegionBackendBucketsService) GetIamPolicy(project string, region string, resource string) *RegionBackendBucketsGetIamPolicyCall {
+	c := &RegionBackendBucketsGetIamPolicyCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.resource = resource
+	return c
+}
+
+// OptionsRequestedPolicyVersion sets the optional parameter
+// "optionsRequestedPolicyVersion": Requested IAM Policy version.
+func (c *RegionBackendBucketsGetIamPolicyCall) OptionsRequestedPolicyVersion(optionsRequestedPolicyVersion int64) *RegionBackendBucketsGetIamPolicyCall {
+	c.urlParams_.Set("optionsRequestedPolicyVersion", fmt.Sprint(optionsRequestedPolicyVersion))
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendBucketsGetIamPolicyCall) Fields(s ...googleapi.Field) *RegionBackendBucketsGetIamPolicyCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *RegionBackendBucketsGetIamPolicyCall) IfNoneMatch(entityTag string) *RegionBackendBucketsGetIamPolicyCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendBucketsGetIamPolicyCall) Context(ctx context.Context) *RegionBackendBucketsGetIamPolicyCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendBucketsGetIamPolicyCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendBucketsGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendBuckets/{resource}/getIamPolicy")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"region":   c.region,
+		"resource": c.resource,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.getIamPolicy", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendBuckets.getIamPolicy" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Policy.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionBackendBucketsGetIamPolicyCall) Do(opts ...googleapi.CallOption) (*Policy, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Policy{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.getIamPolicy", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendBucketsInsertCall struct {
+	s             *Service
+	project       string
+	region        string
+	backendbucket *BackendBucket
+	urlParams_    gensupport.URLParams
+	ctx_          context.Context
+	header_       http.Header
+}
+
+// Insert: Creates a RegionBackendBucket in the specified project in the given
+// scope
+// using the parameters that are included in the request.
+//
+// - project: Project ID for this request.
+// - region: Name of the region of this request.
+func (r *RegionBackendBucketsService) Insert(project string, region string, backendbucket *BackendBucket) *RegionBackendBucketsInsertCall {
+	c := &RegionBackendBucketsInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.backendbucket = backendbucket
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional request ID to
+// identify requests. Specify a unique request ID so
+// that if you must retry your request, the server will know to ignore
+// the
+// request if it has already been completed.
+//
+// For example, consider a situation where you make an initial request and
+// the request times out. If you make the request again with the same
+// request ID, the server can check if original operation with the same
+// request ID was received, and if so, will ignore the second request.
+// This
+// prevents clients from accidentally creating duplicate commitments.
+//
+// The request ID must be
+// a valid UUID with the exception that zero UUID is not
+// supported
+// (00000000-0000-0000-0000-000000000000).
+func (c *RegionBackendBucketsInsertCall) RequestId(requestId string) *RegionBackendBucketsInsertCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendBucketsInsertCall) Fields(s ...googleapi.Field) *RegionBackendBucketsInsertCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendBucketsInsertCall) Context(ctx context.Context) *RegionBackendBucketsInsertCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendBucketsInsertCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendBucketsInsertCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.backendbucket)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendBuckets")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project": c.project,
+		"region":  c.region,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.insert", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendBuckets.insert" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionBackendBucketsInsertCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.insert", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendBucketsListCall struct {
+	s            *Service
+	project      string
+	region       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// List: Retrieves the list of BackendBucket resources available to the
+// specified
+// project in the given region.
+//
+// - project: Project ID for this request.
+// - region: Name of the region of this request.
+func (r *RegionBackendBucketsService) List(project string, region string) *RegionBackendBucketsListCall {
+	c := &RegionBackendBucketsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	return c
+}
+
+// Filter sets the optional parameter "filter": A filter expression that
+// filters resources listed in the response. Most
+// Compute resources support two types of filter expressions:
+// expressions that support regular expressions and expressions that follow
+// API improvement proposal AIP-160.
+// These two types of filter expressions cannot be mixed in one request.
+//
+// If you want to use AIP-160, your expression must specify the field name,
+// an
+// operator, and the value that you want to use for filtering. The value
+// must be a string, a number, or a boolean. The operator
+// must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`.
+//
+// For example, if you are filtering Compute Engine instances, you can
+// exclude instances named `example-instance` by specifying
+// `name != example-instance`.
+//
+// The `:*` comparison can be used to test whether a key has been defined.
+// For example, to find all objects with `owner` label
+// use:
+// ```
+// labels.owner:*
+// ```
+//
+// You can also filter nested fields. For example, you could
+// specify
+// `scheduling.automaticRestart = false` to include instances only
+// if they are not scheduled for automatic restarts. You can use filtering
+// on nested fields to filter based onresource labels.
+//
+// To filter on multiple expressions, provide each separate expression
+// within
+// parentheses. For example:
+// ```
+// (scheduling.automaticRestart = true)
+// (cpuPlatform = "Intel Skylake")
+// ```
+// By default, each expression is an `AND` expression. However, you
+// can include `AND` and `OR` expressions explicitly.
+// For example:
+// ```
+// (cpuPlatform = "Intel Skylake") OR
+// (cpuPlatform = "Intel Broadwell") AND
+// (scheduling.automaticRestart = true)
+// ```
+//
+// If you want to use a regular expression, use the `eq` (equal) or `ne`
+// (not equal) operator against a single un-parenthesized expression with
+// or
+// without quotes or against multiple parenthesized expressions.
+// Examples:
+//
+// `fieldname eq unquoted literal`
+// `fieldname eq 'single quoted literal'`
+// `fieldname eq "double quoted literal"
+// `(fieldname1 eq literal) (fieldname2 ne "literal")`
+//
+// The literal value is interpreted as a regular expression using GoogleRE2
+// library syntax.
+// The literal value must match the entire field.
+//
+// For example, to filter for instances that do not end with name
+// "instance",
+// you would use `name ne .*instance`.
+//
+// You cannot combine constraints on multiple fields using
+// regular
+// expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
+func (c *RegionBackendBucketsListCall) Filter(filter string) *RegionBackendBucketsListCall {
+	c.urlParams_.Set("filter", filter)
+	return c
+}
+
+// MaxResults sets the optional parameter "maxResults": The maximum number of
+// results per page that should be returned.
+// If the number of available results is larger than `maxResults`,
+// Compute Engine returns a `nextPageToken` that can be used to get
+// the next page of results in subsequent list requests. Acceptable values
+// are
+// `0` to `500`, inclusive. (Default: `500`)
+func (c *RegionBackendBucketsListCall) MaxResults(maxResults int64) *RegionBackendBucketsListCall {
+	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
+	return c
+}
+
+// OrderBy sets the optional parameter "orderBy": Sorts list results by a
+// certain order. By default, results
+// are returned in alphanumerical order based on the resource name.
+//
+// You can also sort results in descending order based on the
+// creation
+// timestamp using `orderBy="creationTimestamp desc". This sorts
+// results based on the `creationTimestamp` field in
+// reverse chronological order (newest result first). Use this to
+// sort
+// resources like operations so that the newest operation is returned
+// first.
+//
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
+func (c *RegionBackendBucketsListCall) OrderBy(orderBy string) *RegionBackendBucketsListCall {
+	c.urlParams_.Set("orderBy", orderBy)
+	return c
+}
+
+// PageToken sets the optional parameter "pageToken": Specifies a page token to
+// use. Set `pageToken` to the
+// `nextPageToken` returned by a previous list request to get
+// the next page of results.
+func (c *RegionBackendBucketsListCall) PageToken(pageToken string) *RegionBackendBucketsListCall {
+	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendBucketsListCall) Fields(s ...googleapi.Field) *RegionBackendBucketsListCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *RegionBackendBucketsListCall) IfNoneMatch(entityTag string) *RegionBackendBucketsListCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendBucketsListCall) Context(ctx context.Context) *RegionBackendBucketsListCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendBucketsListCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendBucketsListCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendBuckets")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project": c.project,
+		"region":  c.region,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.list", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendBuckets.list" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *BackendBucketList.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to
+// check whether the returned error was because http.StatusNotModified was
+// returned.
+func (c *RegionBackendBucketsListCall) Do(opts ...googleapi.CallOption) (*BackendBucketList, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &BackendBucketList{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.list", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+// Pages invokes f for each page of results.
+// A non-nil error returned from f will halt the iteration.
+// The provided context supersedes any context provided to the Context method.
+func (c *RegionBackendBucketsListCall) Pages(ctx context.Context, f func(*BackendBucketList) error) error {
+	c.ctx_ = ctx
+	defer c.PageToken(c.urlParams_.Get("pageToken"))
+	for {
+		x, err := c.Do()
+		if err != nil {
+			return err
+		}
+		if err := f(x); err != nil {
+			return err
+		}
+		if x.NextPageToken == "" {
+			return nil
+		}
+		c.PageToken(x.NextPageToken)
+	}
+}
+
+type RegionBackendBucketsListUsableCall struct {
+	s            *Service
+	project      string
+	region       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// ListUsable: Retrieves a list of all usable backend buckets in the specified
+// project in
+// the given region.
+//
+//   - project: Project ID for this request.
+//   - region: Name of the region scoping this request.
+//     It must be a string that meets the requirements in RFC1035.
+func (r *RegionBackendBucketsService) ListUsable(project string, region string) *RegionBackendBucketsListUsableCall {
+	c := &RegionBackendBucketsListUsableCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	return c
+}
+
+// Filter sets the optional parameter "filter": A filter expression that
+// filters resources listed in the response. Most
+// Compute resources support two types of filter expressions:
+// expressions that support regular expressions and expressions that follow
+// API improvement proposal AIP-160.
+// These two types of filter expressions cannot be mixed in one request.
+//
+// If you want to use AIP-160, your expression must specify the field name,
+// an
+// operator, and the value that you want to use for filtering. The value
+// must be a string, a number, or a boolean. The operator
+// must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`.
+//
+// For example, if you are filtering Compute Engine instances, you can
+// exclude instances named `example-instance` by specifying
+// `name != example-instance`.
+//
+// The `:*` comparison can be used to test whether a key has been defined.
+// For example, to find all objects with `owner` label
+// use:
+// ```
+// labels.owner:*
+// ```
+//
+// You can also filter nested fields. For example, you could
+// specify
+// `scheduling.automaticRestart = false` to include instances only
+// if they are not scheduled for automatic restarts. You can use filtering
+// on nested fields to filter based onresource labels.
+//
+// To filter on multiple expressions, provide each separate expression
+// within
+// parentheses. For example:
+// ```
+// (scheduling.automaticRestart = true)
+// (cpuPlatform = "Intel Skylake")
+// ```
+// By default, each expression is an `AND` expression. However, you
+// can include `AND` and `OR` expressions explicitly.
+// For example:
+// ```
+// (cpuPlatform = "Intel Skylake") OR
+// (cpuPlatform = "Intel Broadwell") AND
+// (scheduling.automaticRestart = true)
+// ```
+//
+// If you want to use a regular expression, use the `eq` (equal) or `ne`
+// (not equal) operator against a single un-parenthesized expression with
+// or
+// without quotes or against multiple parenthesized expressions.
+// Examples:
+//
+// `fieldname eq unquoted literal`
+// `fieldname eq 'single quoted literal'`
+// `fieldname eq "double quoted literal"
+// `(fieldname1 eq literal) (fieldname2 ne "literal")`
+//
+// The literal value is interpreted as a regular expression using GoogleRE2
+// library syntax.
+// The literal value must match the entire field.
+//
+// For example, to filter for instances that do not end with name
+// "instance",
+// you would use `name ne .*instance`.
+//
+// You cannot combine constraints on multiple fields using
+// regular
+// expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
+func (c *RegionBackendBucketsListUsableCall) Filter(filter string) *RegionBackendBucketsListUsableCall {
+	c.urlParams_.Set("filter", filter)
+	return c
+}
+
+// MaxResults sets the optional parameter "maxResults": The maximum number of
+// results per page that should be returned.
+// If the number of available results is larger than `maxResults`,
+// Compute Engine returns a `nextPageToken` that can be used to get
+// the next page of results in subsequent list requests. Acceptable values
+// are
+// `0` to `500`, inclusive. (Default: `500`)
+func (c *RegionBackendBucketsListUsableCall) MaxResults(maxResults int64) *RegionBackendBucketsListUsableCall {
+	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
+	return c
+}
+
+// OrderBy sets the optional parameter "orderBy": Sorts list results by a
+// certain order. By default, results
+// are returned in alphanumerical order based on the resource name.
+//
+// You can also sort results in descending order based on the
+// creation
+// timestamp using `orderBy="creationTimestamp desc". This sorts
+// results based on the `creationTimestamp` field in
+// reverse chronological order (newest result first). Use this to
+// sort
+// resources like operations so that the newest operation is returned
+// first.
+//
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
+func (c *RegionBackendBucketsListUsableCall) OrderBy(orderBy string) *RegionBackendBucketsListUsableCall {
+	c.urlParams_.Set("orderBy", orderBy)
+	return c
+}
+
+// PageToken sets the optional parameter "pageToken": Specifies a page token to
+// use. Set `pageToken` to the
+// `nextPageToken` returned by a previous list request to get
+// the next page of results.
+func (c *RegionBackendBucketsListUsableCall) PageToken(pageToken string) *RegionBackendBucketsListUsableCall {
+	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendBucketsListUsableCall) Fields(s ...googleapi.Field) *RegionBackendBucketsListUsableCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *RegionBackendBucketsListUsableCall) IfNoneMatch(entityTag string) *RegionBackendBucketsListUsableCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendBucketsListUsableCall) Context(ctx context.Context) *RegionBackendBucketsListUsableCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendBucketsListUsableCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendBucketsListUsableCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendBuckets/listUsable")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project": c.project,
+		"region":  c.region,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.listUsable", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendBuckets.listUsable" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *BackendBucketListUsable.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *RegionBackendBucketsListUsableCall) Do(opts ...googleapi.CallOption) (*BackendBucketListUsable, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &BackendBucketListUsable{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.listUsable", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+// Pages invokes f for each page of results.
+// A non-nil error returned from f will halt the iteration.
+// The provided context supersedes any context provided to the Context method.
+func (c *RegionBackendBucketsListUsableCall) Pages(ctx context.Context, f func(*BackendBucketListUsable) error) error {
+	c.ctx_ = ctx
+	defer c.PageToken(c.urlParams_.Get("pageToken"))
+	for {
+		x, err := c.Do()
+		if err != nil {
+			return err
+		}
+		if err := f(x); err != nil {
+			return err
+		}
+		if x.NextPageToken == "" {
+			return nil
+		}
+		c.PageToken(x.NextPageToken)
+	}
+}
+
+type RegionBackendBucketsPatchCall struct {
+	s             *Service
+	project       string
+	region        string
+	backendBucket string
+	backendbucket *BackendBucket
+	urlParams_    gensupport.URLParams
+	ctx_          context.Context
+	header_       http.Header
+}
+
+// Patch: Updates the specified  BackendBucket resource with the data included
+// in the
+// request. This method supportsPATCH
+// semantics and uses theJSON merge
+// patch format and processing rules.
+//
+// - backendBucket: Name of the BackendBucket resource to patch.
+// - project: Project ID for this request.
+// - region: Name of the region scoping this request.
+func (r *RegionBackendBucketsService) Patch(project string, region string, backendBucket string, backendbucket *BackendBucket) *RegionBackendBucketsPatchCall {
+	c := &RegionBackendBucketsPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.backendBucket = backendBucket
+	c.backendbucket = backendbucket
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional request ID to
+// identify requests. Specify a unique request ID so
+// that if you must retry your request, the server will know to ignore
+// the
+// request if it has already been completed.
+//
+// For example, consider a situation where you make an initial request and
+// the request times out. If you make the request again with the same
+// request ID, the server can check if original operation with the same
+// request ID was received, and if so, will ignore the second request.
+// This
+// prevents clients from accidentally creating duplicate commitments.
+//
+// The request ID must be
+// a valid UUID with the exception that zero UUID is not
+// supported
+// (00000000-0000-0000-0000-000000000000).
+func (c *RegionBackendBucketsPatchCall) RequestId(requestId string) *RegionBackendBucketsPatchCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendBucketsPatchCall) Fields(s ...googleapi.Field) *RegionBackendBucketsPatchCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendBucketsPatchCall) Context(ctx context.Context) *RegionBackendBucketsPatchCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendBucketsPatchCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendBucketsPatchCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.backendbucket)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendBuckets/{backendBucket}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("PATCH", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":       c.project,
+		"region":        c.region,
+		"backendBucket": c.backendBucket,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.patch", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendBuckets.patch" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionBackendBucketsPatchCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.patch", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendBucketsSetIamPolicyCall struct {
+	s                      *Service
+	project                string
+	region                 string
+	resource               string
+	regionsetpolicyrequest *RegionSetPolicyRequest
+	urlParams_             gensupport.URLParams
+	ctx_                   context.Context
+	header_                http.Header
+}
+
+// SetIamPolicy: Sets the access control policy on the specified
+// resource.
+// Replaces any existing policy.
+//
+// - project: Project ID for this request.
+// - region: The name of the region for this request.
+// - resource: Name or id of the resource for this request.
+func (r *RegionBackendBucketsService) SetIamPolicy(project string, region string, resource string, regionsetpolicyrequest *RegionSetPolicyRequest) *RegionBackendBucketsSetIamPolicyCall {
+	c := &RegionBackendBucketsSetIamPolicyCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.resource = resource
+	c.regionsetpolicyrequest = regionsetpolicyrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendBucketsSetIamPolicyCall) Fields(s ...googleapi.Field) *RegionBackendBucketsSetIamPolicyCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendBucketsSetIamPolicyCall) Context(ctx context.Context) *RegionBackendBucketsSetIamPolicyCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendBucketsSetIamPolicyCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendBucketsSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetpolicyrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendBuckets/{resource}/setIamPolicy")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"region":   c.region,
+		"resource": c.resource,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.setIamPolicy", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendBuckets.setIamPolicy" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Policy.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionBackendBucketsSetIamPolicyCall) Do(opts ...googleapi.CallOption) (*Policy, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Policy{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.setIamPolicy", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendBucketsTestIamPermissionsCall struct {
+	s                      *Service
+	project                string
+	region                 string
+	resource               string
+	testpermissionsrequest *TestPermissionsRequest
+	urlParams_             gensupport.URLParams
+	ctx_                   context.Context
+	header_                http.Header
+}
+
+// TestIamPermissions: Returns permissions that a caller has on the specified
+// resource.
+//
+// - project: Project ID for this request.
+// - region: The name of the region for this request.
+// - resource: Name or id of the resource for this request.
+func (r *RegionBackendBucketsService) TestIamPermissions(project string, region string, resource string, testpermissionsrequest *TestPermissionsRequest) *RegionBackendBucketsTestIamPermissionsCall {
+	c := &RegionBackendBucketsTestIamPermissionsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.resource = resource
+	c.testpermissionsrequest = testpermissionsrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendBucketsTestIamPermissionsCall) Fields(s ...googleapi.Field) *RegionBackendBucketsTestIamPermissionsCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendBucketsTestIamPermissionsCall) Context(ctx context.Context) *RegionBackendBucketsTestIamPermissionsCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendBucketsTestIamPermissionsCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendBucketsTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendBuckets/{resource}/testIamPermissions")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"region":   c.region,
+		"resource": c.resource,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.testIamPermissions", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendBuckets.testIamPermissions" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *TestPermissionsResponse.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *RegionBackendBucketsTestIamPermissionsCall) Do(opts ...googleapi.CallOption) (*TestPermissionsResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &TestPermissionsResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendBuckets.testIamPermissions", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendServicesDeleteCall struct {
+	s              *Service
+	project        string
+	region         string
+	backendService string
+	urlParams_     gensupport.URLParams
+	ctx_           context.Context
+	header_        http.Header
+}
+
+// Delete: Deletes the specified regional BackendService resource.
+//
+// - backendService: Name of the BackendService resource to delete.
+// - project: Project ID for this request.
+// - region: Name of the region scoping this request.
+func (r *RegionBackendServicesService) Delete(project string, region string, backendService string) *RegionBackendServicesDeleteCall {
+	c := &RegionBackendServicesDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.backendService = backendService
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional request ID to
+// identify requests. Specify a unique request ID so
+// that if you must retry your request, the server will know to ignore
+// the
+// request if it has already been completed.
+//
+// For example, consider a situation where you make an initial request and
+// the request times out. If you make the request again with the same
+// request ID, the server can check if original operation with the same
+// request ID was received, and if so, will ignore the second request.
+// This
+// prevents clients from accidentally creating duplicate commitments.
+//
+// The request ID must be
+// a valid UUID with the exception that zero UUID is not
+// supported
+// (00000000-0000-0000-0000-000000000000).
+func (c *RegionBackendServicesDeleteCall) RequestId(requestId string) *RegionBackendServicesDeleteCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendServicesDeleteCall) Fields(s ...googleapi.Field) *RegionBackendServicesDeleteCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendServicesDeleteCall) Context(ctx context.Context) *RegionBackendServicesDeleteCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendServicesDeleteCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendServicesDeleteCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendServices/{backendService}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("DELETE", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":        c.project,
+		"region":         c.region,
+		"backendService": c.backendService,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendServices.delete", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendServices.delete" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionBackendServicesDeleteCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendServices.delete", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendServicesGetCall struct {
+	s              *Service
+	project        string
+	region         string
+	backendService string
+	urlParams_     gensupport.URLParams
+	ifNoneMatch_   string
+	ctx_           context.Context
+	header_        http.Header
+}
+
+// Get: Returns the specified regional BackendService resource.
+//
+// - backendService: Name of the BackendService resource to return.
+// - project: Project ID for this request.
+// - region: Name of the region scoping this request.
+func (r *RegionBackendServicesService) Get(project string, region string, backendService string) *RegionBackendServicesGetCall {
+	c := &RegionBackendServicesGetCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.backendService = backendService
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendServicesGetCall) Fields(s ...googleapi.Field) *RegionBackendServicesGetCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *RegionBackendServicesGetCall) IfNoneMatch(entityTag string) *RegionBackendServicesGetCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendServicesGetCall) Context(ctx context.Context) *RegionBackendServicesGetCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendServicesGetCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendServicesGetCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendServices/{backendService}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":        c.project,
+		"region":         c.region,
+		"backendService": c.backendService,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendServices.get", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendServices.get" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *BackendService.ServerResponse.Header or (if a response was returned at all)
+// in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionBackendServicesGetCall) Do(opts ...googleapi.CallOption) (*BackendService, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &BackendService{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendServices.get", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendServicesGetHealthCall struct {
+	s                      *Service
+	project                string
+	region                 string
+	backendService         string
+	resourcegroupreference *ResourceGroupReference
+	urlParams_             gensupport.URLParams
+	ctx_                   context.Context
+	header_                http.Header
+}
+
+// GetHealth: Gets the most recent health check results for this
+// regional BackendService.
+//
+//   - backendService: Name of the BackendService resource for which to get
+//     health.
+//   - project: .
+//   - region: Name of the region scoping this request.
+func (r *RegionBackendServicesService) GetHealth(project string, region string, backendService string, resourcegroupreference *ResourceGroupReference) *RegionBackendServicesGetHealthCall {
+	c := &RegionBackendServicesGetHealthCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.backendService = backendService
+	c.resourcegroupreference = resourcegroupreference
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendServicesGetHealthCall) Fields(s ...googleapi.Field) *RegionBackendServicesGetHealthCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendServicesGetHealthCall) Context(ctx context.Context) *RegionBackendServicesGetHealthCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendServicesGetHealthCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendServicesGetHealthCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.resourcegroupreference)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendServices/{backendService}/getHealth")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":        c.project,
+		"region":         c.region,
+		"backendService": c.backendService,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendServices.getHealth", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendServices.getHealth" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *BackendServiceGroupHealth.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *RegionBackendServicesGetHealthCall) Do(opts ...googleapi.CallOption) (*BackendServiceGroupHealth, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &BackendServiceGroupHealth{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendServices.getHealth", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendServicesGetIamPolicyCall struct {
+	s            *Service
+	project      string
+	region       string
+	resource     string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// GetIamPolicy: Gets the access control policy for a resource. May be empty if
+// no such
+// policy or resource exists.
+//
+// - project: Project ID for this request.
+// - region: The name of the region for this request.
+// - resource: Name or id of the resource for this request.
+func (r *RegionBackendServicesService) GetIamPolicy(project string, region string, resource string) *RegionBackendServicesGetIamPolicyCall {
+	c := &RegionBackendServicesGetIamPolicyCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.resource = resource
+	return c
+}
+
+// OptionsRequestedPolicyVersion sets the optional parameter
+// "optionsRequestedPolicyVersion": Requested IAM Policy version.
+func (c *RegionBackendServicesGetIamPolicyCall) OptionsRequestedPolicyVersion(optionsRequestedPolicyVersion int64) *RegionBackendServicesGetIamPolicyCall {
+	c.urlParams_.Set("optionsRequestedPolicyVersion", fmt.Sprint(optionsRequestedPolicyVersion))
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendServicesGetIamPolicyCall) Fields(s ...googleapi.Field) *RegionBackendServicesGetIamPolicyCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *RegionBackendServicesGetIamPolicyCall) IfNoneMatch(entityTag string) *RegionBackendServicesGetIamPolicyCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendServicesGetIamPolicyCall) Context(ctx context.Context) *RegionBackendServicesGetIamPolicyCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendServicesGetIamPolicyCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendServicesGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendServices/{resource}/getIamPolicy")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"region":   c.region,
+		"resource": c.resource,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendServices.getIamPolicy", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendServices.getIamPolicy" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Policy.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionBackendServicesGetIamPolicyCall) Do(opts ...googleapi.CallOption) (*Policy, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Policy{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendServices.getIamPolicy", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendServicesInsertCall struct {
+	s              *Service
+	project        string
+	region         string
+	backendservice *BackendService
+	urlParams_     gensupport.URLParams
+	ctx_           context.Context
+	header_        http.Header
+}
+
+// Insert: Creates a regional BackendService resource in the specified project
+// using
+// the data included in the request. For more information, see
+// Backend services overview.
+//
+// - project: Project ID for this request.
+// - region: Name of the region scoping this request.
+func (r *RegionBackendServicesService) Insert(project string, region string, backendservice *BackendService) *RegionBackendServicesInsertCall {
+	c := &RegionBackendServicesInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.backendservice = backendservice
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional request ID to
+// identify requests. Specify a unique request ID so
+// that if you must retry your request, the server will know to ignore
+// the
+// request if it has already been completed.
+//
+// For example, consider a situation where you make an initial request and
+// the request times out. If you make the request again with the same
+// request ID, the server can check if original operation with the same
+// request ID was received, and if so, will ignore the second request.
+// This
+// prevents clients from accidentally creating duplicate commitments.
+//
+// The request ID must be
+// a valid UUID with the exception that zero UUID is not
+// supported
+// (00000000-0000-0000-0000-000000000000).
+func (c *RegionBackendServicesInsertCall) RequestId(requestId string) *RegionBackendServicesInsertCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendServicesInsertCall) Fields(s ...googleapi.Field) *RegionBackendServicesInsertCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendServicesInsertCall) Context(ctx context.Context) *RegionBackendServicesInsertCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendServicesInsertCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendServicesInsertCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.backendservice)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendServices")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project": c.project,
+		"region":  c.region,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendServices.insert", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendServices.insert" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionBackendServicesInsertCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendServices.insert", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendServicesListCall struct {
+	s            *Service
+	project      string
+	region       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// List: Retrieves the list of regional BackendService resources available to
+// the
+// specified project in the given region.
+//
+// - project: Project ID for this request.
+// - region: Name of the region scoping this request.
+func (r *RegionBackendServicesService) List(project string, region string) *RegionBackendServicesListCall {
+	c := &RegionBackendServicesListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	return c
+}
+
+// Filter sets the optional parameter "filter": A filter expression that
+// filters resources listed in the response. Most
+// Compute resources support two types of filter expressions:
+// expressions that support regular expressions and expressions that follow
+// API improvement proposal AIP-160.
+// These two types of filter expressions cannot be mixed in one request.
+//
+// If you want to use AIP-160, your expression must specify the field name,
+// an
+// operator, and the value that you want to use for filtering. The value
+// must be a string, a number, or a boolean. The operator
+// must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`.
+//
+// For example, if you are filtering Compute Engine instances, you can
+// exclude instances named `example-instance` by specifying
+// `name != example-instance`.
+//
+// The `:*` comparison can be used to test whether a key has been defined.
+// For example, to find all objects with `owner` label
+// use:
+// ```
+// labels.owner:*
+// ```
+//
+// You can also filter nested fields. For example, you could
+// specify
+// `scheduling.automaticRestart = false` to include instances only
+// if they are not scheduled for automatic restarts. You can use filtering
+// on nested fields to filter based onresource labels.
+//
+// To filter on multiple expressions, provide each separate expression
+// within
+// parentheses. For example:
+// ```
+// (scheduling.automaticRestart = true)
+// (cpuPlatform = "Intel Skylake")
+// ```
+// By default, each expression is an `AND` expression. However, you
+// can include `AND` and `OR` expressions explicitly.
+// For example:
+// ```
+// (cpuPlatform = "Intel Skylake") OR
+// (cpuPlatform = "Intel Broadwell") AND
+// (scheduling.automaticRestart = true)
+// ```
+//
+// If you want to use a regular expression, use the `eq` (equal) or `ne`
+// (not equal) operator against a single un-parenthesized expression with
+// or
+// without quotes or against multiple parenthesized expressions.
+// Examples:
+//
+// `fieldname eq unquoted literal`
+// `fieldname eq 'single quoted literal'`
+// `fieldname eq "double quoted literal"
+// `(fieldname1 eq literal) (fieldname2 ne "literal")`
+//
+// The literal value is interpreted as a regular expression using GoogleRE2
+// library syntax.
+// The literal value must match the entire field.
+//
+// For example, to filter for instances that do not end with name
+// "instance",
+// you would use `name ne .*instance`.
+//
+// You cannot combine constraints on multiple fields using
+// regular
+// expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
+func (c *RegionBackendServicesListCall) Filter(filter string) *RegionBackendServicesListCall {
+	c.urlParams_.Set("filter", filter)
+	return c
+}
+
+// MaxResults sets the optional parameter "maxResults": The maximum number of
+// results per page that should be returned.
+// If the number of available results is larger than `maxResults`,
+// Compute Engine returns a `nextPageToken` that can be used to get
+// the next page of results in subsequent list requests. Acceptable values
+// are
+// `0` to `500`, inclusive. (Default: `500`)
+func (c *RegionBackendServicesListCall) MaxResults(maxResults int64) *RegionBackendServicesListCall {
+	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
+	return c
+}
+
+// OrderBy sets the optional parameter "orderBy": Sorts list results by a
+// certain order. By default, results
+// are returned in alphanumerical order based on the resource name.
+//
+// You can also sort results in descending order based on the
+// creation
+// timestamp using `orderBy="creationTimestamp desc". This sorts
+// results based on the `creationTimestamp` field in
+// reverse chronological order (newest result first). Use this to
+// sort
+// resources like operations so that the newest operation is returned
+// first.
+//
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
+func (c *RegionBackendServicesListCall) OrderBy(orderBy string) *RegionBackendServicesListCall {
+	c.urlParams_.Set("orderBy", orderBy)
+	return c
+}
+
+// PageToken sets the optional parameter "pageToken": Specifies a page token to
+// use. Set `pageToken` to the
+// `nextPageToken` returned by a previous list request to get
+// the next page of results.
+func (c *RegionBackendServicesListCall) PageToken(pageToken string) *RegionBackendServicesListCall {
+	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendServicesListCall) Fields(s ...googleapi.Field) *RegionBackendServicesListCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *RegionBackendServicesListCall) IfNoneMatch(entityTag string) *RegionBackendServicesListCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendServicesListCall) Context(ctx context.Context) *RegionBackendServicesListCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendServicesListCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendServicesListCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendServices")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project": c.project,
+		"region":  c.region,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendServices.list", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendServices.list" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *BackendServiceList.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to
+// check whether the returned error was because http.StatusNotModified was
+// returned.
+func (c *RegionBackendServicesListCall) Do(opts ...googleapi.CallOption) (*BackendServiceList, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &BackendServiceList{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendServices.list", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+// Pages invokes f for each page of results.
+// A non-nil error returned from f will halt the iteration.
+// The provided context supersedes any context provided to the Context method.
+func (c *RegionBackendServicesListCall) Pages(ctx context.Context, f func(*BackendServiceList) error) error {
+	c.ctx_ = ctx
+	defer c.PageToken(c.urlParams_.Get("pageToken"))
+	for {
+		x, err := c.Do()
+		if err != nil {
+			return err
+		}
+		if err := f(x); err != nil {
+			return err
+		}
+		if x.NextPageToken == "" {
+			return nil
+		}
+		c.PageToken(x.NextPageToken)
+	}
+}
+
+type RegionBackendServicesListUsableCall struct {
+	s            *Service
+	project      string
+	region       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// ListUsable: Retrieves a list of all usable backend services for Application
+// Load
+// Balancers and Proxy Network Load Balancers in the specified project in
+// the
+// given region. Backend services for external and internal passthrough
+// Network Load Balancers are not included in the response.
+//
+//   - project: Project ID for this request.
+//   - region: Name of the region scoping this request.
+//     It must be a string that meets the requirements in RFC1035.
+func (r *RegionBackendServicesService) ListUsable(project string, region string) *RegionBackendServicesListUsableCall {
+	c := &RegionBackendServicesListUsableCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	return c
+}
+
+// Filter sets the optional parameter "filter": A filter expression that
+// filters resources listed in the response. Most
+// Compute resources support two types of filter expressions:
+// expressions that support regular expressions and expressions that follow
+// API improvement proposal AIP-160.
+// These two types of filter expressions cannot be mixed in one request.
+//
+// If you want to use AIP-160, your expression must specify the field name,
+// an
+// operator, and the value that you want to use for filtering. The value
+// must be a string, a number, or a boolean. The operator
+// must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`.
+//
+// For example, if you are filtering Compute Engine instances, you can
+// exclude instances named `example-instance` by specifying
+// `name != example-instance`.
+//
+// The `:*` comparison can be used to test whether a key has been defined.
+// For example, to find all objects with `owner` label
+// use:
+// ```
+// labels.owner:*
+// ```
+//
+// You can also filter nested fields. For example, you could
+// specify
+// `scheduling.automaticRestart = false` to include instances only
+// if they are not scheduled for automatic restarts. You can use filtering
+// on nested fields to filter based onresource labels.
+//
+// To filter on multiple expressions, provide each separate expression
+// within
+// parentheses. For example:
+// ```
+// (scheduling.automaticRestart = true)
+// (cpuPlatform = "Intel Skylake")
+// ```
+// By default, each expression is an `AND` expression. However, you
+// can include `AND` and `OR` expressions explicitly.
+// For example:
+// ```
+// (cpuPlatform = "Intel Skylake") OR
+// (cpuPlatform = "Intel Broadwell") AND
+// (scheduling.automaticRestart = true)
+// ```
+//
+// If you want to use a regular expression, use the `eq` (equal) or `ne`
+// (not equal) operator against a single un-parenthesized expression with
+// or
+// without quotes or against multiple parenthesized expressions.
+// Examples:
+//
+// `fieldname eq unquoted literal`
+// `fieldname eq 'single quoted literal'`
+// `fieldname eq "double quoted literal"
+// `(fieldname1 eq literal) (fieldname2 ne "literal")`
+//
+// The literal value is interpreted as a regular expression using GoogleRE2
+// library syntax.
+// The literal value must match the entire field.
+//
+// For example, to filter for instances that do not end with name
+// "instance",
+// you would use `name ne .*instance`.
+//
+// You cannot combine constraints on multiple fields using
+// regular
+// expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
+func (c *RegionBackendServicesListUsableCall) Filter(filter string) *RegionBackendServicesListUsableCall {
+	c.urlParams_.Set("filter", filter)
+	return c
+}
+
+// MaxResults sets the optional parameter "maxResults": The maximum number of
+// results per page that should be returned.
+// If the number of available results is larger than `maxResults`,
+// Compute Engine returns a `nextPageToken` that can be used to get
+// the next page of results in subsequent list requests. Acceptable values
+// are
+// `0` to `500`, inclusive. (Default: `500`)
+func (c *RegionBackendServicesListUsableCall) MaxResults(maxResults int64) *RegionBackendServicesListUsableCall {
+	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
+	return c
+}
+
+// OrderBy sets the optional parameter "orderBy": Sorts list results by a
+// certain order. By default, results
+// are returned in alphanumerical order based on the resource name.
+//
+// You can also sort results in descending order based on the
+// creation
+// timestamp using `orderBy="creationTimestamp desc". This sorts
+// results based on the `creationTimestamp` field in
+// reverse chronological order (newest result first). Use this to
+// sort
+// resources like operations so that the newest operation is returned
+// first.
+//
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
+func (c *RegionBackendServicesListUsableCall) OrderBy(orderBy string) *RegionBackendServicesListUsableCall {
+	c.urlParams_.Set("orderBy", orderBy)
+	return c
+}
+
+// PageToken sets the optional parameter "pageToken": Specifies a page token to
+// use. Set `pageToken` to the
+// `nextPageToken` returned by a previous list request to get
+// the next page of results.
+func (c *RegionBackendServicesListUsableCall) PageToken(pageToken string) *RegionBackendServicesListUsableCall {
+	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendServicesListUsableCall) Fields(s ...googleapi.Field) *RegionBackendServicesListUsableCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *RegionBackendServicesListUsableCall) IfNoneMatch(entityTag string) *RegionBackendServicesListUsableCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendServicesListUsableCall) Context(ctx context.Context) *RegionBackendServicesListUsableCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendServicesListUsableCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendServicesListUsableCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendServices/listUsable")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project": c.project,
+		"region":  c.region,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendServices.listUsable", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendServices.listUsable" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *BackendServiceListUsable.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *RegionBackendServicesListUsableCall) Do(opts ...googleapi.CallOption) (*BackendServiceListUsable, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &BackendServiceListUsable{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendServices.listUsable", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+// Pages invokes f for each page of results.
+// A non-nil error returned from f will halt the iteration.
+// The provided context supersedes any context provided to the Context method.
+func (c *RegionBackendServicesListUsableCall) Pages(ctx context.Context, f func(*BackendServiceListUsable) error) error {
+	c.ctx_ = ctx
+	defer c.PageToken(c.urlParams_.Get("pageToken"))
+	for {
+		x, err := c.Do()
+		if err != nil {
+			return err
+		}
+		if err := f(x); err != nil {
+			return err
+		}
+		if x.NextPageToken == "" {
+			return nil
+		}
+		c.PageToken(x.NextPageToken)
+	}
+}
+
+type RegionBackendServicesPatchCall struct {
+	s              *Service
+	project        string
+	region         string
+	backendService string
+	backendservice *BackendService
+	urlParams_     gensupport.URLParams
+	ctx_           context.Context
+	header_        http.Header
+}
+
+// Patch: Updates the specified regional BackendService resource with the
+// data
+// included in the request. For more information, see
+// Understanding backend services This method
+// supports PATCH semantics and uses the JSON merge
+// patch format and processing rules.
+//
+// - backendService: Name of the BackendService resource to patch.
+// - project: Project ID for this request.
+// - region: Name of the region scoping this request.
+func (r *RegionBackendServicesService) Patch(project string, region string, backendService string, backendservice *BackendService) *RegionBackendServicesPatchCall {
+	c := &RegionBackendServicesPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.backendService = backendService
+	c.backendservice = backendservice
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional request ID to
+// identify requests. Specify a unique request ID so
+// that if you must retry your request, the server will know to ignore
+// the
+// request if it has already been completed.
+//
+// For example, consider a situation where you make an initial request and
+// the request times out. If you make the request again with the same
+// request ID, the server can check if original operation with the same
+// request ID was received, and if so, will ignore the second request.
+// This
+// prevents clients from accidentally creating duplicate commitments.
+//
+// The request ID must be
+// a valid UUID with the exception that zero UUID is not
+// supported
+// (00000000-0000-0000-0000-000000000000).
+func (c *RegionBackendServicesPatchCall) RequestId(requestId string) *RegionBackendServicesPatchCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendServicesPatchCall) Fields(s ...googleapi.Field) *RegionBackendServicesPatchCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendServicesPatchCall) Context(ctx context.Context) *RegionBackendServicesPatchCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendServicesPatchCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendServicesPatchCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.backendservice)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendServices/{backendService}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("PATCH", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":        c.project,
+		"region":         c.region,
+		"backendService": c.backendService,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendServices.patch", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendServices.patch" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionBackendServicesPatchCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendServices.patch", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendServicesSetIamPolicyCall struct {
+	s                      *Service
+	project                string
+	region                 string
+	resource               string
+	regionsetpolicyrequest *RegionSetPolicyRequest
+	urlParams_             gensupport.URLParams
+	ctx_                   context.Context
+	header_                http.Header
+}
+
+// SetIamPolicy: Sets the access control policy on the specified
+// resource.
+// Replaces any existing policy.
+//
+// - project: Project ID for this request.
+// - region: The name of the region for this request.
+// - resource: Name or id of the resource for this request.
+func (r *RegionBackendServicesService) SetIamPolicy(project string, region string, resource string, regionsetpolicyrequest *RegionSetPolicyRequest) *RegionBackendServicesSetIamPolicyCall {
+	c := &RegionBackendServicesSetIamPolicyCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.resource = resource
+	c.regionsetpolicyrequest = regionsetpolicyrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendServicesSetIamPolicyCall) Fields(s ...googleapi.Field) *RegionBackendServicesSetIamPolicyCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendServicesSetIamPolicyCall) Context(ctx context.Context) *RegionBackendServicesSetIamPolicyCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendServicesSetIamPolicyCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendServicesSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetpolicyrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendServices/{resource}/setIamPolicy")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"region":   c.region,
+		"resource": c.resource,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendServices.setIamPolicy", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendServices.setIamPolicy" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Policy.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionBackendServicesSetIamPolicyCall) Do(opts ...googleapi.CallOption) (*Policy, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Policy{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendServices.setIamPolicy", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendServicesSetSecurityPolicyCall struct {
+	s                       *Service
+	project                 string
+	region                  string
+	backendService          string
+	securitypolicyreference *SecurityPolicyReference
+	urlParams_              gensupport.URLParams
+	ctx_                    context.Context
+	header_                 http.Header
+}
+
+// SetSecurityPolicy: Sets the Google Cloud Armor security policy for the
+// specified backend
+// service. For more information, seeGoogle
+// Cloud Armor Overview
+//
+//   - backendService: Name of the BackendService resource to which the security
+//     policy should be
+//
+// set. The name should conform to RFC1035.
+// - project: Project ID for this request.
+// - region: Name of the region scoping this request.
+func (r *RegionBackendServicesService) SetSecurityPolicy(project string, region string, backendService string, securitypolicyreference *SecurityPolicyReference) *RegionBackendServicesSetSecurityPolicyCall {
+	c := &RegionBackendServicesSetSecurityPolicyCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.backendService = backendService
+	c.securitypolicyreference = securitypolicyreference
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional request ID to
+// identify requests. Specify a unique request ID so
+// that if you must retry your request, the server will know to ignore
+// the
+// request if it has already been completed.
+//
+// For example, consider a situation where you make an initial request and
+// the request times out. If you make the request again with the same
+// request ID, the server can check if original operation with the same
+// request ID was received, and if so, will ignore the second request.
+// This
+// prevents clients from accidentally creating duplicate commitments.
+//
+// The request ID must be
+// a valid UUID with the exception that zero UUID is not
+// supported
+// (00000000-0000-0000-0000-000000000000).
+func (c *RegionBackendServicesSetSecurityPolicyCall) RequestId(requestId string) *RegionBackendServicesSetSecurityPolicyCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendServicesSetSecurityPolicyCall) Fields(s ...googleapi.Field) *RegionBackendServicesSetSecurityPolicyCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendServicesSetSecurityPolicyCall) Context(ctx context.Context) *RegionBackendServicesSetSecurityPolicyCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendServicesSetSecurityPolicyCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendServicesSetSecurityPolicyCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.securitypolicyreference)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendServices/{backendService}/setSecurityPolicy")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":        c.project,
+		"region":         c.region,
+		"backendService": c.backendService,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendServices.setSecurityPolicy", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendServices.setSecurityPolicy" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionBackendServicesSetSecurityPolicyCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendServices.setSecurityPolicy", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendServicesTestIamPermissionsCall struct {
+	s                      *Service
+	project                string
+	region                 string
+	resource               string
+	testpermissionsrequest *TestPermissionsRequest
+	urlParams_             gensupport.URLParams
+	ctx_                   context.Context
+	header_                http.Header
+}
+
+// TestIamPermissions: Returns permissions that a caller has on the specified
+// resource.
+//
+// - project: Project ID for this request.
+// - region: The name of the region for this request.
+// - resource: Name or id of the resource for this request.
+func (r *RegionBackendServicesService) TestIamPermissions(project string, region string, resource string, testpermissionsrequest *TestPermissionsRequest) *RegionBackendServicesTestIamPermissionsCall {
+	c := &RegionBackendServicesTestIamPermissionsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.resource = resource
+	c.testpermissionsrequest = testpermissionsrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendServicesTestIamPermissionsCall) Fields(s ...googleapi.Field) *RegionBackendServicesTestIamPermissionsCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendServicesTestIamPermissionsCall) Context(ctx context.Context) *RegionBackendServicesTestIamPermissionsCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendServicesTestIamPermissionsCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendServicesTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendServices/{resource}/testIamPermissions")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"region":   c.region,
+		"resource": c.resource,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendServices.testIamPermissions", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendServices.testIamPermissions" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *TestPermissionsResponse.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *RegionBackendServicesTestIamPermissionsCall) Do(opts ...googleapi.CallOption) (*TestPermissionsResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &TestPermissionsResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendServices.testIamPermissions", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionBackendServicesUpdateCall struct {
+	s              *Service
+	project        string
+	region         string
+	backendService string
+	backendservice *BackendService
+	urlParams_     gensupport.URLParams
+	ctx_           context.Context
+	header_        http.Header
+}
+
+// Update: Updates the specified regional BackendService resource with the
+// data
+// included in the request. For more information,
+// see
+// Backend services overview.
+//
+// - backendService: Name of the BackendService resource to update.
+// - project: Project ID for this request.
+// - region: Name of the region scoping this request.
+func (r *RegionBackendServicesService) Update(project string, region string, backendService string, backendservice *BackendService) *RegionBackendServicesUpdateCall {
+	c := &RegionBackendServicesUpdateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.backendService = backendService
+	c.backendservice = backendservice
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional request ID to
+// identify requests. Specify a unique request ID so
+// that if you must retry your request, the server will know to ignore
+// the
+// request if it has already been completed.
+//
+// For example, consider a situation where you make an initial request and
+// the request times out. If you make the request again with the same
+// request ID, the server can check if original operation with the same
+// request ID was received, and if so, will ignore the second request.
+// This
+// prevents clients from accidentally creating duplicate commitments.
+//
+// The request ID must be
+// a valid UUID with the exception that zero UUID is not
+// supported
+// (00000000-0000-0000-0000-000000000000).
+func (c *RegionBackendServicesUpdateCall) RequestId(requestId string) *RegionBackendServicesUpdateCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionBackendServicesUpdateCall) Fields(s ...googleapi.Field) *RegionBackendServicesUpdateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionBackendServicesUpdateCall) Context(ctx context.Context) *RegionBackendServicesUpdateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionBackendServicesUpdateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionBackendServicesUpdateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.backendservice)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/backendServices/{backendService}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("PUT", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":        c.project,
+		"region":         c.region,
+		"backendService": c.backendService,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionBackendServices.update", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionBackendServices.update" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionBackendServicesUpdateCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionBackendServices.update", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
 type RegionCommitmentsAggregatedListCall struct {
 	s            *Service
 	project      string
@@ -103,8 +3288,13 @@ func (r *RegionCommitmentsService) AggregatedList(project string) *RegionCommitm
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionCommitmentsAggregatedListCall) Filter(filter string) *RegionCommitmentsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -153,8 +3343,18 @@ func (c *RegionCommitmentsAggregatedListCall) MaxResults(maxResults int64) *Regi
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionCommitmentsAggregatedListCall) OrderBy(orderBy string) *RegionCommitmentsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -166,21 +3366,6 @@ func (c *RegionCommitmentsAggregatedListCall) OrderBy(orderBy string) *RegionCom
 // the next page of results.
 func (c *RegionCommitmentsAggregatedListCall) PageToken(pageToken string) *RegionCommitmentsAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionCommitmentsAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionCommitmentsAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -224,7 +3409,7 @@ func (c *RegionCommitmentsAggregatedListCall) Header() http.Header {
 }
 
 func (c *RegionCommitmentsAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -361,7 +3546,7 @@ func (c *RegionCommitmentsGetCall) Header() http.Header {
 }
 
 func (c *RegionCommitmentsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -492,7 +3677,7 @@ func (c *RegionCommitmentsInsertCall) Header() http.Header {
 }
 
 func (c *RegionCommitmentsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.commitment)
 	if err != nil {
 		return nil, err
@@ -640,8 +3825,13 @@ func (r *RegionCommitmentsService) List(project string, region string) *RegionCo
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionCommitmentsListCall) Filter(filter string) *RegionCommitmentsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -672,8 +3862,18 @@ func (c *RegionCommitmentsListCall) MaxResults(maxResults int64) *RegionCommitme
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionCommitmentsListCall) OrderBy(orderBy string) *RegionCommitmentsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -685,21 +3885,6 @@ func (c *RegionCommitmentsListCall) OrderBy(orderBy string) *RegionCommitmentsLi
 // the next page of results.
 func (c *RegionCommitmentsListCall) PageToken(pageToken string) *RegionCommitmentsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionCommitmentsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionCommitmentsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -735,7 +3920,7 @@ func (c *RegionCommitmentsListCall) Header() http.Header {
 }
 
 func (c *RegionCommitmentsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -903,7 +4088,7 @@ func (c *RegionCommitmentsUpdateCall) Header() http.Header {
 }
 
 func (c *RegionCommitmentsUpdateCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.commitment2)
 	if err != nil {
 		return nil, err
@@ -1054,8 +4239,13 @@ func (r *RegionCompositeHealthChecksService) AggregatedList(project string) *Reg
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionCompositeHealthChecksAggregatedListCall) Filter(filter string) *RegionCompositeHealthChecksAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -1104,8 +4294,18 @@ func (c *RegionCompositeHealthChecksAggregatedListCall) MaxResults(maxResults in
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionCompositeHealthChecksAggregatedListCall) OrderBy(orderBy string) *RegionCompositeHealthChecksAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -1117,21 +4317,6 @@ func (c *RegionCompositeHealthChecksAggregatedListCall) OrderBy(orderBy string) 
 // the next page of results.
 func (c *RegionCompositeHealthChecksAggregatedListCall) PageToken(pageToken string) *RegionCompositeHealthChecksAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionCompositeHealthChecksAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionCompositeHealthChecksAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -1175,7 +4360,7 @@ func (c *RegionCompositeHealthChecksAggregatedListCall) Header() http.Header {
 }
 
 func (c *RegionCompositeHealthChecksAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -1325,7 +4510,7 @@ func (c *RegionCompositeHealthChecksDeleteCall) Header() http.Header {
 }
 
 func (c *RegionCompositeHealthChecksDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/compositeHealthChecks/{compositeHealthCheck}")
@@ -1440,7 +4625,7 @@ func (c *RegionCompositeHealthChecksGetCall) Header() http.Header {
 }
 
 func (c *RegionCompositeHealthChecksGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -1560,7 +4745,7 @@ func (c *RegionCompositeHealthChecksGetHealthCall) Header() http.Header {
 }
 
 func (c *RegionCompositeHealthChecksGetHealthCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -1692,7 +4877,7 @@ func (c *RegionCompositeHealthChecksInsertCall) Header() http.Header {
 }
 
 func (c *RegionCompositeHealthChecksInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.compositehealthcheck)
 	if err != nil {
 		return nil, err
@@ -1839,8 +5024,13 @@ func (r *RegionCompositeHealthChecksService) List(project string, region string)
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionCompositeHealthChecksListCall) Filter(filter string) *RegionCompositeHealthChecksListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -1871,8 +5061,18 @@ func (c *RegionCompositeHealthChecksListCall) MaxResults(maxResults int64) *Regi
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionCompositeHealthChecksListCall) OrderBy(orderBy string) *RegionCompositeHealthChecksListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -1884,21 +5084,6 @@ func (c *RegionCompositeHealthChecksListCall) OrderBy(orderBy string) *RegionCom
 // the next page of results.
 func (c *RegionCompositeHealthChecksListCall) PageToken(pageToken string) *RegionCompositeHealthChecksListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionCompositeHealthChecksListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionCompositeHealthChecksListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -1934,7 +5119,7 @@ func (c *RegionCompositeHealthChecksListCall) Header() http.Header {
 }
 
 func (c *RegionCompositeHealthChecksListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -2093,7 +5278,7 @@ func (c *RegionCompositeHealthChecksPatchCall) Header() http.Header {
 }
 
 func (c *RegionCompositeHealthChecksPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.compositehealthcheck)
 	if err != nil {
 		return nil, err
@@ -2205,7 +5390,7 @@ func (c *RegionCompositeHealthChecksTestIamPermissionsCall) Header() http.Header
 }
 
 func (c *RegionCompositeHealthChecksTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -2324,7 +5509,7 @@ func (c *RegionDiskTypesGetCall) Header() http.Header {
 }
 
 func (c *RegionDiskTypesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -2472,8 +5657,13 @@ func (r *RegionDiskTypesService) List(project string, region string) *RegionDisk
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionDiskTypesListCall) Filter(filter string) *RegionDiskTypesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -2504,8 +5694,18 @@ func (c *RegionDiskTypesListCall) MaxResults(maxResults int64) *RegionDiskTypesL
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionDiskTypesListCall) OrderBy(orderBy string) *RegionDiskTypesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -2517,21 +5717,6 @@ func (c *RegionDiskTypesListCall) OrderBy(orderBy string) *RegionDiskTypesListCa
 // the next page of results.
 func (c *RegionDiskTypesListCall) PageToken(pageToken string) *RegionDiskTypesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionDiskTypesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionDiskTypesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -2567,7 +5752,7 @@ func (c *RegionDiskTypesListCall) Header() http.Header {
 }
 
 func (c *RegionDiskTypesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -2723,7 +5908,7 @@ func (c *RegionDisksAddResourcePoliciesCall) Header() http.Header {
 }
 
 func (c *RegionDisksAddResourcePoliciesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regiondisksaddresourcepoliciesrequest)
 	if err != nil {
 		return nil, err
@@ -2853,7 +6038,7 @@ func (c *RegionDisksBulkInsertCall) Header() http.Header {
 }
 
 func (c *RegionDisksBulkInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.bulkinsertdiskresource)
 	if err != nil {
 		return nil, err
@@ -2990,7 +6175,7 @@ func (c *RegionDisksCreateSnapshotCall) Header() http.Header {
 }
 
 func (c *RegionDisksCreateSnapshotCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.snapshot)
 	if err != nil {
 		return nil, err
@@ -3127,7 +6312,7 @@ func (c *RegionDisksDeleteCall) Header() http.Header {
 }
 
 func (c *RegionDisksDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/disks/{disk}")
@@ -3241,7 +6426,7 @@ func (c *RegionDisksGetCall) Header() http.Header {
 }
 
 func (c *RegionDisksGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -3367,7 +6552,7 @@ func (c *RegionDisksGetIamPolicyCall) Header() http.Header {
 }
 
 func (c *RegionDisksGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -3505,7 +6690,7 @@ func (c *RegionDisksInsertCall) Header() http.Header {
 }
 
 func (c *RegionDisksInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.disk)
 	if err != nil {
 		return nil, err
@@ -3653,8 +6838,13 @@ func (r *RegionDisksService) List(project string, region string) *RegionDisksLis
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionDisksListCall) Filter(filter string) *RegionDisksListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -3685,8 +6875,18 @@ func (c *RegionDisksListCall) MaxResults(maxResults int64) *RegionDisksListCall 
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionDisksListCall) OrderBy(orderBy string) *RegionDisksListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -3698,21 +6898,6 @@ func (c *RegionDisksListCall) OrderBy(orderBy string) *RegionDisksListCall {
 // the next page of results.
 func (c *RegionDisksListCall) PageToken(pageToken string) *RegionDisksListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionDisksListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionDisksListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -3748,7 +6933,7 @@ func (c *RegionDisksListCall) Header() http.Header {
 }
 
 func (c *RegionDisksListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -3900,7 +7085,7 @@ func (c *RegionDisksRemoveResourcePoliciesCall) Header() http.Header {
 }
 
 func (c *RegionDisksRemoveResourcePoliciesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regiondisksremoveresourcepoliciesrequest)
 	if err != nil {
 		return nil, err
@@ -4033,7 +7218,7 @@ func (c *RegionDisksResizeCall) Header() http.Header {
 }
 
 func (c *RegionDisksResizeCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regiondisksresizerequest)
 	if err != nil {
 		return nil, err
@@ -4146,7 +7331,7 @@ func (c *RegionDisksSetIamPolicyCall) Header() http.Header {
 }
 
 func (c *RegionDisksSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetpolicyrequest)
 	if err != nil {
 		return nil, err
@@ -4279,7 +7464,7 @@ func (c *RegionDisksSetLabelsCall) Header() http.Header {
 }
 
 func (c *RegionDisksSetLabelsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetlabelsrequest)
 	if err != nil {
 		return nil, err
@@ -4413,7 +7598,7 @@ func (c *RegionDisksStartAsyncReplicationCall) Header() http.Header {
 }
 
 func (c *RegionDisksStartAsyncReplicationCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regiondisksstartasyncreplicationrequest)
 	if err != nil {
 		return nil, err
@@ -4545,7 +7730,7 @@ func (c *RegionDisksStopAsyncReplicationCall) Header() http.Header {
 }
 
 func (c *RegionDisksStopAsyncReplicationCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/disks/{disk}/stopAsyncReplication")
@@ -4676,7 +7861,7 @@ func (c *RegionDisksStopGroupAsyncReplicationCall) Header() http.Header {
 }
 
 func (c *RegionDisksStopGroupAsyncReplicationCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.disksstopgroupasyncreplicationresource)
 	if err != nil {
 		return nil, err
@@ -4787,7 +7972,7 @@ func (c *RegionDisksTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *RegionDisksTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -4936,7 +8121,7 @@ func (c *RegionDisksUpdateCall) Header() http.Header {
 }
 
 func (c *RegionDisksUpdateCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.disk2)
 	if err != nil {
 		return nil, err
@@ -5070,7 +8255,7 @@ func (c *RegionDisksUpdateKmsKeyCall) Header() http.Header {
 }
 
 func (c *RegionDisksUpdateKmsKeyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regiondiskupdatekmskeyrequest)
 	if err != nil {
 		return nil, err
@@ -5221,8 +8406,13 @@ func (r *RegionHealthAggregationPoliciesService) AggregatedList(project string) 
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionHealthAggregationPoliciesAggregatedListCall) Filter(filter string) *RegionHealthAggregationPoliciesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -5271,8 +8461,18 @@ func (c *RegionHealthAggregationPoliciesAggregatedListCall) MaxResults(maxResult
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionHealthAggregationPoliciesAggregatedListCall) OrderBy(orderBy string) *RegionHealthAggregationPoliciesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -5284,21 +8484,6 @@ func (c *RegionHealthAggregationPoliciesAggregatedListCall) OrderBy(orderBy stri
 // the next page of results.
 func (c *RegionHealthAggregationPoliciesAggregatedListCall) PageToken(pageToken string) *RegionHealthAggregationPoliciesAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionHealthAggregationPoliciesAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionHealthAggregationPoliciesAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -5342,7 +8527,7 @@ func (c *RegionHealthAggregationPoliciesAggregatedListCall) Header() http.Header
 }
 
 func (c *RegionHealthAggregationPoliciesAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -5493,7 +8678,7 @@ func (c *RegionHealthAggregationPoliciesDeleteCall) Header() http.Header {
 }
 
 func (c *RegionHealthAggregationPoliciesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/healthAggregationPolicies/{healthAggregationPolicy}")
@@ -5609,7 +8794,7 @@ func (c *RegionHealthAggregationPoliciesGetCall) Header() http.Header {
 }
 
 func (c *RegionHealthAggregationPoliciesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -5741,7 +8926,7 @@ func (c *RegionHealthAggregationPoliciesInsertCall) Header() http.Header {
 }
 
 func (c *RegionHealthAggregationPoliciesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.healthaggregationpolicy)
 	if err != nil {
 		return nil, err
@@ -5888,8 +9073,13 @@ func (r *RegionHealthAggregationPoliciesService) List(project string, region str
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionHealthAggregationPoliciesListCall) Filter(filter string) *RegionHealthAggregationPoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -5920,8 +9110,18 @@ func (c *RegionHealthAggregationPoliciesListCall) MaxResults(maxResults int64) *
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionHealthAggregationPoliciesListCall) OrderBy(orderBy string) *RegionHealthAggregationPoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -5933,21 +9133,6 @@ func (c *RegionHealthAggregationPoliciesListCall) OrderBy(orderBy string) *Regio
 // the next page of results.
 func (c *RegionHealthAggregationPoliciesListCall) PageToken(pageToken string) *RegionHealthAggregationPoliciesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionHealthAggregationPoliciesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionHealthAggregationPoliciesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -5983,7 +9168,7 @@ func (c *RegionHealthAggregationPoliciesListCall) Header() http.Header {
 }
 
 func (c *RegionHealthAggregationPoliciesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -6143,7 +9328,7 @@ func (c *RegionHealthAggregationPoliciesPatchCall) Header() http.Header {
 }
 
 func (c *RegionHealthAggregationPoliciesPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.healthaggregationpolicy)
 	if err != nil {
 		return nil, err
@@ -6255,7 +9440,7 @@ func (c *RegionHealthAggregationPoliciesTestIamPermissionsCall) Header() http.He
 }
 
 func (c *RegionHealthAggregationPoliciesTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -6407,8 +9592,13 @@ func (r *RegionHealthCheckServicesService) AggregatedList(project string) *Regio
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionHealthCheckServicesAggregatedListCall) Filter(filter string) *RegionHealthCheckServicesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -6457,8 +9647,18 @@ func (c *RegionHealthCheckServicesAggregatedListCall) MaxResults(maxResults int6
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionHealthCheckServicesAggregatedListCall) OrderBy(orderBy string) *RegionHealthCheckServicesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -6470,21 +9670,6 @@ func (c *RegionHealthCheckServicesAggregatedListCall) OrderBy(orderBy string) *R
 // the next page of results.
 func (c *RegionHealthCheckServicesAggregatedListCall) PageToken(pageToken string) *RegionHealthCheckServicesAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionHealthCheckServicesAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionHealthCheckServicesAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -6528,7 +9713,7 @@ func (c *RegionHealthCheckServicesAggregatedListCall) Header() http.Header {
 }
 
 func (c *RegionHealthCheckServicesAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -6681,7 +9866,7 @@ func (c *RegionHealthCheckServicesDeleteCall) Header() http.Header {
 }
 
 func (c *RegionHealthCheckServicesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/healthCheckServices/{healthCheckService}")
@@ -6798,7 +9983,7 @@ func (c *RegionHealthCheckServicesGetCall) Header() http.Header {
 }
 
 func (c *RegionHealthCheckServicesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -6929,7 +10114,7 @@ func (c *RegionHealthCheckServicesInsertCall) Header() http.Header {
 }
 
 func (c *RegionHealthCheckServicesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.healthcheckservice)
 	if err != nil {
 		return nil, err
@@ -7077,8 +10262,13 @@ func (r *RegionHealthCheckServicesService) List(project string, region string) *
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionHealthCheckServicesListCall) Filter(filter string) *RegionHealthCheckServicesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -7109,8 +10299,18 @@ func (c *RegionHealthCheckServicesListCall) MaxResults(maxResults int64) *Region
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionHealthCheckServicesListCall) OrderBy(orderBy string) *RegionHealthCheckServicesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -7122,21 +10322,6 @@ func (c *RegionHealthCheckServicesListCall) OrderBy(orderBy string) *RegionHealt
 // the next page of results.
 func (c *RegionHealthCheckServicesListCall) PageToken(pageToken string) *RegionHealthCheckServicesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionHealthCheckServicesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionHealthCheckServicesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -7172,7 +10357,7 @@ func (c *RegionHealthCheckServicesListCall) Header() http.Header {
 }
 
 func (c *RegionHealthCheckServicesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -7331,7 +10516,7 @@ func (c *RegionHealthCheckServicesPatchCall) Header() http.Header {
 }
 
 func (c *RegionHealthCheckServicesPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.healthcheckservice)
 	if err != nil {
 		return nil, err
@@ -7443,7 +10628,7 @@ func (c *RegionHealthCheckServicesTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *RegionHealthCheckServicesTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -7575,7 +10760,7 @@ func (c *RegionHealthChecksDeleteCall) Header() http.Header {
 }
 
 func (c *RegionHealthChecksDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/healthChecks/{healthCheck}")
@@ -7689,7 +10874,7 @@ func (c *RegionHealthChecksGetCall) Header() http.Header {
 }
 
 func (c *RegionHealthChecksGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -7820,7 +11005,7 @@ func (c *RegionHealthChecksInsertCall) Header() http.Header {
 }
 
 func (c *RegionHealthChecksInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.healthcheck)
 	if err != nil {
 		return nil, err
@@ -7969,8 +11154,13 @@ func (r *RegionHealthChecksService) List(project string, region string) *RegionH
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionHealthChecksListCall) Filter(filter string) *RegionHealthChecksListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -8001,8 +11191,18 @@ func (c *RegionHealthChecksListCall) MaxResults(maxResults int64) *RegionHealthC
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionHealthChecksListCall) OrderBy(orderBy string) *RegionHealthChecksListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -8014,21 +11214,6 @@ func (c *RegionHealthChecksListCall) OrderBy(orderBy string) *RegionHealthChecks
 // the next page of results.
 func (c *RegionHealthChecksListCall) PageToken(pageToken string) *RegionHealthChecksListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionHealthChecksListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionHealthChecksListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -8064,7 +11249,7 @@ func (c *RegionHealthChecksListCall) Header() http.Header {
 }
 
 func (c *RegionHealthChecksListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -8221,7 +11406,7 @@ func (c *RegionHealthChecksPatchCall) Header() http.Header {
 }
 
 func (c *RegionHealthChecksPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.healthcheck)
 	if err != nil {
 		return nil, err
@@ -8333,7 +11518,7 @@ func (c *RegionHealthChecksTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *RegionHealthChecksTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -8469,7 +11654,7 @@ func (c *RegionHealthChecksUpdateCall) Header() http.Header {
 }
 
 func (c *RegionHealthChecksUpdateCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.healthcheck)
 	if err != nil {
 		return nil, err
@@ -8620,8 +11805,13 @@ func (r *RegionHealthSourcesService) AggregatedList(project string) *RegionHealt
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionHealthSourcesAggregatedListCall) Filter(filter string) *RegionHealthSourcesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -8670,8 +11860,18 @@ func (c *RegionHealthSourcesAggregatedListCall) MaxResults(maxResults int64) *Re
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionHealthSourcesAggregatedListCall) OrderBy(orderBy string) *RegionHealthSourcesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -8683,21 +11883,6 @@ func (c *RegionHealthSourcesAggregatedListCall) OrderBy(orderBy string) *RegionH
 // the next page of results.
 func (c *RegionHealthSourcesAggregatedListCall) PageToken(pageToken string) *RegionHealthSourcesAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionHealthSourcesAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionHealthSourcesAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -8741,7 +11926,7 @@ func (c *RegionHealthSourcesAggregatedListCall) Header() http.Header {
 }
 
 func (c *RegionHealthSourcesAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -8891,7 +12076,7 @@ func (c *RegionHealthSourcesDeleteCall) Header() http.Header {
 }
 
 func (c *RegionHealthSourcesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/healthSources/{healthSource}")
@@ -9005,7 +12190,7 @@ func (c *RegionHealthSourcesGetCall) Header() http.Header {
 }
 
 func (c *RegionHealthSourcesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -9123,7 +12308,7 @@ func (c *RegionHealthSourcesGetHealthCall) Header() http.Header {
 }
 
 func (c *RegionHealthSourcesGetHealthCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -9255,7 +12440,7 @@ func (c *RegionHealthSourcesInsertCall) Header() http.Header {
 }
 
 func (c *RegionHealthSourcesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.healthsource)
 	if err != nil {
 		return nil, err
@@ -9402,8 +12587,13 @@ func (r *RegionHealthSourcesService) List(project string, region string) *Region
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionHealthSourcesListCall) Filter(filter string) *RegionHealthSourcesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -9434,8 +12624,18 @@ func (c *RegionHealthSourcesListCall) MaxResults(maxResults int64) *RegionHealth
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionHealthSourcesListCall) OrderBy(orderBy string) *RegionHealthSourcesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -9447,21 +12647,6 @@ func (c *RegionHealthSourcesListCall) OrderBy(orderBy string) *RegionHealthSourc
 // the next page of results.
 func (c *RegionHealthSourcesListCall) PageToken(pageToken string) *RegionHealthSourcesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionHealthSourcesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionHealthSourcesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -9497,7 +12682,7 @@ func (c *RegionHealthSourcesListCall) Header() http.Header {
 }
 
 func (c *RegionHealthSourcesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -9654,7 +12839,7 @@ func (c *RegionHealthSourcesPatchCall) Header() http.Header {
 }
 
 func (c *RegionHealthSourcesPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.healthsource)
 	if err != nil {
 		return nil, err
@@ -9766,7 +12951,7 @@ func (c *RegionHealthSourcesTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *RegionHealthSourcesTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -9909,7 +13094,7 @@ func (c *RegionInstanceGroupManagerResizeRequestsCancelCall) Header() http.Heade
 }
 
 func (c *RegionInstanceGroupManagerResizeRequestsCancelCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/instanceGroupManagers/{instanceGroupManager}/resizeRequests/{resizeRequest}/cancel")
@@ -10047,7 +13232,7 @@ func (c *RegionInstanceGroupManagerResizeRequestsDeleteCall) Header() http.Heade
 }
 
 func (c *RegionInstanceGroupManagerResizeRequestsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/instanceGroupManagers/{instanceGroupManager}/resizeRequests/{resizeRequest}")
@@ -10168,7 +13353,7 @@ func (c *RegionInstanceGroupManagerResizeRequestsGetCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagerResizeRequestsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -10307,7 +13492,7 @@ func (c *RegionInstanceGroupManagerResizeRequestsInsertCall) Header() http.Heade
 }
 
 func (c *RegionInstanceGroupManagerResizeRequestsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.instancegroupmanagerresizerequest)
 	if err != nil {
 		return nil, err
@@ -10461,8 +13646,13 @@ func (r *RegionInstanceGroupManagerResizeRequestsService) List(project string, r
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionInstanceGroupManagerResizeRequestsListCall) Filter(filter string) *RegionInstanceGroupManagerResizeRequestsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -10493,8 +13683,18 @@ func (c *RegionInstanceGroupManagerResizeRequestsListCall) MaxResults(maxResults
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionInstanceGroupManagerResizeRequestsListCall) OrderBy(orderBy string) *RegionInstanceGroupManagerResizeRequestsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -10506,21 +13706,6 @@ func (c *RegionInstanceGroupManagerResizeRequestsListCall) OrderBy(orderBy strin
 // the next page of results.
 func (c *RegionInstanceGroupManagerResizeRequestsListCall) PageToken(pageToken string) *RegionInstanceGroupManagerResizeRequestsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionInstanceGroupManagerResizeRequestsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionInstanceGroupManagerResizeRequestsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -10556,7 +13741,7 @@ func (c *RegionInstanceGroupManagerResizeRequestsListCall) Header() http.Header 
 }
 
 func (c *RegionInstanceGroupManagerResizeRequestsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -10730,7 +13915,7 @@ func (c *RegionInstanceGroupManagersAbandonInstancesCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagersAbandonInstancesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupmanagersabandoninstancesrequest)
 	if err != nil {
 		return nil, err
@@ -10844,7 +14029,7 @@ func (c *RegionInstanceGroupManagersApplyUpdatesToInstancesCall) Header() http.H
 }
 
 func (c *RegionInstanceGroupManagersApplyUpdatesToInstancesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupmanagersapplyupdatesrequest)
 	if err != nil {
 		return nil, err
@@ -10987,7 +14172,7 @@ func (c *RegionInstanceGroupManagersCreateInstancesCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagersCreateInstancesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupmanagerscreateinstancesrequest)
 	if err != nil {
 		return nil, err
@@ -11129,7 +14314,7 @@ func (c *RegionInstanceGroupManagersDeleteCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagersDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/instanceGroupManagers/{instanceGroupManager}")
@@ -11286,7 +14471,7 @@ func (c *RegionInstanceGroupManagersDeleteInstancesCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagersDeleteInstancesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupmanagersdeleteinstancesrequest)
 	if err != nil {
 		return nil, err
@@ -11401,7 +14586,7 @@ func (c *RegionInstanceGroupManagersDeletePerInstanceConfigsCall) Header() http.
 }
 
 func (c *RegionInstanceGroupManagersDeletePerInstanceConfigsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupmanagerdeleteinstanceconfigreq)
 	if err != nil {
 		return nil, err
@@ -11519,7 +14704,7 @@ func (c *RegionInstanceGroupManagersGetCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagersGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -11661,7 +14846,7 @@ func (c *RegionInstanceGroupManagersInsertCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagersInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.instancegroupmanager)
 	if err != nil {
 		return nil, err
@@ -11810,8 +14995,13 @@ func (r *RegionInstanceGroupManagersService) List(project string, region string)
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionInstanceGroupManagersListCall) Filter(filter string) *RegionInstanceGroupManagersListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -11842,8 +15032,18 @@ func (c *RegionInstanceGroupManagersListCall) MaxResults(maxResults int64) *Regi
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionInstanceGroupManagersListCall) OrderBy(orderBy string) *RegionInstanceGroupManagersListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -11855,21 +15055,6 @@ func (c *RegionInstanceGroupManagersListCall) OrderBy(orderBy string) *RegionIns
 // the next page of results.
 func (c *RegionInstanceGroupManagersListCall) PageToken(pageToken string) *RegionInstanceGroupManagersListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionInstanceGroupManagersListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionInstanceGroupManagersListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -11905,7 +15090,7 @@ func (c *RegionInstanceGroupManagersListCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagersListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -12083,8 +15268,13 @@ func (r *RegionInstanceGroupManagersService) ListErrors(project string, region s
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionInstanceGroupManagersListErrorsCall) Filter(filter string) *RegionInstanceGroupManagersListErrorsCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -12115,8 +15305,18 @@ func (c *RegionInstanceGroupManagersListErrorsCall) MaxResults(maxResults int64)
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionInstanceGroupManagersListErrorsCall) OrderBy(orderBy string) *RegionInstanceGroupManagersListErrorsCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -12128,21 +15328,6 @@ func (c *RegionInstanceGroupManagersListErrorsCall) OrderBy(orderBy string) *Reg
 // the next page of results.
 func (c *RegionInstanceGroupManagersListErrorsCall) PageToken(pageToken string) *RegionInstanceGroupManagersListErrorsCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionInstanceGroupManagersListErrorsCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionInstanceGroupManagersListErrorsCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -12178,7 +15363,7 @@ func (c *RegionInstanceGroupManagersListErrorsCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagersListErrorsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -12356,8 +15541,13 @@ func (r *RegionInstanceGroupManagersService) ListManagedInstances(project string
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionInstanceGroupManagersListManagedInstancesCall) Filter(filter string) *RegionInstanceGroupManagersListManagedInstancesCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -12388,8 +15578,18 @@ func (c *RegionInstanceGroupManagersListManagedInstancesCall) MaxResults(maxResu
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionInstanceGroupManagersListManagedInstancesCall) OrderBy(orderBy string) *RegionInstanceGroupManagersListManagedInstancesCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -12401,21 +15601,6 @@ func (c *RegionInstanceGroupManagersListManagedInstancesCall) OrderBy(orderBy st
 // the next page of results.
 func (c *RegionInstanceGroupManagersListManagedInstancesCall) PageToken(pageToken string) *RegionInstanceGroupManagersListManagedInstancesCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionInstanceGroupManagersListManagedInstancesCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionInstanceGroupManagersListManagedInstancesCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -12443,7 +15628,7 @@ func (c *RegionInstanceGroupManagersListManagedInstancesCall) Header() http.Head
 }
 
 func (c *RegionInstanceGroupManagersListManagedInstancesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/instanceGroupManagers/{instanceGroupManager}/listManagedInstances")
@@ -12615,8 +15800,13 @@ func (r *RegionInstanceGroupManagersService) ListPerInstanceConfigs(project stri
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionInstanceGroupManagersListPerInstanceConfigsCall) Filter(filter string) *RegionInstanceGroupManagersListPerInstanceConfigsCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -12647,8 +15837,18 @@ func (c *RegionInstanceGroupManagersListPerInstanceConfigsCall) MaxResults(maxRe
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionInstanceGroupManagersListPerInstanceConfigsCall) OrderBy(orderBy string) *RegionInstanceGroupManagersListPerInstanceConfigsCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -12660,21 +15860,6 @@ func (c *RegionInstanceGroupManagersListPerInstanceConfigsCall) OrderBy(orderBy 
 // the next page of results.
 func (c *RegionInstanceGroupManagersListPerInstanceConfigsCall) PageToken(pageToken string) *RegionInstanceGroupManagersListPerInstanceConfigsCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionInstanceGroupManagersListPerInstanceConfigsCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionInstanceGroupManagersListPerInstanceConfigsCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -12702,7 +15887,7 @@ func (c *RegionInstanceGroupManagersListPerInstanceConfigsCall) Header() http.He
 }
 
 func (c *RegionInstanceGroupManagersListPerInstanceConfigsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/instanceGroupManagers/{instanceGroupManager}/listPerInstanceConfigs")
@@ -12872,7 +16057,7 @@ func (c *RegionInstanceGroupManagersPatchCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagersPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.instancegroupmanager)
 	if err != nil {
 		return nil, err
@@ -13010,7 +16195,7 @@ func (c *RegionInstanceGroupManagersPatchPerInstanceConfigsCall) Header() http.H
 }
 
 func (c *RegionInstanceGroupManagersPatchPerInstanceConfigsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupmanagerpatchinstanceconfigreq)
 	if err != nil {
 		return nil, err
@@ -13170,7 +16355,7 @@ func (c *RegionInstanceGroupManagersRecreateInstancesCall) Header() http.Header 
 }
 
 func (c *RegionInstanceGroupManagersRecreateInstancesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupmanagersrecreaterequest)
 	if err != nil {
 		return nil, err
@@ -13324,7 +16509,7 @@ func (c *RegionInstanceGroupManagersResizeCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagersResizeCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/instanceGroupManagers/{instanceGroupManager}/resize")
@@ -13475,7 +16660,7 @@ func (c *RegionInstanceGroupManagersResumeInstancesCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagersResumeInstancesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupmanagersresumeinstancesrequest)
 	if err != nil {
 		return nil, err
@@ -13610,7 +16795,7 @@ func (c *RegionInstanceGroupManagersSetInstanceTemplateCall) Header() http.Heade
 }
 
 func (c *RegionInstanceGroupManagersSetInstanceTemplateCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupmanagerssettemplaterequest)
 	if err != nil {
 		return nil, err
@@ -13745,7 +16930,7 @@ func (c *RegionInstanceGroupManagersSetTargetPoolsCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagersSetTargetPoolsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupmanagerssettargetpoolsrequest)
 	if err != nil {
 		return nil, err
@@ -13899,7 +17084,7 @@ func (c *RegionInstanceGroupManagersStartInstancesCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagersStartInstancesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupmanagersstartinstancesrequest)
 	if err != nil {
 		return nil, err
@@ -14071,7 +17256,7 @@ func (c *RegionInstanceGroupManagersStopInstancesCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagersStopInstancesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupmanagersstopinstancesrequest)
 	if err != nil {
 		return nil, err
@@ -14237,7 +17422,7 @@ func (c *RegionInstanceGroupManagersSuspendInstancesCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupManagersSuspendInstancesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupmanagerssuspendinstancesrequest)
 	if err != nil {
 		return nil, err
@@ -14375,7 +17560,7 @@ func (c *RegionInstanceGroupManagersUpdatePerInstanceConfigsCall) Header() http.
 }
 
 func (c *RegionInstanceGroupManagersUpdatePerInstanceConfigsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupmanagerupdateinstanceconfigreq)
 	if err != nil {
 		return nil, err
@@ -14493,7 +17678,7 @@ func (c *RegionInstanceGroupsGetCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -14641,8 +17826,13 @@ func (r *RegionInstanceGroupsService) List(project string, region string) *Regio
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionInstanceGroupsListCall) Filter(filter string) *RegionInstanceGroupsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -14673,8 +17863,18 @@ func (c *RegionInstanceGroupsListCall) MaxResults(maxResults int64) *RegionInsta
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionInstanceGroupsListCall) OrderBy(orderBy string) *RegionInstanceGroupsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -14686,21 +17886,6 @@ func (c *RegionInstanceGroupsListCall) OrderBy(orderBy string) *RegionInstanceGr
 // the next page of results.
 func (c *RegionInstanceGroupsListCall) PageToken(pageToken string) *RegionInstanceGroupsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionInstanceGroupsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionInstanceGroupsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -14736,7 +17921,7 @@ func (c *RegionInstanceGroupsListCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -14916,8 +18101,13 @@ func (r *RegionInstanceGroupsService) ListInstances(project string, region strin
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionInstanceGroupsListInstancesCall) Filter(filter string) *RegionInstanceGroupsListInstancesCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -14948,8 +18138,18 @@ func (c *RegionInstanceGroupsListInstancesCall) MaxResults(maxResults int64) *Re
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionInstanceGroupsListInstancesCall) OrderBy(orderBy string) *RegionInstanceGroupsListInstancesCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -14961,21 +18161,6 @@ func (c *RegionInstanceGroupsListInstancesCall) OrderBy(orderBy string) *RegionI
 // the next page of results.
 func (c *RegionInstanceGroupsListInstancesCall) PageToken(pageToken string) *RegionInstanceGroupsListInstancesCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionInstanceGroupsListInstancesCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionInstanceGroupsListInstancesCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -15003,7 +18188,7 @@ func (c *RegionInstanceGroupsListInstancesCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupsListInstancesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupslistinstancesrequest)
 	if err != nil {
 		return nil, err
@@ -15160,7 +18345,7 @@ func (c *RegionInstanceGroupsSetNamedPortsCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupsSetNamedPortsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regioninstancegroupssetnamedportsrequest)
 	if err != nil {
 		return nil, err
@@ -15272,7 +18457,7 @@ func (c *RegionInstanceGroupsTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *RegionInstanceGroupsTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -15406,7 +18591,7 @@ func (c *RegionInstanceTemplatesDeleteCall) Header() http.Header {
 }
 
 func (c *RegionInstanceTemplatesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/instanceTemplates/{instanceTemplate}")
@@ -15520,7 +18705,7 @@ func (c *RegionInstanceTemplatesGetCall) Header() http.Header {
 }
 
 func (c *RegionInstanceTemplatesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -15652,7 +18837,7 @@ func (c *RegionInstanceTemplatesInsertCall) Header() http.Header {
 }
 
 func (c *RegionInstanceTemplatesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.instancetemplate)
 	if err != nil {
 		return nil, err
@@ -15801,8 +18986,13 @@ func (r *RegionInstanceTemplatesService) List(project string, region string) *Re
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionInstanceTemplatesListCall) Filter(filter string) *RegionInstanceTemplatesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -15833,8 +19023,18 @@ func (c *RegionInstanceTemplatesListCall) MaxResults(maxResults int64) *RegionIn
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionInstanceTemplatesListCall) OrderBy(orderBy string) *RegionInstanceTemplatesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -15846,21 +19046,6 @@ func (c *RegionInstanceTemplatesListCall) OrderBy(orderBy string) *RegionInstanc
 // the next page of results.
 func (c *RegionInstanceTemplatesListCall) PageToken(pageToken string) *RegionInstanceTemplatesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionInstanceTemplatesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionInstanceTemplatesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -15896,7 +19081,7 @@ func (c *RegionInstanceTemplatesListCall) Header() http.Header {
 }
 
 func (c *RegionInstanceTemplatesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -16048,7 +19233,7 @@ func (c *RegionInstancesBulkInsertCall) Header() http.Header {
 }
 
 func (c *RegionInstancesBulkInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.bulkinsertinstanceresource)
 	if err != nil {
 		return nil, err
@@ -16178,7 +19363,7 @@ func (c *RegionInstantSnapshotGroupsDeleteCall) Header() http.Header {
 }
 
 func (c *RegionInstantSnapshotGroupsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/instantSnapshotGroups/{instantSnapshotGroup}")
@@ -16294,7 +19479,7 @@ func (c *RegionInstantSnapshotGroupsGetCall) Header() http.Header {
 }
 
 func (c *RegionInstantSnapshotGroupsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -16421,7 +19606,7 @@ func (c *RegionInstantSnapshotGroupsGetIamPolicyCall) Header() http.Header {
 }
 
 func (c *RegionInstantSnapshotGroupsGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -16527,7 +19712,6 @@ func (c *RegionInstantSnapshotGroupsInsertCall) RequestId(requestId string) *Reg
 }
 
 // SourceConsistencyGroup sets the optional parameter "sourceConsistencyGroup":
-// begin_interface: MixerMutationRequestBuilder
 func (c *RegionInstantSnapshotGroupsInsertCall) SourceConsistencyGroup(sourceConsistencyGroup string) *RegionInstantSnapshotGroupsInsertCall {
 	c.urlParams_.Set("sourceConsistencyGroup", sourceConsistencyGroup)
 	return c
@@ -16557,7 +19741,7 @@ func (c *RegionInstantSnapshotGroupsInsertCall) Header() http.Header {
 }
 
 func (c *RegionInstantSnapshotGroupsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.instantsnapshotgroup)
 	if err != nil {
 		return nil, err
@@ -16706,8 +19890,13 @@ func (r *RegionInstantSnapshotGroupsService) List(project string, region string)
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionInstantSnapshotGroupsListCall) Filter(filter string) *RegionInstantSnapshotGroupsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -16738,8 +19927,18 @@ func (c *RegionInstantSnapshotGroupsListCall) MaxResults(maxResults int64) *Regi
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionInstantSnapshotGroupsListCall) OrderBy(orderBy string) *RegionInstantSnapshotGroupsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -16751,21 +19950,6 @@ func (c *RegionInstantSnapshotGroupsListCall) OrderBy(orderBy string) *RegionIns
 // the next page of results.
 func (c *RegionInstantSnapshotGroupsListCall) PageToken(pageToken string) *RegionInstantSnapshotGroupsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionInstantSnapshotGroupsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionInstantSnapshotGroupsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -16801,7 +19985,7 @@ func (c *RegionInstantSnapshotGroupsListCall) Header() http.Header {
 }
 
 func (c *RegionInstantSnapshotGroupsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -16934,7 +20118,7 @@ func (c *RegionInstantSnapshotGroupsSetIamPolicyCall) Header() http.Header {
 }
 
 func (c *RegionInstantSnapshotGroupsSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetpolicyrequest)
 	if err != nil {
 		return nil, err
@@ -17046,7 +20230,7 @@ func (c *RegionInstantSnapshotGroupsTestIamPermissionsCall) Header() http.Header
 }
 
 func (c *RegionInstantSnapshotGroupsTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -17189,7 +20373,7 @@ func (c *RegionInstantSnapshotsDeleteCall) Header() http.Header {
 }
 
 func (c *RegionInstantSnapshotsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/instantSnapshots/{instantSnapshot}")
@@ -17303,7 +20487,7 @@ func (c *RegionInstantSnapshotsGetCall) Header() http.Header {
 }
 
 func (c *RegionInstantSnapshotsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -17430,7 +20614,7 @@ func (c *RegionInstantSnapshotsGetIamPolicyCall) Header() http.Header {
 }
 
 func (c *RegionInstantSnapshotsGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -17559,7 +20743,7 @@ func (c *RegionInstantSnapshotsInsertCall) Header() http.Header {
 }
 
 func (c *RegionInstantSnapshotsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.instantsnapshot)
 	if err != nil {
 		return nil, err
@@ -17707,8 +20891,13 @@ func (r *RegionInstantSnapshotsService) List(project string, region string) *Reg
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionInstantSnapshotsListCall) Filter(filter string) *RegionInstantSnapshotsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -17739,8 +20928,18 @@ func (c *RegionInstantSnapshotsListCall) MaxResults(maxResults int64) *RegionIns
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionInstantSnapshotsListCall) OrderBy(orderBy string) *RegionInstantSnapshotsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -17752,21 +20951,6 @@ func (c *RegionInstantSnapshotsListCall) OrderBy(orderBy string) *RegionInstantS
 // the next page of results.
 func (c *RegionInstantSnapshotsListCall) PageToken(pageToken string) *RegionInstantSnapshotsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionInstantSnapshotsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionInstantSnapshotsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -17802,7 +20986,7 @@ func (c *RegionInstantSnapshotsListCall) Header() http.Header {
 }
 
 func (c *RegionInstantSnapshotsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -17935,7 +21119,7 @@ func (c *RegionInstantSnapshotsSetIamPolicyCall) Header() http.Header {
 }
 
 func (c *RegionInstantSnapshotsSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetpolicyrequest)
 	if err != nil {
 		return nil, err
@@ -18071,7 +21255,7 @@ func (c *RegionInstantSnapshotsSetLabelsCall) Header() http.Header {
 }
 
 func (c *RegionInstantSnapshotsSetLabelsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetlabelsrequest)
 	if err != nil {
 		return nil, err
@@ -18183,7 +21367,7 @@ func (c *RegionInstantSnapshotsTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *RegionInstantSnapshotsTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -18325,7 +21509,7 @@ func (c *RegionNetworkEndpointGroupsAttachNetworkEndpointsCall) Header() http.He
 }
 
 func (c *RegionNetworkEndpointGroupsAttachNetworkEndpointsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionnetworkendpointgroupsattachendpointsrequest)
 	if err != nil {
 		return nil, err
@@ -18462,7 +21646,7 @@ func (c *RegionNetworkEndpointGroupsDeleteCall) Header() http.Header {
 }
 
 func (c *RegionNetworkEndpointGroupsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/networkEndpointGroups/{networkEndpointGroup}")
@@ -18569,7 +21753,6 @@ func (r *RegionNetworkEndpointGroupsService) DetachNetworkEndpoints(project stri
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *RegionNetworkEndpointGroupsDetachNetworkEndpointsCall) RequestId(requestId string) *RegionNetworkEndpointGroupsDetachNetworkEndpointsCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -18599,7 +21782,7 @@ func (c *RegionNetworkEndpointGroupsDetachNetworkEndpointsCall) Header() http.He
 }
 
 func (c *RegionNetworkEndpointGroupsDetachNetworkEndpointsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionnetworkendpointgroupsdetachendpointsrequest)
 	if err != nil {
 		return nil, err
@@ -18719,7 +21902,7 @@ func (c *RegionNetworkEndpointGroupsGetCall) Header() http.Header {
 }
 
 func (c *RegionNetworkEndpointGroupsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -18869,7 +22052,7 @@ func (c *RegionNetworkEndpointGroupsInsertCall) Header() http.Header {
 }
 
 func (c *RegionNetworkEndpointGroupsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.networkendpointgroup)
 	if err != nil {
 		return nil, err
@@ -19020,8 +22203,13 @@ func (r *RegionNetworkEndpointGroupsService) List(project string, region string)
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionNetworkEndpointGroupsListCall) Filter(filter string) *RegionNetworkEndpointGroupsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -19052,8 +22240,18 @@ func (c *RegionNetworkEndpointGroupsListCall) MaxResults(maxResults int64) *Regi
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionNetworkEndpointGroupsListCall) OrderBy(orderBy string) *RegionNetworkEndpointGroupsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -19065,21 +22263,6 @@ func (c *RegionNetworkEndpointGroupsListCall) OrderBy(orderBy string) *RegionNet
 // the next page of results.
 func (c *RegionNetworkEndpointGroupsListCall) PageToken(pageToken string) *RegionNetworkEndpointGroupsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionNetworkEndpointGroupsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionNetworkEndpointGroupsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -19115,7 +22298,7 @@ func (c *RegionNetworkEndpointGroupsListCall) Header() http.Header {
 }
 
 func (c *RegionNetworkEndpointGroupsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -19290,8 +22473,13 @@ func (r *RegionNetworkEndpointGroupsService) ListNetworkEndpoints(project string
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionNetworkEndpointGroupsListNetworkEndpointsCall) Filter(filter string) *RegionNetworkEndpointGroupsListNetworkEndpointsCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -19322,8 +22510,18 @@ func (c *RegionNetworkEndpointGroupsListNetworkEndpointsCall) MaxResults(maxResu
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionNetworkEndpointGroupsListNetworkEndpointsCall) OrderBy(orderBy string) *RegionNetworkEndpointGroupsListNetworkEndpointsCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -19335,21 +22533,6 @@ func (c *RegionNetworkEndpointGroupsListNetworkEndpointsCall) OrderBy(orderBy st
 // the next page of results.
 func (c *RegionNetworkEndpointGroupsListNetworkEndpointsCall) PageToken(pageToken string) *RegionNetworkEndpointGroupsListNetworkEndpointsCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionNetworkEndpointGroupsListNetworkEndpointsCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionNetworkEndpointGroupsListNetworkEndpointsCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -19377,7 +22560,7 @@ func (c *RegionNetworkEndpointGroupsListNetworkEndpointsCall) Header() http.Head
 }
 
 func (c *RegionNetworkEndpointGroupsListNetworkEndpointsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/networkEndpointGroups/{networkEndpointGroup}/listNetworkEndpoints")
@@ -19483,6 +22666,17 @@ func (r *RegionNetworkFirewallPoliciesService) AddAssociation(project string, re
 	return c
 }
 
+// AssociatedPolicyToBeReplaced sets the optional parameter
+// "associatedPolicyToBeReplaced": Name of the firewall policy associated with
+// the target network to swap
+// association with. This field is mutually exclusive
+// with
+// 'replace_existing_association'.
+func (c *RegionNetworkFirewallPoliciesAddAssociationCall) AssociatedPolicyToBeReplaced(associatedPolicyToBeReplaced string) *RegionNetworkFirewallPoliciesAddAssociationCall {
+	c.urlParams_.Set("associatedPolicyToBeReplaced", associatedPolicyToBeReplaced)
+	return c
+}
+
 // ReplaceExistingAssociation sets the optional parameter
 // "replaceExistingAssociation": Indicates whether or not to replace it if an
 // association already exists.
@@ -19540,7 +22734,7 @@ func (c *RegionNetworkFirewallPoliciesAddAssociationCall) Header() http.Header {
 }
 
 func (c *RegionNetworkFirewallPoliciesAddAssociationCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.firewallpolicyassociation)
 	if err != nil {
 		return nil, err
@@ -19691,7 +22885,7 @@ func (c *RegionNetworkFirewallPoliciesAddRuleCall) Header() http.Header {
 }
 
 func (c *RegionNetworkFirewallPoliciesAddRuleCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.firewallpolicyrule)
 	if err != nil {
 		return nil, err
@@ -19829,7 +23023,7 @@ func (c *RegionNetworkFirewallPoliciesCloneRulesCall) Header() http.Header {
 }
 
 func (c *RegionNetworkFirewallPoliciesCloneRulesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/firewallPolicies/{firewallPolicy}/cloneRules")
@@ -19956,7 +23150,7 @@ func (c *RegionNetworkFirewallPoliciesDeleteCall) Header() http.Header {
 }
 
 func (c *RegionNetworkFirewallPoliciesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/firewallPolicies/{firewallPolicy}")
@@ -20070,7 +23264,7 @@ func (c *RegionNetworkFirewallPoliciesGetCall) Header() http.Header {
 }
 
 func (c *RegionNetworkFirewallPoliciesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -20195,7 +23389,7 @@ func (c *RegionNetworkFirewallPoliciesGetAssociationCall) Header() http.Header {
 }
 
 func (c *RegionNetworkFirewallPoliciesGetAssociationCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -20312,7 +23506,7 @@ func (c *RegionNetworkFirewallPoliciesGetEffectiveFirewallsCall) Header() http.H
 }
 
 func (c *RegionNetworkFirewallPoliciesGetEffectiveFirewallsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -20438,7 +23632,7 @@ func (c *RegionNetworkFirewallPoliciesGetIamPolicyCall) Header() http.Header {
 }
 
 func (c *RegionNetworkFirewallPoliciesGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -20563,7 +23757,7 @@ func (c *RegionNetworkFirewallPoliciesGetRuleCall) Header() http.Header {
 }
 
 func (c *RegionNetworkFirewallPoliciesGetRuleCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -20694,7 +23888,7 @@ func (c *RegionNetworkFirewallPoliciesInsertCall) Header() http.Header {
 }
 
 func (c *RegionNetworkFirewallPoliciesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.firewallpolicy)
 	if err != nil {
 		return nil, err
@@ -20842,8 +24036,13 @@ func (r *RegionNetworkFirewallPoliciesService) List(project string, region strin
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionNetworkFirewallPoliciesListCall) Filter(filter string) *RegionNetworkFirewallPoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -20874,8 +24073,18 @@ func (c *RegionNetworkFirewallPoliciesListCall) MaxResults(maxResults int64) *Re
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionNetworkFirewallPoliciesListCall) OrderBy(orderBy string) *RegionNetworkFirewallPoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -20887,21 +24096,6 @@ func (c *RegionNetworkFirewallPoliciesListCall) OrderBy(orderBy string) *RegionN
 // the next page of results.
 func (c *RegionNetworkFirewallPoliciesListCall) PageToken(pageToken string) *RegionNetworkFirewallPoliciesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionNetworkFirewallPoliciesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionNetworkFirewallPoliciesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -20937,7 +24131,7 @@ func (c *RegionNetworkFirewallPoliciesListCall) Header() http.Header {
 }
 
 func (c *RegionNetworkFirewallPoliciesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -21090,7 +24284,7 @@ func (c *RegionNetworkFirewallPoliciesPatchCall) Header() http.Header {
 }
 
 func (c *RegionNetworkFirewallPoliciesPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.firewallpolicy)
 	if err != nil {
 		return nil, err
@@ -21149,6 +24343,140 @@ func (c *RegionNetworkFirewallPoliciesPatchCall) Do(opts ...googleapi.CallOption
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionNetworkFirewallPolicies.patch", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionNetworkFirewallPoliciesPatchAssociationCall struct {
+	s                         *Service
+	project                   string
+	region                    string
+	firewallPolicy            string
+	firewallpolicyassociation *FirewallPolicyAssociation
+	urlParams_                gensupport.URLParams
+	ctx_                      context.Context
+	header_                   http.Header
+}
+
+// PatchAssociation: Updates an association for the specified network firewall
+// policy.
+//
+// - firewallPolicy: Name of the firewall policy to update.
+// - project: Project ID for this request.
+// - region: Name of the region scoping this request.
+func (r *RegionNetworkFirewallPoliciesService) PatchAssociation(project string, region string, firewallPolicy string, firewallpolicyassociation *FirewallPolicyAssociation) *RegionNetworkFirewallPoliciesPatchAssociationCall {
+	c := &RegionNetworkFirewallPoliciesPatchAssociationCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.firewallPolicy = firewallPolicy
+	c.firewallpolicyassociation = firewallpolicyassociation
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional request ID to
+// identify requests. Specify a unique request ID so
+// that if you must retry your request, the server will know to ignore
+// the
+// request if it has already been completed.
+//
+// For example, consider a situation where you make an initial request and
+// the request times out. If you make the request again with the same
+// request ID, the server can check if original operation with the same
+// request ID was received, and if so, will ignore the second request.
+// This
+// prevents clients from accidentally creating duplicate commitments.
+//
+// The request ID must be
+// a valid UUID with the exception that zero UUID is not
+// supported
+// (00000000-0000-0000-0000-000000000000).
+func (c *RegionNetworkFirewallPoliciesPatchAssociationCall) RequestId(requestId string) *RegionNetworkFirewallPoliciesPatchAssociationCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionNetworkFirewallPoliciesPatchAssociationCall) Fields(s ...googleapi.Field) *RegionNetworkFirewallPoliciesPatchAssociationCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionNetworkFirewallPoliciesPatchAssociationCall) Context(ctx context.Context) *RegionNetworkFirewallPoliciesPatchAssociationCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionNetworkFirewallPoliciesPatchAssociationCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionNetworkFirewallPoliciesPatchAssociationCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.firewallpolicyassociation)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/firewallPolicies/{firewallPolicy}/patchAssociation")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":        c.project,
+		"region":         c.region,
+		"firewallPolicy": c.firewallPolicy,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionNetworkFirewallPolicies.patchAssociation", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionNetworkFirewallPolicies.patchAssociation" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionNetworkFirewallPoliciesPatchAssociationCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionNetworkFirewallPolicies.patchAssociation", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 
@@ -21230,7 +24558,7 @@ func (c *RegionNetworkFirewallPoliciesPatchRuleCall) Header() http.Header {
 }
 
 func (c *RegionNetworkFirewallPoliciesPatchRuleCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.firewallpolicyrule)
 	if err != nil {
 		return nil, err
@@ -21369,7 +24697,7 @@ func (c *RegionNetworkFirewallPoliciesRemoveAssociationCall) Header() http.Heade
 }
 
 func (c *RegionNetworkFirewallPoliciesRemoveAssociationCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/firewallPolicies/{firewallPolicy}/removeAssociation")
@@ -21503,7 +24831,7 @@ func (c *RegionNetworkFirewallPoliciesRemoveRuleCall) Header() http.Header {
 }
 
 func (c *RegionNetworkFirewallPoliciesRemoveRuleCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/firewallPolicies/{firewallPolicy}/removeRule")
@@ -21612,7 +24940,7 @@ func (c *RegionNetworkFirewallPoliciesSetIamPolicyCall) Header() http.Header {
 }
 
 func (c *RegionNetworkFirewallPoliciesSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetpolicyrequest)
 	if err != nil {
 		return nil, err
@@ -21724,7 +25052,7 @@ func (c *RegionNetworkFirewallPoliciesTestIamPermissionsCall) Header() http.Head
 }
 
 func (c *RegionNetworkFirewallPoliciesTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -21872,8 +25200,13 @@ func (r *RegionNotificationEndpointsService) AggregatedList(project string) *Reg
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionNotificationEndpointsAggregatedListCall) Filter(filter string) *RegionNotificationEndpointsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -21922,8 +25255,18 @@ func (c *RegionNotificationEndpointsAggregatedListCall) MaxResults(maxResults in
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionNotificationEndpointsAggregatedListCall) OrderBy(orderBy string) *RegionNotificationEndpointsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -21935,21 +25278,6 @@ func (c *RegionNotificationEndpointsAggregatedListCall) OrderBy(orderBy string) 
 // the next page of results.
 func (c *RegionNotificationEndpointsAggregatedListCall) PageToken(pageToken string) *RegionNotificationEndpointsAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionNotificationEndpointsAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionNotificationEndpointsAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -21993,7 +25321,7 @@ func (c *RegionNotificationEndpointsAggregatedListCall) Header() http.Header {
 }
 
 func (c *RegionNotificationEndpointsAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -22143,7 +25471,7 @@ func (c *RegionNotificationEndpointsDeleteCall) Header() http.Header {
 }
 
 func (c *RegionNotificationEndpointsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/notificationEndpoints/{notificationEndpoint}")
@@ -22258,7 +25586,7 @@ func (c *RegionNotificationEndpointsGetCall) Header() http.Header {
 }
 
 func (c *RegionNotificationEndpointsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -22390,7 +25718,7 @@ func (c *RegionNotificationEndpointsInsertCall) Header() http.Header {
 }
 
 func (c *RegionNotificationEndpointsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.notificationendpoint)
 	if err != nil {
 		return nil, err
@@ -22537,8 +25865,13 @@ func (r *RegionNotificationEndpointsService) List(project string, region string)
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionNotificationEndpointsListCall) Filter(filter string) *RegionNotificationEndpointsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -22569,8 +25902,18 @@ func (c *RegionNotificationEndpointsListCall) MaxResults(maxResults int64) *Regi
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionNotificationEndpointsListCall) OrderBy(orderBy string) *RegionNotificationEndpointsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -22582,21 +25925,6 @@ func (c *RegionNotificationEndpointsListCall) OrderBy(orderBy string) *RegionNot
 // the next page of results.
 func (c *RegionNotificationEndpointsListCall) PageToken(pageToken string) *RegionNotificationEndpointsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionNotificationEndpointsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionNotificationEndpointsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -22632,7 +25960,7 @@ func (c *RegionNotificationEndpointsListCall) Header() http.Header {
 }
 
 func (c *RegionNotificationEndpointsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -22764,7 +26092,7 @@ func (c *RegionNotificationEndpointsTestIamPermissionsCall) Header() http.Header
 }
 
 func (c *RegionNotificationEndpointsTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -22877,7 +26205,7 @@ func (c *RegionOperationsDeleteCall) Header() http.Header {
 }
 
 func (c *RegionOperationsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/operations/{operation}")
@@ -22970,7 +26298,7 @@ func (c *RegionOperationsGetCall) Header() http.Header {
 }
 
 func (c *RegionOperationsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -23118,8 +26446,13 @@ func (r *RegionOperationsService) List(project string, region string) *RegionOpe
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionOperationsListCall) Filter(filter string) *RegionOperationsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -23150,8 +26483,18 @@ func (c *RegionOperationsListCall) MaxResults(maxResults int64) *RegionOperation
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionOperationsListCall) OrderBy(orderBy string) *RegionOperationsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -23163,21 +26506,6 @@ func (c *RegionOperationsListCall) OrderBy(orderBy string) *RegionOperationsList
 // the next page of results.
 func (c *RegionOperationsListCall) PageToken(pageToken string) *RegionOperationsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionOperationsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionOperationsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -23213,7 +26541,7 @@ func (c *RegionOperationsListCall) Header() http.Header {
 }
 
 func (c *RegionOperationsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -23366,7 +26694,7 @@ func (c *RegionOperationsWaitCall) Header() http.Header {
 }
 
 func (c *RegionOperationsWaitCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/operations/{operation}/wait")
@@ -23480,7 +26808,7 @@ func (c *RegionSecurityPoliciesAddRuleCall) Header() http.Header {
 }
 
 func (c *RegionSecurityPoliciesAddRuleCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.securitypolicyrule)
 	if err != nil {
 		return nil, err
@@ -23611,7 +26939,7 @@ func (c *RegionSecurityPoliciesDeleteCall) Header() http.Header {
 }
 
 func (c *RegionSecurityPoliciesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/securityPolicies/{securityPolicy}")
@@ -23725,7 +27053,7 @@ func (c *RegionSecurityPoliciesGetCall) Header() http.Header {
 }
 
 func (c *RegionSecurityPoliciesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -23850,7 +27178,7 @@ func (c *RegionSecurityPoliciesGetRuleCall) Header() http.Header {
 }
 
 func (c *RegionSecurityPoliciesGetRuleCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -23989,7 +27317,7 @@ func (c *RegionSecurityPoliciesInsertCall) Header() http.Header {
 }
 
 func (c *RegionSecurityPoliciesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.securitypolicy)
 	if err != nil {
 		return nil, err
@@ -24138,8 +27466,13 @@ func (r *RegionSecurityPoliciesService) List(project string, region string) *Reg
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionSecurityPoliciesListCall) Filter(filter string) *RegionSecurityPoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -24170,8 +27503,18 @@ func (c *RegionSecurityPoliciesListCall) MaxResults(maxResults int64) *RegionSec
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionSecurityPoliciesListCall) OrderBy(orderBy string) *RegionSecurityPoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -24183,21 +27526,6 @@ func (c *RegionSecurityPoliciesListCall) OrderBy(orderBy string) *RegionSecurity
 // the next page of results.
 func (c *RegionSecurityPoliciesListCall) PageToken(pageToken string) *RegionSecurityPoliciesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionSecurityPoliciesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionSecurityPoliciesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -24233,7 +27561,7 @@ func (c *RegionSecurityPoliciesListCall) Header() http.Header {
 }
 
 func (c *RegionSecurityPoliciesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -24400,7 +27728,7 @@ func (c *RegionSecurityPoliciesPatchCall) Header() http.Header {
 }
 
 func (c *RegionSecurityPoliciesPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.securitypolicy)
 	if err != nil {
 		return nil, err
@@ -24534,7 +27862,7 @@ func (c *RegionSecurityPoliciesPatchRuleCall) Header() http.Header {
 }
 
 func (c *RegionSecurityPoliciesPatchRuleCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.securitypolicyrule)
 	if err != nil {
 		return nil, err
@@ -24650,7 +27978,7 @@ func (c *RegionSecurityPoliciesRemoveRuleCall) Header() http.Header {
 }
 
 func (c *RegionSecurityPoliciesRemoveRuleCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/securityPolicies/{securityPolicy}/removeRule")
@@ -24782,7 +28110,7 @@ func (c *RegionSecurityPoliciesSetLabelsCall) Header() http.Header {
 }
 
 func (c *RegionSecurityPoliciesSetLabelsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetlabelsrequest)
 	if err != nil {
 		return nil, err
@@ -24897,7 +28225,7 @@ func (c *RegionSnapshotSettingsGetCall) Header() http.Header {
 }
 
 func (c *RegionSnapshotSettingsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -25033,7 +28361,7 @@ func (c *RegionSnapshotSettingsPatchCall) Header() http.Header {
 }
 
 func (c *RegionSnapshotSettingsPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.snapshotsettings)
 	if err != nil {
 		return nil, err
@@ -25173,7 +28501,7 @@ func (c *RegionSnapshotsDeleteCall) Header() http.Header {
 }
 
 func (c *RegionSnapshotsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/snapshots/{snapshot}")
@@ -25287,7 +28615,7 @@ func (c *RegionSnapshotsGetCall) Header() http.Header {
 }
 
 func (c *RegionSnapshotsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -25413,7 +28741,7 @@ func (c *RegionSnapshotsGetIamPolicyCall) Header() http.Header {
 }
 
 func (c *RegionSnapshotsGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -25544,7 +28872,7 @@ func (c *RegionSnapshotsInsertCall) Header() http.Header {
 }
 
 func (c *RegionSnapshotsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.snapshot)
 	if err != nil {
 		return nil, err
@@ -25692,8 +29020,13 @@ func (r *RegionSnapshotsService) List(project string, region string) *RegionSnap
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionSnapshotsListCall) Filter(filter string) *RegionSnapshotsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -25724,8 +29057,18 @@ func (c *RegionSnapshotsListCall) MaxResults(maxResults int64) *RegionSnapshotsL
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionSnapshotsListCall) OrderBy(orderBy string) *RegionSnapshotsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -25737,21 +29080,6 @@ func (c *RegionSnapshotsListCall) OrderBy(orderBy string) *RegionSnapshotsListCa
 // the next page of results.
 func (c *RegionSnapshotsListCall) PageToken(pageToken string) *RegionSnapshotsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionSnapshotsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionSnapshotsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -25787,7 +29115,7 @@ func (c *RegionSnapshotsListCall) Header() http.Header {
 }
 
 func (c *RegionSnapshotsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -25919,7 +29247,7 @@ func (c *RegionSnapshotsSetIamPolicyCall) Header() http.Header {
 }
 
 func (c *RegionSnapshotsSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetpolicyrequest)
 	if err != nil {
 		return nil, err
@@ -26055,7 +29383,7 @@ func (c *RegionSnapshotsSetLabelsCall) Header() http.Header {
 }
 
 func (c *RegionSnapshotsSetLabelsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetlabelsrequest)
 	if err != nil {
 		return nil, err
@@ -26167,7 +29495,7 @@ func (c *RegionSnapshotsTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *RegionSnapshotsTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -26303,7 +29631,7 @@ func (c *RegionSnapshotsUpdateKmsKeyCall) Header() http.Header {
 }
 
 func (c *RegionSnapshotsUpdateKmsKeyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsnapshotupdatekmskeyrequest)
 	if err != nil {
 		return nil, err
@@ -26434,7 +29762,7 @@ func (c *RegionSslCertificatesDeleteCall) Header() http.Header {
 }
 
 func (c *RegionSslCertificatesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/sslCertificates/{sslCertificate}")
@@ -26551,7 +29879,7 @@ func (c *RegionSslCertificatesGetCall) Header() http.Header {
 }
 
 func (c *RegionSslCertificatesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -26682,7 +30010,7 @@ func (c *RegionSslCertificatesInsertCall) Header() http.Header {
 }
 
 func (c *RegionSslCertificatesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.sslcertificate)
 	if err != nil {
 		return nil, err
@@ -26831,8 +30159,13 @@ func (r *RegionSslCertificatesService) List(project string, region string) *Regi
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionSslCertificatesListCall) Filter(filter string) *RegionSslCertificatesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -26863,8 +30196,18 @@ func (c *RegionSslCertificatesListCall) MaxResults(maxResults int64) *RegionSslC
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionSslCertificatesListCall) OrderBy(orderBy string) *RegionSslCertificatesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -26876,21 +30219,6 @@ func (c *RegionSslCertificatesListCall) OrderBy(orderBy string) *RegionSslCertif
 // the next page of results.
 func (c *RegionSslCertificatesListCall) PageToken(pageToken string) *RegionSslCertificatesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionSslCertificatesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionSslCertificatesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -26926,7 +30254,7 @@ func (c *RegionSslCertificatesListCall) Header() http.Header {
 }
 
 func (c *RegionSslCertificatesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -27084,7 +30412,7 @@ func (c *RegionSslPoliciesDeleteCall) Header() http.Header {
 }
 
 func (c *RegionSslPoliciesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/sslPolicies/{sslPolicy}")
@@ -27201,7 +30529,7 @@ func (c *RegionSslPoliciesGetCall) Header() http.Header {
 }
 
 func (c *RegionSslPoliciesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -27259,6 +30587,132 @@ func (c *RegionSslPoliciesGetCall) Do(opts ...googleapi.CallOption) (*SslPolicy,
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionSslPolicies.get", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionSslPoliciesGetIamPolicyCall struct {
+	s            *Service
+	project      string
+	region       string
+	resource     string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// GetIamPolicy: Gets the access control policy for a resource. May be empty if
+// no such
+// policy or resource exists.
+//
+// - project: Project ID for this request.
+// - region: The name of the region for this request.
+// - resource: Name or id of the resource for this request.
+func (r *RegionSslPoliciesService) GetIamPolicy(project string, region string, resource string) *RegionSslPoliciesGetIamPolicyCall {
+	c := &RegionSslPoliciesGetIamPolicyCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.resource = resource
+	return c
+}
+
+// OptionsRequestedPolicyVersion sets the optional parameter
+// "optionsRequestedPolicyVersion": Requested IAM Policy version.
+func (c *RegionSslPoliciesGetIamPolicyCall) OptionsRequestedPolicyVersion(optionsRequestedPolicyVersion int64) *RegionSslPoliciesGetIamPolicyCall {
+	c.urlParams_.Set("optionsRequestedPolicyVersion", fmt.Sprint(optionsRequestedPolicyVersion))
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionSslPoliciesGetIamPolicyCall) Fields(s ...googleapi.Field) *RegionSslPoliciesGetIamPolicyCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *RegionSslPoliciesGetIamPolicyCall) IfNoneMatch(entityTag string) *RegionSslPoliciesGetIamPolicyCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionSslPoliciesGetIamPolicyCall) Context(ctx context.Context) *RegionSslPoliciesGetIamPolicyCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionSslPoliciesGetIamPolicyCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionSslPoliciesGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/sslPolicies/{resource}/getIamPolicy")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"region":   c.region,
+		"resource": c.resource,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionSslPolicies.getIamPolicy", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionSslPolicies.getIamPolicy" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Policy.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionSslPoliciesGetIamPolicyCall) Do(opts ...googleapi.CallOption) (*Policy, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Policy{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionSslPolicies.getIamPolicy", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 
@@ -27332,7 +30786,7 @@ func (c *RegionSslPoliciesInsertCall) Header() http.Header {
 }
 
 func (c *RegionSslPoliciesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.sslpolicy)
 	if err != nil {
 		return nil, err
@@ -27481,8 +30935,13 @@ func (r *RegionSslPoliciesService) List(project string, region string) *RegionSs
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionSslPoliciesListCall) Filter(filter string) *RegionSslPoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -27513,8 +30972,18 @@ func (c *RegionSslPoliciesListCall) MaxResults(maxResults int64) *RegionSslPolic
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionSslPoliciesListCall) OrderBy(orderBy string) *RegionSslPoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -27526,21 +30995,6 @@ func (c *RegionSslPoliciesListCall) OrderBy(orderBy string) *RegionSslPoliciesLi
 // the next page of results.
 func (c *RegionSslPoliciesListCall) PageToken(pageToken string) *RegionSslPoliciesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionSslPoliciesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionSslPoliciesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -27576,7 +31030,7 @@ func (c *RegionSslPoliciesListCall) Header() http.Header {
 }
 
 func (c *RegionSslPoliciesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -27746,8 +31200,13 @@ func (r *RegionSslPoliciesService) ListAvailableFeatures(project string, region 
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionSslPoliciesListAvailableFeaturesCall) Filter(filter string) *RegionSslPoliciesListAvailableFeaturesCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -27778,8 +31237,18 @@ func (c *RegionSslPoliciesListAvailableFeaturesCall) MaxResults(maxResults int64
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionSslPoliciesListAvailableFeaturesCall) OrderBy(orderBy string) *RegionSslPoliciesListAvailableFeaturesCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -27791,21 +31260,6 @@ func (c *RegionSslPoliciesListAvailableFeaturesCall) OrderBy(orderBy string) *Re
 // the next page of results.
 func (c *RegionSslPoliciesListAvailableFeaturesCall) PageToken(pageToken string) *RegionSslPoliciesListAvailableFeaturesCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionSslPoliciesListAvailableFeaturesCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionSslPoliciesListAvailableFeaturesCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -27841,7 +31295,7 @@ func (c *RegionSslPoliciesListAvailableFeaturesCall) Header() http.Header {
 }
 
 func (c *RegionSslPoliciesListAvailableFeaturesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -27977,7 +31431,7 @@ func (c *RegionSslPoliciesPatchCall) Header() http.Header {
 }
 
 func (c *RegionSslPoliciesPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.sslpolicy)
 	if err != nil {
 		return nil, err
@@ -28036,6 +31490,232 @@ func (c *RegionSslPoliciesPatchCall) Do(opts ...googleapi.CallOption) (*Operatio
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionSslPolicies.patch", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionSslPoliciesSetIamPolicyCall struct {
+	s                      *Service
+	project                string
+	region                 string
+	resource               string
+	regionsetpolicyrequest *RegionSetPolicyRequest
+	urlParams_             gensupport.URLParams
+	ctx_                   context.Context
+	header_                http.Header
+}
+
+// SetIamPolicy: Sets the access control policy on the specified
+// resource.
+// Replaces any existing policy.
+//
+// - project: Project ID for this request.
+// - region: The name of the region for this request.
+// - resource: Name or id of the resource for this request.
+func (r *RegionSslPoliciesService) SetIamPolicy(project string, region string, resource string, regionsetpolicyrequest *RegionSetPolicyRequest) *RegionSslPoliciesSetIamPolicyCall {
+	c := &RegionSslPoliciesSetIamPolicyCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.resource = resource
+	c.regionsetpolicyrequest = regionsetpolicyrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionSslPoliciesSetIamPolicyCall) Fields(s ...googleapi.Field) *RegionSslPoliciesSetIamPolicyCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionSslPoliciesSetIamPolicyCall) Context(ctx context.Context) *RegionSslPoliciesSetIamPolicyCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionSslPoliciesSetIamPolicyCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionSslPoliciesSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetpolicyrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/sslPolicies/{resource}/setIamPolicy")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"region":   c.region,
+		"resource": c.resource,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionSslPolicies.setIamPolicy", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionSslPolicies.setIamPolicy" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Policy.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *RegionSslPoliciesSetIamPolicyCall) Do(opts ...googleapi.CallOption) (*Policy, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Policy{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionSslPolicies.setIamPolicy", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type RegionSslPoliciesTestIamPermissionsCall struct {
+	s                      *Service
+	project                string
+	region                 string
+	resource               string
+	testpermissionsrequest *TestPermissionsRequest
+	urlParams_             gensupport.URLParams
+	ctx_                   context.Context
+	header_                http.Header
+}
+
+// TestIamPermissions: Returns permissions that a caller has on the specified
+// resource.
+//
+// - project: Project ID for this request.
+// - region: The name of the region for this request.
+// - resource: Name or id of the resource for this request.
+func (r *RegionSslPoliciesService) TestIamPermissions(project string, region string, resource string, testpermissionsrequest *TestPermissionsRequest) *RegionSslPoliciesTestIamPermissionsCall {
+	c := &RegionSslPoliciesTestIamPermissionsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.region = region
+	c.resource = resource
+	c.testpermissionsrequest = testpermissionsrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *RegionSslPoliciesTestIamPermissionsCall) Fields(s ...googleapi.Field) *RegionSslPoliciesTestIamPermissionsCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *RegionSslPoliciesTestIamPermissionsCall) Context(ctx context.Context) *RegionSslPoliciesTestIamPermissionsCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *RegionSslPoliciesTestIamPermissionsCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *RegionSslPoliciesTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/sslPolicies/{resource}/testIamPermissions")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"region":   c.region,
+		"resource": c.resource,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.regionSslPolicies.testIamPermissions", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.regionSslPolicies.testIamPermissions" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *TestPermissionsResponse.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *RegionSslPoliciesTestIamPermissionsCall) Do(opts ...googleapi.CallOption) (*TestPermissionsResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &TestPermissionsResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.regionSslPolicies.testIamPermissions", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 
@@ -28108,7 +31788,7 @@ func (c *RegionTargetHttpProxiesDeleteCall) Header() http.Header {
 }
 
 func (c *RegionTargetHttpProxiesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/targetHttpProxies/{targetHttpProxy}")
@@ -28222,7 +31902,7 @@ func (c *RegionTargetHttpProxiesGetCall) Header() http.Header {
 }
 
 func (c *RegionTargetHttpProxiesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -28354,7 +32034,7 @@ func (c *RegionTargetHttpProxiesInsertCall) Header() http.Header {
 }
 
 func (c *RegionTargetHttpProxiesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targethttpproxy)
 	if err != nil {
 		return nil, err
@@ -28502,8 +32182,13 @@ func (r *RegionTargetHttpProxiesService) List(project string, region string) *Re
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionTargetHttpProxiesListCall) Filter(filter string) *RegionTargetHttpProxiesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -28534,8 +32219,18 @@ func (c *RegionTargetHttpProxiesListCall) MaxResults(maxResults int64) *RegionTa
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionTargetHttpProxiesListCall) OrderBy(orderBy string) *RegionTargetHttpProxiesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -28547,21 +32242,6 @@ func (c *RegionTargetHttpProxiesListCall) OrderBy(orderBy string) *RegionTargetH
 // the next page of results.
 func (c *RegionTargetHttpProxiesListCall) PageToken(pageToken string) *RegionTargetHttpProxiesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionTargetHttpProxiesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionTargetHttpProxiesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -28597,7 +32277,7 @@ func (c *RegionTargetHttpProxiesListCall) Header() http.Header {
 }
 
 func (c *RegionTargetHttpProxiesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -28750,7 +32430,7 @@ func (c *RegionTargetHttpProxiesSetUrlMapCall) Header() http.Header {
 }
 
 func (c *RegionTargetHttpProxiesSetUrlMapCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.urlmapreference)
 	if err != nil {
 		return nil, err
@@ -28881,7 +32561,7 @@ func (c *RegionTargetHttpsProxiesDeleteCall) Header() http.Header {
 }
 
 func (c *RegionTargetHttpsProxiesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/targetHttpsProxies/{targetHttpsProxy}")
@@ -28996,7 +32676,7 @@ func (c *RegionTargetHttpsProxiesGetCall) Header() http.Header {
 }
 
 func (c *RegionTargetHttpsProxiesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -29128,7 +32808,7 @@ func (c *RegionTargetHttpsProxiesInsertCall) Header() http.Header {
 }
 
 func (c *RegionTargetHttpsProxiesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targethttpsproxy)
 	if err != nil {
 		return nil, err
@@ -29276,8 +32956,13 @@ func (r *RegionTargetHttpsProxiesService) List(project string, region string) *R
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionTargetHttpsProxiesListCall) Filter(filter string) *RegionTargetHttpsProxiesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -29308,8 +32993,18 @@ func (c *RegionTargetHttpsProxiesListCall) MaxResults(maxResults int64) *RegionT
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionTargetHttpsProxiesListCall) OrderBy(orderBy string) *RegionTargetHttpsProxiesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -29321,21 +33016,6 @@ func (c *RegionTargetHttpsProxiesListCall) OrderBy(orderBy string) *RegionTarget
 // the next page of results.
 func (c *RegionTargetHttpsProxiesListCall) PageToken(pageToken string) *RegionTargetHttpsProxiesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionTargetHttpsProxiesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionTargetHttpsProxiesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -29371,7 +33051,7 @@ func (c *RegionTargetHttpsProxiesListCall) Header() http.Header {
 }
 
 func (c *RegionTargetHttpsProxiesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -29528,7 +33208,7 @@ func (c *RegionTargetHttpsProxiesPatchCall) Header() http.Header {
 }
 
 func (c *RegionTargetHttpsProxiesPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targethttpsproxy)
 	if err != nil {
 		return nil, err
@@ -29664,7 +33344,7 @@ func (c *RegionTargetHttpsProxiesSetSslCertificatesCall) Header() http.Header {
 }
 
 func (c *RegionTargetHttpsProxiesSetSslCertificatesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regiontargethttpsproxiessetsslcertificatesrequest)
 	if err != nil {
 		return nil, err
@@ -29797,7 +33477,7 @@ func (c *RegionTargetHttpsProxiesSetUrlMapCall) Header() http.Header {
 }
 
 func (c *RegionTargetHttpsProxiesSetUrlMapCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.urlmapreference)
 	if err != nil {
 		return nil, err
@@ -29928,7 +33608,7 @@ func (c *RegionTargetTcpProxiesDeleteCall) Header() http.Header {
 }
 
 func (c *RegionTargetTcpProxiesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/targetTcpProxies/{targetTcpProxy}")
@@ -30042,7 +33722,7 @@ func (c *RegionTargetTcpProxiesGetCall) Header() http.Header {
 }
 
 func (c *RegionTargetTcpProxiesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -30173,7 +33853,7 @@ func (c *RegionTargetTcpProxiesInsertCall) Header() http.Header {
 }
 
 func (c *RegionTargetTcpProxiesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targettcpproxy)
 	if err != nil {
 		return nil, err
@@ -30321,8 +34001,13 @@ func (r *RegionTargetTcpProxiesService) List(project string, region string) *Reg
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionTargetTcpProxiesListCall) Filter(filter string) *RegionTargetTcpProxiesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -30353,8 +34038,18 @@ func (c *RegionTargetTcpProxiesListCall) MaxResults(maxResults int64) *RegionTar
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionTargetTcpProxiesListCall) OrderBy(orderBy string) *RegionTargetTcpProxiesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -30366,21 +34061,6 @@ func (c *RegionTargetTcpProxiesListCall) OrderBy(orderBy string) *RegionTargetTc
 // the next page of results.
 func (c *RegionTargetTcpProxiesListCall) PageToken(pageToken string) *RegionTargetTcpProxiesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionTargetTcpProxiesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionTargetTcpProxiesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -30416,7 +34096,7 @@ func (c *RegionTargetTcpProxiesListCall) Header() http.Header {
 }
 
 func (c *RegionTargetTcpProxiesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -30521,9 +34201,8 @@ func (r *RegionUrlMapsService) Delete(project string, region string, urlMap stri
 	return c
 }
 
-// RequestId sets the optional parameter "requestId": begin_interface:
-// MixerMutationRequestBuilder
-// Request ID to support idempotency.
+// RequestId sets the optional parameter "requestId": Request ID to support
+// idempotency.
 func (c *RegionUrlMapsDeleteCall) RequestId(requestId string) *RegionUrlMapsDeleteCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -30553,7 +34232,7 @@ func (c *RegionUrlMapsDeleteCall) Header() http.Header {
 }
 
 func (c *RegionUrlMapsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/urlMaps/{urlMap}")
@@ -30667,7 +34346,7 @@ func (c *RegionUrlMapsGetCall) Header() http.Header {
 }
 
 func (c *RegionUrlMapsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -30751,9 +34430,8 @@ func (r *RegionUrlMapsService) Insert(project string, region string, urlmap *Url
 	return c
 }
 
-// RequestId sets the optional parameter "requestId": begin_interface:
-// MixerMutationRequestBuilder
-// Request ID to support idempotency.
+// RequestId sets the optional parameter "requestId": Request ID to support
+// idempotency.
 func (c *RegionUrlMapsInsertCall) RequestId(requestId string) *RegionUrlMapsInsertCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -30783,7 +34461,7 @@ func (c *RegionUrlMapsInsertCall) Header() http.Header {
 }
 
 func (c *RegionUrlMapsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.urlmap)
 	if err != nil {
 		return nil, err
@@ -30932,8 +34610,13 @@ func (r *RegionUrlMapsService) List(project string, region string) *RegionUrlMap
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionUrlMapsListCall) Filter(filter string) *RegionUrlMapsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -30964,8 +34647,18 @@ func (c *RegionUrlMapsListCall) MaxResults(maxResults int64) *RegionUrlMapsListC
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionUrlMapsListCall) OrderBy(orderBy string) *RegionUrlMapsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -30977,21 +34670,6 @@ func (c *RegionUrlMapsListCall) OrderBy(orderBy string) *RegionUrlMapsListCall {
 // the next page of results.
 func (c *RegionUrlMapsListCall) PageToken(pageToken string) *RegionUrlMapsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionUrlMapsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionUrlMapsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -31027,7 +34705,7 @@ func (c *RegionUrlMapsListCall) Header() http.Header {
 }
 
 func (c *RegionUrlMapsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -31137,9 +34815,8 @@ func (r *RegionUrlMapsService) Patch(project string, region string, urlMap strin
 	return c
 }
 
-// RequestId sets the optional parameter "requestId": begin_interface:
-// MixerMutationRequestBuilder
-// Request ID to support idempotency.
+// RequestId sets the optional parameter "requestId": Request ID to support
+// idempotency.
 func (c *RegionUrlMapsPatchCall) RequestId(requestId string) *RegionUrlMapsPatchCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -31169,7 +34846,7 @@ func (c *RegionUrlMapsPatchCall) Header() http.Header {
 }
 
 func (c *RegionUrlMapsPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.urlmap)
 	if err != nil {
 		return nil, err
@@ -31258,9 +34935,8 @@ func (r *RegionUrlMapsService) Update(project string, region string, urlMap stri
 	return c
 }
 
-// RequestId sets the optional parameter "requestId": begin_interface:
-// MixerMutationRequestBuilder
-// Request ID to support idempotency.
+// RequestId sets the optional parameter "requestId": Request ID to support
+// idempotency.
 func (c *RegionUrlMapsUpdateCall) RequestId(requestId string) *RegionUrlMapsUpdateCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -31290,7 +34966,7 @@ func (c *RegionUrlMapsUpdateCall) Header() http.Header {
 }
 
 func (c *RegionUrlMapsUpdateCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.urlmap)
 	if err != nil {
 		return nil, err
@@ -31404,7 +35080,7 @@ func (c *RegionUrlMapsValidateCall) Header() http.Header {
 }
 
 func (c *RegionUrlMapsValidateCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionurlmapsvalidaterequest)
 	if err != nil {
 		return nil, err
@@ -31555,8 +35231,13 @@ func (r *RegionZonesService) List(project string, region string) *RegionZonesLis
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionZonesListCall) Filter(filter string) *RegionZonesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -31587,8 +35268,18 @@ func (c *RegionZonesListCall) MaxResults(maxResults int64) *RegionZonesListCall 
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionZonesListCall) OrderBy(orderBy string) *RegionZonesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -31600,21 +35291,6 @@ func (c *RegionZonesListCall) OrderBy(orderBy string) *RegionZonesListCall {
 // the next page of results.
 func (c *RegionZonesListCall) PageToken(pageToken string) *RegionZonesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionZonesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionZonesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -31650,7 +35326,7 @@ func (c *RegionZonesListCall) Header() http.Header {
 }
 
 func (c *RegionZonesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -31808,7 +35484,7 @@ func (c *RegionsGetCall) Header() http.Header {
 }
 
 func (c *RegionsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -31977,8 +35653,13 @@ func (r *RegionsService) List(project string) *RegionsListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RegionsListCall) Filter(filter string) *RegionsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -32009,8 +35690,18 @@ func (c *RegionsListCall) MaxResults(maxResults int64) *RegionsListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RegionsListCall) OrderBy(orderBy string) *RegionsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -32022,21 +35713,6 @@ func (c *RegionsListCall) OrderBy(orderBy string) *RegionsListCall {
 // the next page of results.
 func (c *RegionsListCall) PageToken(pageToken string) *RegionsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RegionsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RegionsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -32072,7 +35748,7 @@ func (c *RegionsListCall) Header() http.Header {
 }
 
 func (c *RegionsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -32205,7 +35881,7 @@ func (c *ReliabilityRisksGetCall) Header() http.Header {
 }
 
 func (c *ReliabilityRisksGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -32350,8 +36026,13 @@ func (r *ReliabilityRisksService) List(project string) *ReliabilityRisksListCall
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ReliabilityRisksListCall) Filter(filter string) *ReliabilityRisksListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -32382,8 +36063,18 @@ func (c *ReliabilityRisksListCall) MaxResults(maxResults int64) *ReliabilityRisk
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ReliabilityRisksListCall) OrderBy(orderBy string) *ReliabilityRisksListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -32395,21 +36086,6 @@ func (c *ReliabilityRisksListCall) OrderBy(orderBy string) *ReliabilityRisksList
 // the next page of results.
 func (c *ReliabilityRisksListCall) PageToken(pageToken string) *ReliabilityRisksListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *ReliabilityRisksListCall) ReturnPartialSuccess(returnPartialSuccess bool) *ReliabilityRisksListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -32445,7 +36121,7 @@ func (c *ReliabilityRisksListCall) Header() http.Header {
 }
 
 func (c *ReliabilityRisksListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -32603,7 +36279,7 @@ func (c *ReservationBlocksGetCall) Header() http.Header {
 }
 
 func (c *ReservationBlocksGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -32735,7 +36411,7 @@ func (c *ReservationBlocksGetIamPolicyCall) Header() http.Header {
 }
 
 func (c *ReservationBlocksGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -32888,8 +36564,13 @@ func (r *ReservationBlocksService) List(project string, zone string, reservation
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ReservationBlocksListCall) Filter(filter string) *ReservationBlocksListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -32920,8 +36601,18 @@ func (c *ReservationBlocksListCall) MaxResults(maxResults int64) *ReservationBlo
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ReservationBlocksListCall) OrderBy(orderBy string) *ReservationBlocksListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -32933,21 +36624,6 @@ func (c *ReservationBlocksListCall) OrderBy(orderBy string) *ReservationBlocksLi
 // the next page of results.
 func (c *ReservationBlocksListCall) PageToken(pageToken string) *ReservationBlocksListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *ReservationBlocksListCall) ReturnPartialSuccess(returnPartialSuccess bool) *ReservationBlocksListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -32983,7 +36659,7 @@ func (c *ReservationBlocksListCall) Header() http.Header {
 }
 
 func (c *ReservationBlocksListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -33144,7 +36820,7 @@ func (c *ReservationBlocksPerformMaintenanceCall) Header() http.Header {
 }
 
 func (c *ReservationBlocksPerformMaintenanceCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.reservationsblocksperformmaintenancerequest)
 	if err != nil {
 		return nil, err
@@ -33262,7 +36938,7 @@ func (c *ReservationBlocksSetIamPolicyCall) Header() http.Header {
 }
 
 func (c *ReservationBlocksSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.zonesetnestedpolicyrequest)
 	if err != nil {
 		return nil, err
@@ -33379,7 +37055,7 @@ func (c *ReservationBlocksTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *ReservationBlocksTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -33508,7 +37184,7 @@ func (c *ReservationSlotsGetCall) Header() http.Header {
 }
 
 func (c *ReservationSlotsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -33635,7 +37311,7 @@ func (c *ReservationSlotsGetHealthCall) Header() http.Header {
 }
 
 func (c *ReservationSlotsGetHealthCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/zones/{zone}/{+parentName}/reservationSlots/{reservationSlot}/getHealth")
@@ -33774,7 +37450,7 @@ func (c *ReservationSlotsGetVersionCall) Header() http.Header {
 }
 
 func (c *ReservationSlotsGetVersionCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.reservationslotsgetversionrequest)
 	if err != nil {
 		return nil, err
@@ -33929,8 +37605,13 @@ func (r *ReservationSlotsService) List(project string, zone string, parentName s
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ReservationSlotsListCall) Filter(filter string) *ReservationSlotsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -33961,8 +37642,18 @@ func (c *ReservationSlotsListCall) MaxResults(maxResults int64) *ReservationSlot
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ReservationSlotsListCall) OrderBy(orderBy string) *ReservationSlotsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -33974,21 +37665,6 @@ func (c *ReservationSlotsListCall) OrderBy(orderBy string) *ReservationSlotsList
 // the next page of results.
 func (c *ReservationSlotsListCall) PageToken(pageToken string) *ReservationSlotsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *ReservationSlotsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *ReservationSlotsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -34024,7 +37700,7 @@ func (c *ReservationSlotsListCall) Header() http.Header {
 }
 
 func (c *ReservationSlotsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -34166,7 +37842,7 @@ func (c *ReservationSlotsUpdateCall) Header() http.Header {
 }
 
 func (c *ReservationSlotsUpdateCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.reservationslot)
 	if err != nil {
 		return nil, err
@@ -34310,7 +37986,7 @@ func (c *ReservationSubBlocksGetCall) Header() http.Header {
 }
 
 func (c *ReservationSubBlocksGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -34442,7 +38118,7 @@ func (c *ReservationSubBlocksGetIamPolicyCall) Header() http.Header {
 }
 
 func (c *ReservationSubBlocksGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -34583,7 +38259,7 @@ func (c *ReservationSubBlocksGetVersionCall) Header() http.Header {
 }
 
 func (c *ReservationSubBlocksGetVersionCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.reservationsubblocksgetversionrequest)
 	if err != nil {
 		return nil, err
@@ -34739,8 +38415,13 @@ func (r *ReservationSubBlocksService) List(project string, zone string, parentNa
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ReservationSubBlocksListCall) Filter(filter string) *ReservationSubBlocksListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -34771,8 +38452,18 @@ func (c *ReservationSubBlocksListCall) MaxResults(maxResults int64) *Reservation
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ReservationSubBlocksListCall) OrderBy(orderBy string) *ReservationSubBlocksListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -34784,21 +38475,6 @@ func (c *ReservationSubBlocksListCall) OrderBy(orderBy string) *ReservationSubBl
 // the next page of results.
 func (c *ReservationSubBlocksListCall) PageToken(pageToken string) *ReservationSubBlocksListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *ReservationSubBlocksListCall) ReturnPartialSuccess(returnPartialSuccess bool) *ReservationSubBlocksListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -34834,7 +38510,7 @@ func (c *ReservationSubBlocksListCall) Header() http.Header {
 }
 
 func (c *ReservationSubBlocksListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -34995,7 +38671,7 @@ func (c *ReservationSubBlocksPerformMaintenanceCall) Header() http.Header {
 }
 
 func (c *ReservationSubBlocksPerformMaintenanceCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/zones/{zone}/{+parentName}/reservationSubBlocks/{reservationSubBlock}/performMaintenance")
@@ -35133,7 +38809,7 @@ func (c *ReservationSubBlocksReportFaultyCall) Header() http.Header {
 }
 
 func (c *ReservationSubBlocksReportFaultyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.reservationsubblocksreportfaultyrequest)
 	if err != nil {
 		return nil, err
@@ -35251,7 +38927,7 @@ func (c *ReservationSubBlocksSetIamPolicyCall) Header() http.Header {
 }
 
 func (c *ReservationSubBlocksSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.zonesetnestedpolicyrequest)
 	if err != nil {
 		return nil, err
@@ -35368,7 +39044,7 @@ func (c *ReservationSubBlocksTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *ReservationSubBlocksTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -35519,8 +39195,13 @@ func (r *ReservationsService) AggregatedList(project string) *ReservationsAggreg
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ReservationsAggregatedListCall) Filter(filter string) *ReservationsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -35569,8 +39250,18 @@ func (c *ReservationsAggregatedListCall) MaxResults(maxResults int64) *Reservati
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ReservationsAggregatedListCall) OrderBy(orderBy string) *ReservationsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -35582,21 +39273,6 @@ func (c *ReservationsAggregatedListCall) OrderBy(orderBy string) *ReservationsAg
 // the next page of results.
 func (c *ReservationsAggregatedListCall) PageToken(pageToken string) *ReservationsAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *ReservationsAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *ReservationsAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -35640,7 +39316,7 @@ func (c *ReservationsAggregatedListCall) Header() http.Header {
 }
 
 func (c *ReservationsAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -35790,7 +39466,7 @@ func (c *ReservationsDeleteCall) Header() http.Header {
 }
 
 func (c *ReservationsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/zones/{zone}/reservations/{reservation}")
@@ -35904,7 +39580,7 @@ func (c *ReservationsGetCall) Header() http.Header {
 }
 
 func (c *ReservationsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -36030,7 +39706,7 @@ func (c *ReservationsGetIamPolicyCall) Header() http.Header {
 }
 
 func (c *ReservationsGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -36161,7 +39837,7 @@ func (c *ReservationsInsertCall) Header() http.Header {
 }
 
 func (c *ReservationsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.reservation)
 	if err != nil {
 		return nil, err
@@ -36310,8 +39986,13 @@ func (r *ReservationsService) List(project string, zone string) *ReservationsLis
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ReservationsListCall) Filter(filter string) *ReservationsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -36342,8 +40023,18 @@ func (c *ReservationsListCall) MaxResults(maxResults int64) *ReservationsListCal
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ReservationsListCall) OrderBy(orderBy string) *ReservationsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -36355,21 +40046,6 @@ func (c *ReservationsListCall) OrderBy(orderBy string) *ReservationsListCall {
 // the next page of results.
 func (c *ReservationsListCall) PageToken(pageToken string) *ReservationsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *ReservationsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *ReservationsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -36405,7 +40081,7 @@ func (c *ReservationsListCall) Header() http.Header {
 }
 
 func (c *ReservationsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -36560,7 +40236,7 @@ func (c *ReservationsPerformMaintenanceCall) Header() http.Header {
 }
 
 func (c *ReservationsPerformMaintenanceCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.reservationsperformmaintenancerequest)
 	if err != nil {
 		return nil, err
@@ -36696,7 +40372,7 @@ func (c *ReservationsResizeCall) Header() http.Header {
 }
 
 func (c *ReservationsResizeCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.reservationsresizerequest)
 	if err != nil {
 		return nil, err
@@ -36809,7 +40485,7 @@ func (c *ReservationsSetIamPolicyCall) Header() http.Header {
 }
 
 func (c *ReservationsSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.zonesetpolicyrequest)
 	if err != nil {
 		return nil, err
@@ -36921,7 +40597,7 @@ func (c *ReservationsTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *ReservationsTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -37068,7 +40744,7 @@ func (c *ReservationsUpdateCall) Header() http.Header {
 }
 
 func (c *ReservationsUpdateCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.reservation2)
 	if err != nil {
 		return nil, err
@@ -37217,8 +40893,13 @@ func (r *ResourcePoliciesService) AggregatedList(project string) *ResourcePolici
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ResourcePoliciesAggregatedListCall) Filter(filter string) *ResourcePoliciesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -37267,8 +40948,18 @@ func (c *ResourcePoliciesAggregatedListCall) MaxResults(maxResults int64) *Resou
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ResourcePoliciesAggregatedListCall) OrderBy(orderBy string) *ResourcePoliciesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -37280,21 +40971,6 @@ func (c *ResourcePoliciesAggregatedListCall) OrderBy(orderBy string) *ResourcePo
 // the next page of results.
 func (c *ResourcePoliciesAggregatedListCall) PageToken(pageToken string) *ResourcePoliciesAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *ResourcePoliciesAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *ResourcePoliciesAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -37338,7 +41014,7 @@ func (c *ResourcePoliciesAggregatedListCall) Header() http.Header {
 }
 
 func (c *ResourcePoliciesAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -37488,7 +41164,7 @@ func (c *ResourcePoliciesDeleteCall) Header() http.Header {
 }
 
 func (c *ResourcePoliciesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/resourcePolicies/{resourcePolicy}")
@@ -37602,7 +41278,7 @@ func (c *ResourcePoliciesGetCall) Header() http.Header {
 }
 
 func (c *ResourcePoliciesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -37728,7 +41404,7 @@ func (c *ResourcePoliciesGetIamPolicyCall) Header() http.Header {
 }
 
 func (c *ResourcePoliciesGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -37857,7 +41533,7 @@ func (c *ResourcePoliciesInsertCall) Header() http.Header {
 }
 
 func (c *ResourcePoliciesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.resourcepolicy)
 	if err != nil {
 		return nil, err
@@ -38006,8 +41682,13 @@ func (r *ResourcePoliciesService) List(project string, region string) *ResourceP
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ResourcePoliciesListCall) Filter(filter string) *ResourcePoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -38038,8 +41719,18 @@ func (c *ResourcePoliciesListCall) MaxResults(maxResults int64) *ResourcePolicie
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ResourcePoliciesListCall) OrderBy(orderBy string) *ResourcePoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -38051,21 +41742,6 @@ func (c *ResourcePoliciesListCall) OrderBy(orderBy string) *ResourcePoliciesList
 // the next page of results.
 func (c *ResourcePoliciesListCall) PageToken(pageToken string) *ResourcePoliciesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *ResourcePoliciesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *ResourcePoliciesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -38101,7 +41777,7 @@ func (c *ResourcePoliciesListCall) Header() http.Header {
 }
 
 func (c *ResourcePoliciesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -38261,7 +41937,7 @@ func (c *ResourcePoliciesPatchCall) Header() http.Header {
 }
 
 func (c *ResourcePoliciesPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.resourcepolicy)
 	if err != nil {
 		return nil, err
@@ -38374,7 +42050,7 @@ func (c *ResourcePoliciesSetIamPolicyCall) Header() http.Header {
 }
 
 func (c *ResourcePoliciesSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetpolicyrequest)
 	if err != nil {
 		return nil, err
@@ -38486,7 +42162,7 @@ func (c *ResourcePoliciesTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *ResourcePoliciesTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -38615,7 +42291,7 @@ func (c *RolloutPlansDeleteCall) Header() http.Header {
 }
 
 func (c *RolloutPlansDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/rolloutPlans/{rolloutPlan}")
@@ -38725,7 +42401,7 @@ func (c *RolloutPlansGetCall) Header() http.Header {
 }
 
 func (c *RolloutPlansGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -38850,7 +42526,7 @@ func (c *RolloutPlansInsertCall) Header() http.Header {
 }
 
 func (c *RolloutPlansInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.rolloutplan)
 	if err != nil {
 		return nil, err
@@ -38993,8 +42669,13 @@ func (r *RolloutPlansService) List(project string) *RolloutPlansListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RolloutPlansListCall) Filter(filter string) *RolloutPlansListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -39025,8 +42706,18 @@ func (c *RolloutPlansListCall) MaxResults(maxResults int64) *RolloutPlansListCal
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RolloutPlansListCall) OrderBy(orderBy string) *RolloutPlansListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -39038,21 +42729,6 @@ func (c *RolloutPlansListCall) OrderBy(orderBy string) *RolloutPlansListCall {
 // the next page of results.
 func (c *RolloutPlansListCall) PageToken(pageToken string) *RolloutPlansListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RolloutPlansListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RolloutPlansListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -39088,7 +42764,7 @@ func (c *RolloutPlansListCall) Header() http.Header {
 }
 
 func (c *RolloutPlansListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -39243,7 +42919,7 @@ func (c *RolloutsAdvanceCall) Header() http.Header {
 }
 
 func (c *RolloutsAdvanceCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/rollouts/{rollout}/advance")
@@ -39378,7 +43054,7 @@ func (c *RolloutsCancelCall) Header() http.Header {
 }
 
 func (c *RolloutsCancelCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/rollouts/{rollout}")
@@ -39501,7 +43177,7 @@ func (c *RolloutsDeleteCall) Header() http.Header {
 }
 
 func (c *RolloutsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/rollouts/{rollout}")
@@ -39611,7 +43287,7 @@ func (c *RolloutsGetCall) Header() http.Header {
 }
 
 func (c *RolloutsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -39754,8 +43430,13 @@ func (r *RolloutsService) List(project string) *RolloutsListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RolloutsListCall) Filter(filter string) *RolloutsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -39786,8 +43467,18 @@ func (c *RolloutsListCall) MaxResults(maxResults int64) *RolloutsListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RolloutsListCall) OrderBy(orderBy string) *RolloutsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -39799,21 +43490,6 @@ func (c *RolloutsListCall) OrderBy(orderBy string) *RolloutsListCall {
 // the next page of results.
 func (c *RolloutsListCall) PageToken(pageToken string) *RolloutsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RolloutsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RolloutsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -39849,7 +43525,7 @@ func (c *RolloutsListCall) Header() http.Header {
 }
 
 func (c *RolloutsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -40004,7 +43680,7 @@ func (c *RolloutsPauseCall) Header() http.Header {
 }
 
 func (c *RolloutsPauseCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/rollouts/{rollout}/pause")
@@ -40135,7 +43811,7 @@ func (c *RolloutsResumeCall) Header() http.Header {
 }
 
 func (c *RolloutsResumeCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/rollouts/{rollout}/resume")
@@ -40279,8 +43955,13 @@ func (r *RoutersService) AggregatedList(project string) *RoutersAggregatedListCa
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RoutersAggregatedListCall) Filter(filter string) *RoutersAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -40329,8 +44010,18 @@ func (c *RoutersAggregatedListCall) MaxResults(maxResults int64) *RoutersAggrega
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RoutersAggregatedListCall) OrderBy(orderBy string) *RoutersAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -40342,21 +44033,6 @@ func (c *RoutersAggregatedListCall) OrderBy(orderBy string) *RoutersAggregatedLi
 // the next page of results.
 func (c *RoutersAggregatedListCall) PageToken(pageToken string) *RoutersAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RoutersAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RoutersAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -40400,7 +44076,7 @@ func (c *RoutersAggregatedListCall) Header() http.Header {
 }
 
 func (c *RoutersAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -40550,7 +44226,7 @@ func (c *RoutersDeleteCall) Header() http.Header {
 }
 
 func (c *RoutersDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/routers/{router}")
@@ -40684,7 +44360,7 @@ func (c *RoutersDeleteNamedSetCall) Header() http.Header {
 }
 
 func (c *RoutersDeleteNamedSetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/routers/{router}/deleteNamedSet")
@@ -40818,7 +44494,7 @@ func (c *RoutersDeleteRoutePolicyCall) Header() http.Header {
 }
 
 func (c *RoutersDeleteRoutePolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/routers/{router}/deleteRoutePolicy")
@@ -40932,7 +44608,7 @@ func (c *RoutersGetCall) Header() http.Header {
 }
 
 func (c *RoutersGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -41059,7 +44735,7 @@ func (c *RoutersGetNamedSetCall) Header() http.Header {
 }
 
 func (c *RoutersGetNamedSetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -41189,7 +44865,7 @@ func (c *RoutersGetNatIpInfoCall) Header() http.Header {
 }
 
 func (c *RoutersGetNatIpInfoCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -41344,8 +45020,13 @@ func (r *RoutersService) GetNatMappingInfo(project string, region string, router
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RoutersGetNatMappingInfoCall) Filter(filter string) *RoutersGetNatMappingInfoCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -41385,8 +45066,18 @@ func (c *RoutersGetNatMappingInfoCall) NatName(natName string) *RoutersGetNatMap
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RoutersGetNatMappingInfoCall) OrderBy(orderBy string) *RoutersGetNatMappingInfoCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -41398,21 +45089,6 @@ func (c *RoutersGetNatMappingInfoCall) OrderBy(orderBy string) *RoutersGetNatMap
 // the next page of results.
 func (c *RoutersGetNatMappingInfoCall) PageToken(pageToken string) *RoutersGetNatMappingInfoCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RoutersGetNatMappingInfoCall) ReturnPartialSuccess(returnPartialSuccess bool) *RoutersGetNatMappingInfoCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -41448,7 +45124,7 @@ func (c *RoutersGetNatMappingInfoCall) Header() http.Header {
 }
 
 func (c *RoutersGetNatMappingInfoCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -41597,7 +45273,7 @@ func (c *RoutersGetRoutePolicyCall) Header() http.Header {
 }
 
 func (c *RoutersGetRoutePolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -41715,7 +45391,7 @@ func (c *RoutersGetRouterStatusCall) Header() http.Header {
 }
 
 func (c *RoutersGetRouterStatusCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -41847,7 +45523,7 @@ func (c *RoutersInsertCall) Header() http.Header {
 }
 
 func (c *RoutersInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.router)
 	if err != nil {
 		return nil, err
@@ -41995,8 +45671,13 @@ func (r *RoutersService) List(project string, region string) *RoutersListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RoutersListCall) Filter(filter string) *RoutersListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -42027,8 +45708,18 @@ func (c *RoutersListCall) MaxResults(maxResults int64) *RoutersListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RoutersListCall) OrderBy(orderBy string) *RoutersListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -42040,21 +45731,6 @@ func (c *RoutersListCall) OrderBy(orderBy string) *RoutersListCall {
 // the next page of results.
 func (c *RoutersListCall) PageToken(pageToken string) *RoutersListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RoutersListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RoutersListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -42090,7 +45766,7 @@ func (c *RoutersListCall) Header() http.Header {
 }
 
 func (c *RoutersListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -42282,8 +45958,13 @@ func (c *RoutersListBgpRoutesCall) DestinationPrefix(destinationPrefix string) *
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RoutersListBgpRoutesCall) Filter(filter string) *RoutersListBgpRoutesCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -42314,8 +45995,18 @@ func (c *RoutersListBgpRoutesCall) MaxResults(maxResults int64) *RoutersListBgpR
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RoutersListBgpRoutesCall) OrderBy(orderBy string) *RoutersListBgpRoutesCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -42343,21 +46034,6 @@ func (c *RoutersListBgpRoutesCall) Peer(peer string) *RoutersListBgpRoutesCall {
 // pre-policy routes.
 func (c *RoutersListBgpRoutesCall) PolicyApplied(policyApplied bool) *RoutersListBgpRoutesCall {
 	c.urlParams_.Set("policyApplied", fmt.Sprint(policyApplied))
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RoutersListBgpRoutesCall) ReturnPartialSuccess(returnPartialSuccess bool) *RoutersListBgpRoutesCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -42407,7 +46083,7 @@ func (c *RoutersListBgpRoutesCall) Header() http.Header {
 }
 
 func (c *RoutersListBgpRoutesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -42582,8 +46258,13 @@ func (r *RoutersService) ListNamedSets(project string, region string, router str
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RoutersListNamedSetsCall) Filter(filter string) *RoutersListNamedSetsCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -42614,8 +46295,18 @@ func (c *RoutersListNamedSetsCall) MaxResults(maxResults int64) *RoutersListName
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RoutersListNamedSetsCall) OrderBy(orderBy string) *RoutersListNamedSetsCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -42627,21 +46318,6 @@ func (c *RoutersListNamedSetsCall) OrderBy(orderBy string) *RoutersListNamedSets
 // the next page of results.
 func (c *RoutersListNamedSetsCall) PageToken(pageToken string) *RoutersListNamedSetsCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RoutersListNamedSetsCall) ReturnPartialSuccess(returnPartialSuccess bool) *RoutersListNamedSetsCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -42677,7 +46353,7 @@ func (c *RoutersListNamedSetsCall) Header() http.Header {
 }
 
 func (c *RoutersListNamedSetsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -42852,8 +46528,13 @@ func (r *RoutersService) ListRoutePolicies(project string, region string, router
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RoutersListRoutePoliciesCall) Filter(filter string) *RoutersListRoutePoliciesCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -42884,8 +46565,18 @@ func (c *RoutersListRoutePoliciesCall) MaxResults(maxResults int64) *RoutersList
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RoutersListRoutePoliciesCall) OrderBy(orderBy string) *RoutersListRoutePoliciesCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -42897,21 +46588,6 @@ func (c *RoutersListRoutePoliciesCall) OrderBy(orderBy string) *RoutersListRoute
 // the next page of results.
 func (c *RoutersListRoutePoliciesCall) PageToken(pageToken string) *RoutersListRoutePoliciesCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RoutersListRoutePoliciesCall) ReturnPartialSuccess(returnPartialSuccess bool) *RoutersListRoutePoliciesCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -42947,7 +46623,7 @@ func (c *RoutersListRoutePoliciesCall) Header() http.Header {
 }
 
 func (c *RoutersListRoutePoliciesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -43105,7 +46781,7 @@ func (c *RoutersPatchCall) Header() http.Header {
 }
 
 func (c *RoutersPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.router2)
 	if err != nil {
 		return nil, err
@@ -43238,7 +46914,7 @@ func (c *RoutersPatchNamedSetCall) Header() http.Header {
 }
 
 func (c *RoutersPatchNamedSetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.namedset)
 	if err != nil {
 		return nil, err
@@ -43371,7 +47047,7 @@ func (c *RoutersPatchRoutePolicyCall) Header() http.Header {
 }
 
 func (c *RoutersPatchRoutePolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.routepolicy)
 	if err != nil {
 		return nil, err
@@ -43484,7 +47160,7 @@ func (c *RoutersPreviewCall) Header() http.Header {
 }
 
 func (c *RoutersPreviewCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.router2)
 	if err != nil {
 		return nil, err
@@ -43624,7 +47300,7 @@ func (c *RoutersUpdateCall) Header() http.Header {
 }
 
 func (c *RoutersUpdateCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.router2)
 	if err != nil {
 		return nil, err
@@ -43757,7 +47433,7 @@ func (c *RoutersUpdateNamedSetCall) Header() http.Header {
 }
 
 func (c *RoutersUpdateNamedSetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.namedset)
 	if err != nil {
 		return nil, err
@@ -43890,7 +47566,7 @@ func (c *RoutersUpdateRoutePolicyCall) Header() http.Header {
 }
 
 func (c *RoutersUpdateRoutePolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.routepolicy)
 	if err != nil {
 		return nil, err
@@ -44018,7 +47694,7 @@ func (c *RoutesDeleteCall) Header() http.Header {
 }
 
 func (c *RoutesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/routes/{route}")
@@ -44128,7 +47804,7 @@ func (c *RoutesGetCall) Header() http.Header {
 }
 
 func (c *RoutesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -44255,7 +47931,7 @@ func (c *RoutesInsertCall) Header() http.Header {
 }
 
 func (c *RoutesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.route)
 	if err != nil {
 		return nil, err
@@ -44399,8 +48075,13 @@ func (r *RoutesService) List(project string) *RoutesListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *RoutesListCall) Filter(filter string) *RoutesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -44431,8 +48112,18 @@ func (c *RoutesListCall) MaxResults(maxResults int64) *RoutesListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *RoutesListCall) OrderBy(orderBy string) *RoutesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -44444,21 +48135,6 @@ func (c *RoutesListCall) OrderBy(orderBy string) *RoutesListCall {
 // the next page of results.
 func (c *RoutesListCall) PageToken(pageToken string) *RoutesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *RoutesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *RoutesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -44494,7 +48170,7 @@ func (c *RoutesListCall) Header() http.Header {
 }
 
 func (c *RoutesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -44621,7 +48297,7 @@ func (c *RoutesTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *RoutesTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -44736,7 +48412,7 @@ func (c *SecurityPoliciesAddRuleCall) Header() http.Header {
 }
 
 func (c *SecurityPoliciesAddRuleCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.securitypolicyrule)
 	if err != nil {
 		return nil, err
@@ -44886,8 +48562,13 @@ func (r *SecurityPoliciesService) AggregatedList(project string) *SecurityPolici
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *SecurityPoliciesAggregatedListCall) Filter(filter string) *SecurityPoliciesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -44936,8 +48617,18 @@ func (c *SecurityPoliciesAggregatedListCall) MaxResults(maxResults int64) *Secur
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *SecurityPoliciesAggregatedListCall) OrderBy(orderBy string) *SecurityPoliciesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -44949,21 +48640,6 @@ func (c *SecurityPoliciesAggregatedListCall) OrderBy(orderBy string) *SecurityPo
 // the next page of results.
 func (c *SecurityPoliciesAggregatedListCall) PageToken(pageToken string) *SecurityPoliciesAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *SecurityPoliciesAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *SecurityPoliciesAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -45007,7 +48683,7 @@ func (c *SecurityPoliciesAggregatedListCall) Header() http.Header {
 }
 
 func (c *SecurityPoliciesAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -45154,7 +48830,7 @@ func (c *SecurityPoliciesDeleteCall) Header() http.Header {
 }
 
 func (c *SecurityPoliciesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/securityPolicies/{securityPolicy}")
@@ -45264,7 +48940,7 @@ func (c *SecurityPoliciesGetCall) Header() http.Header {
 }
 
 func (c *SecurityPoliciesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -45385,7 +49061,7 @@ func (c *SecurityPoliciesGetRuleCall) Header() http.Header {
 }
 
 func (c *SecurityPoliciesGetRuleCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -45520,7 +49196,7 @@ func (c *SecurityPoliciesInsertCall) Header() http.Header {
 }
 
 func (c *SecurityPoliciesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.securitypolicy)
 	if err != nil {
 		return nil, err
@@ -45664,8 +49340,13 @@ func (r *SecurityPoliciesService) List(project string) *SecurityPoliciesListCall
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *SecurityPoliciesListCall) Filter(filter string) *SecurityPoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -45696,8 +49377,18 @@ func (c *SecurityPoliciesListCall) MaxResults(maxResults int64) *SecurityPolicie
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *SecurityPoliciesListCall) OrderBy(orderBy string) *SecurityPoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -45709,21 +49400,6 @@ func (c *SecurityPoliciesListCall) OrderBy(orderBy string) *SecurityPoliciesList
 // the next page of results.
 func (c *SecurityPoliciesListCall) PageToken(pageToken string) *SecurityPoliciesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *SecurityPoliciesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *SecurityPoliciesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -45759,7 +49435,7 @@ func (c *SecurityPoliciesListCall) Header() http.Header {
 }
 
 func (c *SecurityPoliciesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -45925,8 +49601,13 @@ func (r *SecurityPoliciesService) ListPreconfiguredExpressionSets(project string
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *SecurityPoliciesListPreconfiguredExpressionSetsCall) Filter(filter string) *SecurityPoliciesListPreconfiguredExpressionSetsCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -45957,8 +49638,18 @@ func (c *SecurityPoliciesListPreconfiguredExpressionSetsCall) MaxResults(maxResu
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *SecurityPoliciesListPreconfiguredExpressionSetsCall) OrderBy(orderBy string) *SecurityPoliciesListPreconfiguredExpressionSetsCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -45970,21 +49661,6 @@ func (c *SecurityPoliciesListPreconfiguredExpressionSetsCall) OrderBy(orderBy st
 // the next page of results.
 func (c *SecurityPoliciesListPreconfiguredExpressionSetsCall) PageToken(pageToken string) *SecurityPoliciesListPreconfiguredExpressionSetsCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *SecurityPoliciesListPreconfiguredExpressionSetsCall) ReturnPartialSuccess(returnPartialSuccess bool) *SecurityPoliciesListPreconfiguredExpressionSetsCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -46020,7 +49696,7 @@ func (c *SecurityPoliciesListPreconfiguredExpressionSetsCall) Header() http.Head
 }
 
 func (c *SecurityPoliciesListPreconfiguredExpressionSetsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -46162,7 +49838,7 @@ func (c *SecurityPoliciesPatchCall) Header() http.Header {
 }
 
 func (c *SecurityPoliciesPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.securitypolicy)
 	if err != nil {
 		return nil, err
@@ -46292,7 +49968,7 @@ func (c *SecurityPoliciesPatchRuleCall) Header() http.Header {
 }
 
 func (c *SecurityPoliciesPatchRuleCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.securitypolicyrule)
 	if err != nil {
 		return nil, err
@@ -46404,7 +50080,7 @@ func (c *SecurityPoliciesRemoveRuleCall) Header() http.Header {
 }
 
 func (c *SecurityPoliciesRemoveRuleCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/securityPolicies/{securityPolicy}/removeRule")
@@ -46510,7 +50186,7 @@ func (c *SecurityPoliciesSetLabelsCall) Header() http.Header {
 }
 
 func (c *SecurityPoliciesSetLabelsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.globalsetlabelsrequest)
 	if err != nil {
 		return nil, err
@@ -46660,8 +50336,13 @@ func (r *ServiceAttachmentsService) AggregatedList(project string) *ServiceAttac
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ServiceAttachmentsAggregatedListCall) Filter(filter string) *ServiceAttachmentsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -46710,8 +50391,18 @@ func (c *ServiceAttachmentsAggregatedListCall) MaxResults(maxResults int64) *Ser
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ServiceAttachmentsAggregatedListCall) OrderBy(orderBy string) *ServiceAttachmentsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -46723,21 +50414,6 @@ func (c *ServiceAttachmentsAggregatedListCall) OrderBy(orderBy string) *ServiceA
 // the next page of results.
 func (c *ServiceAttachmentsAggregatedListCall) PageToken(pageToken string) *ServiceAttachmentsAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *ServiceAttachmentsAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *ServiceAttachmentsAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -46781,7 +50457,7 @@ func (c *ServiceAttachmentsAggregatedListCall) Header() http.Header {
 }
 
 func (c *ServiceAttachmentsAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -46931,7 +50607,7 @@ func (c *ServiceAttachmentsDeleteCall) Header() http.Header {
 }
 
 func (c *ServiceAttachmentsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/serviceAttachments/{serviceAttachment}")
@@ -47052,7 +50728,7 @@ func (c *ServiceAttachmentsGetCall) Header() http.Header {
 }
 
 func (c *ServiceAttachmentsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -47179,7 +50855,7 @@ func (c *ServiceAttachmentsGetIamPolicyCall) Header() http.Header {
 }
 
 func (c *ServiceAttachmentsGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -47310,7 +50986,7 @@ func (c *ServiceAttachmentsInsertCall) Header() http.Header {
 }
 
 func (c *ServiceAttachmentsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.serviceattachment)
 	if err != nil {
 		return nil, err
@@ -47457,8 +51133,13 @@ func (r *ServiceAttachmentsService) List(project string, region string) *Service
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ServiceAttachmentsListCall) Filter(filter string) *ServiceAttachmentsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -47489,8 +51170,18 @@ func (c *ServiceAttachmentsListCall) MaxResults(maxResults int64) *ServiceAttach
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ServiceAttachmentsListCall) OrderBy(orderBy string) *ServiceAttachmentsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -47502,21 +51193,6 @@ func (c *ServiceAttachmentsListCall) OrderBy(orderBy string) *ServiceAttachments
 // the next page of results.
 func (c *ServiceAttachmentsListCall) PageToken(pageToken string) *ServiceAttachmentsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *ServiceAttachmentsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *ServiceAttachmentsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -47552,7 +51228,7 @@ func (c *ServiceAttachmentsListCall) Header() http.Header {
 }
 
 func (c *ServiceAttachmentsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -47711,7 +51387,7 @@ func (c *ServiceAttachmentsPatchCall) Header() http.Header {
 }
 
 func (c *ServiceAttachmentsPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.serviceattachment)
 	if err != nil {
 		return nil, err
@@ -47824,7 +51500,7 @@ func (c *ServiceAttachmentsSetIamPolicyCall) Header() http.Header {
 }
 
 func (c *ServiceAttachmentsSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetpolicyrequest)
 	if err != nil {
 		return nil, err
@@ -47936,7 +51612,7 @@ func (c *ServiceAttachmentsTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *ServiceAttachmentsTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -48049,7 +51725,7 @@ func (c *SnapshotSettingsGetCall) Header() http.Header {
 }
 
 func (c *SnapshotSettingsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -48181,7 +51857,7 @@ func (c *SnapshotSettingsPatchCall) Header() http.Header {
 }
 
 func (c *SnapshotSettingsPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.snapshotsettings)
 	if err != nil {
 		return nil, err
@@ -48317,7 +51993,7 @@ func (c *SnapshotsDeleteCall) Header() http.Header {
 }
 
 func (c *SnapshotsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/snapshots/{snapshot}")
@@ -48427,7 +52103,7 @@ func (c *SnapshotsGetCall) Header() http.Header {
 }
 
 func (c *SnapshotsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -48549,7 +52225,7 @@ func (c *SnapshotsGetIamPolicyCall) Header() http.Header {
 }
 
 func (c *SnapshotsGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -48681,7 +52357,7 @@ func (c *SnapshotsInsertCall) Header() http.Header {
 }
 
 func (c *SnapshotsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.snapshot)
 	if err != nil {
 		return nil, err
@@ -48825,8 +52501,13 @@ func (r *SnapshotsService) List(project string) *SnapshotsListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *SnapshotsListCall) Filter(filter string) *SnapshotsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -48857,8 +52538,18 @@ func (c *SnapshotsListCall) MaxResults(maxResults int64) *SnapshotsListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *SnapshotsListCall) OrderBy(orderBy string) *SnapshotsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -48870,21 +52561,6 @@ func (c *SnapshotsListCall) OrderBy(orderBy string) *SnapshotsListCall {
 // the next page of results.
 func (c *SnapshotsListCall) PageToken(pageToken string) *SnapshotsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *SnapshotsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *SnapshotsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -48920,7 +52596,7 @@ func (c *SnapshotsListCall) Header() http.Header {
 }
 
 func (c *SnapshotsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -49048,7 +52724,7 @@ func (c *SnapshotsSetIamPolicyCall) Header() http.Header {
 }
 
 func (c *SnapshotsSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.globalsetpolicyrequest)
 	if err != nil {
 		return nil, err
@@ -49157,7 +52833,7 @@ func (c *SnapshotsSetLabelsCall) Header() http.Header {
 }
 
 func (c *SnapshotsSetLabelsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.globalsetlabelsrequest)
 	if err != nil {
 		return nil, err
@@ -49265,7 +52941,7 @@ func (c *SnapshotsTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *SnapshotsTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -49397,7 +53073,7 @@ func (c *SnapshotsUpdateKmsKeyCall) Header() http.Header {
 }
 
 func (c *SnapshotsUpdateKmsKeyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.snapshotupdatekmskeyrequest)
 	if err != nil {
 		return nil, err
@@ -49547,8 +53223,13 @@ func (r *SslCertificatesService) AggregatedList(project string) *SslCertificates
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *SslCertificatesAggregatedListCall) Filter(filter string) *SslCertificatesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -49597,8 +53278,18 @@ func (c *SslCertificatesAggregatedListCall) MaxResults(maxResults int64) *SslCer
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *SslCertificatesAggregatedListCall) OrderBy(orderBy string) *SslCertificatesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -49610,21 +53301,6 @@ func (c *SslCertificatesAggregatedListCall) OrderBy(orderBy string) *SslCertific
 // the next page of results.
 func (c *SslCertificatesAggregatedListCall) PageToken(pageToken string) *SslCertificatesAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *SslCertificatesAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *SslCertificatesAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -49668,7 +53344,7 @@ func (c *SslCertificatesAggregatedListCall) Header() http.Header {
 }
 
 func (c *SslCertificatesAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -49815,7 +53491,7 @@ func (c *SslCertificatesDeleteCall) Header() http.Header {
 }
 
 func (c *SslCertificatesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/sslCertificates/{sslCertificate}")
@@ -49925,7 +53601,7 @@ func (c *SslCertificatesGetCall) Header() http.Header {
 }
 
 func (c *SslCertificatesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -50052,7 +53728,7 @@ func (c *SslCertificatesInsertCall) Header() http.Header {
 }
 
 func (c *SslCertificatesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.sslcertificate)
 	if err != nil {
 		return nil, err
@@ -50197,8 +53873,13 @@ func (r *SslCertificatesService) List(project string) *SslCertificatesListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *SslCertificatesListCall) Filter(filter string) *SslCertificatesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -50229,8 +53910,18 @@ func (c *SslCertificatesListCall) MaxResults(maxResults int64) *SslCertificatesL
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *SslCertificatesListCall) OrderBy(orderBy string) *SslCertificatesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -50242,21 +53933,6 @@ func (c *SslCertificatesListCall) OrderBy(orderBy string) *SslCertificatesListCa
 // the next page of results.
 func (c *SslCertificatesListCall) PageToken(pageToken string) *SslCertificatesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *SslCertificatesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *SslCertificatesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -50292,7 +53968,7 @@ func (c *SslCertificatesListCall) Header() http.Header {
 }
 
 func (c *SslCertificatesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -50462,8 +54138,13 @@ func (r *SslPoliciesService) AggregatedList(project string) *SslPoliciesAggregat
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *SslPoliciesAggregatedListCall) Filter(filter string) *SslPoliciesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -50512,8 +54193,18 @@ func (c *SslPoliciesAggregatedListCall) MaxResults(maxResults int64) *SslPolicie
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *SslPoliciesAggregatedListCall) OrderBy(orderBy string) *SslPoliciesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -50525,21 +54216,6 @@ func (c *SslPoliciesAggregatedListCall) OrderBy(orderBy string) *SslPoliciesAggr
 // the next page of results.
 func (c *SslPoliciesAggregatedListCall) PageToken(pageToken string) *SslPoliciesAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *SslPoliciesAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *SslPoliciesAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -50583,7 +54259,7 @@ func (c *SslPoliciesAggregatedListCall) Header() http.Header {
 }
 
 func (c *SslPoliciesAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -50737,7 +54413,7 @@ func (c *SslPoliciesDeleteCall) Header() http.Header {
 }
 
 func (c *SslPoliciesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/sslPolicies/{sslPolicy}")
@@ -50850,7 +54526,7 @@ func (c *SslPoliciesGetCall) Header() http.Header {
 }
 
 func (c *SslPoliciesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -50907,6 +54583,128 @@ func (c *SslPoliciesGetCall) Do(opts ...googleapi.CallOption) (*SslPolicy, error
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.sslPolicies.get", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type SslPoliciesGetIamPolicyCall struct {
+	s            *Service
+	project      string
+	resource     string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// GetIamPolicy: Gets the access control policy for a resource. May be empty if
+// no such
+// policy or resource exists.
+//
+// - project: Project ID for this request.
+// - resource: Name or id of the resource for this request.
+func (r *SslPoliciesService) GetIamPolicy(project string, resource string) *SslPoliciesGetIamPolicyCall {
+	c := &SslPoliciesGetIamPolicyCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.resource = resource
+	return c
+}
+
+// OptionsRequestedPolicyVersion sets the optional parameter
+// "optionsRequestedPolicyVersion": Requested IAM Policy version.
+func (c *SslPoliciesGetIamPolicyCall) OptionsRequestedPolicyVersion(optionsRequestedPolicyVersion int64) *SslPoliciesGetIamPolicyCall {
+	c.urlParams_.Set("optionsRequestedPolicyVersion", fmt.Sprint(optionsRequestedPolicyVersion))
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *SslPoliciesGetIamPolicyCall) Fields(s ...googleapi.Field) *SslPoliciesGetIamPolicyCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *SslPoliciesGetIamPolicyCall) IfNoneMatch(entityTag string) *SslPoliciesGetIamPolicyCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *SslPoliciesGetIamPolicyCall) Context(ctx context.Context) *SslPoliciesGetIamPolicyCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *SslPoliciesGetIamPolicyCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *SslPoliciesGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/sslPolicies/{resource}/getIamPolicy")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"resource": c.resource,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.sslPolicies.getIamPolicy", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.sslPolicies.getIamPolicy" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Policy.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *SslPoliciesGetIamPolicyCall) Do(opts ...googleapi.CallOption) (*Policy, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Policy{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.sslPolicies.getIamPolicy", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 
@@ -50975,7 +54773,7 @@ func (c *SslPoliciesInsertCall) Header() http.Header {
 }
 
 func (c *SslPoliciesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.sslpolicy)
 	if err != nil {
 		return nil, err
@@ -51120,8 +54918,13 @@ func (r *SslPoliciesService) List(project string) *SslPoliciesListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *SslPoliciesListCall) Filter(filter string) *SslPoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -51152,8 +54955,18 @@ func (c *SslPoliciesListCall) MaxResults(maxResults int64) *SslPoliciesListCall 
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *SslPoliciesListCall) OrderBy(orderBy string) *SslPoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -51165,21 +54978,6 @@ func (c *SslPoliciesListCall) OrderBy(orderBy string) *SslPoliciesListCall {
 // the next page of results.
 func (c *SslPoliciesListCall) PageToken(pageToken string) *SslPoliciesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *SslPoliciesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *SslPoliciesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -51215,7 +55013,7 @@ func (c *SslPoliciesListCall) Header() http.Header {
 }
 
 func (c *SslPoliciesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -51381,8 +55179,13 @@ func (r *SslPoliciesService) ListAvailableFeatures(project string) *SslPoliciesL
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *SslPoliciesListAvailableFeaturesCall) Filter(filter string) *SslPoliciesListAvailableFeaturesCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -51413,8 +55216,18 @@ func (c *SslPoliciesListAvailableFeaturesCall) MaxResults(maxResults int64) *Ssl
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *SslPoliciesListAvailableFeaturesCall) OrderBy(orderBy string) *SslPoliciesListAvailableFeaturesCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -51426,21 +55239,6 @@ func (c *SslPoliciesListAvailableFeaturesCall) OrderBy(orderBy string) *SslPolic
 // the next page of results.
 func (c *SslPoliciesListAvailableFeaturesCall) PageToken(pageToken string) *SslPoliciesListAvailableFeaturesCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *SslPoliciesListAvailableFeaturesCall) ReturnPartialSuccess(returnPartialSuccess bool) *SslPoliciesListAvailableFeaturesCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -51476,7 +55274,7 @@ func (c *SslPoliciesListAvailableFeaturesCall) Header() http.Header {
 }
 
 func (c *SslPoliciesListAvailableFeaturesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -51608,7 +55406,7 @@ func (c *SslPoliciesPatchCall) Header() http.Header {
 }
 
 func (c *SslPoliciesPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.sslpolicy)
 	if err != nil {
 		return nil, err
@@ -51666,6 +55464,224 @@ func (c *SslPoliciesPatchCall) Do(opts ...googleapi.CallOption) (*Operation, err
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.sslPolicies.patch", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type SslPoliciesSetIamPolicyCall struct {
+	s                      *Service
+	project                string
+	resource               string
+	globalsetpolicyrequest *GlobalSetPolicyRequest
+	urlParams_             gensupport.URLParams
+	ctx_                   context.Context
+	header_                http.Header
+}
+
+// SetIamPolicy: Sets the access control policy on the specified
+// resource.
+// Replaces any existing policy.
+//
+// - project: Project ID for this request.
+// - resource: Name or id of the resource for this request.
+func (r *SslPoliciesService) SetIamPolicy(project string, resource string, globalsetpolicyrequest *GlobalSetPolicyRequest) *SslPoliciesSetIamPolicyCall {
+	c := &SslPoliciesSetIamPolicyCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.resource = resource
+	c.globalsetpolicyrequest = globalsetpolicyrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *SslPoliciesSetIamPolicyCall) Fields(s ...googleapi.Field) *SslPoliciesSetIamPolicyCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *SslPoliciesSetIamPolicyCall) Context(ctx context.Context) *SslPoliciesSetIamPolicyCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *SslPoliciesSetIamPolicyCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *SslPoliciesSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.globalsetpolicyrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/sslPolicies/{resource}/setIamPolicy")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"resource": c.resource,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.sslPolicies.setIamPolicy", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.sslPolicies.setIamPolicy" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Policy.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *SslPoliciesSetIamPolicyCall) Do(opts ...googleapi.CallOption) (*Policy, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Policy{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.sslPolicies.setIamPolicy", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type SslPoliciesTestIamPermissionsCall struct {
+	s                      *Service
+	project                string
+	resource               string
+	testpermissionsrequest *TestPermissionsRequest
+	urlParams_             gensupport.URLParams
+	ctx_                   context.Context
+	header_                http.Header
+}
+
+// TestIamPermissions: Returns permissions that a caller has on the specified
+// resource.
+//
+// - project: Project ID for this request.
+// - resource: Name or id of the resource for this request.
+func (r *SslPoliciesService) TestIamPermissions(project string, resource string, testpermissionsrequest *TestPermissionsRequest) *SslPoliciesTestIamPermissionsCall {
+	c := &SslPoliciesTestIamPermissionsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.resource = resource
+	c.testpermissionsrequest = testpermissionsrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *SslPoliciesTestIamPermissionsCall) Fields(s ...googleapi.Field) *SslPoliciesTestIamPermissionsCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *SslPoliciesTestIamPermissionsCall) Context(ctx context.Context) *SslPoliciesTestIamPermissionsCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *SslPoliciesTestIamPermissionsCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *SslPoliciesTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/sslPolicies/{resource}/testIamPermissions")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"resource": c.resource,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.sslPolicies.testIamPermissions", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.sslPolicies.testIamPermissions" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *TestPermissionsResponse.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *SslPoliciesTestIamPermissionsCall) Do(opts ...googleapi.CallOption) (*TestPermissionsResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &TestPermissionsResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.sslPolicies.testIamPermissions", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 
@@ -51756,8 +55772,13 @@ func (r *StoragePoolTypesService) AggregatedList(project string) *StoragePoolTyp
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *StoragePoolTypesAggregatedListCall) Filter(filter string) *StoragePoolTypesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -51806,8 +55827,18 @@ func (c *StoragePoolTypesAggregatedListCall) MaxResults(maxResults int64) *Stora
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *StoragePoolTypesAggregatedListCall) OrderBy(orderBy string) *StoragePoolTypesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -51819,21 +55850,6 @@ func (c *StoragePoolTypesAggregatedListCall) OrderBy(orderBy string) *StoragePoo
 // the next page of results.
 func (c *StoragePoolTypesAggregatedListCall) PageToken(pageToken string) *StoragePoolTypesAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *StoragePoolTypesAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *StoragePoolTypesAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -51877,7 +55893,7 @@ func (c *StoragePoolTypesAggregatedListCall) Header() http.Header {
 }
 
 func (c *StoragePoolTypesAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -52014,7 +56030,7 @@ func (c *StoragePoolTypesGetCall) Header() http.Header {
 }
 
 func (c *StoragePoolTypesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -52164,8 +56180,13 @@ func (r *StoragePoolTypesService) List(project string, zone string) *StoragePool
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *StoragePoolTypesListCall) Filter(filter string) *StoragePoolTypesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -52196,8 +56217,18 @@ func (c *StoragePoolTypesListCall) MaxResults(maxResults int64) *StoragePoolType
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *StoragePoolTypesListCall) OrderBy(orderBy string) *StoragePoolTypesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -52209,21 +56240,6 @@ func (c *StoragePoolTypesListCall) OrderBy(orderBy string) *StoragePoolTypesList
 // the next page of results.
 func (c *StoragePoolTypesListCall) PageToken(pageToken string) *StoragePoolTypesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *StoragePoolTypesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *StoragePoolTypesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -52259,7 +56275,7 @@ func (c *StoragePoolTypesListCall) Header() http.Header {
 }
 
 func (c *StoragePoolTypesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -52428,8 +56444,13 @@ func (r *StoragePoolsService) AggregatedList(project string) *StoragePoolsAggreg
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *StoragePoolsAggregatedListCall) Filter(filter string) *StoragePoolsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -52478,8 +56499,18 @@ func (c *StoragePoolsAggregatedListCall) MaxResults(maxResults int64) *StoragePo
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *StoragePoolsAggregatedListCall) OrderBy(orderBy string) *StoragePoolsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -52491,21 +56522,6 @@ func (c *StoragePoolsAggregatedListCall) OrderBy(orderBy string) *StoragePoolsAg
 // the next page of results.
 func (c *StoragePoolsAggregatedListCall) PageToken(pageToken string) *StoragePoolsAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *StoragePoolsAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *StoragePoolsAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -52549,7 +56565,7 @@ func (c *StoragePoolsAggregatedListCall) Header() http.Header {
 }
 
 func (c *StoragePoolsAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -52704,7 +56720,7 @@ func (c *StoragePoolsDeleteCall) Header() http.Header {
 }
 
 func (c *StoragePoolsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/zones/{zone}/storagePools/{storagePool}")
@@ -52819,7 +56835,7 @@ func (c *StoragePoolsGetCall) Header() http.Header {
 }
 
 func (c *StoragePoolsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -52945,7 +56961,7 @@ func (c *StoragePoolsGetIamPolicyCall) Header() http.Header {
 }
 
 func (c *StoragePoolsGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -53075,7 +57091,7 @@ func (c *StoragePoolsInsertCall) Header() http.Header {
 }
 
 func (c *StoragePoolsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.storagepool)
 	if err != nil {
 		return nil, err
@@ -53223,8 +57239,13 @@ func (r *StoragePoolsService) List(project string, zone string) *StoragePoolsLis
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *StoragePoolsListCall) Filter(filter string) *StoragePoolsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -53255,8 +57276,18 @@ func (c *StoragePoolsListCall) MaxResults(maxResults int64) *StoragePoolsListCal
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *StoragePoolsListCall) OrderBy(orderBy string) *StoragePoolsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -53268,21 +57299,6 @@ func (c *StoragePoolsListCall) OrderBy(orderBy string) *StoragePoolsListCall {
 // the next page of results.
 func (c *StoragePoolsListCall) PageToken(pageToken string) *StoragePoolsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *StoragePoolsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *StoragePoolsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -53318,7 +57334,7 @@ func (c *StoragePoolsListCall) Header() http.Header {
 }
 
 func (c *StoragePoolsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -53489,8 +57505,13 @@ func (r *StoragePoolsService) ListDisks(project string, zone string, storagePool
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *StoragePoolsListDisksCall) Filter(filter string) *StoragePoolsListDisksCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -53521,8 +57542,18 @@ func (c *StoragePoolsListDisksCall) MaxResults(maxResults int64) *StoragePoolsLi
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *StoragePoolsListDisksCall) OrderBy(orderBy string) *StoragePoolsListDisksCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -53534,21 +57565,6 @@ func (c *StoragePoolsListDisksCall) OrderBy(orderBy string) *StoragePoolsListDis
 // the next page of results.
 func (c *StoragePoolsListDisksCall) PageToken(pageToken string) *StoragePoolsListDisksCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *StoragePoolsListDisksCall) ReturnPartialSuccess(returnPartialSuccess bool) *StoragePoolsListDisksCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -53584,7 +57600,7 @@ func (c *StoragePoolsListDisksCall) Header() http.Header {
 }
 
 func (c *StoragePoolsListDisksCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -53718,7 +57734,7 @@ func (c *StoragePoolsSetIamPolicyCall) Header() http.Header {
 }
 
 func (c *StoragePoolsSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.zonesetpolicyrequest)
 	if err != nil {
 		return nil, err
@@ -53830,7 +57846,7 @@ func (c *StoragePoolsTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *StoragePoolsTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -53978,7 +57994,7 @@ func (c *StoragePoolsUpdateCall) Header() http.Header {
 }
 
 func (c *StoragePoolsUpdateCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.storagepool)
 	if err != nil {
 		return nil, err
@@ -54127,8 +58143,13 @@ func (r *SubnetworksService) AggregatedList(project string) *SubnetworksAggregat
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *SubnetworksAggregatedListCall) Filter(filter string) *SubnetworksAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -54177,8 +58198,18 @@ func (c *SubnetworksAggregatedListCall) MaxResults(maxResults int64) *Subnetwork
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *SubnetworksAggregatedListCall) OrderBy(orderBy string) *SubnetworksAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -54190,21 +58221,6 @@ func (c *SubnetworksAggregatedListCall) OrderBy(orderBy string) *SubnetworksAggr
 // the next page of results.
 func (c *SubnetworksAggregatedListCall) PageToken(pageToken string) *SubnetworksAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *SubnetworksAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *SubnetworksAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -54264,7 +58280,7 @@ func (c *SubnetworksAggregatedListCall) Header() http.Header {
 }
 
 func (c *SubnetworksAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -54414,7 +58430,7 @@ func (c *SubnetworksDeleteCall) Header() http.Header {
 }
 
 func (c *SubnetworksDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/subnetworks/{subnetwork}")
@@ -54544,7 +58560,7 @@ func (c *SubnetworksExpandIpCidrRangeCall) Header() http.Header {
 }
 
 func (c *SubnetworksExpandIpCidrRangeCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.subnetworksexpandipcidrrangerequest)
 	if err != nil {
 		return nil, err
@@ -54678,7 +58694,7 @@ func (c *SubnetworksGetCall) Header() http.Header {
 }
 
 func (c *SubnetworksGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -54804,7 +58820,7 @@ func (c *SubnetworksGetIamPolicyCall) Header() http.Header {
 }
 
 func (c *SubnetworksGetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -54935,7 +58951,7 @@ func (c *SubnetworksInsertCall) Header() http.Header {
 }
 
 func (c *SubnetworksInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.subnetwork)
 	if err != nil {
 		return nil, err
@@ -55083,8 +59099,13 @@ func (r *SubnetworksService) List(project string, region string) *SubnetworksLis
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *SubnetworksListCall) Filter(filter string) *SubnetworksListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -55115,8 +59136,18 @@ func (c *SubnetworksListCall) MaxResults(maxResults int64) *SubnetworksListCall 
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *SubnetworksListCall) OrderBy(orderBy string) *SubnetworksListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -55128,21 +59159,6 @@ func (c *SubnetworksListCall) OrderBy(orderBy string) *SubnetworksListCall {
 // the next page of results.
 func (c *SubnetworksListCall) PageToken(pageToken string) *SubnetworksListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *SubnetworksListCall) ReturnPartialSuccess(returnPartialSuccess bool) *SubnetworksListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -55194,7 +59210,7 @@ func (c *SubnetworksListCall) Header() http.Header {
 }
 
 func (c *SubnetworksListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -55359,8 +59375,13 @@ func (r *SubnetworksService) ListUsable(project string) *SubnetworksListUsableCa
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *SubnetworksListUsableCall) Filter(filter string) *SubnetworksListUsableCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -55391,8 +59412,18 @@ func (c *SubnetworksListUsableCall) MaxResults(maxResults int64) *SubnetworksLis
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *SubnetworksListUsableCall) OrderBy(orderBy string) *SubnetworksListUsableCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -55404,21 +59435,6 @@ func (c *SubnetworksListUsableCall) OrderBy(orderBy string) *SubnetworksListUsab
 // the next page of results.
 func (c *SubnetworksListUsableCall) PageToken(pageToken string) *SubnetworksListUsableCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *SubnetworksListUsableCall) ReturnPartialSuccess(returnPartialSuccess bool) *SubnetworksListUsableCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -55463,7 +59479,7 @@ func (c *SubnetworksListUsableCall) Header() http.Header {
 }
 
 func (c *SubnetworksListUsableCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -55635,7 +59651,7 @@ func (c *SubnetworksPatchCall) Header() http.Header {
 }
 
 func (c *SubnetworksPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.subnetwork2)
 	if err != nil {
 		return nil, err
@@ -55748,7 +59764,7 @@ func (c *SubnetworksSetIamPolicyCall) Header() http.Header {
 }
 
 func (c *SubnetworksSetIamPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetpolicyrequest)
 	if err != nil {
 		return nil, err
@@ -55883,7 +59899,7 @@ func (c *SubnetworksSetPrivateIpGoogleAccessCall) Header() http.Header {
 }
 
 func (c *SubnetworksSetPrivateIpGoogleAccessCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.subnetworkssetprivateipgoogleaccessrequest)
 	if err != nil {
 		return nil, err
@@ -55995,7 +60011,7 @@ func (c *SubnetworksTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *SubnetworksTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -56124,7 +60140,7 @@ func (c *TargetGrpcProxiesDeleteCall) Header() http.Header {
 }
 
 func (c *TargetGrpcProxiesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/targetGrpcProxies/{targetGrpcProxy}")
@@ -56234,7 +60250,7 @@ func (c *TargetGrpcProxiesGetCall) Header() http.Header {
 }
 
 func (c *TargetGrpcProxiesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -56362,7 +60378,7 @@ func (c *TargetGrpcProxiesInsertCall) Header() http.Header {
 }
 
 func (c *TargetGrpcProxiesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targetgrpcproxy)
 	if err != nil {
 		return nil, err
@@ -56505,8 +60521,13 @@ func (r *TargetGrpcProxiesService) List(project string) *TargetGrpcProxiesListCa
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *TargetGrpcProxiesListCall) Filter(filter string) *TargetGrpcProxiesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -56537,8 +60558,18 @@ func (c *TargetGrpcProxiesListCall) MaxResults(maxResults int64) *TargetGrpcProx
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *TargetGrpcProxiesListCall) OrderBy(orderBy string) *TargetGrpcProxiesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -56550,21 +60581,6 @@ func (c *TargetGrpcProxiesListCall) OrderBy(orderBy string) *TargetGrpcProxiesLi
 // the next page of results.
 func (c *TargetGrpcProxiesListCall) PageToken(pageToken string) *TargetGrpcProxiesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *TargetGrpcProxiesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *TargetGrpcProxiesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -56600,7 +60616,7 @@ func (c *TargetGrpcProxiesListCall) Header() http.Header {
 }
 
 func (c *TargetGrpcProxiesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -56753,7 +60769,7 @@ func (c *TargetGrpcProxiesPatchCall) Header() http.Header {
 }
 
 func (c *TargetGrpcProxiesPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targetgrpcproxy)
 	if err != nil {
 		return nil, err
@@ -56903,8 +60919,13 @@ func (r *TargetHttpProxiesService) AggregatedList(project string) *TargetHttpPro
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *TargetHttpProxiesAggregatedListCall) Filter(filter string) *TargetHttpProxiesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -56953,8 +60974,18 @@ func (c *TargetHttpProxiesAggregatedListCall) MaxResults(maxResults int64) *Targ
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *TargetHttpProxiesAggregatedListCall) OrderBy(orderBy string) *TargetHttpProxiesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -56966,21 +60997,6 @@ func (c *TargetHttpProxiesAggregatedListCall) OrderBy(orderBy string) *TargetHtt
 // the next page of results.
 func (c *TargetHttpProxiesAggregatedListCall) PageToken(pageToken string) *TargetHttpProxiesAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *TargetHttpProxiesAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *TargetHttpProxiesAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -57024,7 +61040,7 @@ func (c *TargetHttpProxiesAggregatedListCall) Header() http.Header {
 }
 
 func (c *TargetHttpProxiesAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -57171,7 +61187,7 @@ func (c *TargetHttpProxiesDeleteCall) Header() http.Header {
 }
 
 func (c *TargetHttpProxiesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/targetHttpProxies/{targetHttpProxy}")
@@ -57281,7 +61297,7 @@ func (c *TargetHttpProxiesGetCall) Header() http.Header {
 }
 
 func (c *TargetHttpProxiesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -57408,7 +61424,7 @@ func (c *TargetHttpProxiesInsertCall) Header() http.Header {
 }
 
 func (c *TargetHttpProxiesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targethttpproxy)
 	if err != nil {
 		return nil, err
@@ -57552,8 +61568,13 @@ func (r *TargetHttpProxiesService) List(project string) *TargetHttpProxiesListCa
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *TargetHttpProxiesListCall) Filter(filter string) *TargetHttpProxiesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -57584,8 +61605,18 @@ func (c *TargetHttpProxiesListCall) MaxResults(maxResults int64) *TargetHttpProx
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *TargetHttpProxiesListCall) OrderBy(orderBy string) *TargetHttpProxiesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -57597,21 +61628,6 @@ func (c *TargetHttpProxiesListCall) OrderBy(orderBy string) *TargetHttpProxiesLi
 // the next page of results.
 func (c *TargetHttpProxiesListCall) PageToken(pageToken string) *TargetHttpProxiesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *TargetHttpProxiesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *TargetHttpProxiesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -57647,7 +61663,7 @@ func (c *TargetHttpProxiesListCall) Header() http.Header {
 }
 
 func (c *TargetHttpProxiesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -57800,7 +61816,7 @@ func (c *TargetHttpProxiesPatchCall) Header() http.Header {
 }
 
 func (c *TargetHttpProxiesPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targethttpproxy)
 	if err != nil {
 		return nil, err
@@ -57929,7 +61945,7 @@ func (c *TargetHttpProxiesSetUrlMapCall) Header() http.Header {
 }
 
 func (c *TargetHttpProxiesSetUrlMapCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.urlmapreference)
 	if err != nil {
 		return nil, err
@@ -58079,8 +62095,13 @@ func (r *TargetHttpsProxiesService) AggregatedList(project string) *TargetHttpsP
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *TargetHttpsProxiesAggregatedListCall) Filter(filter string) *TargetHttpsProxiesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -58129,8 +62150,18 @@ func (c *TargetHttpsProxiesAggregatedListCall) MaxResults(maxResults int64) *Tar
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *TargetHttpsProxiesAggregatedListCall) OrderBy(orderBy string) *TargetHttpsProxiesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -58142,21 +62173,6 @@ func (c *TargetHttpsProxiesAggregatedListCall) OrderBy(orderBy string) *TargetHt
 // the next page of results.
 func (c *TargetHttpsProxiesAggregatedListCall) PageToken(pageToken string) *TargetHttpsProxiesAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *TargetHttpsProxiesAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *TargetHttpsProxiesAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -58200,7 +62216,7 @@ func (c *TargetHttpsProxiesAggregatedListCall) Header() http.Header {
 }
 
 func (c *TargetHttpsProxiesAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -58347,7 +62363,7 @@ func (c *TargetHttpsProxiesDeleteCall) Header() http.Header {
 }
 
 func (c *TargetHttpsProxiesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/targetHttpsProxies/{targetHttpsProxy}")
@@ -58457,7 +62473,7 @@ func (c *TargetHttpsProxiesGetCall) Header() http.Header {
 }
 
 func (c *TargetHttpsProxiesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -58584,7 +62600,7 @@ func (c *TargetHttpsProxiesInsertCall) Header() http.Header {
 }
 
 func (c *TargetHttpsProxiesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targethttpsproxy)
 	if err != nil {
 		return nil, err
@@ -58728,8 +62744,13 @@ func (r *TargetHttpsProxiesService) List(project string) *TargetHttpsProxiesList
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *TargetHttpsProxiesListCall) Filter(filter string) *TargetHttpsProxiesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -58760,8 +62781,18 @@ func (c *TargetHttpsProxiesListCall) MaxResults(maxResults int64) *TargetHttpsPr
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *TargetHttpsProxiesListCall) OrderBy(orderBy string) *TargetHttpsProxiesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -58773,21 +62804,6 @@ func (c *TargetHttpsProxiesListCall) OrderBy(orderBy string) *TargetHttpsProxies
 // the next page of results.
 func (c *TargetHttpsProxiesListCall) PageToken(pageToken string) *TargetHttpsProxiesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *TargetHttpsProxiesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *TargetHttpsProxiesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -58823,7 +62839,7 @@ func (c *TargetHttpsProxiesListCall) Header() http.Header {
 }
 
 func (c *TargetHttpsProxiesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -58976,7 +62992,7 @@ func (c *TargetHttpsProxiesPatchCall) Header() http.Header {
 }
 
 func (c *TargetHttpsProxiesPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targethttpsproxy)
 	if err != nil {
 		return nil, err
@@ -59107,7 +63123,7 @@ func (c *TargetHttpsProxiesSetCertificateMapCall) Header() http.Header {
 }
 
 func (c *TargetHttpsProxiesSetCertificateMapCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targethttpsproxiessetcertificatemaprequest)
 	if err != nil {
 		return nil, err
@@ -59239,7 +63255,7 @@ func (c *TargetHttpsProxiesSetQuicOverrideCall) Header() http.Header {
 }
 
 func (c *TargetHttpsProxiesSetQuicOverrideCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targethttpsproxiessetquicoverriderequest)
 	if err != nil {
 		return nil, err
@@ -59371,7 +63387,7 @@ func (c *TargetHttpsProxiesSetSslCertificatesCall) Header() http.Header {
 }
 
 func (c *TargetHttpsProxiesSetSslCertificatesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targethttpsproxiessetsslcertificatesrequest)
 	if err != nil {
 		return nil, err
@@ -59507,7 +63523,7 @@ func (c *TargetHttpsProxiesSetSslPolicyCall) Header() http.Header {
 }
 
 func (c *TargetHttpsProxiesSetSslPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.sslpolicyreference)
 	if err != nil {
 		return nil, err
@@ -59639,7 +63655,7 @@ func (c *TargetHttpsProxiesSetUrlMapCall) Header() http.Header {
 }
 
 func (c *TargetHttpsProxiesSetUrlMapCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.urlmapreference)
 	if err != nil {
 		return nil, err
@@ -59787,8 +63803,13 @@ func (r *TargetInstancesService) AggregatedList(project string) *TargetInstances
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *TargetInstancesAggregatedListCall) Filter(filter string) *TargetInstancesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -59837,8 +63858,18 @@ func (c *TargetInstancesAggregatedListCall) MaxResults(maxResults int64) *Target
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *TargetInstancesAggregatedListCall) OrderBy(orderBy string) *TargetInstancesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -59850,21 +63881,6 @@ func (c *TargetInstancesAggregatedListCall) OrderBy(orderBy string) *TargetInsta
 // the next page of results.
 func (c *TargetInstancesAggregatedListCall) PageToken(pageToken string) *TargetInstancesAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *TargetInstancesAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *TargetInstancesAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -59908,7 +63924,7 @@ func (c *TargetInstancesAggregatedListCall) Header() http.Header {
 }
 
 func (c *TargetInstancesAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -60058,7 +64074,7 @@ func (c *TargetInstancesDeleteCall) Header() http.Header {
 }
 
 func (c *TargetInstancesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/zones/{zone}/targetInstances/{targetInstance}")
@@ -60172,7 +64188,7 @@ func (c *TargetInstancesGetCall) Header() http.Header {
 }
 
 func (c *TargetInstancesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -60303,7 +64319,7 @@ func (c *TargetInstancesInsertCall) Header() http.Header {
 }
 
 func (c *TargetInstancesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targetinstance)
 	if err != nil {
 		return nil, err
@@ -60452,8 +64468,13 @@ func (r *TargetInstancesService) List(project string, zone string) *TargetInstan
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *TargetInstancesListCall) Filter(filter string) *TargetInstancesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -60484,8 +64505,18 @@ func (c *TargetInstancesListCall) MaxResults(maxResults int64) *TargetInstancesL
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *TargetInstancesListCall) OrderBy(orderBy string) *TargetInstancesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -60497,21 +64528,6 @@ func (c *TargetInstancesListCall) OrderBy(orderBy string) *TargetInstancesListCa
 // the next page of results.
 func (c *TargetInstancesListCall) PageToken(pageToken string) *TargetInstancesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *TargetInstancesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *TargetInstancesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -60547,7 +64563,7 @@ func (c *TargetInstancesListCall) Header() http.Header {
 }
 
 func (c *TargetInstancesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -60706,7 +64722,7 @@ func (c *TargetInstancesSetSecurityPolicyCall) Header() http.Header {
 }
 
 func (c *TargetInstancesSetSecurityPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.securitypolicyreference)
 	if err != nil {
 		return nil, err
@@ -60818,7 +64834,7 @@ func (c *TargetInstancesTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *TargetInstancesTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -60952,7 +64968,7 @@ func (c *TargetPoolsAddHealthCheckCall) Header() http.Header {
 }
 
 func (c *TargetPoolsAddHealthCheckCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targetpoolsaddhealthcheckrequest)
 	if err != nil {
 		return nil, err
@@ -61085,7 +65101,7 @@ func (c *TargetPoolsAddInstanceCall) Header() http.Header {
 }
 
 func (c *TargetPoolsAddInstanceCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targetpoolsaddinstancerequest)
 	if err != nil {
 		return nil, err
@@ -61234,8 +65250,13 @@ func (r *TargetPoolsService) AggregatedList(project string) *TargetPoolsAggregat
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *TargetPoolsAggregatedListCall) Filter(filter string) *TargetPoolsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -61284,8 +65305,18 @@ func (c *TargetPoolsAggregatedListCall) MaxResults(maxResults int64) *TargetPool
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *TargetPoolsAggregatedListCall) OrderBy(orderBy string) *TargetPoolsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -61297,21 +65328,6 @@ func (c *TargetPoolsAggregatedListCall) OrderBy(orderBy string) *TargetPoolsAggr
 // the next page of results.
 func (c *TargetPoolsAggregatedListCall) PageToken(pageToken string) *TargetPoolsAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *TargetPoolsAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *TargetPoolsAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -61355,7 +65371,7 @@ func (c *TargetPoolsAggregatedListCall) Header() http.Header {
 }
 
 func (c *TargetPoolsAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -61505,7 +65521,7 @@ func (c *TargetPoolsDeleteCall) Header() http.Header {
 }
 
 func (c *TargetPoolsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/targetPools/{targetPool}")
@@ -61619,7 +65635,7 @@ func (c *TargetPoolsGetCall) Header() http.Header {
 }
 
 func (c *TargetPoolsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -61732,7 +65748,7 @@ func (c *TargetPoolsGetHealthCall) Header() http.Header {
 }
 
 func (c *TargetPoolsGetHealthCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.instancereference)
 	if err != nil {
 		return nil, err
@@ -61864,7 +65880,7 @@ func (c *TargetPoolsInsertCall) Header() http.Header {
 }
 
 func (c *TargetPoolsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targetpool)
 	if err != nil {
 		return nil, err
@@ -62012,8 +66028,13 @@ func (r *TargetPoolsService) List(project string, region string) *TargetPoolsLis
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *TargetPoolsListCall) Filter(filter string) *TargetPoolsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -62044,8 +66065,18 @@ func (c *TargetPoolsListCall) MaxResults(maxResults int64) *TargetPoolsListCall 
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *TargetPoolsListCall) OrderBy(orderBy string) *TargetPoolsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -62057,21 +66088,6 @@ func (c *TargetPoolsListCall) OrderBy(orderBy string) *TargetPoolsListCall {
 // the next page of results.
 func (c *TargetPoolsListCall) PageToken(pageToken string) *TargetPoolsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *TargetPoolsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *TargetPoolsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -62107,7 +66123,7 @@ func (c *TargetPoolsListCall) Header() http.Header {
 }
 
 func (c *TargetPoolsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -62259,7 +66275,7 @@ func (c *TargetPoolsRemoveHealthCheckCall) Header() http.Header {
 }
 
 func (c *TargetPoolsRemoveHealthCheckCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targetpoolsremovehealthcheckrequest)
 	if err != nil {
 		return nil, err
@@ -62392,7 +66408,7 @@ func (c *TargetPoolsRemoveInstanceCall) Header() http.Header {
 }
 
 func (c *TargetPoolsRemoveInstanceCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targetpoolsremoveinstancerequest)
 	if err != nil {
 		return nil, err
@@ -62532,7 +66548,7 @@ func (c *TargetPoolsSetBackupCall) Header() http.Header {
 }
 
 func (c *TargetPoolsSetBackupCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targetreference)
 	if err != nil {
 		return nil, err
@@ -62671,7 +66687,7 @@ func (c *TargetPoolsSetSecurityPolicyCall) Header() http.Header {
 }
 
 func (c *TargetPoolsSetSecurityPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.securitypolicyreference)
 	if err != nil {
 		return nil, err
@@ -62783,7 +66799,7 @@ func (c *TargetPoolsTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *TargetPoolsTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -62912,7 +66928,7 @@ func (c *TargetSslProxiesDeleteCall) Header() http.Header {
 }
 
 func (c *TargetSslProxiesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/targetSslProxies/{targetSslProxy}")
@@ -63022,7 +67038,7 @@ func (c *TargetSslProxiesGetCall) Header() http.Header {
 }
 
 func (c *TargetSslProxiesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -63148,7 +67164,7 @@ func (c *TargetSslProxiesInsertCall) Header() http.Header {
 }
 
 func (c *TargetSslProxiesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targetsslproxy)
 	if err != nil {
 		return nil, err
@@ -63292,8 +67308,13 @@ func (r *TargetSslProxiesService) List(project string) *TargetSslProxiesListCall
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *TargetSslProxiesListCall) Filter(filter string) *TargetSslProxiesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -63324,8 +67345,18 @@ func (c *TargetSslProxiesListCall) MaxResults(maxResults int64) *TargetSslProxie
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *TargetSslProxiesListCall) OrderBy(orderBy string) *TargetSslProxiesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -63337,21 +67368,6 @@ func (c *TargetSslProxiesListCall) OrderBy(orderBy string) *TargetSslProxiesList
 // the next page of results.
 func (c *TargetSslProxiesListCall) PageToken(pageToken string) *TargetSslProxiesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *TargetSslProxiesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *TargetSslProxiesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -63387,7 +67403,7 @@ func (c *TargetSslProxiesListCall) Header() http.Header {
 }
 
 func (c *TargetSslProxiesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -63539,7 +67555,7 @@ func (c *TargetSslProxiesSetBackendServiceCall) Header() http.Header {
 }
 
 func (c *TargetSslProxiesSetBackendServiceCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targetsslproxiessetbackendservicerequest)
 	if err != nil {
 		return nil, err
@@ -63670,7 +67686,7 @@ func (c *TargetSslProxiesSetCertificateMapCall) Header() http.Header {
 }
 
 func (c *TargetSslProxiesSetCertificateMapCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targetsslproxiessetcertificatemaprequest)
 	if err != nil {
 		return nil, err
@@ -63800,7 +67816,7 @@ func (c *TargetSslProxiesSetProxyHeaderCall) Header() http.Header {
 }
 
 func (c *TargetSslProxiesSetProxyHeaderCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targetsslproxiessetproxyheaderrequest)
 	if err != nil {
 		return nil, err
@@ -63932,7 +67948,7 @@ func (c *TargetSslProxiesSetSslCertificatesCall) Header() http.Header {
 }
 
 func (c *TargetSslProxiesSetSslCertificatesCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targetsslproxiessetsslcertificatesrequest)
 	if err != nil {
 		return nil, err
@@ -64067,7 +68083,7 @@ func (c *TargetSslProxiesSetSslPolicyCall) Header() http.Header {
 }
 
 func (c *TargetSslProxiesSetSslPolicyCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.sslpolicyreference)
 	if err != nil {
 		return nil, err
@@ -64175,7 +68191,7 @@ func (c *TargetSslProxiesTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *TargetSslProxiesTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -64326,8 +68342,13 @@ func (r *TargetTcpProxiesService) AggregatedList(project string) *TargetTcpProxi
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *TargetTcpProxiesAggregatedListCall) Filter(filter string) *TargetTcpProxiesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -64376,8 +68397,18 @@ func (c *TargetTcpProxiesAggregatedListCall) MaxResults(maxResults int64) *Targe
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *TargetTcpProxiesAggregatedListCall) OrderBy(orderBy string) *TargetTcpProxiesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -64389,21 +68420,6 @@ func (c *TargetTcpProxiesAggregatedListCall) OrderBy(orderBy string) *TargetTcpP
 // the next page of results.
 func (c *TargetTcpProxiesAggregatedListCall) PageToken(pageToken string) *TargetTcpProxiesAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *TargetTcpProxiesAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *TargetTcpProxiesAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -64447,7 +68463,7 @@ func (c *TargetTcpProxiesAggregatedListCall) Header() http.Header {
 }
 
 func (c *TargetTcpProxiesAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -64594,7 +68610,7 @@ func (c *TargetTcpProxiesDeleteCall) Header() http.Header {
 }
 
 func (c *TargetTcpProxiesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/targetTcpProxies/{targetTcpProxy}")
@@ -64704,7 +68720,7 @@ func (c *TargetTcpProxiesGetCall) Header() http.Header {
 }
 
 func (c *TargetTcpProxiesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -64830,7 +68846,7 @@ func (c *TargetTcpProxiesInsertCall) Header() http.Header {
 }
 
 func (c *TargetTcpProxiesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targettcpproxy)
 	if err != nil {
 		return nil, err
@@ -64974,8 +68990,13 @@ func (r *TargetTcpProxiesService) List(project string) *TargetTcpProxiesListCall
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *TargetTcpProxiesListCall) Filter(filter string) *TargetTcpProxiesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -65006,8 +69027,18 @@ func (c *TargetTcpProxiesListCall) MaxResults(maxResults int64) *TargetTcpProxie
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *TargetTcpProxiesListCall) OrderBy(orderBy string) *TargetTcpProxiesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -65019,21 +69050,6 @@ func (c *TargetTcpProxiesListCall) OrderBy(orderBy string) *TargetTcpProxiesList
 // the next page of results.
 func (c *TargetTcpProxiesListCall) PageToken(pageToken string) *TargetTcpProxiesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *TargetTcpProxiesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *TargetTcpProxiesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -65069,7 +69085,7 @@ func (c *TargetTcpProxiesListCall) Header() http.Header {
 }
 
 func (c *TargetTcpProxiesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -65221,7 +69237,7 @@ func (c *TargetTcpProxiesSetBackendServiceCall) Header() http.Header {
 }
 
 func (c *TargetTcpProxiesSetBackendServiceCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targettcpproxiessetbackendservicerequest)
 	if err != nil {
 		return nil, err
@@ -65351,7 +69367,7 @@ func (c *TargetTcpProxiesSetProxyHeaderCall) Header() http.Header {
 }
 
 func (c *TargetTcpProxiesSetProxyHeaderCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targettcpproxiessetproxyheaderrequest)
 	if err != nil {
 		return nil, err
@@ -65459,7 +69475,7 @@ func (c *TargetTcpProxiesTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *TargetTcpProxiesTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -65608,8 +69624,13 @@ func (r *TargetVpnGatewaysService) AggregatedList(project string) *TargetVpnGate
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *TargetVpnGatewaysAggregatedListCall) Filter(filter string) *TargetVpnGatewaysAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -65658,8 +69679,18 @@ func (c *TargetVpnGatewaysAggregatedListCall) MaxResults(maxResults int64) *Targ
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *TargetVpnGatewaysAggregatedListCall) OrderBy(orderBy string) *TargetVpnGatewaysAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -65671,21 +69702,6 @@ func (c *TargetVpnGatewaysAggregatedListCall) OrderBy(orderBy string) *TargetVpn
 // the next page of results.
 func (c *TargetVpnGatewaysAggregatedListCall) PageToken(pageToken string) *TargetVpnGatewaysAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *TargetVpnGatewaysAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *TargetVpnGatewaysAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -65729,7 +69745,7 @@ func (c *TargetVpnGatewaysAggregatedListCall) Header() http.Header {
 }
 
 func (c *TargetVpnGatewaysAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -65879,7 +69895,7 @@ func (c *TargetVpnGatewaysDeleteCall) Header() http.Header {
 }
 
 func (c *TargetVpnGatewaysDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/targetVpnGateways/{targetVpnGateway}")
@@ -65993,7 +70009,7 @@ func (c *TargetVpnGatewaysGetCall) Header() http.Header {
 }
 
 func (c *TargetVpnGatewaysGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -66125,7 +70141,7 @@ func (c *TargetVpnGatewaysInsertCall) Header() http.Header {
 }
 
 func (c *TargetVpnGatewaysInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.targetvpngateway)
 	if err != nil {
 		return nil, err
@@ -66274,8 +70290,13 @@ func (r *TargetVpnGatewaysService) List(project string, region string) *TargetVp
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *TargetVpnGatewaysListCall) Filter(filter string) *TargetVpnGatewaysListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -66306,8 +70327,18 @@ func (c *TargetVpnGatewaysListCall) MaxResults(maxResults int64) *TargetVpnGatew
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *TargetVpnGatewaysListCall) OrderBy(orderBy string) *TargetVpnGatewaysListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -66319,21 +70350,6 @@ func (c *TargetVpnGatewaysListCall) OrderBy(orderBy string) *TargetVpnGatewaysLi
 // the next page of results.
 func (c *TargetVpnGatewaysListCall) PageToken(pageToken string) *TargetVpnGatewaysListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *TargetVpnGatewaysListCall) ReturnPartialSuccess(returnPartialSuccess bool) *TargetVpnGatewaysListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -66369,7 +70385,7 @@ func (c *TargetVpnGatewaysListCall) Header() http.Header {
 }
 
 func (c *TargetVpnGatewaysListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -66524,7 +70540,7 @@ func (c *TargetVpnGatewaysSetLabelsCall) Header() http.Header {
 }
 
 func (c *TargetVpnGatewaysSetLabelsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetlabelsrequest)
 	if err != nil {
 		return nil, err
@@ -66675,8 +70691,13 @@ func (r *UrlMapsService) AggregatedList(project string) *UrlMapsAggregatedListCa
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *UrlMapsAggregatedListCall) Filter(filter string) *UrlMapsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -66725,8 +70746,18 @@ func (c *UrlMapsAggregatedListCall) MaxResults(maxResults int64) *UrlMapsAggrega
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *UrlMapsAggregatedListCall) OrderBy(orderBy string) *UrlMapsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -66738,21 +70769,6 @@ func (c *UrlMapsAggregatedListCall) OrderBy(orderBy string) *UrlMapsAggregatedLi
 // the next page of results.
 func (c *UrlMapsAggregatedListCall) PageToken(pageToken string) *UrlMapsAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *UrlMapsAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *UrlMapsAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -66796,7 +70812,7 @@ func (c *UrlMapsAggregatedListCall) Header() http.Header {
 }
 
 func (c *UrlMapsAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -66943,7 +70959,7 @@ func (c *UrlMapsDeleteCall) Header() http.Header {
 }
 
 func (c *UrlMapsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/urlMaps/{urlMap}")
@@ -67053,7 +71069,7 @@ func (c *UrlMapsGetCall) Header() http.Header {
 }
 
 func (c *UrlMapsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -67179,7 +71195,7 @@ func (c *UrlMapsInsertCall) Header() http.Header {
 }
 
 func (c *UrlMapsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.urlmap)
 	if err != nil {
 		return nil, err
@@ -67312,7 +71328,7 @@ func (c *UrlMapsInvalidateCacheCall) Header() http.Header {
 }
 
 func (c *UrlMapsInvalidateCacheCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.cacheinvalidationrule)
 	if err != nil {
 		return nil, err
@@ -67458,8 +71474,13 @@ func (r *UrlMapsService) List(project string) *UrlMapsListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *UrlMapsListCall) Filter(filter string) *UrlMapsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -67490,8 +71511,18 @@ func (c *UrlMapsListCall) MaxResults(maxResults int64) *UrlMapsListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *UrlMapsListCall) OrderBy(orderBy string) *UrlMapsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -67503,21 +71534,6 @@ func (c *UrlMapsListCall) OrderBy(orderBy string) *UrlMapsListCall {
 // the next page of results.
 func (c *UrlMapsListCall) PageToken(pageToken string) *UrlMapsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *UrlMapsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *UrlMapsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -67553,7 +71569,7 @@ func (c *UrlMapsListCall) Header() http.Header {
 }
 
 func (c *UrlMapsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -67705,7 +71721,7 @@ func (c *UrlMapsPatchCall) Header() http.Header {
 }
 
 func (c *UrlMapsPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.urlmap)
 	if err != nil {
 		return nil, err
@@ -67813,7 +71829,7 @@ func (c *UrlMapsTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *UrlMapsTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -67945,7 +71961,7 @@ func (c *UrlMapsUpdateCall) Header() http.Header {
 }
 
 func (c *UrlMapsUpdateCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.urlmap)
 	if err != nil {
 		return nil, err
@@ -68055,7 +72071,7 @@ func (c *UrlMapsValidateCall) Header() http.Header {
 }
 
 func (c *UrlMapsValidateCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.urlmapsvalidaterequest)
 	if err != nil {
 		return nil, err
@@ -68204,8 +72220,13 @@ func (r *VpnGatewaysService) AggregatedList(project string) *VpnGatewaysAggregat
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *VpnGatewaysAggregatedListCall) Filter(filter string) *VpnGatewaysAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -68254,8 +72275,18 @@ func (c *VpnGatewaysAggregatedListCall) MaxResults(maxResults int64) *VpnGateway
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *VpnGatewaysAggregatedListCall) OrderBy(orderBy string) *VpnGatewaysAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -68267,21 +72298,6 @@ func (c *VpnGatewaysAggregatedListCall) OrderBy(orderBy string) *VpnGatewaysAggr
 // the next page of results.
 func (c *VpnGatewaysAggregatedListCall) PageToken(pageToken string) *VpnGatewaysAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *VpnGatewaysAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *VpnGatewaysAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -68325,7 +72341,7 @@ func (c *VpnGatewaysAggregatedListCall) Header() http.Header {
 }
 
 func (c *VpnGatewaysAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -68475,7 +72491,7 @@ func (c *VpnGatewaysDeleteCall) Header() http.Header {
 }
 
 func (c *VpnGatewaysDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/vpnGateways/{vpnGateway}")
@@ -68589,7 +72605,7 @@ func (c *VpnGatewaysGetCall) Header() http.Header {
 }
 
 func (c *VpnGatewaysGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -68706,7 +72722,7 @@ func (c *VpnGatewaysGetStatusCall) Header() http.Header {
 }
 
 func (c *VpnGatewaysGetStatusCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -68837,7 +72853,7 @@ func (c *VpnGatewaysInsertCall) Header() http.Header {
 }
 
 func (c *VpnGatewaysInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.vpngateway)
 	if err != nil {
 		return nil, err
@@ -68985,8 +73001,13 @@ func (r *VpnGatewaysService) List(project string, region string) *VpnGatewaysLis
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *VpnGatewaysListCall) Filter(filter string) *VpnGatewaysListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -69017,8 +73038,18 @@ func (c *VpnGatewaysListCall) MaxResults(maxResults int64) *VpnGatewaysListCall 
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *VpnGatewaysListCall) OrderBy(orderBy string) *VpnGatewaysListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -69030,21 +73061,6 @@ func (c *VpnGatewaysListCall) OrderBy(orderBy string) *VpnGatewaysListCall {
 // the next page of results.
 func (c *VpnGatewaysListCall) PageToken(pageToken string) *VpnGatewaysListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *VpnGatewaysListCall) ReturnPartialSuccess(returnPartialSuccess bool) *VpnGatewaysListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -69080,7 +73096,7 @@ func (c *VpnGatewaysListCall) Header() http.Header {
 }
 
 func (c *VpnGatewaysListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -69234,7 +73250,7 @@ func (c *VpnGatewaysSetLabelsCall) Header() http.Header {
 }
 
 func (c *VpnGatewaysSetLabelsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetlabelsrequest)
 	if err != nil {
 		return nil, err
@@ -69346,7 +73362,7 @@ func (c *VpnGatewaysTestIamPermissionsCall) Header() http.Header {
 }
 
 func (c *VpnGatewaysTestIamPermissionsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testpermissionsrequest)
 	if err != nil {
 		return nil, err
@@ -69496,8 +73512,13 @@ func (r *VpnTunnelsService) AggregatedList(project string) *VpnTunnelsAggregated
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *VpnTunnelsAggregatedListCall) Filter(filter string) *VpnTunnelsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -69546,8 +73567,18 @@ func (c *VpnTunnelsAggregatedListCall) MaxResults(maxResults int64) *VpnTunnelsA
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *VpnTunnelsAggregatedListCall) OrderBy(orderBy string) *VpnTunnelsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -69559,21 +73590,6 @@ func (c *VpnTunnelsAggregatedListCall) OrderBy(orderBy string) *VpnTunnelsAggreg
 // the next page of results.
 func (c *VpnTunnelsAggregatedListCall) PageToken(pageToken string) *VpnTunnelsAggregatedListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *VpnTunnelsAggregatedListCall) ReturnPartialSuccess(returnPartialSuccess bool) *VpnTunnelsAggregatedListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -69617,7 +73633,7 @@ func (c *VpnTunnelsAggregatedListCall) Header() http.Header {
 }
 
 func (c *VpnTunnelsAggregatedListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -69767,7 +73783,7 @@ func (c *VpnTunnelsDeleteCall) Header() http.Header {
 }
 
 func (c *VpnTunnelsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/regions/{region}/vpnTunnels/{vpnTunnel}")
@@ -69881,7 +73897,7 @@ func (c *VpnTunnelsGetCall) Header() http.Header {
 }
 
 func (c *VpnTunnelsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -70012,7 +74028,7 @@ func (c *VpnTunnelsInsertCall) Header() http.Header {
 }
 
 func (c *VpnTunnelsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.vpntunnel)
 	if err != nil {
 		return nil, err
@@ -70161,8 +74177,13 @@ func (r *VpnTunnelsService) List(project string, region string) *VpnTunnelsListC
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *VpnTunnelsListCall) Filter(filter string) *VpnTunnelsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -70193,8 +74214,18 @@ func (c *VpnTunnelsListCall) MaxResults(maxResults int64) *VpnTunnelsListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *VpnTunnelsListCall) OrderBy(orderBy string) *VpnTunnelsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -70206,21 +74237,6 @@ func (c *VpnTunnelsListCall) OrderBy(orderBy string) *VpnTunnelsListCall {
 // the next page of results.
 func (c *VpnTunnelsListCall) PageToken(pageToken string) *VpnTunnelsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *VpnTunnelsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *VpnTunnelsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -70256,7 +74272,7 @@ func (c *VpnTunnelsListCall) Header() http.Header {
 }
 
 func (c *VpnTunnelsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -70410,7 +74426,7 @@ func (c *VpnTunnelsSetLabelsCall) Header() http.Header {
 }
 
 func (c *VpnTunnelsSetLabelsCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.regionsetlabelsrequest)
 	if err != nil {
 		return nil, err
@@ -70512,7 +74528,6 @@ func (r *WireGroupsService) Delete(project string, crossSiteNetwork string, wire
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *WireGroupsDeleteCall) RequestId(requestId string) *WireGroupsDeleteCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -70542,7 +74557,7 @@ func (c *WireGroupsDeleteCall) Header() http.Header {
 }
 
 func (c *WireGroupsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/global/crossSiteNetworks/{crossSiteNetwork}/wireGroups/{wireGroup}")
@@ -70656,7 +74671,7 @@ func (c *WireGroupsGetCall) Header() http.Header {
 }
 
 func (c *WireGroupsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -70758,7 +74773,6 @@ func (r *WireGroupsService) Insert(project string, crossSiteNetwork string, wire
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *WireGroupsInsertCall) RequestId(requestId string) *WireGroupsInsertCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -70795,7 +74809,7 @@ func (c *WireGroupsInsertCall) Header() http.Header {
 }
 
 func (c *WireGroupsInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.wiregroup)
 	if err != nil {
 		return nil, err
@@ -70942,8 +74956,13 @@ func (r *WireGroupsService) List(project string, crossSiteNetwork string) *WireG
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *WireGroupsListCall) Filter(filter string) *WireGroupsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -70974,8 +74993,18 @@ func (c *WireGroupsListCall) MaxResults(maxResults int64) *WireGroupsListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *WireGroupsListCall) OrderBy(orderBy string) *WireGroupsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -70987,21 +75016,6 @@ func (c *WireGroupsListCall) OrderBy(orderBy string) *WireGroupsListCall {
 // the next page of results.
 func (c *WireGroupsListCall) PageToken(pageToken string) *WireGroupsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *WireGroupsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *WireGroupsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -71037,7 +75051,7 @@ func (c *WireGroupsListCall) Header() http.Header {
 }
 
 func (c *WireGroupsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -71164,7 +75178,6 @@ func (r *WireGroupsService) Patch(project string, crossSiteNetwork string, wireG
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *WireGroupsPatchCall) RequestId(requestId string) *WireGroupsPatchCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -71208,7 +75221,7 @@ func (c *WireGroupsPatchCall) Header() http.Header {
 }
 
 func (c *WireGroupsPatchCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.wiregroup)
 	if err != nil {
 		return nil, err
@@ -71320,7 +75333,7 @@ func (c *ZoneOperationsDeleteCall) Header() http.Header {
 }
 
 func (c *ZoneOperationsDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/zones/{zone}/operations/{operation}")
@@ -71413,7 +75426,7 @@ func (c *ZoneOperationsGetCall) Header() http.Header {
 }
 
 func (c *ZoneOperationsGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -71561,8 +75574,13 @@ func (r *ZoneOperationsService) List(project string, zone string) *ZoneOperation
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ZoneOperationsListCall) Filter(filter string) *ZoneOperationsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -71593,8 +75611,18 @@ func (c *ZoneOperationsListCall) MaxResults(maxResults int64) *ZoneOperationsLis
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ZoneOperationsListCall) OrderBy(orderBy string) *ZoneOperationsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -71606,21 +75634,6 @@ func (c *ZoneOperationsListCall) OrderBy(orderBy string) *ZoneOperationsListCall
 // the next page of results.
 func (c *ZoneOperationsListCall) PageToken(pageToken string) *ZoneOperationsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *ZoneOperationsListCall) ReturnPartialSuccess(returnPartialSuccess bool) *ZoneOperationsListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -71656,7 +75669,7 @@ func (c *ZoneOperationsListCall) Header() http.Header {
 }
 
 func (c *ZoneOperationsListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -71807,7 +75820,7 @@ func (c *ZoneOperationsWaitCall) Header() http.Header {
 }
 
 func (c *ZoneOperationsWaitCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/zones/{zone}/operations/{operation}/wait")
@@ -71934,7 +75947,7 @@ func (c *ZoneVmExtensionPoliciesDeleteCall) Header() http.Header {
 }
 
 func (c *ZoneVmExtensionPoliciesDeleteCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	c.urlParams_.Set("alt", alt)
 	c.urlParams_.Set("prettyPrint", "false")
 	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/zones/{zone}/vmExtensionPolicies/{vmExtensionPolicy}")
@@ -72049,7 +76062,7 @@ func (c *ZoneVmExtensionPoliciesGetCall) Header() http.Header {
 }
 
 func (c *ZoneVmExtensionPoliciesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -72179,7 +76192,7 @@ func (c *ZoneVmExtensionPoliciesInsertCall) Header() http.Header {
 }
 
 func (c *ZoneVmExtensionPoliciesInsertCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.vmextensionpolicy)
 	if err != nil {
 		return nil, err
@@ -72326,8 +76339,13 @@ func (r *ZoneVmExtensionPoliciesService) List(project string, zone string) *Zone
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ZoneVmExtensionPoliciesListCall) Filter(filter string) *ZoneVmExtensionPoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -72358,8 +76376,18 @@ func (c *ZoneVmExtensionPoliciesListCall) MaxResults(maxResults int64) *ZoneVmEx
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ZoneVmExtensionPoliciesListCall) OrderBy(orderBy string) *ZoneVmExtensionPoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -72371,21 +76399,6 @@ func (c *ZoneVmExtensionPoliciesListCall) OrderBy(orderBy string) *ZoneVmExtensi
 // the next page of results.
 func (c *ZoneVmExtensionPoliciesListCall) PageToken(pageToken string) *ZoneVmExtensionPoliciesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *ZoneVmExtensionPoliciesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *ZoneVmExtensionPoliciesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -72421,7 +76434,7 @@ func (c *ZoneVmExtensionPoliciesListCall) Header() http.Header {
 }
 
 func (c *ZoneVmExtensionPoliciesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -72574,7 +76587,7 @@ func (c *ZoneVmExtensionPoliciesUpdateCall) Header() http.Header {
 }
 
 func (c *ZoneVmExtensionPoliciesUpdateCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-11-01")
 	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.vmextensionpolicy)
 	if err != nil {
 		return nil, err
@@ -72689,7 +76702,7 @@ func (c *ZonesGetCall) Header() http.Header {
 }
 
 func (c *ZonesGetCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}
@@ -72833,8 +76846,13 @@ func (r *ZonesService) List(project string) *ZonesListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ZonesListCall) Filter(filter string) *ZonesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -72865,8 +76883,18 @@ func (c *ZonesListCall) MaxResults(maxResults int64) *ZonesListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ZonesListCall) OrderBy(orderBy string) *ZonesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -72878,21 +76906,6 @@ func (c *ZonesListCall) OrderBy(orderBy string) *ZonesListCall {
 // the next page of results.
 func (c *ZonesListCall) PageToken(pageToken string) *ZonesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
-	return c
-}
-
-// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
-// Opt-in for partial success behavior which provides partial results in
-// case
-// of failure. The default value is false.
-//
-// For example, when partial success behavior is enabled, aggregatedList for
-// a
-// single zone scope either returns all resources in the zone or no
-// resources,
-// with an error code.
-func (c *ZonesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *ZonesListCall {
-	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -72928,7 +76941,7 @@ func (c *ZonesListCall) Header() http.Header {
 }
 
 func (c *ZonesListCall) doRequest(alt string) (*http.Response, error) {
-	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_, "x-goog-api-version", "2026-11-01")
 	if c.ifNoneMatch_ != "" {
 		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
 	}

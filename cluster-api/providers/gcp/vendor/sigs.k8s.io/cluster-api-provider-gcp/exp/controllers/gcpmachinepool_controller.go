@@ -112,6 +112,12 @@ func (r *GCPMachinePoolReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 		return ctrl.Result{}, nil
 	}
 
+	defer func() {
+		if err := clusterScope.CloseClients(); err != nil && reterr == nil {
+			reterr = err
+		}
+	}()
+
 	// Create the machine pool scope
 	machinePoolScope, err := scope.NewMachinePoolScope(scope.MachinePoolScopeParams{
 		ClusterGetter:  clusterScope,
@@ -128,7 +134,7 @@ func (r *GCPMachinePoolReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 	defer func() {
 		// Compute the Ready condition from the other conditions
 		if err := conditions.SetSummaryCondition(machinePoolScope.GCPMachinePool, machinePoolScope.GCPMachinePool,
-			expinfrav1.ReadyCondition,
+			clusterv1.ReadyCondition,
 			conditions.ForConditionTypes([]string{string(expinfrav1.MIGReadyCondition), string(expinfrav1.InstanceTemplateReadyCondition)}),
 		); err != nil && reterr == nil {
 			reterr = err
@@ -222,6 +228,7 @@ func (r *GCPMachinePoolReconciler) reconcile(ctx context.Context, machinePoolSco
 	conditions.Set(machinePoolScope.GCPMachinePool, metav1.Condition{
 		Type:   string(expinfrav1.InstanceTemplateReadyCondition),
 		Status: metav1.ConditionTrue,
+		Reason: expinfrav1.InstanceTemplateReadyReason,
 	})
 
 	igm, err := instancegroupmanagers.New(machinePoolScope).Reconcile(ctx, instanceTemplateKey)
@@ -241,6 +248,7 @@ func (r *GCPMachinePoolReconciler) reconcile(ctx context.Context, machinePoolSco
 	conditions.Set(machinePoolScope.GCPMachinePool, metav1.Condition{
 		Type:   string(expinfrav1.MIGReadyCondition),
 		Status: metav1.ConditionTrue,
+		Reason: expinfrav1.MIGReadyReason,
 	})
 
 	igmInstances, err := instancegroupmanagers.New(machinePoolScope).ListInstances(ctx, igm)
