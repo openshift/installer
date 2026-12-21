@@ -155,6 +155,11 @@ Resources:
         ToPort: 19531
         FromPort: 19531
         CidrIp: 0.0.0.0/0
+      - IpProtocol: tcp
+        FromPort: 8091
+        ToPort: 8091
+        SourceSecurityGroupId: !Ref MasterSecurityGroupId
+        Description: Bootstrap Konnectivity
       VpcId: !Ref VpcId
 
   BootstrapInstance:
