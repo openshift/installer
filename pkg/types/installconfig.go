@@ -233,8 +233,7 @@ type InstallConfig struct {
 	OSImageStream OSImageStream `json:"osImageStream,omitempty"`
 
 	// PKI configures cryptographic parameters for installer-generated
-	// signer certificates. When specified, all signer certificates use the
-	// algorithm and parameters from signerCertificates.
+	// signer certificates.
 	// Feature gated by ConfigurablePKI.
 	// +openshift:enable:FeatureGate=ConfigurablePKI
 	// +optional
@@ -256,7 +255,7 @@ type InstallConfig struct {
 type PKIConfig struct {
 	// signerCertificates specifies key parameters for all installer-generated
 	// certificate authority (CA) certificates.
-	// When set, all signer certificates use the specified algorithm and parameters.
+	// This field is deprecated and ignored; the Default PKI profile is always used.
 	// +required
 	SignerCertificates CertificateConfig `json:"signerCertificates"`
 }
