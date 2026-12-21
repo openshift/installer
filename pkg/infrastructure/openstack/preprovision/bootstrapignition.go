@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
-	"encoding/json"
 	"encoding/pem"
 	"fmt"
 	"os"
@@ -23,59 +22,13 @@ import (
 	"github.com/vincent-petithory/dataurl"
 	"k8s.io/utils/ptr"
 
-	"github.com/openshift/installer/pkg/asset"
 	"github.com/openshift/installer/pkg/asset/ignition"
-	"github.com/openshift/installer/pkg/asset/installconfig"
 	"github.com/openshift/installer/pkg/types"
-	openstacktypes "github.com/openshift/installer/pkg/types/openstack"
 	openstackdefaults "github.com/openshift/installer/pkg/types/openstack/defaults"
 )
 
-// ReplaceBootstrapIgnitionInTFVars replaces the ignition file in the terraform variables.
-func ReplaceBootstrapIgnitionInTFVars(ctx context.Context, tfvarsFile *asset.File, installConfig *installconfig.InstallConfig, clusterID *installconfig.ClusterID) error {
-	if tfvarsFile == nil {
-		return fmt.Errorf("missing tfvars file")
-	}
-
-	var tfvars map[string]json.RawMessage
-	if err := json.Unmarshal(tfvarsFile.Data, &tfvars); err != nil {
-		return fmt.Errorf("unable to decode tfvars: %w", err)
-	}
-
-	bootstrapIgnitionJSON, ok := tfvars["openstack_bootstrap_shim_ignition"]
-	if !ok {
-		return fmt.Errorf("bootstrap's Ignition file not found")
-	}
-
-	var bootstrapIgnition string
-	if err := json.Unmarshal(bootstrapIgnitionJSON, &bootstrapIgnition); err != nil {
-		return fmt.Errorf("failed to decode bootstrap's Ignition")
-	}
-
-	useGlance := installConfig.Config.Platform.Name() == openstacktypes.Name
-
-	bootstrapShim, err := UploadIgnitionAndBuildShim(ctx, installConfig.Config.Platform.OpenStack.Cloud, clusterID.InfraID, installConfig.Config.Proxy, []byte(bootstrapIgnition), useGlance)
-	if err != nil {
-		return fmt.Errorf("failed to build bootstrap's Ignition shim: %w", err)
-	}
-
-	bootstrapShimJSON, err := json.Marshal(bootstrapShim)
-	if err != nil {
-		return fmt.Errorf("failed to encode bootstrap's Ignition shim: %w", err)
-	}
-
-	logrus.Debugf("Replacing the Ignition file in the Terraform variables")
-	tfvars["openstack_bootstrap_shim_ignition"] = bootstrapShimJSON
-
-	b, err := json.MarshalIndent(tfvars, "", "  ")
-	if err != nil {
-		return fmt.Errorf("unable to encode tfvars: %w", err)
-	}
-	tfvarsFile.Data = b
-	return nil
-}
-
-// UploadIgnitionAndBuildShim uploads the bootstrap Ignition config in Glance.
+// UploadIgnitionAndBuildShim uploads the bootstrap Ignition config to Glance or
+// Swift and builds an authenticated Ignition shim that fits in Nova user data.
 func UploadIgnitionAndBuildShim(ctx context.Context, cloud string, infraID string, proxy *types.Proxy, bootstrapIgn []byte, useGlance bool) ([]byte, error) {
 	var (
 		opts *clientconfig.ClientOpts
@@ -116,13 +69,10 @@ func UploadIgnitionAndBuildShim(ctx context.Context, cloud string, infraID strin
 		}
 	}
 
-	// we need to obtain Glance public endpoint that will be used by Ignition to download bootstrap ignition files.
-	// By design this should be done by using https://www.terraform.io/docs/providers/openstack/d/identity_endpoint_v3.html
-	// but OpenStack default policies forbid to use this API for regular users.
-	// On the other hand when a user authenticates in OpenStack (i.e. gets a token), it includes the whole service
-	// catalog in the output json. So we are able to parse the data and get the endpoint from there
-	// https://docs.openstack.org/api-ref/identity/v3/?expanded=token-authentication-with-scoped-authorization-detail#token-authentication-with-scoped-authorization
-	// Unfortunately this feature is not currently supported by Terraform, so we had to implement it here.
+	// Ignition needs the public Glance or Swift endpoint to download the bootstrap
+	// config. Extract it from the authentication token's service catalog rather
+	// than listing Keystone endpoints, which default policies forbid for regular
+	// users.
 	var glancePublicURL string
 	var swiftPublicURL string
 	{
@@ -166,7 +116,7 @@ func UploadIgnitionAndBuildShim(ctx context.Context, cloud string, infraID strin
 		}
 	}
 
-	// upload the bootstrap Ignition config in Glance and save its location
+	// Upload the bootstrap Ignition config to Glance or Swift and save its location.
 	var bootstrapConfigURL string
 	{
 		if useGlance {
@@ -304,7 +254,7 @@ func UploadIgnitionAndBuildShim(ctx context.Context, cloud string, infraID strin
 		return nil, fmt.Errorf("unable to encode the Ignition shim: %w", err)
 	}
 
-	// Check the size of the base64-rendered ignition shim isn't to big for nova
+	// Check that the base64-encoded Ignition shim fits in Nova user data.
 	// https://docs.openstack.org/nova/latest/user/metadata.html#user-data
 	if len(base64.StdEncoding.EncodeToString(data)) > 65535 {
 		return nil, fmt.Errorf("rendered bootstrap ignition shim exceeds the 64KB limit for nova user data -- try reducing the size of your CA cert bundle")
