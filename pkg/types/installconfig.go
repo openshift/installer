@@ -669,12 +669,7 @@ const (
 
 // BootstrapInPlace defines the configuration for bootstrap-in-place installation
 type BootstrapInPlace struct {
-	// InstallationDisk is the target disk drive for coreos-installer.
-	// It must be a single absolute disk path (for example /dev/sda or a
-	// /dev/disk/by-id / by-path name). Extra command-line arguments are
-	// rejected.
-	//
-	// Note: This bootstrap-in-place flow copies network configuration by default.
+	// InstallationDisk is the target disk drive for coreos-installer
 	InstallationDisk string `json:"installationDisk"`
 }
 
