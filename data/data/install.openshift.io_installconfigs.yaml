@@ -5300,15 +5300,14 @@ spec:
           pki:
             description: |-
               PKI configures cryptographic parameters for installer-generated
-              signer certificates. When specified, all signer certificates use the
-              algorithm and parameters from signerCertificates.
+              signer certificates.
               Feature gated by ConfigurablePKI.
             properties:
               signerCertificates:
                 description: |-
                   signerCertificates specifies key parameters for all installer-generated
                   certificate authority (CA) certificates.
-                  When set, all signer certificates use the specified algorithm and parameters.
+                  This field is deprecated and ignored; the Default PKI profile is always used.
                 minProperties: 1
                 properties:
                   key:

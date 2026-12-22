@@ -46,7 +46,7 @@ func TestEffectiveProfile(t *testing.T) {
 			expectSignerCurve:   configv1alpha1.ECDSACurveP384,
 		},
 		{
-			name: "feature gate on, user RSA-4096 signers",
+			name: "feature gate on, deprecated signerCertificates ignored",
 			ic: &types.InstallConfig{
 				FeatureSet: configv1.TechPreviewNoUpgrade,
 				PKI: &types.PKIConfig{
@@ -61,8 +61,8 @@ func TestEffectiveProfile(t *testing.T) {
 			expectEnabled:       true,
 			expectDefaultsAlgo:  configv1alpha1.KeyAlgorithmECDSA,
 			expectDefaultsCurve: configv1alpha1.ECDSACurveP256,
-			expectSignerAlgo:    configv1alpha1.KeyAlgorithmRSA,
-			expectSignerRSASize: 4096,
+			expectSignerAlgo:    configv1alpha1.KeyAlgorithmECDSA,
+			expectSignerCurve:   configv1alpha1.ECDSACurveP384,
 		},
 	}
 
