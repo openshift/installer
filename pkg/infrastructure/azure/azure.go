@@ -27,6 +27,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	"github.com/openshift/installer/pkg/asset/ignition/bootstrap"
+	"github.com/openshift/installer/pkg/asset/installconfig"
 	azconfig "github.com/openshift/installer/pkg/asset/installconfig/azure"
 	"github.com/openshift/installer/pkg/asset/manifests/capiutils"
 	"github.com/openshift/installer/pkg/infrastructure/clusterapi"
@@ -64,6 +65,9 @@ type rhcosImageInfo struct {
 	GalleryGen2ImageVersionName string
 }
 
+// bootstrapSSHRetryTimeout bounds the PostProvision retry of bootstrap SSH setup.
+const bootstrapSSHRetryTimeout = 5 * time.Minute
+
 // Provider implements Azure CAPI installation.
 type Provider struct {
 	ResourceGroupName     string
@@ -81,9 +85,12 @@ type Provider struct {
 	computeClientOptions  *arm.ClientOptions
 	publicLBIP            string
 	publicLBIPv6          string
+	// bootstrapSSHReady is set once the bootstrap SSH NAT rules are attached.
+	bootstrapSSHReady bool
 }
 
 var _ clusterapi.InfraReadyProvider = (*Provider)(nil)
+var _ clusterapi.BootstrapReadyProvider = (*Provider)(nil)
 var _ clusterapi.PostProvider = (*Provider)(nil)
 var _ clusterapi.IgnitionProvider = (*Provider)(nil)
 var _ clusterapi.PostDestroyer = (*Provider)(nil)
@@ -590,9 +597,119 @@ func (p *Provider) InfraReady(ctx context.Context, in clusterapi.InfraReadyInput
 	return nil
 }
 
+// BootstrapReady sets up SSH to the bootstrap node through the public API load
+// balancer, which is how Azure gathers bootstrap logs.
+func (p *Provider) BootstrapReady(ctx context.Context, in clusterapi.BootstrapReadyInput) error {
+	if err := p.ensureBootstrapSSH(ctx, in.InstallConfig, in.InfraID); err != nil {
+		return err
+	}
+	p.bootstrapSSHReady = true
+	return nil
+}
+
+// ensureBootstrapSSH forwards port 22 on the public API load balancer to the
+// bootstrap node. It is safe to retry.
+func (p *Provider) ensureBootstrapSSH(ctx context.Context, installConfig *installconfig.InstallConfig, infraID string) error {
+	if !installConfig.Config.PublicAPI() {
+		return nil
+	}
+
+	ssn, err := installConfig.Azure.Session()
+	if err != nil {
+		return fmt.Errorf("error retrieving Azure session: %w", err)
+	}
+	subscriptionID := ssn.Credentials.SubscriptionID
+
+	sshRuleName := fmt.Sprintf("%s_ssh_in", infraID)
+
+	loadBalancerName := infraID
+	frontendIPConfigName := "public-lb-ip-v4"
+	frontendIPConfigID := fmt.Sprintf("/subscriptions/%s/resourceGroups/%s/providers/Microsoft.Network/loadBalancers/%s/frontendIPConfigurations/%s",
+		subscriptionID,
+		p.ResourceGroupName,
+		loadBalancerName,
+		frontendIPConfigName,
+	)
+
+	inboundNatRule, err := addInboundNatRuleToLoadBalancer(ctx, &inboundNatRuleInput{
+		resourceGroupName:    p.ResourceGroupName,
+		loadBalancerName:     loadBalancerName,
+		frontendIPConfigID:   frontendIPConfigID,
+		inboundNatRuleName:   sshRuleName,
+		inboundNatRulePort:   22,
+		networkClientFactory: p.NetworkClientFactory,
+	})
+	if err != nil {
+		return fmt.Errorf("failed to create inbound nat rule: %w", err)
+	}
+	_, err = associateInboundNatRuleToInterface(ctx, &inboundNatRuleInput{
+		resourceGroupName:    p.ResourceGroupName,
+		loadBalancerName:     loadBalancerName,
+		bootstrapNicName:     fmt.Sprintf("%s-bootstrap-nic", infraID),
+		frontendIPConfigID:   frontendIPConfigID,
+		inboundNatRuleID:     *inboundNatRule.ID,
+		inboundNatRuleName:   sshRuleName,
+		inboundNatRulePort:   22,
+		networkClientFactory: p.NetworkClientFactory,
+	})
+	if err != nil {
+		return fmt.Errorf("failed to associate inbound nat rule to interface: %w", err)
+	}
+
+	if installConfig.Config.Azure.IPFamily.DualStackEnabled() {
+		frontendIPv6ConfigName := "public-lb-ip-IPv6"
+		sshRuleNameV6 := fmt.Sprintf("%s_ssh_in_v6", infraID)
+		frontendIPv6ConfigID := fmt.Sprintf("/subscriptions/%s/resourceGroups/%s/providers/Microsoft.Network/loadBalancers/%s/frontendIPConfigurations/%s",
+			subscriptionID,
+			p.ResourceGroupName,
+			loadBalancerName,
+			frontendIPv6ConfigName,
+		)
+
+		inboundNatRuleV6, err := addInboundNatRuleToLoadBalancer(ctx, &inboundNatRuleInput{
+			resourceGroupName:    p.ResourceGroupName,
+			loadBalancerName:     loadBalancerName,
+			frontendIPConfigID:   frontendIPv6ConfigID,
+			inboundNatRuleName:   sshRuleNameV6,
+			inboundNatRulePort:   22,
+			networkClientFactory: p.NetworkClientFactory,
+		})
+		if err != nil {
+			return fmt.Errorf("failed to create IPv6 SSH inbound nat rule: %w", err)
+		}
+		_, err = associateInboundNatRuleToInterface(ctx, &inboundNatRuleInput{
+			resourceGroupName:    p.ResourceGroupName,
+			loadBalancerName:     loadBalancerName,
+			bootstrapNicName:     fmt.Sprintf("%s-bootstrap-nic", infraID),
+			frontendIPConfigID:   frontendIPv6ConfigID,
+			inboundNatRuleID:     *inboundNatRuleV6.ID,
+			inboundNatRuleName:   sshRuleNameV6,
+			inboundNatRulePort:   22,
+			networkClientFactory: p.NetworkClientFactory,
+		})
+		if err != nil {
+			return fmt.Errorf("failed to associate IPv6 SSH inbound nat rule to interface: %w", err)
+		}
+	}
+
+	return nil
+}
+
 // PostProvision provisions an external Load Balancer (when appropriate), and adds configuration
 // for the MCS to the CAPI-provisioned internal LB.
 func (p *Provider) PostProvision(ctx context.Context, in clusterapi.PostProvisionInput) error {
+	// Retry if BootstrapReady failed or was skipped.
+	if !p.bootstrapSSHReady {
+		retryCtx, cancel := context.WithTimeout(ctx, bootstrapSSHRetryTimeout)
+		err := p.ensureBootstrapSSH(retryCtx, in.InstallConfig, in.InfraID)
+		cancel()
+		if err != nil {
+			logrus.Warnf("Failed to set up SSH access to the bootstrap node, bootstrap log gathering may not work: %v", err)
+		} else {
+			p.bootstrapSSHReady = true
+		}
+	}
+
 	ssn, err := in.InstallConfig.Azure.Session()
 	if err != nil {
 		return fmt.Errorf("error retrieving Azure session: %w", err)
@@ -621,86 +738,6 @@ func (p *Provider) PostProvision(ctx context.Context, in clusterapi.PostProvisio
 
 		if err = associateVMToBackendPool(ctx, *vmInput); err != nil {
 			return fmt.Errorf("failed to associate control plane VMs with external load balancer: %w", err)
-		}
-
-		sshRuleName := fmt.Sprintf("%s_ssh_in", in.InfraID)
-
-		loadBalancerName := in.InfraID
-		frontendIPConfigName := "public-lb-ip-v4"
-		frontendIPConfigID := fmt.Sprintf("/subscriptions/%s/resourceGroups/%s/providers/Microsoft.Network/loadBalancers/%s/frontendIPConfigurations/%s",
-			subscriptionID,
-			p.ResourceGroupName,
-			loadBalancerName,
-			frontendIPConfigName,
-		)
-
-		// Create an inbound nat rule that forwards port 22 on the
-		// public load balancer to the bootstrap host. This takes 2
-		// stages to accomplish. First, the nat rule needs to be added
-		// to the frontend IP configuration on the public load
-		// balancer. Second, the nat rule needs to be addded to the
-		// bootstrap interface with the association to the rule on the
-		// public load balancer.
-		inboundNatRule, err := addInboundNatRuleToLoadBalancer(ctx, &inboundNatRuleInput{
-			resourceGroupName:    p.ResourceGroupName,
-			loadBalancerName:     loadBalancerName,
-			frontendIPConfigID:   frontendIPConfigID,
-			inboundNatRuleName:   sshRuleName,
-			inboundNatRulePort:   22,
-			networkClientFactory: p.NetworkClientFactory,
-		})
-		if err != nil {
-			return fmt.Errorf("failed to create inbound nat rule: %w", err)
-		}
-		_, err = associateInboundNatRuleToInterface(ctx, &inboundNatRuleInput{
-			resourceGroupName:    p.ResourceGroupName,
-			loadBalancerName:     loadBalancerName,
-			bootstrapNicName:     fmt.Sprintf("%s-bootstrap-nic", in.InfraID),
-			frontendIPConfigID:   frontendIPConfigID,
-			inboundNatRuleID:     *inboundNatRule.ID,
-			inboundNatRuleName:   sshRuleName,
-			inboundNatRulePort:   22,
-			networkClientFactory: p.NetworkClientFactory,
-		})
-		if err != nil {
-			return fmt.Errorf("failed to associate inbound nat rule to interface: %w", err)
-		}
-
-		// For dual-stack, create IPv6 inbound rule for SSH access to bootstrap.
-		if in.InstallConfig.Config.Azure.IPFamily.DualStackEnabled() {
-			frontendIPv6ConfigName := "public-lb-ip-IPv6"
-			sshRuleNameV6 := fmt.Sprintf("%s_ssh_in_v6", in.InfraID)
-			frontendIPv6ConfigID := fmt.Sprintf("/subscriptions/%s/resourceGroups/%s/providers/Microsoft.Network/loadBalancers/%s/frontendIPConfigurations/%s",
-				subscriptionID,
-				p.ResourceGroupName,
-				loadBalancerName,
-				frontendIPv6ConfigName,
-			)
-
-			inboundNatRuleV6, err := addInboundNatRuleToLoadBalancer(ctx, &inboundNatRuleInput{
-				resourceGroupName:    p.ResourceGroupName,
-				loadBalancerName:     loadBalancerName,
-				frontendIPConfigID:   frontendIPv6ConfigID,
-				inboundNatRuleName:   sshRuleNameV6,
-				inboundNatRulePort:   22,
-				networkClientFactory: p.NetworkClientFactory,
-			})
-			if err != nil {
-				return fmt.Errorf("failed to create IPv6 SSH inbound nat rule: %w", err)
-			}
-			_, err = associateInboundNatRuleToInterface(ctx, &inboundNatRuleInput{
-				resourceGroupName:    p.ResourceGroupName,
-				loadBalancerName:     loadBalancerName,
-				bootstrapNicName:     fmt.Sprintf("%s-bootstrap-nic", in.InfraID),
-				frontendIPConfigID:   frontendIPv6ConfigID,
-				inboundNatRuleID:     *inboundNatRuleV6.ID,
-				inboundNatRuleName:   sshRuleNameV6,
-				inboundNatRulePort:   22,
-				networkClientFactory: p.NetworkClientFactory,
-			})
-			if err != nil {
-				return fmt.Errorf("failed to associate IPv6 SSH inbound nat rule to interface: %w", err)
-			}
 		}
 	}
 
