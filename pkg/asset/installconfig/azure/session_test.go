@@ -1,6 +1,7 @@
 package azure
 
 import (
+	"fmt"
 	"net/http"
 	"testing"
 
@@ -87,7 +88,13 @@ func TestResolveCloudEndpointsDiscovery(t *testing.T) {
 func TestResolveCloudEndpointsDiscoveryNameOverride(t *testing.T) {
 	// When the metadata document does not contain the requested cloud, the
 	// first environment is used and its name is overridden.
-	server := newEndpointsServer(t, http.StatusOK, `[{"name": "AzureCloud"}, {"name": "AzureUSGovernment"}]`)
+	server := newEndpointsServer(t, http.StatusOK, `[{
+	"name": "AzureCloud",
+	"authentication": {
+		"loginEndpoint": "https://login.example.test/",
+		"audiences": ["https://management.core.example.test/"]
+	}
+}, {"name": "AzureUSGovernment"}]`)
 
 	endpoints, err := ResolveCloudEndpoints(azure.USNatCloud, server.URL)
 	if !assert.NoError(t, err) {
@@ -109,4 +116,37 @@ func TestResolveCloudEndpointsDiscoveryStackName(t *testing.T) {
 		return
 	}
 	assert.Equal(t, "HybridEnvironment", endpoints.Environment.Name)
+}
+
+func TestResolveCloudEndpointsDiscoveryMissingFields(t *testing.T) {
+	cases := []struct {
+		name    string
+		body    string
+		missing string
+	}{
+		{
+			name:    "missing login endpoint",
+			body:    `{"authentication": {"audiences": ["https://management.core.example.test/"]}}`,
+			missing: "authentication.loginEndpoint",
+		},
+		{
+			name:    "missing audiences",
+			body:    `{"authentication": {"loginEndpoint": "https://login.example.test/"}}`,
+			missing: "authentication.audiences",
+		},
+		{
+			name:    "missing authentication",
+			body:    `{"name": "AzureUSSecCloud"}`,
+			missing: "authentication.loginEndpoint, authentication.audiences",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			server := newEndpointsServer(t, http.StatusOK, tc.body)
+
+			_, err := ResolveCloudEndpoints(azure.USSecCloud, server.URL)
+			assert.EqualError(t, err, fmt.Sprintf("endpoints discovered from %q are missing %s", server.URL, tc.missing))
+		})
+	}
 }

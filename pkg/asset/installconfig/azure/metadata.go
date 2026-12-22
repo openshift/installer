@@ -108,6 +108,12 @@ func (m *Metadata) UseMockClient(client API) {
 	m.client = client
 }
 
+// UseMockSession returns the provided session from Session() instead of
+// creating a new one.
+func (m *Metadata) UseMockSession(session *Session) {
+	m.session = session
+}
+
 // DNSConfig holds an Azure DNSConfig Client that implements calls to the Azure API.
 func (m *Metadata) DNSConfig() (*DNSConfig, error) {
 	if m.dnsCfg == nil {
