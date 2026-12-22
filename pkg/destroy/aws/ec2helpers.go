@@ -23,9 +23,12 @@ import (
 // stage and the second list is the list of resources that are not terminated.
 //
 //	deleted - the resources that have already been deleted. Any resources specified in this set will be ignored.
-func findEC2Instances(ctx context.Context, ec2Client *ec2v2.Client, deleted sets.Set[string], filters []Filter, logger logrus.FieldLogger) ([]string, []string, error) {
+func findEC2Instances(ctx context.Context, ec2Client *ec2v2.Client, partitionID string, deleted sets.Set[string], filters []Filter, logger logrus.FieldLogger) ([]string, []string, error) {
 	if ec2Client.Options().Region == "" {
 		return nil, nil, errors.New("EC2 client does not have region configured")
+	}
+	if partitionID == "" {
+		return nil, nil, errors.New("AWS partition ID is not configured")
 	}
 
 	var resourcesRunning []string
@@ -60,18 +63,24 @@ func findEC2Instances(ctx context.Context, ec2Client *ec2v2.Client, deleted sets
 					}
 
 					instanceLogger := logger.WithField("instance", *instance.InstanceId)
-					arn := fmt.Sprintf("arn:aws:ec2:%s:%s:instance/%s", ec2Client.Options().Region, *reservation.OwnerId, *instance.InstanceId)
+					instanceARN := arn.ARN{
+						Partition: partitionID,
+						Service:   "ec2",
+						Region:    ec2Client.Options().Region,
+						AccountID: *reservation.OwnerId,
+						Resource:  fmt.Sprintf("instance/%s", *instance.InstanceId),
+					}.String()
 					if instance.State.Name == "terminated" {
-						if !deleted.Has(arn) {
+						if !deleted.Has(instanceARN) {
 							instanceLogger.Info("Terminated")
-							deleted.Insert(arn)
+							deleted.Insert(instanceARN)
 						}
 						continue
 					}
 					if instance.State.Name != "shutting-down" {
-						resourcesRunning = append(resourcesRunning, arn)
+						resourcesRunning = append(resourcesRunning, instanceARN)
 					}
-					resourcesNotTerminated = append(resourcesNotTerminated, arn)
+					resourcesNotTerminated = append(resourcesNotTerminated, instanceARN)
 				}
 			}
 
@@ -83,13 +92,18 @@ func findEC2Instances(ctx context.Context, ec2Client *ec2v2.Client, deleted sets
 
 // DeleteEC2Instances terminates all EC2 instances found.
 func (o *ClusterUninstaller) DeleteEC2Instances(ctx context.Context, toDelete sets.Set[string], deleted sets.Set[string], tracker *ErrorTracker) error {
+	partitionID, err := o.GetPartitionID(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to get partition ID for region %s: %w", o.Region, err)
+	}
+
 	lastTerminateTime := time.Now()
-	err := wait.PollUntilContextCancel(
+	err = wait.PollUntilContextCancel(
 		ctx,
 		time.Second*10,
 		true,
 		func(ctx context.Context) (bool, error) {
-			instancesRunning, instancesNotTerminated, err := findEC2Instances(ctx, o.EC2Client, deleted, o.Filters, o.Logger)
+			instancesRunning, instancesNotTerminated, err := findEC2Instances(ctx, o.EC2Client, partitionID, deleted, o.Filters, o.Logger)
 			if err != nil {
 				o.Logger.WithError(err).Info("error while finding EC2 instances to delete")
 				return false, nil
