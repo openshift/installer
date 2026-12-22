@@ -4,7 +4,7 @@ Clusters installed with `global` vCenter credentials use a single vCenter accoun
 
 See [vCenter credential types](customization.md#vcenter-credential-types) for the credential model and the [candidate component privilege matrix](component-privileges.md) for the privileges each component account requires.
 
-This is a day-2 operation performed entirely with `oc` on the running cluster. The installer is not involved, and the `VSpherePerComponentScopedCreds` feature gate is not relevant here: that gate is only read by the installer when it validates an install config. Component-scoped credentials are a Development Preview feature; the same support status applies to this procedure. Development Preview features are not supported in production clusters and are excluded from upgrade guarantees.
+This is a day-2 operation performed entirely with `oc` on the running cluster. The installer is not involved, and the `VSpherePerComponentScopedCredsInstall` feature gate is not relevant here: that gate is only read by the installer when it validates an install config. Component-scoped credentials are a Development Preview feature; the same support status applies to this procedure. Development Preview features are not supported in production clusters and are excluded from upgrade guarantees.
 
 NOTE: Ordering matters. While CCO runs in its default mode on vSphere, which behaves as passthrough, it synchronizes each component Secret from the `kube-system/vsphere-creds` root Secret: a component Secret you replace is reverted to the root Secret's data on the next sync. Switch CCO to Manual mode and remove the root Secret *before* replacing the component Secrets, as described below.
 

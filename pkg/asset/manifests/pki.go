@@ -48,9 +48,14 @@ func (p *PKIConfiguration) Generate(_ context.Context, dependencies asset.Parent
 	// A user-provided pki stanza selects Custom management so the configured
 	// profile stays pinned across releases; otherwise Default is used, allowing
 	// the profile to track OpenShift best practices as they evolve.
+	// The certificateManagement shape is deprecated in favour of
+	// spec.certificates; library-go still reads it through a compatibility
+	// shim until the installer is switched over.
+	//nolint:staticcheck // deprecated certificateManagement shape, see above
 	certMgmt := configv1alpha1.PKICertificateManagement{
 		Mode: configv1alpha1.PKICertificateManagementModeDefault,
 	}
+	//nolint:staticcheck // deprecated certificateManagement shape, see above
 	if signerKeyParams.UserProvidedProfile {
 		certMgmt = configv1alpha1.PKICertificateManagement{
 			Mode: configv1alpha1.PKICertificateManagementModeCustom,
@@ -69,7 +74,7 @@ func (p *PKIConfiguration) Generate(_ context.Context, dependencies asset.Parent
 			Name: "cluster",
 		},
 		Spec: configv1alpha1.PKISpec{
-			CertificateManagement: certMgmt,
+			CertificateManagement: certMgmt, //nolint:staticcheck // deprecated certificateManagement shape, see above
 		},
 	}
 
