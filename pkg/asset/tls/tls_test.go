@@ -2,7 +2,6 @@ package tls
 
 import (
 	"crypto/ecdsa"
-	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
@@ -12,7 +11,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/openshift/installer/pkg/types"
+	libcrypto "github.com/openshift/library-go/pkg/crypto"
 )
 
 func TestSelfSignedCertificate(t *testing.T) {
@@ -132,63 +131,36 @@ func TestGenerateRSAPrivateKey(t *testing.T) {
 	}
 }
 
-func TestGenerateECDSAPrivateKey(t *testing.T) {
-	cases := []struct {
-		name      string
-		curve     types.ECDSACurve
-		expected  elliptic.Curve
-		expectErr bool
-	}{
-		{"P256", types.ECDSACurveP256, elliptic.P256(), false},
-		{"P384", types.ECDSACurveP384, elliptic.P384(), false},
-		{"P521", types.ECDSACurveP521, elliptic.P521(), false},
-		{"invalid", "P224", nil, true},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			key, err := GenerateECDSAPrivateKey(tc.curve)
-			if tc.expectErr {
-				assert.Error(t, err)
-				return
-			}
-			assert.NoError(t, err)
-			assert.IsType(t, &ecdsa.PrivateKey{}, key)
-			assert.Equal(t, tc.expected, key.Curve)
-		})
-	}
-}
-
 func TestGenerateSelfSignedCertificateWithParams(t *testing.T) {
 	cases := []struct {
 		name            string
-		params          PrivateKeyParams
+		params          libcrypto.KeySpec
 		expectKeyType   interface{}
 		expectPubKeyAlg x509.PublicKeyAlgorithm
 	}{
 		{
 			name: "RSA 4096 CA",
-			params: PrivateKeyParams{
-				Algorithm:  types.KeyAlgorithmRSA,
-				RSAKeySize: 4096,
+			params: libcrypto.KeySpec{
+				Algorithm: libcrypto.RSAKeyAlgorithm,
+				RSABits:   4096,
 			},
 			expectKeyType:   &rsa.PrivateKey{},
 			expectPubKeyAlg: x509.RSA,
 		},
 		{
 			name: "ECDSA P384 CA",
-			params: PrivateKeyParams{
-				Algorithm:  types.KeyAlgorithmECDSA,
-				ECDSACurve: types.ECDSACurveP384,
+			params: libcrypto.KeySpec{
+				Algorithm:  libcrypto.ECDSAKeyAlgorithm,
+				ECDSACurve: libcrypto.P384,
 			},
 			expectKeyType:   &ecdsa.PrivateKey{},
 			expectPubKeyAlg: x509.ECDSA,
 		},
 		{
 			name: "RSA 2048 CA (default)",
-			params: PrivateKeyParams{
-				Algorithm:  types.KeyAlgorithmRSA,
-				RSAKeySize: 2048,
+			params: libcrypto.KeySpec{
+				Algorithm: libcrypto.RSAKeyAlgorithm,
+				RSABits:   2048,
 			},
 			expectKeyType:   &rsa.PrivateKey{},
 			expectPubKeyAlg: x509.RSA,
@@ -208,7 +180,7 @@ func TestGenerateSelfSignedCertificateWithParams(t *testing.T) {
 
 			switch k := key.(type) {
 			case *rsa.PrivateKey:
-				assert.Equal(t, int(tc.params.RSAKeySize), k.N.BitLen())
+				assert.Equal(t, tc.params.RSABits, k.N.BitLen())
 			case *ecdsa.PrivateKey:
 				assert.Equal(t, "P-384", k.Curve.Params().Name)
 			}
@@ -222,34 +194,34 @@ func TestGenerateSelfSignedCertificateWithParams(t *testing.T) {
 func TestKeyUsageForAlgorithm(t *testing.T) {
 	cases := []struct {
 		name      string
-		params    PrivateKeyParams
+		params    libcrypto.KeySpec
 		isCA      bool
 		wantUsage x509.KeyUsage
 		notUsage  x509.KeyUsage
 	}{
 		{
 			name:      "RSA signer",
-			params:    PrivateKeyParams{Algorithm: types.KeyAlgorithmRSA, RSAKeySize: 2048},
+			params:    libcrypto.KeySpec{Algorithm: libcrypto.RSAKeyAlgorithm, RSABits: 2048},
 			isCA:      true,
 			wantUsage: x509.KeyUsageDigitalSignature | x509.KeyUsageKeyEncipherment | x509.KeyUsageCertSign,
 		},
 		{
 			name:      "ECDSA signer",
-			params:    PrivateKeyParams{Algorithm: types.KeyAlgorithmECDSA, ECDSACurve: types.ECDSACurveP256},
+			params:    libcrypto.KeySpec{Algorithm: libcrypto.ECDSAKeyAlgorithm, ECDSACurve: libcrypto.P256},
 			isCA:      true,
 			wantUsage: x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
 			notUsage:  x509.KeyUsageKeyEncipherment,
 		},
 		{
 			name:      "RSA non-CA",
-			params:    PrivateKeyParams{Algorithm: types.KeyAlgorithmRSA, RSAKeySize: 2048},
+			params:    libcrypto.KeySpec{Algorithm: libcrypto.RSAKeyAlgorithm, RSABits: 2048},
 			isCA:      false,
 			wantUsage: x509.KeyUsageDigitalSignature | x509.KeyUsageKeyEncipherment,
 			notUsage:  x509.KeyUsageCertSign,
 		},
 		{
 			name:      "ECDSA non-CA",
-			params:    PrivateKeyParams{Algorithm: types.KeyAlgorithmECDSA, ECDSACurve: types.ECDSACurveP384},
+			params:    libcrypto.KeySpec{Algorithm: libcrypto.ECDSAKeyAlgorithm, ECDSACurve: libcrypto.P384},
 			isCA:      false,
 			wantUsage: x509.KeyUsageDigitalSignature,
 			notUsage:  x509.KeyUsageKeyEncipherment | x509.KeyUsageCertSign,
@@ -276,27 +248,27 @@ func TestKeyUsageForAlgorithm(t *testing.T) {
 func TestSignatureAlgorithmAutoDetection(t *testing.T) {
 	cases := []struct {
 		name     string
-		params   PrivateKeyParams
+		params   libcrypto.KeySpec
 		expected x509.SignatureAlgorithm
 	}{
 		{
 			name:     "RSA",
-			params:   PrivateKeyParams{Algorithm: types.KeyAlgorithmRSA, RSAKeySize: 2048},
+			params:   libcrypto.KeySpec{Algorithm: libcrypto.RSAKeyAlgorithm, RSABits: 2048},
 			expected: x509.SHA256WithRSA,
 		},
 		{
 			name:     "ECDSA P256",
-			params:   PrivateKeyParams{Algorithm: types.KeyAlgorithmECDSA, ECDSACurve: types.ECDSACurveP256},
+			params:   libcrypto.KeySpec{Algorithm: libcrypto.ECDSAKeyAlgorithm, ECDSACurve: libcrypto.P256},
 			expected: x509.ECDSAWithSHA256,
 		},
 		{
 			name:     "ECDSA P384",
-			params:   PrivateKeyParams{Algorithm: types.KeyAlgorithmECDSA, ECDSACurve: types.ECDSACurveP384},
+			params:   libcrypto.KeySpec{Algorithm: libcrypto.ECDSAKeyAlgorithm, ECDSACurve: libcrypto.P384},
 			expected: x509.ECDSAWithSHA384,
 		},
 		{
 			name:     "ECDSA P521",
-			params:   PrivateKeyParams{Algorithm: types.KeyAlgorithmECDSA, ECDSACurve: types.ECDSACurveP521},
+			params:   libcrypto.KeySpec{Algorithm: libcrypto.ECDSAKeyAlgorithm, ECDSACurve: libcrypto.P521},
 			expected: x509.ECDSAWithSHA512,
 		},
 	}

@@ -21,68 +21,14 @@ import (
 
 	features "github.com/openshift/api/features"
 	"github.com/openshift/installer/pkg/asset/installconfig"
-	"github.com/openshift/installer/pkg/types"
+	libcrypto "github.com/openshift/library-go/pkg/crypto"
 	libpki "github.com/openshift/library-go/pkg/pki"
 )
 
 const (
 	// DefaultRSAKeySize is the default RSA key size used when PKI config is not specified.
 	DefaultRSAKeySize int32 = 2048
-	// DefaultECDSACurve is the default ECDSA curve used when PKI config is not specified.
-	DefaultECDSACurve = types.ECDSACurveP384
-	// DefaultKeyAlgorithm is the default key algorithm used when PKI config is not specified.
-	DefaultKeyAlgorithm = types.KeyAlgorithmRSA
 )
-
-// PrivateKeyParams specifies parameters for private key generation.
-type PrivateKeyParams struct {
-	Algorithm  types.KeyAlgorithm
-	RSAKeySize int32
-	ECDSACurve types.ECDSACurve
-}
-
-// PKIConfigToKeyParams converts PKI config to key generation parameters.
-// If pkiConfig is nil, returns default RSA 2048 parameters.
-func PKIConfigToKeyParams(pkiConfig *types.PKIConfig) PrivateKeyParams {
-	if pkiConfig == nil {
-		return PrivateKeyParams{
-			Algorithm:  DefaultKeyAlgorithm,
-			RSAKeySize: DefaultRSAKeySize,
-		}
-	}
-
-	keyConfig := pkiConfig.SignerCertificates.Key
-	params := PrivateKeyParams{
-		Algorithm: keyConfig.Algorithm,
-	}
-
-	switch keyConfig.Algorithm {
-	case types.KeyAlgorithmRSA:
-		params.RSAKeySize = DefaultRSAKeySize
-		if keyConfig.RSA != nil {
-			params.RSAKeySize = keyConfig.RSA.KeySize
-		}
-	case types.KeyAlgorithmECDSA:
-		params.ECDSACurve = DefaultECDSACurve
-		if keyConfig.ECDSA != nil {
-			params.ECDSACurve = keyConfig.ECDSA.Curve
-		}
-	}
-
-	return params
-}
-
-// GeneratePrivateKeyWithParams generates a private key with the specified parameters.
-func GeneratePrivateKeyWithParams(params PrivateKeyParams) (crypto.PrivateKey, error) {
-	switch params.Algorithm {
-	case types.KeyAlgorithmRSA:
-		return GenerateRSAPrivateKey(params.RSAKeySize)
-	case types.KeyAlgorithmECDSA:
-		return GenerateECDSAPrivateKey(params.ECDSACurve)
-	default:
-		return nil, fmt.Errorf("unsupported algorithm: %s", params.Algorithm)
-	}
-}
 
 // GenerateRSAPrivateKey generates an RSA private key with the specified size.
 func GenerateRSAPrivateKey(keySize int32) (*rsa.PrivateKey, error) {
@@ -91,40 +37,6 @@ func GenerateRSAPrivateKey(keySize int32) (*rsa.PrivateKey, error) {
 		return nil, fmt.Errorf("error generating RSA private key: %w", err)
 	}
 	return rsaKey, nil
-}
-
-// GenerateECDSAPrivateKey generates an ECDSA private key with the specified curve.
-func GenerateECDSAPrivateKey(curve types.ECDSACurve) (*ecdsa.PrivateKey, error) {
-	var c elliptic.Curve
-
-	switch curve {
-	case types.ECDSACurveP256:
-		c = elliptic.P256()
-	case types.ECDSACurveP384:
-		c = elliptic.P384()
-	case types.ECDSACurveP521:
-		c = elliptic.P521()
-	default:
-		return nil, fmt.Errorf("unsupported ECDSA curve: %s", curve)
-	}
-
-	ecdsaKey, err := ecdsa.GenerateKey(c, rand.Reader)
-	if err != nil {
-		return nil, fmt.Errorf("error generating ECDSA private key: %w", err)
-	}
-	return ecdsaKey, nil
-}
-
-// keyUsageForAlgorithm returns appropriate x509.KeyUsage flags for the given algorithm.
-// ECDSA keys can only perform digital signatures — they cannot perform key encipherment.
-// RSA keys support both digital signatures and key encipherment.
-func keyUsageForAlgorithm(algorithm types.KeyAlgorithm) x509.KeyUsage {
-	switch algorithm {
-	case types.KeyAlgorithmECDSA:
-		return x509.KeyUsageDigitalSignature
-	default: // RSA
-		return x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature
-	}
 }
 
 // CertCfg contains all needed fields to configure a new certificate
@@ -282,29 +194,46 @@ func signCertificate(caKey crypto.PrivateKey, caCert *x509.Certificate, cfg *Cer
 }
 
 // GenerateSelfSignedCertificate generates a key/cert pair defined by CertCfg
-// using the specified key parameters. cfg.KeyUsages is ignored — KeyUsage is
+// using the specified key spec. cfg.KeyUsages is ignored — KeyUsage is
 // set based on the algorithm (ECDSA gets DigitalSignature only; RSA gets
 // DigitalSignature|KeyEncipherment) plus CertSign for CAs.
-func GenerateSelfSignedCertificate(cfg *CertCfg, params PrivateKeyParams) (crypto.PrivateKey, *x509.Certificate, error) {
-	key, err := GeneratePrivateKeyWithParams(params)
+func GenerateSelfSignedCertificate(cfg *CertCfg, spec libcrypto.KeySpec) (crypto.PrivateKey, *x509.Certificate, error) {
+	keyGen, err := spec.KeyPairGenerator()
+	if err != nil {
+		return nil, nil, errors.Wrap(err, "invalid key spec")
+	}
+	_, key, err := keyGen.GenerateKeyPair()
 	if err != nil {
 		return nil, nil, errors.Wrap(err, "failed to generate private key")
 	}
 
-	// Set KeyUsage based on algorithm — ECDSA keys cannot perform key encipherment
-	adjustedCfg := *cfg
-	baseUsage := keyUsageForAlgorithm(params.Algorithm)
-	if cfg.IsCA {
-		adjustedCfg.KeyUsages = baseUsage | x509.KeyUsageCertSign
-	} else {
-		adjustedCfg.KeyUsages = baseUsage
-	}
-
-	crt, err := SelfSignedCertificate(&adjustedCfg, key.(crypto.Signer))
+	crt, err := selfSignedCertificateForKey(cfg, key)
 	if err != nil {
-		return nil, nil, errors.Wrap(err, "failed to create self-signed certificate")
+		return nil, nil, err
 	}
 	return key, crt, nil
+}
+
+// selfSignedCertificateForKey creates a self-signed certificate for an existing
+// key, setting KeyUsage based on the key algorithm.
+func selfSignedCertificateForKey(cfg *CertCfg, key crypto.PrivateKey) (*x509.Certificate, error) {
+	signer, ok := key.(crypto.Signer)
+	if !ok {
+		return nil, fmt.Errorf("unsupported private key type: %T", key)
+	}
+
+	// Set KeyUsage based on algorithm — ECDSA keys cannot perform key encipherment
+	adjustedCfg := *cfg
+	adjustedCfg.KeyUsages = libcrypto.KeyUsageForPublicKey(signer.Public())
+	if cfg.IsCA {
+		adjustedCfg.KeyUsages |= x509.KeyUsageCertSign
+	}
+
+	crt, err := SelfSignedCertificate(&adjustedCfg, signer)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to create self-signed certificate")
+	}
+	return crt, nil
 }
 
 // hasShortCertRotationEnabled returns true if ShortCertRotation featuregate is enabled.

@@ -2,6 +2,8 @@ package tls //nolint:revive // pre-existing package name
 
 import (
 	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
 	"encoding/pem"
@@ -9,8 +11,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
-	"github.com/openshift/installer/pkg/types"
 )
 
 func TestPrivateKeyToPemRoundtrip(t *testing.T) {
@@ -29,14 +29,14 @@ func TestPrivateKeyToPemRoundtrip(t *testing.T) {
 		{
 			name: "ECDSA P256 key",
 			genFunc: func() (interface{}, error) {
-				return GenerateECDSAPrivateKey(types.ECDSACurveP256)
+				return ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 			},
 			expectType: &ecdsa.PrivateKey{},
 		},
 		{
 			name: "ECDSA P384 key",
 			genFunc: func() (interface{}, error) {
-				return GenerateECDSAPrivateKey(types.ECDSACurveP384)
+				return ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
 			},
 			expectType: &ecdsa.PrivateKey{},
 		},
@@ -88,7 +88,7 @@ func TestPemToPrivateKeyFormats(t *testing.T) {
 	})
 
 	t.Run("EC PEM block", func(t *testing.T) {
-		key, err := GenerateECDSAPrivateKey(types.ECDSACurveP256)
+		key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 		require.NoError(t, err)
 		derBytes, err := x509.MarshalECPrivateKey(key)
 		require.NoError(t, err)
@@ -120,7 +120,7 @@ func TestPemToPrivateKeyFormats(t *testing.T) {
 	})
 
 	t.Run("EC key with EC PARAMETERS prefix", func(t *testing.T) {
-		ecKey, err := GenerateECDSAPrivateKey(types.ECDSACurveP256)
+		ecKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 		assert.NoError(t, err)
 		ecDER, err := x509.MarshalECPrivateKey(ecKey)
 		assert.NoError(t, err)
@@ -158,7 +158,7 @@ func TestPemToPrivateKeyFormats(t *testing.T) {
 			Type:  "EC PRIVATE KEY",
 			Bytes: []byte("malformed key data"),
 		})
-		key, err := GenerateECDSAPrivateKey(types.ECDSACurveP256)
+		key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 		assert.NoError(t, err)
 		goodPem, err := PrivateKeyToPem(key)
 		assert.NoError(t, err)
