@@ -2,10 +2,8 @@ package vsphere
 
 import (
 	"fmt"
-	"slices"
 
 	"github.com/sirupsen/logrus"
-	utilsnet "k8s.io/utils/net"
 
 	configv1 "github.com/openshift/api/config/v1"
 	"github.com/openshift/installer/pkg/asset/installconfig"
@@ -74,13 +72,6 @@ func GetInfraPlatformSpec(ic *installconfig.InstallConfig, clusterID string) *co
 	platformSpec.IngressIPs = types.StringsToIPs(icPlatformSpec.IngressVIPs)
 	platformSpec.MachineNetworks = types.MachineNetworksToCIDRs(ic.Config.MachineNetwork)
 
-	vips := getInstallConfigVIPs(ic)
-	for _, vipCIDR := range vipsToCIDRs(vips) {
-		if !slices.Contains(platformSpec.MachineNetworks, vipCIDR) {
-			platformSpec.MachineNetworks = append(platformSpec.MachineNetworks, vipCIDR)
-		}
-	}
-
 	if icPlatformSpec.NodeNetworking != nil {
 		logrus.Debug("Multi-networks: node networking defined, copying to infrastructure spec")
 		icPlatformSpec.NodeNetworking.DeepCopyInto(&platformSpec.NodeNetworking)
@@ -99,25 +90,4 @@ func GetInfraPlatformSpec(ic *installconfig.InstallConfig, clusterID string) *co
 		logrus.Debugf("Multi-networks appending cidrs: %v", cidrs)
 	}
 	return &platformSpec
-}
-
-// vipsToCIDRs takes a single ip address and converts it to CIDR notation.
-func vipsToCIDRs(vips []string) []configv1.CIDR {
-	cidrs := make([]configv1.CIDR, len(vips))
-	for i, vip := range vips {
-		mask := "/32"
-		if utilsnet.IsIPv6String(vip) {
-			mask = "/128"
-		}
-		cidrs[i] = configv1.CIDR(vip + mask)
-	}
-	return cidrs
-}
-
-func getInstallConfigVIPs(ic *installconfig.InstallConfig) []string {
-	vips := make([]string, 0, len(ic.Config.VSphere.APIVIPs)+len(ic.Config.VSphere.IngressVIPs))
-	vips = append(vips, ic.Config.VSphere.APIVIPs...)
-	vips = append(vips, ic.Config.VSphere.IngressVIPs...)
-
-	return vips
 }
