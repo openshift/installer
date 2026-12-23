@@ -3409,15 +3409,12 @@ func TestValidateInstallConfig(t *testing.T) {
 			name: "vsphere_dualstack_vips_in_machinenetwork_cidr",
 			installConfig: func() *types.InstallConfig {
 				c := validInstallConfig()
-				c.Networking.MachineNetwork = []types.MachineNetworkEntry{
-					{CIDR: *ipnet.MustParseCIDR("10.0.0.0/16")},
-					{CIDR: *ipnet.MustParseCIDR("fe80::/10")},
-				}
+				c.Networking = validDualStackNetworkingConfig()
 				c.Platform = types.Platform{
 					VSphere: validVSpherePlatform(),
 				}
-				c.Platform.VSphere.APIVIPs = []string{"10.0.0.5", "fe80::1"}
-				c.Platform.VSphere.IngressVIPs = []string{"10.0.0.4", "fe80::2"}
+				c.Platform.VSphere.APIVIPs = []string{"10.0.0.5", "ffd0::1"}
+				c.Platform.VSphere.IngressVIPs = []string{"10.0.0.4", "ffd0::2"}
 
 				return c
 			}(),
@@ -3426,10 +3423,7 @@ func TestValidateInstallConfig(t *testing.T) {
 			name: "vsphere_dualstack_vips_not_in_machinenetwork_cidr",
 			installConfig: func() *types.InstallConfig {
 				c := validInstallConfig()
-				c.Networking.MachineNetwork = []types.MachineNetworkEntry{
-					{CIDR: *ipnet.MustParseCIDR("10.0.0.0/16")},
-					{CIDR: *ipnet.MustParseCIDR("fe80::/10")},
-				}
+				c.Networking = validDualStackNetworkingConfig()
 				c.Platform = types.Platform{
 					VSphere: validVSpherePlatform(),
 				}
@@ -3438,7 +3432,7 @@ func TestValidateInstallConfig(t *testing.T) {
 
 				return c
 			}(),
-			expectedError: `\[platform\.vsphere\.apiVIPs: Invalid value: "2001::1": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,fe80::/10, platform\.vsphere\.ingressVIPs: Invalid value: "2001::2": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,fe80::/10\]`,
+			expectedError: `\[platform\.vsphere\.apiVIPs: Invalid value: "2001::1": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,ffd0::/48, platform\.vsphere\.ingressVIPs: Invalid value: "2001::2": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,ffd0::/48\]`,
 		},
 		{
 			name: "nutanix_vips_v4_not_in_machinenetwork_cidr",
@@ -3457,6 +3451,52 @@ func TestValidateInstallConfig(t *testing.T) {
 				return c
 			}(),
 			expectedError: `\[platform\.nutanix\.apiVIPs: Invalid value: "192\.168\.1\.0": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,fe80::/10, platform\.nutanix\.ingressVIPs: Invalid value: "192\.168\.222\.4": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,fe80::/10\]`,
+		},
+		{
+			name: "vsphere_apivip_v4_not_in_machinenetwork_cidr",
+			installConfig: func() *types.InstallConfig {
+				c := validInstallConfig()
+				c.Networking.MachineNetwork = []types.MachineNetworkEntry{
+					{CIDR: *ipnet.MustParseCIDR("10.0.0.0/16")},
+				}
+				c.Platform = types.Platform{
+					VSphere: validVSpherePlatform(),
+				}
+				c.Platform.VSphere.APIVIPs = []string{"192.168.1.0"}
+				c.Platform.VSphere.IngressVIPs = []string{"10.0.0.4"}
+
+				return c
+			}(),
+			expectedError: `platform\.vsphere\.apiVIPs: Invalid value: "192\.168\.1\.0": IP expected to be in one of the machine networks: 10\.0\.0\.0/16`,
+		},
+		{
+			name: "nutanix_dualstack_vips_in_machinenetwork_cidr",
+			installConfig: func() *types.InstallConfig {
+				c := validInstallConfig()
+				c.Networking = validDualStackNetworkingConfig()
+				c.Platform = types.Platform{
+					Nutanix: validNutanixPlatform(),
+				}
+				c.Platform.Nutanix.APIVIPs = []string{"10.0.0.5", "ffd0::1"}
+				c.Platform.Nutanix.IngressVIPs = []string{"10.0.0.4", "ffd0::2"}
+
+				return c
+			}(),
+		},
+		{
+			name: "nutanix_dualstack_vips_not_in_machinenetwork_cidr",
+			installConfig: func() *types.InstallConfig {
+				c := validInstallConfig()
+				c.Networking = validDualStackNetworkingConfig()
+				c.Platform = types.Platform{
+					Nutanix: validNutanixPlatform(),
+				}
+				c.Platform.Nutanix.APIVIPs = []string{"10.0.0.5", "2001::1"}
+				c.Platform.Nutanix.IngressVIPs = []string{"10.0.0.4", "2001::2"}
+
+				return c
+			}(),
+			expectedError: `\[platform\.nutanix\.apiVIPs: Invalid value: "2001::1": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,ffd0::/48, platform\.nutanix\.ingressVIPs: Invalid value: "2001::2": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,ffd0::/48\]`,
 		},
 		{
 			name: "too_many_ingressvips",
