@@ -216,7 +216,7 @@ func TestGenerateInfrastructure(t *testing.T) {
 		expectedFilesGenerated: 1,
 	},
 		{
-			name: "vsphere with VIPs appended to machine networks",
+			name: "vsphere with VIPs not appended to machine networks",
 			installConfig: icBuild.build(
 				icBuild.forVSphere(),
 				icBuild.withMachineNetwork(defaultMachineNetwork),
@@ -226,15 +226,13 @@ func TestGenerateInfrastructure(t *testing.T) {
 			expectedInfrastructure: infraBuild.build(
 				infraBuild.forPlatform(configv1.VSpherePlatformType),
 				infraBuild.withVSphereMachineNetworkEntry(configv1.CIDR(defaultMachineNetwork)),
-				infraBuild.withVSphereMachineNetworkEntry(configv1.CIDR(ipv4APIVIP+"/32")),
-				infraBuild.withVSphereMachineNetworkEntry(configv1.CIDR(ipv4IngressVIP+"/32")),
 				infraBuild.withVSphereAPIVIP(ipv4APIVIP),
 				infraBuild.withVSphereIngressVIP(ipv4IngressVIP),
 				infraBuild.withVSphereNodeNetworkingEntry(configv1.CIDR(defaultMachineNetwork)),
 			),
 			expectedFilesGenerated: 1,
 		}, {
-			name: "dual stack vsphere with VIPs appended to machine networks",
+			name: "dual stack vsphere with VIPs not appended to machine networks",
 			installConfig: icBuild.build(
 				icBuild.forVSphere(),
 				icBuild.withMachineNetwork(defaultMachineNetwork),
@@ -248,10 +246,6 @@ func TestGenerateInfrastructure(t *testing.T) {
 				infraBuild.forPlatform(configv1.VSpherePlatformType),
 				infraBuild.withVSphereMachineNetworkEntry(configv1.CIDR(defaultMachineNetwork)),
 				infraBuild.withVSphereMachineNetworkEntry(configv1.CIDR(ipv6MachineNetwork)),
-				infraBuild.withVSphereMachineNetworkEntry(configv1.CIDR(ipv4APIVIP+"/32")),
-				infraBuild.withVSphereMachineNetworkEntry(configv1.CIDR(ipv6APIVIP+"/128")),
-				infraBuild.withVSphereMachineNetworkEntry(configv1.CIDR(ipv4IngressVIP+"/32")),
-				infraBuild.withVSphereMachineNetworkEntry(configv1.CIDR(ipv6IngressVIP+"/128")),
 				infraBuild.withVSphereAPIVIP(ipv4APIVIP),
 				infraBuild.withVSphereIngressVIP(ipv4IngressVIP),
 				infraBuild.withVSphereAPIVIP(ipv6APIVIP),
@@ -274,7 +268,6 @@ func TestGenerateInfrastructure(t *testing.T) {
 				infraBuild.forPlatform(configv1.VSpherePlatformType),
 				infraBuild.withVSphereMachineNetworkEntry(configv1.CIDR(defaultMachineNetwork)),
 				infraBuild.withVSphereMachineNetworkEntry(configv1.CIDR(ipv4APIVIP+"/32")),
-				infraBuild.withVSphereMachineNetworkEntry(configv1.CIDR(ipv4IngressVIP+"/32")),
 				infraBuild.withVSphereAPIVIP(ipv4APIVIP),
 				infraBuild.withVSphereIngressVIP(ipv4IngressVIP),
 				infraBuild.withVSphereNodeNetworkingEntry(configv1.CIDR(defaultMachineNetwork)),
@@ -293,7 +286,6 @@ func TestGenerateInfrastructure(t *testing.T) {
 			expectedInfrastructure: infraBuild.build(
 				infraBuild.forPlatform(configv1.VSpherePlatformType),
 				infraBuild.withVSphereMachineNetworkEntry(configv1.CIDR(defaultMachineNetwork)),
-				infraBuild.withVSphereMachineNetworkEntry(configv1.CIDR(ipv4APIVIP+"/32")),
 				infraBuild.withVSphereAPIVIP(ipv4APIVIP),
 				infraBuild.withVSphereIngressVIP(ipv4APIVIP),
 				infraBuild.withVSphereNodeNetworkingEntry(configv1.CIDR(defaultMachineNetwork)),

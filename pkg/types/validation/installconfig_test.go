@@ -3403,6 +3403,25 @@ func TestValidateInstallConfig(t *testing.T) {
 
 				return c
 			}(),
+			expectedError: `\[platform\.vsphere\.apiVIPs: Invalid value: "192\.168\.1\.0": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,fe80::/10, platform\.vsphere\.ingressVIPs: Invalid value: "192\.168\.222\.4": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,fe80::/10\]`,
+		},
+		{
+			name: "nutanix_vips_v4_not_in_machinenetwork_cidr",
+			installConfig: func() *types.InstallConfig {
+				c := validInstallConfig()
+				c.Networking.MachineNetwork = []types.MachineNetworkEntry{
+					{CIDR: *ipnet.MustParseCIDR("10.0.0.0/16")},
+					{CIDR: *ipnet.MustParseCIDR("fe80::/10")},
+				}
+				c.Platform = types.Platform{
+					Nutanix: validNutanixPlatform(),
+				}
+				c.Platform.Nutanix.APIVIPs = []string{"192.168.1.0"}
+				c.Platform.Nutanix.IngressVIPs = []string{"192.168.222.4"}
+
+				return c
+			}(),
+			expectedError: `\[platform\.nutanix\.apiVIPs: Invalid value: "192\.168\.1\.0": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,fe80::/10, platform\.nutanix\.ingressVIPs: Invalid value: "192\.168\.222\.4": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,fe80::/10\]`,
 		},
 		{
 			name: "too_many_ingressvips",
