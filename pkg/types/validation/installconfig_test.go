@@ -3406,6 +3406,41 @@ func TestValidateInstallConfig(t *testing.T) {
 			expectedError: `\[platform\.vsphere\.apiVIPs: Invalid value: "192\.168\.1\.0": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,fe80::/10, platform\.vsphere\.ingressVIPs: Invalid value: "192\.168\.222\.4": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,fe80::/10\]`,
 		},
 		{
+			name: "vsphere_dualstack_vips_in_machinenetwork_cidr",
+			installConfig: func() *types.InstallConfig {
+				c := validInstallConfig()
+				c.Networking.MachineNetwork = []types.MachineNetworkEntry{
+					{CIDR: *ipnet.MustParseCIDR("10.0.0.0/16")},
+					{CIDR: *ipnet.MustParseCIDR("fe80::/10")},
+				}
+				c.Platform = types.Platform{
+					VSphere: validVSpherePlatform(),
+				}
+				c.Platform.VSphere.APIVIPs = []string{"10.0.0.5", "fe80::1"}
+				c.Platform.VSphere.IngressVIPs = []string{"10.0.0.4", "fe80::2"}
+
+				return c
+			}(),
+		},
+		{
+			name: "vsphere_dualstack_vips_not_in_machinenetwork_cidr",
+			installConfig: func() *types.InstallConfig {
+				c := validInstallConfig()
+				c.Networking.MachineNetwork = []types.MachineNetworkEntry{
+					{CIDR: *ipnet.MustParseCIDR("10.0.0.0/16")},
+					{CIDR: *ipnet.MustParseCIDR("fe80::/10")},
+				}
+				c.Platform = types.Platform{
+					VSphere: validVSpherePlatform(),
+				}
+				c.Platform.VSphere.APIVIPs = []string{"10.0.0.5", "2001::1"}
+				c.Platform.VSphere.IngressVIPs = []string{"10.0.0.4", "2001::2"}
+
+				return c
+			}(),
+			expectedError: `\[platform\.vsphere\.apiVIPs: Invalid value: "2001::1": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,fe80::/10, platform\.vsphere\.ingressVIPs: Invalid value: "2001::2": IP expected to be in one of the machine networks: 10\.0\.0\.0/16,fe80::/10\]`,
+		},
+		{
 			name: "nutanix_vips_v4_not_in_machinenetwork_cidr",
 			installConfig: func() *types.InstallConfig {
 				c := validInstallConfig()
