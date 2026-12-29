@@ -378,14 +378,26 @@ func (o *ClusterUninstaller) Run() (*installertypes.ClusterQuota, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 
-	var lastErr error
+	var lastErr, interruptErr error
 	err := wait.PollUntilContextCancel(
 		ctx,
 		pollInterval,
 		true,
 		func(ctx context.Context) (bool, error) {
 			done, err := o.destroyCluster(ctx)
-			if err != nil {
+			if err == nil {
+				return done, nil
+			}
+			if ctx.Err() != nil {
+				// The overall destroy deadline interrupted this attempt.
+				// Keep the most recent substantive failure and record the
+				// interruption separately so both are reported.
+				if lastErr == nil {
+					lastErr = err
+				} else {
+					interruptErr = err
+				}
+			} else {
 				// Keep retrying, but retain the failure so it can be
 				// reported if the retry loop is interrupted.
 				lastErr = err
@@ -395,6 +407,9 @@ func (o *ClusterUninstaller) Run() (*installertypes.ClusterQuota, error) {
 	)
 	if err != nil {
 		if lastErr != nil {
+			if interruptErr != nil {
+				return nil, errors.Wrapf(lastErr, "failed to destroy cluster: %v; last attempt interrupted: %v", err, interruptErr)
+			}
 			return nil, errors.Wrapf(lastErr, "failed to destroy cluster: %v", err)
 		}
 		return nil, errors.Wrap(err, "failed to destroy cluster")
