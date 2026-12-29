@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"testing"
+	"time"
 
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
@@ -810,4 +811,216 @@ func TestDeleteCnsVolumes(t *testing.T) {
 		err := uninstaller.deleteCnsVolumes(context.TODO())
 		assert.Regexp(t, "partial query failure", err)
 	})
+}
+
+func TestClusterUninstallerRun(t *testing.T) {
+	orphanFolder := mo.Folder{}
+	orphanFolder.Name = "orphan-folder"
+	// The folder contains a VM childEntity that is never returned by
+	// ListVirtualMachines, reproducing the orphaned object from
+	// https://github.com/openshift/installer/issues/11209.
+	orphanFolder.ChildEntity = []vspheretypes.ManagedObjectReference{
+		{Type: "VirtualMachine", Value: "vm-orphaned"},
+	}
+
+	newTestUninstaller := func(metadata *types.ClusterMetadata, clients ...API) *ClusterUninstaller {
+		u := newWithClient(nullLogger, metadata, clients)
+		u.destroyTimeout = 10 * time.Second
+		u.destroyPollInterval = time.Millisecond
+		return u
+	}
+
+	t.Run("destroy succeeds in stage order and logs out", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		vsphereClient := mock.NewMockAPI(mockCtrl)
+
+		metadata := newDefaultMetadata()
+		uninstaller := newTestUninstaller(&metadata, vsphereClient)
+
+		gomock.InOrder(
+			vsphereClient.EXPECT().
+				ListVirtualMachines(gomock.Any(), gomock.Eq(infraID)).
+				Return([]mo.VirtualMachine{}, nil),
+			vsphereClient.EXPECT().
+				ListVirtualMachines(gomock.Any(), gomock.Eq(infraID)).
+				Return([]mo.VirtualMachine{}, nil),
+			vsphereClient.EXPECT().
+				GetCnsVolumes(gomock.Any(), gomock.Eq(infraID)).
+				Return([]cnstypes.CnsVolume{}, nil),
+			vsphereClient.EXPECT().
+				ListFolders(gomock.Any(), gomock.Eq(infraID)).
+				Return([]mo.Folder{}, nil),
+			vsphereClient.EXPECT().
+				DeleteStoragePolicy(gomock.Any(), gomock.Eq("openshift-storage-policy-"+infraID)).
+				Return(nil),
+			vsphereClient.EXPECT().
+				DeleteTag(gomock.Any(), gomock.Eq(infraID)).
+				Return(nil),
+			vsphereClient.EXPECT().
+				DeleteTagCategory(gomock.Any(), gomock.Eq("openshift-"+infraID)).
+				Return(nil),
+			vsphereClient.EXPECT().
+				DeleteHostZoneObjects(gomock.Any(), gomock.Eq(infraID)).
+				Return(nil),
+		)
+		vsphereClient.EXPECT().GetVCenterName().Return("").AnyTimes()
+		vsphereClient.EXPECT().Logout().Times(1)
+
+		quota, err := uninstaller.Run()
+		assert.NoError(t, err)
+		assert.Nil(t, quota)
+	})
+
+	t.Run("transient failure is retried until destroy succeeds", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		vsphereClient := mock.NewMockAPI(mockCtrl)
+
+		metadata := newDefaultMetadata()
+		uninstaller := newTestUninstaller(&metadata, vsphereClient)
+
+		vsphereClient.EXPECT().
+			ListVirtualMachines(gomock.Any(), gomock.Eq(infraID)).
+			Return([]mo.VirtualMachine{}, nil).
+			AnyTimes()
+		vsphereClient.EXPECT().
+			GetCnsVolumes(gomock.Any(), gomock.Eq(infraID)).
+			Return([]cnstypes.CnsVolume{}, nil).
+			AnyTimes()
+		gomock.InOrder(
+			vsphereClient.EXPECT().
+				ListFolders(gomock.Any(), gomock.Eq(infraID)).
+				Return(nil, errors.New("transient vsphere error")),
+			vsphereClient.EXPECT().
+				ListFolders(gomock.Any(), gomock.Eq(infraID)).
+				Return([]mo.Folder{}, nil).
+				AnyTimes(),
+		)
+		vsphereClient.EXPECT().DeleteStoragePolicy(gomock.Any(), gomock.Any()).Return(nil).AnyTimes()
+		vsphereClient.EXPECT().DeleteTag(gomock.Any(), gomock.Any()).Return(nil).AnyTimes()
+		vsphereClient.EXPECT().DeleteTagCategory(gomock.Any(), gomock.Any()).Return(nil).AnyTimes()
+		vsphereClient.EXPECT().DeleteHostZoneObjects(gomock.Any(), gomock.Any()).Return(nil).AnyTimes()
+		vsphereClient.EXPECT().GetVCenterName().Return("").AnyTimes()
+		vsphereClient.EXPECT().Logout().Times(1)
+
+		quota, err := uninstaller.Run()
+		assert.NoError(t, err)
+		assert.Nil(t, quota)
+	})
+
+	t.Run("persistent orphaned folder child returns error after timeout", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		vsphereClient := mock.NewMockAPI(mockCtrl)
+
+		metadata := newDefaultMetadata()
+		uninstaller := newTestUninstaller(&metadata, vsphereClient)
+		uninstaller.destroyTimeout = 100 * time.Millisecond
+		uninstaller.destroyPollInterval = time.Millisecond
+
+		vsphereClient.EXPECT().
+			ListVirtualMachines(gomock.Any(), gomock.Eq(infraID)).
+			Return([]mo.VirtualMachine{}, nil).
+			AnyTimes()
+		vsphereClient.EXPECT().
+			GetCnsVolumes(gomock.Any(), gomock.Eq(infraID)).
+			Return([]cnstypes.CnsVolume{}, nil).
+			AnyTimes()
+		vsphereClient.EXPECT().
+			ListFolders(gomock.Any(), gomock.Eq(infraID)).
+			Return([]mo.Folder{orphanFolder}, nil).
+			AnyTimes()
+		// The orphaned VM is never listed, so the folder is never empty and
+		// must never be deleted by the installer.
+		vsphereClient.EXPECT().
+			DeleteFolder(gomock.Any(), gomock.Any()).
+			Times(0)
+		vsphereClient.EXPECT().GetVCenterName().Return("").AnyTimes()
+		vsphereClient.EXPECT().Logout().Times(1)
+
+		start := time.Now()
+		quota, err := uninstaller.Run()
+		elapsed := time.Since(start)
+
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to destroy cluster")
+		assert.Contains(t, err.Error(), "Expected Folder orphan-folder to be empty")
+		assert.Nil(t, quota)
+		assert.Less(t, elapsed, 30*time.Second, "destroy should be bounded by destroyTimeout")
+	})
+
+	t.Run("destroyCluster reports the failing stage", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		vsphereClient := mock.NewMockAPI(mockCtrl)
+
+		metadata := newDefaultMetadata()
+		uninstaller := newWithClient(nullLogger, &metadata, []API{vsphereClient})
+
+		vsphereClient.EXPECT().
+			ListVirtualMachines(gomock.Any(), gomock.Eq(infraID)).
+			Return(nil, errors.New("some vsphere error listing VMs"))
+		vsphereClient.EXPECT().GetVCenterName().Return("").AnyTimes()
+
+		done, err := uninstaller.destroyCluster(context.TODO())
+		assert.False(t, done)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "Stop virtual machines")
+		assert.Contains(t, err.Error(), "some vsphere error listing VMs")
+	})
+}
+
+func TestClusterUninstallerRunPreservesFailureOnInterrupt(t *testing.T) {
+	mockCtrl := gomock.NewController(t)
+	vsphereClient := mock.NewMockAPI(mockCtrl)
+
+	orphanFolder := mo.Folder{}
+	orphanFolder.Name = "orphan-folder"
+	orphanFolder.ChildEntity = []vspheretypes.ManagedObjectReference{
+		{Type: "VirtualMachine", Value: "vm-orphaned"},
+	}
+
+	metadata := newDefaultMetadata()
+	uninstaller := newWithClient(nullLogger, &metadata, []API{vsphereClient})
+	uninstaller.destroyTimeout = 500 * time.Millisecond
+	uninstaller.destroyPollInterval = time.Millisecond
+
+	// Attempt 1 lists VMs twice (stop and delete stages), deletes CNS
+	// volumes, then fails in the folder stage because the orphaned VM is
+	// still a childEntity. Attempt 2 blocks in ListVirtualMachines until
+	// the overall destroy deadline cancels the context.
+	gomock.InOrder(
+		vsphereClient.EXPECT().
+			ListVirtualMachines(gomock.Any(), gomock.Eq(infraID)).
+			Return([]mo.VirtualMachine{}, nil),
+		vsphereClient.EXPECT().
+			ListVirtualMachines(gomock.Any(), gomock.Eq(infraID)).
+			Return([]mo.VirtualMachine{}, nil),
+		vsphereClient.EXPECT().
+			ListVirtualMachines(gomock.Any(), gomock.Eq(infraID)).
+			DoAndReturn(func(ctx context.Context, tagID string) ([]mo.VirtualMachine, error) {
+				<-ctx.Done()
+				return nil, ctx.Err()
+			}),
+	)
+	vsphereClient.EXPECT().
+		GetCnsVolumes(gomock.Any(), gomock.Eq(infraID)).
+		Return([]cnstypes.CnsVolume{}, nil).
+		Times(1)
+	vsphereClient.EXPECT().
+		ListFolders(gomock.Any(), gomock.Eq(infraID)).
+		Return([]mo.Folder{orphanFolder}, nil).
+		Times(1)
+	// The orphaned VM is never listed, so the folder is never empty and
+	// must never be deleted by the installer.
+	vsphereClient.EXPECT().
+		DeleteFolder(gomock.Any(), gomock.Any()).
+		Times(0)
+	vsphereClient.EXPECT().GetVCenterName().Return("").AnyTimes()
+	vsphereClient.EXPECT().Logout().Times(1)
+
+	quota, err := uninstaller.Run()
+
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "failed to destroy cluster")
+	assert.Contains(t, err.Error(), "Expected Folder orphan-folder to be empty")
+	assert.Contains(t, err.Error(), "context deadline exceeded")
+	assert.Nil(t, quota)
 }

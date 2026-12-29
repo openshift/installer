@@ -16,6 +16,15 @@ import (
 	installertypes "github.com/openshift/installer/pkg/types"
 )
 
+const (
+	// destroyTimeout bounds how long the destroy retry loop may run before
+	// giving up, so that a persistent failure cannot block deprovisioning
+	// forever. It matches the overall bound used by other destroy providers.
+	destroyTimeout = 2 * time.Hour
+	// destroyPollInterval is the delay between destroy attempts.
+	destroyPollInterval = 10 * time.Second
+)
+
 // ClusterUninstaller holds the various options for the cluster we want to delete.
 type ClusterUninstaller struct {
 	ClusterID         string
@@ -23,6 +32,11 @@ type ClusterUninstaller struct {
 	terraformPlatform string
 	Logger            logrus.FieldLogger
 	clients           []API
+
+	// destroyTimeout and destroyPollInterval bound the retry loop in Run.
+	// They are fields so tests can use shorter deadlines.
+	destroyTimeout      time.Duration
+	destroyPollInterval time.Duration
 }
 
 // New returns an VSphere destroyer from ClusterMetadata.
@@ -56,8 +70,10 @@ func newWithClient(logger logrus.FieldLogger, metadata *installertypes.ClusterMe
 		InfraID:           metadata.InfraID,
 		terraformPlatform: metadata.VSphere.TerraformPlatform,
 
-		clients: clients,
-		Logger:  logger,
+		clients:             clients,
+		Logger:              logger,
+		destroyTimeout:      destroyTimeout,
+		destroyPollInterval: destroyPollInterval,
 	}
 
 	return clusterUninstaller
@@ -323,21 +339,25 @@ func (o *ClusterUninstaller) destroyCluster(ctx context.Context) (bool, error) {
 		},
 	}
 
+	var errs []error
 	stageFailed := false
 	for _, stage := range stagedFuncs {
 		if stageFailed {
 			break
 		}
 		for _, f := range stage {
-			err := f.execute(ctx)
-			if err != nil {
+			if err := f.execute(ctx); err != nil {
 				o.Logger.Debugf("%s: %v", f.name, err)
+				errs = append(errs, fmt.Errorf("%s: %w", f.name, err))
 				stageFailed = true
 			}
 		}
 	}
 
-	return !stageFailed, nil
+	// The returned error is reported by the caller only if the retry loop is
+	// interrupted before the cluster is fully destroyed; a non-nil error does
+	// not stop Run from retrying.
+	return !stageFailed, utilerrors.NewAggregate(errs)
 }
 
 // Run is the entrypoint to start the uninstall process.
@@ -346,13 +366,52 @@ func (o *ClusterUninstaller) Run() (*installertypes.ClusterQuota, error) {
 		defer client.Logout()
 	}
 
+	pollInterval := o.destroyPollInterval
+	if pollInterval <= 0 {
+		pollInterval = destroyPollInterval
+	}
+	timeout := o.destroyTimeout
+	if timeout <= 0 {
+		timeout = destroyTimeout
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+
+	var lastErr, interruptErr error
 	err := wait.PollUntilContextCancel(
-		context.Background(),
-		time.Second*10,
+		ctx,
+		pollInterval,
 		true,
-		o.destroyCluster,
+		func(ctx context.Context) (bool, error) {
+			done, err := o.destroyCluster(ctx)
+			if err == nil {
+				return done, nil
+			}
+			if ctx.Err() != nil {
+				// The overall destroy deadline interrupted this attempt.
+				// Keep the most recent substantive failure and record the
+				// interruption separately so both are reported.
+				if lastErr == nil {
+					lastErr = err
+				} else {
+					interruptErr = err
+				}
+			} else {
+				// Keep retrying, but retain the failure so it can be
+				// reported if the retry loop is interrupted.
+				lastErr = err
+			}
+			return done, nil
+		},
 	)
 	if err != nil {
+		if lastErr != nil {
+			if interruptErr != nil {
+				return nil, errors.Wrapf(lastErr, "failed to destroy cluster: %v; last attempt interrupted: %v", err, interruptErr)
+			}
+			return nil, errors.Wrapf(lastErr, "failed to destroy cluster: %v", err)
+		}
 		return nil, errors.Wrap(err, "failed to destroy cluster")
 	}
 
