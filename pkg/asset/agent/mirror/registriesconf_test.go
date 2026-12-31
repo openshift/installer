@@ -151,6 +151,64 @@ unqualified-search-registries = []
 `,
 		},
 		{
+			// OPENSHIFT_INSTALL_RELEASE_IMAGE_OVERRIDE points at the local mirror.
+			// The generated registries.conf is unchanged; the mirror match only
+			// suppresses the misleading source-mismatch warning.
+			name: "release-image-from-configured-mirror",
+			dependencies: []asset.Asset{
+				&workflow.AgentWorkflow{Workflow: workflow.AgentWorkflowTypeInstall},
+				&joiner.ClusterInfo{},
+				&agent.OptionalInstallConfig{
+					Supplied: true,
+					AssetBase: installconfig.AssetBase{
+						Config: &types.InstallConfig{
+							ObjectMeta: v1.ObjectMeta{
+								Namespace: "cluster-0",
+							},
+							ImageDigestSources: []types.ImageDigestSource{
+								{
+									Source: "registry.ci.openshift.org/ocp/release",
+									Mirrors: []string{
+										"virthost.ostest.test.metalkube.org:5000/localimages/local-release-image",
+									},
+								},
+								{
+									Source: "quay.io/openshift-release-dev/ocp-v4.0-art-dev",
+									Mirrors: []string{
+										"virthost.ostest.test.metalkube.org:5000/localimages/local-release-image",
+									},
+								},
+							},
+						},
+					},
+				},
+				&releaseimage.Image{
+					PullSpec: "virthost.ostest.test.metalkube.org:5000/localimages/local-release-image:4.11.0-0.ci-2022-05-16-202609",
+				},
+			},
+			expectedConfig: `additional-layer-store-auth-helper = ""
+credential-helpers = []
+short-name-mode = ""
+unqualified-search-registries = []
+
+[[registry]]
+  location = "registry.ci.openshift.org/ocp/release"
+  mirror-by-digest-only = true
+  prefix = ""
+
+  [[registry.mirror]]
+    location = "virthost.ostest.test.metalkube.org:5000/localimages/local-release-image"
+
+[[registry]]
+  location = "quay.io/openshift-release-dev/ocp-v4.0-art-dev"
+  mirror-by-digest-only = true
+  prefix = ""
+
+  [[registry.mirror]]
+    location = "virthost.ostest.test.metalkube.org:5000/localimages/local-release-image"
+`,
+		},
+		{
 			name: "image-digest-sources",
 			dependencies: []asset.Asset{
 				&workflow.AgentWorkflow{Workflow: workflow.AgentWorkflowTypeInstall},
@@ -894,6 +952,98 @@ unqualified-search-registries = []
 			assert.Equal(t, tc.expectedConfig, string(files[0].Data))
 		})
 	}
+}
+
+func TestReleaseImageIsSameInRegistriesConf(t *testing.T) {
+	registries := &RegistriesConf{
+		MirrorConfig: types.MirrorConfig{
+			{
+				Location: "registry.ci.openshift.org/ocp/release",
+				Mirrors: []string{
+					"virthost.ostest.test.metalkube.org:5000/localimages/local-release-image",
+					"virthost.ostest.test.metalkube.org:5000/localimages/ocp-release",
+				},
+			},
+			{
+				Location: "quay.io/openshift-release-dev/ocp-v4.0-art-dev",
+				Mirrors: []string{
+					"virthost.ostest.test.metalkube.org:5000/localimages/local-release-image",
+				},
+			},
+		},
+	}
+
+	cases := []struct {
+		name         string
+		releaseImage string
+		expected     bool
+	}{
+		{
+			name:         "matches-source-by-tag",
+			releaseImage: "registry.ci.openshift.org/ocp/release:4.16.0",
+			expected:     true,
+		},
+		{
+			name:         "matches-source-by-digest",
+			releaseImage: "registry.ci.openshift.org/ocp/release@sha256:300bce8246cf880e792e106607925de0a404484637627edf5f517375517d54a4",
+			expected:     true,
+		},
+		{
+			name:         "matches-first-configured-mirror",
+			releaseImage: "virthost.ostest.test.metalkube.org:5000/localimages/local-release-image:4.16.0",
+			expected:     true,
+		},
+		{
+			name:         "matches-second-configured-mirror",
+			releaseImage: "virthost.ostest.test.metalkube.org:5000/localimages/ocp-release@sha256:300bce8246cf880e792e106607925de0a404484637627edf5f517375517d54a4",
+			expected:     true,
+		},
+		{
+			name:         "matches-neither-source-nor-mirror",
+			releaseImage: "registry.example.com/unrelated/release:4.16.0",
+			expected:     false,
+		},
+		{
+			name:         "empty-release-image",
+			releaseImage: "",
+			expected:     false,
+		},
+		{
+			name:         "malformed-release-image",
+			releaseImage: "not-a-pullspec",
+			expected:     false,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.expected, registries.releaseImageIsSameInRegistriesConf(tc.releaseImage))
+		})
+	}
+}
+
+func TestGetMirrorFromReleaseIgnoresEmptyMirrorLists(t *testing.T) {
+	registries := &RegistriesConf{
+		MirrorConfig: types.MirrorConfig{
+			{
+				Location: "registry.ci.openshift.org/ocp/release",
+			},
+			{
+				Location: "registry.ci.openshift.org/ocp/release",
+				Mirrors: []string{
+					"virthost.ostest.test.metalkube.org:5000/localimages/local-release-image",
+				},
+			},
+		},
+	}
+
+	assert.Equal(
+		t,
+		"virthost.ostest.test.metalkube.org:5000/localimages/local-release-image:4.16.0",
+		GetMirrorFromRelease("registry.ci.openshift.org/ocp/release:4.16.0", registries),
+	)
+	assert.Empty(t, GetMirrorFromRelease("", registries))
+	assert.Empty(t, GetMirrorFromRelease("not-a-pullspec", registries))
 }
 
 func TestMergeICSPIntoIDMSPreservesInput(t *testing.T) {

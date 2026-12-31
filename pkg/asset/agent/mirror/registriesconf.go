@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 
 	"github.com/pelletier/go-toml"
 	"github.com/pkg/errors"
 	"github.com/sirupsen/logrus"
+	dockerref "go.podman.io/image/v5/docker/reference"
 	"go.podman.io/image/v5/pkg/sysregistriesv2"
 
 	configv1 "github.com/openshift/api/config/v1"
@@ -189,7 +189,7 @@ func (i *RegistriesConf) Generate(_ context.Context, dependencies asset.Parents)
 	}
 
 	if !i.releaseImageIsSameInRegistriesConf(image) {
-		logrus.Warnf("The imageDigestSources configuration should have at least one source field matching the releaseImage value %s", image)
+		logrus.Warnf("The imageDigestSources configuration should have at least one source or mirror field matching the releaseImage value %s", image)
 	}
 
 	registriesData, err := toml.Marshal(i.Config)
@@ -284,7 +284,7 @@ func (i *RegistriesConf) Load(f asset.FileFetcher) (bool, error) {
 	if string(i.File.Data) != defaultRegistriesConf {
 		if i.validateRegistriesConf() {
 			if !i.releaseImageIsSameInRegistriesConf(releaseImage.PullSpec) {
-				logrus.Warnf("%s should have an entry matching the releaseImage %s", RegistriesConfFilename, releaseImage.PullSpec)
+				logrus.Warnf("%s should have a source or mirror entry matching the releaseImage %s", RegistriesConfFilename, releaseImage.PullSpec)
 			}
 		}
 	}
@@ -302,8 +302,39 @@ func (i *RegistriesConf) validateRegistriesConf() bool {
 	return true
 }
 
+// releaseImageIsSameInRegistriesConf reports whether releaseImage is covered by
+// the mirror configuration. A match on either a configured source or a
+// configured mirror is treated as success so disconnected installs that set
+// OPENSHIFT_INSTALL_RELEASE_IMAGE_OVERRIDE to a mirrored pullspec do not get a
+// false warning.
 func (i *RegistriesConf) releaseImageIsSameInRegistriesConf(releaseImage string) bool {
-	return GetMirrorFromRelease(releaseImage, i) != ""
+	if GetMirrorFromRelease(releaseImage, i) != "" {
+		return true
+	}
+	return i.releaseImageMatchesConfiguredMirror(releaseImage)
+}
+
+func (i *RegistriesConf) releaseImageMatchesConfiguredMirror(releaseImage string) bool {
+	repository := releaseImageRepository(releaseImage)
+	if repository == "" {
+		return false
+	}
+	for _, config := range i.MirrorConfig {
+		for _, mirrorLocation := range config.Mirrors {
+			if mirrorLocation == repository {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func releaseImageRepository(releaseImage string) string {
+	ref, err := dockerref.ParseNamed(releaseImage)
+	if err != nil {
+		return ""
+	}
+	return ref.Name()
 }
 
 func (i *RegistriesConf) generateDefaultRegistriesConf() error {
@@ -335,17 +366,23 @@ func (i *RegistriesConf) setMirrorConfig(registriesConf *sysregistriesv2.V2Regis
 // GetMirrorFromRelease gets the matching mirror configured for the releaseImage.
 // If multiple mirrors are configured the first one is returned.
 func GetMirrorFromRelease(releaseImage string, registriesConfig *RegistriesConf) string {
-	source := regexp.MustCompile(`^(.+?)(@sha256)?:(.+)`).FindStringSubmatch(releaseImage)
+	ref, err := dockerref.ParseNamed(releaseImage)
+	if err != nil {
+		return ""
+	}
+	repository := ref.Name()
 	for _, config := range registriesConfig.MirrorConfig {
-		if config.Location == source[1] {
-			// include the tag with the build release image
-			switch len(source) {
-			case 4:
-				// Has Sha256
-				return fmt.Sprintf("%s%s:%s", config.Mirrors[0], source[2], source[3])
-			case 3:
-				return fmt.Sprintf("%s:%s", config.Mirrors[0], source[2])
-			}
+		if config.Location != repository || len(config.Mirrors) == 0 {
+			continue
+		}
+		mirrorRepository := config.Mirrors[0]
+		switch typed := ref.(type) {
+		case dockerref.Canonical:
+			return fmt.Sprintf("%s@%s", mirrorRepository, typed.Digest().String())
+		case dockerref.NamedTagged:
+			return fmt.Sprintf("%s:%s", mirrorRepository, typed.Tag())
+		default:
+			return mirrorRepository
 		}
 	}
 
