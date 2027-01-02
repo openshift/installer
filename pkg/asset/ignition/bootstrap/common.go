@@ -100,6 +100,10 @@ type bootstrapTemplateData struct {
 	ClusterDomain         string
 	OSImageStream         types.OSImageStream
 	KonnectivityEnabled   bool
+	// NodeTuningEnabled indicates whether the NodeTuning capability is
+	// enabled for the cluster. When disabled, bootstrap must not pull or
+	// render the cluster-node-tuning-operator image.
+	NodeTuningEnabled bool
 	// ApproveCSRMaxNodes bounds how many kubelet client CSRs approve-csr.sh
 	// approves. Zero means no bound.
 	ApproveCSRMaxNodes int64
@@ -431,6 +435,8 @@ func (a *Common) getTemplateData(dependencies asset.Parents, bootstrapInPlace bo
 		installConfig.Config.Enabled(features.FeatureGateClusterAPIMachineManagement) ||
 		installConfig.Config.Enabled(features.FeatureGateClusterAPIOperator))
 
+	nodeTuningEnabled := nodeTuningCapabilityEnabled(installConfig.Config)
+
 	return &bootstrapTemplateData{
 		AdditionalTrustBundle: installConfig.Config.AdditionalTrustBundle,
 		FIPS:                  installConfig.Config.FIPS,
@@ -457,6 +463,7 @@ func (a *Common) getTemplateData(dependencies asset.Parents, bootstrapInPlace bo
 		MachineNetworks:       strings.Join(machineNetworks, " "),
 		OSImageStream:         installConfig.Config.OSImageStream,
 		KonnectivityEnabled:   konnectivityFeatureGateEnabled && !bootstrapInPlace,
+		NodeTuningEnabled:     nodeTuningEnabled,
 	}
 }
 
@@ -483,6 +490,13 @@ func mergeIRIAuthIntoPullSecret(pullSecret, username, password, registryHost str
 		return "", fmt.Errorf("failed to marshal merged pull secret: %w", err)
 	}
 	return string(mergedBytes), nil
+}
+
+// nodeTuningCapabilityEnabled reports whether the NodeTuning capability is
+// part of the cluster's effective capability set, so bootstrap knows whether
+// it needs to pull and render the cluster-node-tuning-operator image.
+func nodeTuningCapabilityEnabled(config *types.InstallConfig) bool {
+	return config.GetEnabledCapabilities().Has(configv1.ClusterVersionCapabilityNodeTuning)
 }
 
 // approveCSRNetworks returns the networks a kubelet serving certificate may
