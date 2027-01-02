@@ -77,29 +77,30 @@ var (
 // bootstrapTemplateData is the data to use to replace values in bootstrap
 // template files.
 type bootstrapTemplateData struct {
-	AdditionalTrustBundle string
-	FIPS                  bool
-	EtcdCluster           string
-	PullSecret            string
-	SSHKey                string
-	ReleaseImage          string
-	ClusterProfile        string
-	Proxy                 *configv1.ProxyStatus
-	Registries            []sysregistriesv2.Registry
-	BootImage             string
-	PlatformData          platformTemplateData
-	BootstrapInPlace      *types.BootstrapInPlace
-	UseIPv6ForNodeIP      bool
-	UseDualForNodeIP      bool
-	IsOKD                 bool
-	BootstrapNodeIP       string
-	APIServerURL          string
-	APIIntServerURL       string
-	FeatureSet            configv1.FeatureSet
-	Invoker               string
-	ClusterDomain         string
-	OSImageStream         types.OSImageStream
-	KonnectivityEnabled   bool
+	AdditionalTrustBundle  string
+	FIPS                   bool
+	EtcdCluster            string
+	PullSecret             string
+	SSHKey                 string
+	ReleaseImage           string
+	ClusterProfile         string
+	Proxy                  *configv1.ProxyStatus
+	Registries             []sysregistriesv2.Registry
+	BootImage              string
+	PlatformData           platformTemplateData
+	BootstrapInPlace       *types.BootstrapInPlace
+	UseIPv6ForNodeIP       bool
+	UseDualForNodeIP       bool
+	IsOKD                  bool
+	BootstrapNodeIP        string
+	APIServerURL           string
+	APIIntServerURL        string
+	FeatureSet             configv1.FeatureSet
+	Invoker                string
+	ClusterDomain          string
+	OSImageStream          types.OSImageStream
+	KonnectivityEnabled    bool
+	CloudCredentialEnabled bool
 	// ApproveCSRMaxNodes bounds how many kubelet client CSRs approve-csr.sh
 	// approves. Zero means no bound.
 	ApproveCSRMaxNodes int64
@@ -430,34 +431,45 @@ func (a *Common) getTemplateData(dependencies asset.Parents, bootstrapInPlace bo
 	konnectivityFeatureGateEnabled := (installConfig.Config.Enabled(features.FeatureGateCRDCompatibilityRequirementOperator) ||
 		installConfig.Config.Enabled(features.FeatureGateClusterAPIMachineManagement) ||
 		installConfig.Config.Enabled(features.FeatureGateClusterAPIOperator))
+	// Default capability sets include CloudCredential. Skip the renderer
+	// only when the install explicitly leaves that capability disabled.
+	cloudCredentialEnabled := cloudCredentialCapabilityEnabled(installConfig.Config)
 
 	return &bootstrapTemplateData{
-		AdditionalTrustBundle: installConfig.Config.AdditionalTrustBundle,
-		FIPS:                  installConfig.Config.FIPS,
-		PullSecret:            pullSecret,
-		SSHKey:                installConfig.Config.SSHKey,
-		ReleaseImage:          releaseImage.PullSpec,
-		EtcdCluster:           strings.Join(etcdEndpoints, ","),
-		Proxy:                 &proxy.Config.Status,
-		Registries:            registries,
-		BootImage:             rhcosImage.ControlPlane,
-		PlatformData:          platformData,
-		ClusterProfile:        clusterProfile,
-		BootstrapInPlace:      bootstrapInPlaceConfig,
-		UseIPv6ForNodeIP:      ipv6Primary,
-		UseDualForNodeIP:      hasIPv4 && hasIPv6,
-		IsOKD:                 installConfig.Config.IsOKD(),
-		BootstrapNodeIP:       bootstrapNodeIP,
-		APIServerURL:          apiURL,
-		APIIntServerURL:       apiIntURL,
-		FeatureSet:            installConfig.Config.FeatureSet,
-		Invoker:               openshiftInstallInvoker,
-		ClusterDomain:         installConfig.Config.ClusterDomain(),
-		ApproveCSRMaxNodes:    approveCSRMaxNodes,
-		MachineNetworks:       strings.Join(machineNetworks, " "),
-		OSImageStream:         installConfig.Config.OSImageStream,
-		KonnectivityEnabled:   konnectivityFeatureGateEnabled && !bootstrapInPlace,
+		AdditionalTrustBundle:  installConfig.Config.AdditionalTrustBundle,
+		FIPS:                   installConfig.Config.FIPS,
+		PullSecret:             pullSecret,
+		SSHKey:                 installConfig.Config.SSHKey,
+		ReleaseImage:           releaseImage.PullSpec,
+		EtcdCluster:            strings.Join(etcdEndpoints, ","),
+		Proxy:                  &proxy.Config.Status,
+		Registries:             registries,
+		BootImage:              rhcosImage.ControlPlane,
+		PlatformData:           platformData,
+		ClusterProfile:         clusterProfile,
+		BootstrapInPlace:       bootstrapInPlaceConfig,
+		UseIPv6ForNodeIP:       ipv6Primary,
+		UseDualForNodeIP:       hasIPv4 && hasIPv6,
+		IsOKD:                  installConfig.Config.IsOKD(),
+		BootstrapNodeIP:        bootstrapNodeIP,
+		APIServerURL:           apiURL,
+		APIIntServerURL:        apiIntURL,
+		FeatureSet:             installConfig.Config.FeatureSet,
+		Invoker:                openshiftInstallInvoker,
+		ClusterDomain:          installConfig.Config.ClusterDomain(),
+		ApproveCSRMaxNodes:     approveCSRMaxNodes,
+		MachineNetworks:        strings.Join(machineNetworks, " "),
+		OSImageStream:          installConfig.Config.OSImageStream,
+		KonnectivityEnabled:    konnectivityFeatureGateEnabled && !bootstrapInPlace,
+		CloudCredentialEnabled: cloudCredentialEnabled,
 	}
+}
+
+// cloudCredentialCapabilityEnabled reports whether bootstrap should invoke
+// the cloud-credential-operator renderer. The default capability set includes
+// CloudCredential. A baseline that omits it, such as None, does not.
+func cloudCredentialCapabilityEnabled(ic *types.InstallConfig) bool {
+	return ic.GetEnabledCapabilities().Has(configv1.ClusterVersionCapabilityCloudCredential)
 }
 
 // mergeIRIAuthIntoPullSecret merges IRI registry authentication credentials
