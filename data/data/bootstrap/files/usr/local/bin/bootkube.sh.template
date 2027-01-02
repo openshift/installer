@@ -59,7 +59,9 @@ KUBE_APISERVER_OPERATOR_IMAGE=$(image_for cluster-kube-apiserver-operator)
 KUBE_CONTROLLER_MANAGER_OPERATOR_IMAGE=$(image_for cluster-kube-controller-manager-operator)
 KUBE_SCHEDULER_OPERATOR_IMAGE=$(image_for cluster-kube-scheduler-operator)
 INGRESS_OPERATOR_IMAGE=$(image_for cluster-ingress-operator)
+{{- if .NodeTuningEnabled }}
 NODE_TUNING_OPERATOR_IMAGE=$(image_for cluster-node-tuning-operator)
+{{- end }}
 AUTH_OPERATOR_IMAGE=$(image_for cluster-authentication-operator)
 
 CLOUD_CREDENTIAL_OPERATOR_IMAGE=$(image_for cloud-credential-operator)
@@ -379,6 +381,7 @@ then
     record_service_stage_success
 fi
 
+{{- if .NodeTuningEnabled }}
 if [ ! -f node-tuning-bootstrap.done ]
 then
     record_service_stage_start "node-tuning-bootstrap"
@@ -402,7 +405,9 @@ then
 	touch node-tuning-bootstrap.done
     record_service_stage_success
 fi
+{{- end }}
 
+{{- if .NodeTuningEnabled }}
 if [ "$BOOTSTRAP_INPLACE" = true ] && [ ! -f cmdbootline-nto-bootstrap.done ]; then
 	record_service_stage_start "cmdbootline-nto-bootstrap"
 
@@ -440,6 +445,7 @@ if [ "$BOOTSTRAP_INPLACE" = true ] && [ ! -f cmdbootline-nto-bootstrap.done ]; t
 	touch cmdbootline-nto-bootstrap.done
 	record_service_stage_success
 fi
+{{- end }}
 
 if [ ! -f mco-bootstrap.done ]
 then
