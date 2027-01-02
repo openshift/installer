@@ -62,8 +62,10 @@ INGRESS_OPERATOR_IMAGE=$(image_for cluster-ingress-operator)
 NODE_TUNING_OPERATOR_IMAGE=$(image_for cluster-node-tuning-operator)
 AUTH_OPERATOR_IMAGE=$(image_for cluster-authentication-operator)
 
+{{ if .CloudCredentialEnabled -}}
 CLOUD_CREDENTIAL_OPERATOR_IMAGE=$(image_for cloud-credential-operator)
 
+{{ end -}}
 OPENSHIFT_HYPERKUBE_IMAGE=$(image_for hyperkube)
 OPENSHIFT_CLUSTER_POLICY_IMAGE=$(image_for cluster-policy-controller)
 
@@ -538,6 +540,7 @@ if [ ! -f api-int-dns-resolved.done ]; then
   fi
 fi
 
+{{ if .CloudCredentialEnabled -}}
 if [ ! -f cco-bootstrap.done ]
 then
     record_service_stage_start "cco-bootstrap"
@@ -570,6 +573,7 @@ then
     record_service_stage_success
 fi
 
+{{ end -}}
 # in case of single node, if we removed etcd, there is no point to wait for it on restart
 if [ ! -f stop-etcd.done ]
 then
